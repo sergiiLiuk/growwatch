@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildSchema } from '../src/graphql/schema';
 
 const QUERY_FIELDS = [
-    'allUsers', 'dailyBriefing', 'exportMyData', 'me', 'myUserSettings', 'plantActions',
+    'allUsers', 'dailyBriefing', 'exportMyData', 'me', 'myAccountHasPassword', 'myUserSettings', 'plantActions',
     'plantEvents', 'plantReminders', 'plants', 'smartTip', 'vapidPublicKey',
 ];
 const MUTATION_FIELDS = [

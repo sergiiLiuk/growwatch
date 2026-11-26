@@ -3,10 +3,11 @@ import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/rou
 import { AuthService } from '../../../core/services/auth.service';
 import { PushService } from '../../../core/services/push.service';
 import { IconComponent } from '../atoms/icon.component';
+import { ToastComponent } from '../atoms/toast.component';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ToastComponent],
   template: `
     <div class="flex h-dvh bg-gw-parchment overflow-hidden">
 
@@ -68,6 +69,7 @@ import { IconComponent } from '../atoms/icon.component';
       <main class="flex-1 overflow-y-auto pb-20 lg:pb-0">
         <router-outlet />
       </main>
+      <app-toasts />
 
       <!-- Mobile bottom nav -->
       <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-gw-surface/95 backdrop-blur-sm border-t border-gw-border flex z-50">

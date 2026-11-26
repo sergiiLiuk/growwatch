@@ -23,6 +23,7 @@ async function main() {
     console.log(`   archivedAt backfilled:      ${report.archivedAtBackfilled}`);
     console.log(`   plants with dailyLightHours: ${report.plantFieldsUnset}`);
     console.log(`   settings with removed fields: ${report.settingsFieldsUnset}`);
+    console.log(`   legacy Copenhagen locations:  ${report.legacyLocationsCleared}`);
     console.log(`   collections to drop:        ${report.droppedCollections.join(', ') || '—'}`);
     await mongoose.disconnect();
 }

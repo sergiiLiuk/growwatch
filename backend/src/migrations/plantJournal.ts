@@ -5,6 +5,7 @@ export interface MigrationReport {
     archivedAtBackfilled: number;
     plantFieldsUnset: number;
     settingsFieldsUnset: number;
+    legacyLocationsCleared: number;
     droppedCollections: string[];
 }
 
@@ -38,11 +39,17 @@ export async function migratePlantJournal(opts: { dryRun: boolean }): Promise<Mi
         ? await settings.countDocuments(settingsFilter)
         : (await settings.updateMany(settingsFilter, { $unset: settingsUnset })).modifiedCount;
 
+    // The old app defaulted to Copenhagen when location access failed and saved it.
+    const legacyLocationFilter = { 'location.lat': 55.68, 'location.lng': 12.57 };
+    const legacyLocationsCleared = opts.dryRun
+        ? await settings.countDocuments(legacyLocationFilter)
+        : (await settings.updateMany(legacyLocationFilter, { $unset: { location: '' } })).modifiedCount;
+
     const existing = (await db.listCollections({}, { nameOnly: true }).toArray()).map(c => c.name);
     const droppedCollections = SENSOR_COLLECTIONS.filter(n => existing.includes(n));
     if (!opts.dryRun) {
         for (const name of droppedCollections) await db.dropCollection(name);
     }
 
-    return { archivedAtBackfilled: undated.length, plantFieldsUnset, settingsFieldsUnset, droppedCollections };
+    return { archivedAtBackfilled: undated.length, plantFieldsUnset, settingsFieldsUnset, legacyLocationsCleared, droppedCollections };
 }

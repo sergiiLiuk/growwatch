@@ -15,6 +15,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { daysAgo } from '../../core/utils/time';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 
 const PLANT_EMOJI: Record<string, string> = {
   TOMATO: '🍅', PEPPER: '🌶️', CUCUMBER: '🥒', ZUCCHINI: '🥒', EGGPLANT: '🍆',
@@ -26,7 +27,7 @@ const PLANT_EMOJI: Record<string, string> = {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, OnboardingComponent, IconComponent, PullToRefreshDirective, TranslocoDirective],
+  imports: [RouterLink, OnboardingComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
     @if (showOnboarding()) {
       <app-onboarding (done)="showOnboarding.set(false)" />
@@ -65,6 +66,25 @@ const PLANT_EMOJI: Record<string, string> = {
         </div>
       }
 
+      @if (weatherService.locationMissing()) {
+        <div class="bg-white shadow-gw-sm rounded-2xl p-4 mb-4">
+          <p class="font-h2 text-gw-text"><span aria-hidden="true">📍</span> {{ t('home.locationMissingTitle') }}</p>
+          <p class="font-body text-gw-muted mt-1">{{ t('home.locationMissingBody') }}</p>
+          @if (locationError(); as err) {
+            <p class="text-[13px] text-gw-red-dark mt-2" role="alert">{{ err === 'denied' ? t('settings.locationDenied') : t('settings.locationUnavailable') }}</p>
+          }
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" (click)="useMyLocation()" [disabled]="locating()"
+                    class="min-h-11 px-4 rounded-xl bg-gw-green-dark text-white text-[14px] font-medium disabled:opacity-40">
+              {{ locating() ? t('settings.locating') : t('settings.useMyLocation') }}
+            </button>
+            <a routerLink="/settings"
+               class="min-h-11 px-4 rounded-xl border border-gray-400 text-gw-text text-[14px] font-medium flex items-center">
+              {{ t('home.chooseCity') }}
+            </a>
+          </div>
+        </div>
+      } @else {
       <!-- Weather card — tap to open the forecast -->
       <a [routerLink]="weatherTarget()" class="block bg-white shadow-gw-sm rounded-2xl p-4 mb-2 hover:shadow-gw-md transition-shadow"
          [class.cursor-pointer]="weatherTarget() !== null">
@@ -78,7 +98,7 @@ const PLANT_EMOJI: Record<string, string> = {
                 <span class="font-caption text-gw-muted truncate">{{ w.conditionLabel }}</span>
               </div>
               <div class="text-[12px] text-gw-blue mt-1 flex items-center gap-1">
-                <span>📍</span><span class="truncate">{{ w.city }}</span>
+                <span>📍</span><span class="truncate">{{ w.city || t('settings.yourLocation') }}</span>
               </div>
             </div>
             @if (weatherTarget()) {
@@ -111,6 +131,7 @@ const PLANT_EMOJI: Record<string, string> = {
         <p class="text-center text-[11px] text-gw-subtle mb-4">{{ weatherAgoLabel() }}</p>
       } @else {
         <div class="mb-4"></div>
+      }
       }
 
       <!-- Weather warnings for today -->
@@ -175,6 +196,8 @@ const PLANT_EMOJI: Record<string, string> = {
           </div>
           <span class="hidden sm:block text-5xl leading-none opacity-80 self-start">🏡</span>
         </div>
+      } @else if (plantsError()) {
+        <app-load-error (retry)="reload()" />
       } @else if (!plantsLoading()) {
         <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4">
           <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0">
@@ -292,6 +315,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   plants = this.plantService.plants;
   plantsLoading = this.plantService.plantsLoading;
+  plantsError = this.plantService.plantsError;
   weather = this.weatherService.weather;
 
   /** Today's frost/heat/wind warnings from the forecast, respecting the user's thresholds and toggle. */
@@ -432,6 +456,22 @@ export class HomeComponent implements OnInit, OnDestroy {
     }, 30 * 60 * 1000);
     // Tick once a minute so the "updated N min ago" + greeting recompute over time
     this.nowTimer = setInterval(() => this.now.set(Date.now()), 60_000);
+  }
+
+  locating = signal(false);
+  locationError = signal<'denied' | 'unavailable' | null>(null);
+
+  async useMyLocation() {
+    if (this.locating()) return;
+    this.locating.set(true);
+    this.locationError.set(null);
+    try {
+      const result = await this.weatherService.useDeviceLocation();
+      if (result !== 'ok') this.locationError.set(result);
+      else this.weatherFetchedAt.set(Date.now());
+    } finally {
+      this.locating.set(false);
+    }
   }
 
   /** Trigger a weather fetch and stamp the time so the "Updated N min ago" label works. */

@@ -1,16 +1,20 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
 import { PushService } from '../../core/services/push.service';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../core/services/auth.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
+import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 import { STORAGE_KEYS } from '../../core/constants/storage-keys';
 import { ReminderService } from '../../core/services/reminder.service';
+import { WeatherService } from '../../core/services/weather.service';
+import { CityResult, cityLabel } from '../../core/utils/location';
 
 @Component({
   selector: 'app-settings',
-  imports: [FormsModule, IconComponent, TranslocoDirective],
+  imports: [FormsModule, IconComponent, LoadErrorComponent, TranslocoDirective],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" *transloco="let t">
 
@@ -80,7 +84,7 @@ import { ReminderService } from '../../core/services/reminder.service';
               </div>
             </div>
             <button (click)="togglePush()"
-                    [disabled]="!push.isSupported()"
+                    [disabled]="!push.isSupported() || pushBusy()"
                     class="w-10 h-6 rounded-full transition-colors relative shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                     [class]="push.enabled() ? 'bg-gw-green' : 'bg-gray-200'">
               <div class="absolute top-1 w-4 h-4 rounded-full bg-white transition-all"
@@ -109,6 +113,56 @@ import { ReminderService } from '../../core/services/reminder.service';
       }
 
       @if (activeTab() === 'prefs') {
+      <!-- Garden location -->
+      <div class="mb-5">
+        <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.location') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-xl p-4 flex flex-col gap-3">
+          <div>
+            <div class="text-[14px] font-medium text-gray-800">
+              <span aria-hidden="true">📍</span> {{ settings.location() ? (settings.location()?.city || t('settings.yourLocation')) : t('settings.locationNotSet') }}
+            </div>
+            <div class="text-[12px] text-gray-600 mt-0.5">{{ t('settings.locationHint') }}</div>
+          </div>
+
+          <button type="button" (click)="useMyLocation()" [disabled]="locating()"
+                  class="min-h-11 px-4 rounded-xl bg-gw-green-dark text-white text-[14px] font-medium disabled:opacity-40">
+            {{ locating() ? t('settings.locating') : t('settings.useMyLocation') }}
+          </button>
+          @if (locationError(); as err) {
+            <p class="text-[13px] text-gw-red-dark" role="alert">{{ err === 'denied' ? t('settings.locationDenied') : t('settings.locationUnavailable') }}</p>
+          }
+
+          <form class="flex gap-2" (ngSubmit)="searchCity()">
+            <label for="city-search" class="sr-only">{{ t('settings.citySearchPlaceholder') }}</label>
+            <input id="city-search" type="text" name="city" [(ngModel)]="cityQuery"
+                   [placeholder]="t('settings.citySearchPlaceholder')"
+                   autocomplete="off"
+                   class="flex-1 min-h-11 px-3 rounded-lg border border-gray-400 text-[14px] outline-none focus:border-gw-green-dark focus:ring-2 focus:ring-gw-green-light" />
+            <button type="submit" [disabled]="citySearching() || cityQuery.trim().length < 2"
+                    class="min-h-11 px-4 rounded-lg border border-gray-400 text-[14px] font-medium text-gray-800 disabled:opacity-40">
+              {{ t('settings.citySearch') }}
+            </button>
+          </form>
+
+          <div aria-live="polite">
+          @if (cityResults().length > 0) {
+            <ul class="flex flex-col divide-y divide-gray-100 rounded-lg border border-gray-200">
+              @for (c of cityResults(); track c.lat + ',' + c.lng) {
+                <li>
+                  <button type="button" (click)="pickCity(c)"
+                          class="w-full min-h-11 px-3 py-2 text-left text-[14px] text-gray-800 hover:bg-gray-50">
+                    {{ cityLabel(c) }}
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else if (citySearched() && !citySearching()) {
+            <p class="text-[13px] text-gray-600">{{ t('settings.cityNoResults') }}</p>
+          }
+          </div>
+        </div>
+      </div>
+
       <!-- Weather warnings -->
       <div class="mb-5">
         <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.weatherWarnings') }}</div>
@@ -314,12 +368,26 @@ import { ReminderService } from '../../core/services/reminder.service';
         <div class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/30 px-4">
           <div class="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-5 pb-24 sm:pb-5 max-h-[85vh] overflow-y-auto">
             <h2 class="text-[15px] font-medium text-gray-800 mb-1">{{ t('settings.deleteAccountTitle') }}</h2>
-            <p class="text-[13px] text-gray-500 leading-relaxed mb-4">{{ t('settings.deleteAccountBody') }}</p>
-            <label class="block text-[12px] font-medium text-gray-700 mb-1.5">{{ t('settings.confirmPassword') }}</label>
-            <input type="password"
-                   [(ngModel)]="deletePassword"
-                   autocomplete="current-password"
-                   class="w-full px-3 py-2 rounded-lg shadow-gw-sm text-[13px] outline-none focus:border-gw-red focus:ring-1 focus:ring-red-100 transition-colors mb-1" />
+            @if (accountTypeError()) {
+              <app-load-error (retry)="loadAccountType()" />
+            } @else if (hasPassword() === null) {
+              <p class="text-[13px] text-gray-600 py-4">{{ t('common.loading') }}</p>
+            } @else if (hasPassword() === true) {
+              <p class="text-[13px] text-gray-600 leading-relaxed mb-4">{{ t('settings.deleteAccountBody') }}</p>
+              <label for="delete-confirm" class="block text-[12px] font-medium text-gray-700 mb-1.5">{{ t('settings.confirmPassword') }}</label>
+              <input id="delete-confirm" type="password"
+                     [(ngModel)]="deleteConfirm"
+                     autocomplete="current-password"
+                     class="w-full px-3 py-2 rounded-lg border border-gray-400 text-[14px] outline-none focus:border-gw-red-dark focus:ring-2 focus:ring-red-200 transition-colors mb-1" />
+            } @else {
+              <p class="text-[13px] text-gray-600 leading-relaxed mb-4">{{ t('settings.deleteAccountBodyNoPassword') }}</p>
+              <label for="delete-confirm" class="block text-[12px] font-medium text-gray-700 mb-1.5">{{ t('settings.confirmEmail') }}</label>
+              <input id="delete-confirm" type="email" inputmode="email"
+                     [(ngModel)]="deleteConfirm"
+                     [placeholder]="auth.user()?.email ?? ''"
+                     autocomplete="off" autocapitalize="off"
+                     class="w-full px-3 py-2 rounded-lg border border-gray-400 text-[14px] outline-none focus:border-gw-red-dark focus:ring-2 focus:ring-red-200 transition-colors mb-1" />
+            }
             @if (deleteError()) {
               <p class="text-[12px] text-gw-red mb-2">{{ deleteError() }}</p>
             }
@@ -330,7 +398,7 @@ import { ReminderService } from '../../core/services/reminder.service';
                 {{ t('settings.cancel') }}
               </button>
               <button type="button" (click)="confirmDeleteAccount()"
-                      [disabled]="deleting() || !deletePassword"
+                      [disabled]="deleting() || !deleteConfirm || hasPassword() === null || accountTypeError()"
                       class="text-[13px] font-medium bg-gw-red text-white px-4 py-2 rounded-md hover:bg-red-600 transition-colors disabled:opacity-40">
                 {{ deleting() ? t('settings.deletingAccount') : t('settings.confirmDeleteAccount') }}
               </button>
@@ -368,6 +436,61 @@ export class SettingsComponent implements OnInit {
   settings = inject(UserSettingsService);
   push = inject(PushService);
   private reminders = inject(ReminderService);
+  private toast = inject(ToastService);
+  private weather = inject(WeatherService);
+
+  // Garden location
+  locating = signal(false);
+  locationError = signal<'denied' | 'unavailable' | null>(null);
+  pickingCity = signal(false);
+  cityQuery = '';
+  citySearching = signal(false);
+  citySearched = signal(false);
+  cityResults = signal<CityResult[]>([]);
+  cityLabel = cityLabel;
+
+  async useMyLocation() {
+    if (this.locating()) return;
+    this.locating.set(true);
+    this.locationError.set(null);
+    try {
+      const result = await this.weather.useDeviceLocation();
+      if (result !== 'ok') this.locationError.set(result);
+    } finally {
+      this.locating.set(false);
+    }
+  }
+
+  async searchCity() {
+    if (this.citySearching() || this.cityQuery.trim().length < 2) return;
+    this.citySearching.set(true);
+    try {
+      this.cityResults.set(await this.weather.searchCities(this.cityQuery, this.transloco.getActiveLang()));
+      this.citySearched.set(true);
+    } catch (err) {
+      console.error('City search failed:', err);
+      this.cityResults.set([]);
+      this.toast.error('common.loadFailedBody');
+    } finally {
+      this.citySearching.set(false);
+    }
+  }
+
+  async pickCity(c: CityResult) {
+    if (this.pickingCity()) return;
+    this.pickingCity.set(true);
+    try {
+      const ok = await this.weather.setLocation({ lat: c.lat, lng: c.lng, city: c.name });
+      if (!ok) return;
+      this.cityQuery = '';
+      this.cityResults.set([]);
+      this.citySearched.set(false);
+      this.locationError.set(null);
+      document.getElementById('city-search')?.focus();
+    } finally {
+      this.pickingCity.set(false);
+    }
+  }
 
   disableConfirmOpen = signal(false);
   disabling = signal(false);
@@ -408,15 +531,33 @@ export class SettingsComponent implements OnInit {
       this.exporting.set(false);
     }
   }
-  deletePassword = '';
+  /** The typed confirmation: the password, or the email address for accounts without a password. */
+  deleteConfirm = '';
+  /** null while the account type is still being checked. */
+  hasPassword = signal<boolean | null>(null);
+  accountTypeError = signal(false);
   deleting = signal(false);
   deleteError = signal('');
   private transloco = inject(TranslocoService);
 
-  openDeleteAccount() {
-    this.deletePassword = '';
+  async openDeleteAccount() {
+    this.hasPassword.set(null);
+    this.accountTypeError.set(false);
+    this.deleteConfirm = '';
     this.deleteError.set('');
     this.deleteAccountOpen.set(true);
+    await this.loadAccountType();
+  }
+
+  async loadAccountType() {
+    this.hasPassword.set(null);
+    this.accountTypeError.set(false);
+    try {
+      this.hasPassword.set(await this.auth.accountHasPassword());
+    } catch (err) {
+      console.error('Failed to check account type:', err);
+      this.accountTypeError.set(true);
+    }
   }
 
   cancelDeleteAccount() {
@@ -425,11 +566,13 @@ export class SettingsComponent implements OnInit {
   }
 
   async confirmDeleteAccount() {
-    if (this.deleting() || !this.deletePassword) return;
+    if (this.deleting() || !this.deleteConfirm || this.hasPassword() === null) return;
     this.deleting.set(true);
     this.deleteError.set('');
     try {
-      await this.auth.deleteAccount(this.deletePassword);
+      await this.auth.deleteAccount(
+        this.hasPassword() === true ? { password: this.deleteConfirm } : { confirmEmail: this.deleteConfirm },
+      );
       // auth.deleteAccount calls logout() which navigates to /login.
     } catch (err: any) {
       const msg = String(err?.message ?? '');
@@ -439,12 +582,21 @@ export class SettingsComponent implements OnInit {
     }
   }
 
+  pushBusy = signal(false);
+
   async togglePush() {
+    if (this.pushBusy()) return;
     if (this.push.enabled()) {
       // Turning push off also disables reminders — confirm first.
       this.disableConfirmOpen.set(true);
-    } else {
-      await this.push.subscribe();
+      return;
+    }
+    this.pushBusy.set(true);
+    try {
+      const ok = await this.push.subscribe();
+      if (!ok) this.toast.error('settings.pushFailed');
+    } finally {
+      this.pushBusy.set(false);
     }
   }
 
@@ -457,6 +609,7 @@ export class SettingsComponent implements OnInit {
       });
     } catch (err) {
       console.error('Failed to disable push / reset reminders:', err);
+      this.toast.error('common.saveFailed');
     } finally {
       this.disabling.set(false);
       this.disableConfirmOpen.set(false);

@@ -1,4 +1,5 @@
 import { Component, input, output, effect, signal, computed, inject } from '@angular/core';
+import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { PlantService, Plant, PLANT_TYPE_OPTIONS } from '../../core/services/plant.service';
@@ -11,7 +12,7 @@ import dayjs from 'dayjs';
     @if (plant()) {
       <div class="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center"
            (click)="cancel()" *transloco="let t">
-        <div class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl shadow-gw-sm"
+        <div class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl shadow-gw-sm max-h-[90dvh] overflow-y-auto overscroll-contain"
              (click)="$event.stopPropagation()">
           <div class="flex justify-center pt-3 pb-1 sm:hidden">
             <div class="w-10 h-1 bg-gray-200 rounded-full"></div>
@@ -76,6 +77,7 @@ import dayjs from 'dayjs';
 })
 export class PlantEditModalComponent {
   private plantService = inject(PlantService);
+  private toast = inject(ToastService);
 
   plant = input<Plant | null>(null);
   saved = output<void>();
@@ -115,7 +117,7 @@ export class PlantEditModalComponent {
     this.plantService.update(p.id, this.name(), p.type, dayjs(this.date()).toDate(), this.count(), p.care ?? null)
       .subscribe({
         next: () => { this.saving.set(false); this.saved.emit(); },
-        error: err => { console.error('Failed to update plant:', err); this.saving.set(false); },
+        error: err => { console.error('Failed to update plant:', err); this.saving.set(false); this.toast.error('common.saveFailed'); },
       });
   }
 

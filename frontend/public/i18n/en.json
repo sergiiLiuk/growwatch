@@ -91,7 +91,21 @@
     "userId": "user ID",
     "email": "email",
     "role": "role",
-    "copy": "copy"
+    "copy": "copy",
+    "confirmEmail": "Type your email address to confirm",
+    "deleteAccountBodyNoPassword": "All your plants, action history, reminders and settings will be permanently erased. Type your email address to confirm.",
+    "pushFailed": "Couldn't turn on notifications. Allow notifications for GrowWatch in your phone's settings, then try again.",
+    "location": "Garden location",
+    "locationNotSet": "Not set",
+    "locationHint": "Used for weather and for frost, heat and wind warnings.",
+    "useMyLocation": "Use my location",
+    "locating": "Finding your location…",
+    "locationDenied": "Location access was blocked. Search for your town instead.",
+    "locationUnavailable": "Couldn't find your location. Search for your town instead.",
+    "yourLocation": "Your location",
+    "citySearchPlaceholder": "Search for a town or city",
+    "citySearch": "Search",
+    "cityNoResults": "No places found."
   },
   "plantTypes": {
     "TOMATO": "Tomato",
@@ -195,7 +209,8 @@
   "account": {
     "demoCannotDelete": "Demo accounts can't be deleted.",
     "demoCannotExport": "Demo accounts can't be exported.",
-    "notFound": "Account not found. Try signing in again."
+    "notFound": "Account not found. Try signing in again.",
+    "emailMismatch": "That doesn't match your account's email address."
   },
   "verifyEmail": {
     "checking": "Confirming your email…",
@@ -289,7 +304,14 @@
     "save": "Save",
     "remove": "Remove",
     "edit": "Edit",
-    "archived": "Archived"
+    "archived": "Archived",
+    "saveFailed": "Couldn't save. Check your connection and try again.",
+    "deleteFailed": "Couldn't delete. Check your connection and try again.",
+    "loadFailedTitle": "Couldn't load your data",
+    "loadFailedBody": "Check your connection and try again.",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "dismiss": "Dismiss"
   },
   "quickLog": {
     "button": "Quick log",
@@ -393,7 +415,10 @@
     "weatherUnavailable": "Weather unavailable",
     "loadingWeather": "Loading weather…",
     "addPlant": "+ Add",
-    "daysAgo": "{{ n }}d ago"
+    "daysAgo": "{{ n }}d ago",
+    "locationMissingTitle": "Set your garden location",
+    "locationMissingBody": "We need it to show local weather and to warn you before frost or heat.",
+    "chooseCity": "Choose a town"
   },
   "admin": {
     "title": "Admin",
@@ -450,7 +475,10 @@
       "frost": "Frost",
       "heat": "Heat",
       "wind": "Wind"
-    }
+    },
+    "locationFor": "Forecast for {{city}}",
+    "changeLocation": "Change",
+    "locationMissing": "Set your garden location in Settings to see the forecast."
   },
   "plantCare": {
     "modalTitle": "Care plan",

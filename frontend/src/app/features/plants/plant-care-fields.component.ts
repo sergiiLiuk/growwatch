@@ -1,4 +1,4 @@
-import { Component, model } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { PlantCare, WaterAmount, WateringFrequency, FertilizerFrequency } from '../../core/services/plant.service';
@@ -11,7 +11,7 @@ const FERT_FREQ_OPTIONS: FertilizerFrequency[] = ['once_week', 'once_two_weeks',
   imports: [FormsModule, TranslocoDirective],
   template: `
     <div class="flex flex-col gap-4" *transloco="let t">
-      <details open class="shadow-gw-sm rounded-xl">
+      <details [attr.open]="startOpen() ? '' : null" class="shadow-gw-sm rounded-xl">
         <summary class="flex items-center justify-between cursor-pointer px-3.5 py-2.5 text-[12px] font-medium text-gray-700 select-none">
           <span>💧 {{ t('plantCare.waterTitle') }}</span>
           <span class="text-[11px] text-gray-400">{{ t('plantCare.optional') }}</span>
@@ -58,7 +58,7 @@ const FERT_FREQ_OPTIONS: FertilizerFrequency[] = ['once_week', 'once_two_weeks',
         </div>
       </details>
 
-      <details open class="shadow-gw-sm rounded-xl">
+      <details [attr.open]="startOpen() ? '' : null" class="shadow-gw-sm rounded-xl">
         <summary class="flex items-center justify-between cursor-pointer px-3.5 py-2.5 text-[12px] font-medium text-gray-700 select-none">
           <span>🌿 {{ t('plantCare.fertilizerTitle') }}</span>
           <span class="text-[11px] text-gray-400">{{ t('plantCare.optional') }}</span>
@@ -100,6 +100,8 @@ const FERT_FREQ_OPTIONS: FertilizerFrequency[] = ['once_week', 'once_two_weeks',
 })
 export class PlantCareFieldsComponent {
   care = model<PlantCare>(emptyCare());
+  /** Whether the two sections start expanded. The add-plant form passes false to keep the sheet short. */
+  startOpen = input(true);
   freqOptions = FREQ_OPTIONS;
   fertFreqOptions = FERT_FREQ_OPTIONS;
 

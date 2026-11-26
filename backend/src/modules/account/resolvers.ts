@@ -1,6 +1,7 @@
 import { Plant, User, UserSettings, PlantAction, DailyBriefing, PlantReminder, PushSubscription, PasswordResetToken, EmailVerificationToken, SmartTip, AiUsage } from '../../models';
 import { verifyPassword } from '../../auth';
 import { Ctx, requireUser } from '../../graphql/context';
+import { enforceAuthLimit } from '../../security/rateLimit';
 
 /**
  * Hard-delete a user and every per-user document they own. Used by both
@@ -62,18 +63,38 @@ export const resolvers = {
             const data = await exportUserData(authUser.userId);
             return JSON.stringify(data, null, 2);
         },
+        myAccountHasPassword: async (_: any, __: any, ctx: Ctx) => {
+            const authUser = requireUser(ctx);
+            const user = await User.findById(authUser.userId).lean();
+            if (!user) throw new Error('account.notFound');
+            return !!user.passwordHash;
+        },
     },
 
     Mutation: {
-        deleteMyAccount: async (_: any, { password }: { password: string }, ctx: Ctx) => {
+        deleteMyAccount: async (
+            _: any,
+            { password, confirmEmail }: { password?: string | null; confirmEmail?: string | null },
+            ctx: Ctx,
+        ) => {
             const authUser = requireUser(ctx);
             // Demo accounts are shared/illustrative — deletion would erase the
             // canonical sample data for everyone else. Block at the resolver.
             if (authUser.role === 'demo') throw new Error('account.demoCannotDelete');
             const user = await User.findById(authUser.userId);
             if (!user) throw new Error('account.notFound');
-            if (!(await verifyPassword(password, user.passwordHash))) {
-                throw new Error('auth.invalidPassword');
+            if (user.passwordHash) {
+                enforceAuthLimit('deleteAccount', ctx.ip);
+                if (!password || !(await verifyPassword(password, user.passwordHash))) {
+                    throw new Error('auth.invalidPassword');
+                }
+            } else {
+                // Google-only accounts have no password to check. The signed-in
+                // session authenticates; typing the address confirms intent.
+                const typed = (confirmEmail ?? '').trim().toLowerCase();
+                if (!typed || typed !== user.email.toLowerCase()) {
+                    throw new Error('account.emailMismatch');
+                }
             }
             await cascadeDeleteUser(authUser.userId);
             return true;

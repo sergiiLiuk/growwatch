@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { ToastService } from '../../core/services/toast.service';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
@@ -8,10 +9,11 @@ import { groupArchivedPlants, archiveDate } from '../../core/utils/history';
 import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.component';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
+import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 
 @Component({
   selector: 'app-history',
-  imports: [RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective],
+  imports: [RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
@@ -20,7 +22,9 @@ import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.
         <p class="text-[11px] text-gray-400 mt-0.5">{{ t('history.subtitle', { n: total() }) }}</p>
       </div>
 
-      @if (!plantService.plantsLoading() && groups().length === 0) {
+      @if (plantService.plantsError() && groups().length === 0) {
+        <app-load-error (retry)="plantService.reload()" />
+      } @else if (!plantService.plantsLoading() && groups().length === 0) {
         <app-empty-state emoji="🗂️" [title]="t('history.emptyTitle')" [subtitle]="t('history.emptySubtitle')" />
       }
 
@@ -96,6 +100,7 @@ import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.
 export class HistoryComponent {
   plantService = inject(PlantService);
   private transloco = inject(TranslocoService);
+  private toast = inject(ToastService);
 
   groups = computed(() => groupArchivedPlants(this.plantService.archivedPlants()));
   total = computed(() => this.plantService.archivedPlants().length);
@@ -128,7 +133,7 @@ export class HistoryComponent {
     this.busyId.set(p.id);
     this.plantService.setArchived(p.id, false).subscribe({
       next: () => this.busyId.set(null),
-      error: err => { console.error('Failed to restore plant:', err); this.busyId.set(null); },
+      error: err => { console.error('Failed to restore plant:', err); this.busyId.set(null); this.toast.error('common.saveFailed'); },
     });
   }
 
@@ -141,7 +146,7 @@ export class HistoryComponent {
     this.busyId.set(p.id);
     this.plantService.remove(p.id).subscribe({
       next: () => { this.busyId.set(null); this.confirmDelete.set(null); },
-      error: err => { console.error('Failed to delete plant:', err); this.busyId.set(null); },
+      error: err => { console.error('Failed to delete plant:', err); this.busyId.set(null); this.toast.error('common.deleteFailed'); },
     });
   }
 }

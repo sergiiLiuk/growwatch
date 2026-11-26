@@ -1,7 +1,8 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { DailyForecast } from '../utils/weather-risk';
 import { UserSettingsService } from './user-settings.service';
 import { STORAGE_KEYS } from '../constants/storage-keys';
+import { CityResult, StoredLocation, isLegacyFallback, resolveStoredLocation } from '../utils/location';
 
 export interface WeatherData {
   temperature: number;
@@ -12,15 +13,9 @@ export interface WeatherData {
   weatherCode: number;
   conditionLabel: string;
   conditionIcon: string;
-  city: string;
+  city: string | null;
   sunrise: string; // ISO datetime
   sunset: string;  // ISO datetime
-}
-
-interface StoredLocation {
-  lat: number;
-  lng: number;
-  city?: string;
 }
 
 function weatherInfo(code: number): { label: string; icon: string } {
@@ -46,61 +41,150 @@ export class WeatherService {
   forecast = signal<DailyForecast[] | null>(null);
   loading = signal(false);
   forecastLoading = signal(false);
+  /** True when no location is saved, so there is nothing to fetch weather for. */
+  locationMissing = signal(false);
 
-  private async getLocation(): Promise<StoredLocation> {
-    const raw = localStorage.getItem(LOCATION_KEY);
-    if (raw) {
-      try { return JSON.parse(raw) as StoredLocation; } catch {}
-    }
-    return new Promise(resolve => {
-      if (!navigator.geolocation) {
-        resolve({ lat: 55.68, lng: 12.57 });
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => resolve({ lat: 55.68, lng: 12.57 }),
-        { timeout: 8000 }
-      );
+  /** The coordinates the current weather/forecast were last requested for. */
+  private lastUsed: { lat: number; lng: number } | null = null;
+
+  constructor() {
+    // Settings arrive from the server after startup, and the saved location can
+    // change at any time. Fetch once settings are loaded, and again whenever the
+    // saved place differs from the one last used. fetch* only write other
+    // signals (read untracked here), so this cannot re-trigger itself.
+    effect(() => {
+      const loaded = this.userSettings.loaded();
+      const saved = this.userSettings.location();
+      if (!loaded) return;
+      untracked(() => {
+        const differs = !!saved && !isLegacyFallback(saved)
+          && (!this.lastUsed || this.lastUsed.lat !== saved.lat || this.lastUsed.lng !== saved.lng);
+        // `lastUsed` is null until a fetch has run with a location, so it also means "never fetched".
+        if (this.locationMissing() || !this.lastUsed || differs) {
+          this.fetchWeather();
+          this.fetchForecast();
+        }
+      });
     });
   }
 
-  private async resolveCity(lat: number, lng: number): Promise<string> {
+  private currentLocation(): StoredLocation | null {
+    let cached: string | null = null;
+    try {
+      cached = localStorage.getItem(LOCATION_KEY);
+      if (cached) {
+        try {
+          if (isLegacyFallback(JSON.parse(cached))) {
+            localStorage.removeItem(LOCATION_KEY);
+            cached = null;
+          }
+        } catch { /* corrupt entry: resolveStoredLocation ignores it */ }
+      }
+    } catch { /* storage unavailable */ }
+    return resolveStoredLocation(this.userSettings.location(), cached);
+  }
+
+  /** Save a location chosen by the user and refresh weather for it. Returns false if saving failed. */
+  async setLocation(loc: { lat: number; lng: number; city: string | null }): Promise<boolean> {
+    const wasMissing = this.locationMissing();
+    const previous = this.lastUsed;
+    this.locationMissing.set(false);
+    this.lastUsed = { lat: loc.lat, lng: loc.lng };
+    const ok = await this.userSettings.setLocation(loc);
+    if (!ok) {
+      this.locationMissing.set(wasMissing);
+      this.lastUsed = previous;
+      return false;
+    }
+    localStorage.setItem(LOCATION_KEY, JSON.stringify(loc));
+    await Promise.all([this.fetchWeather(), this.fetchForecast()]);
+    return true;
+  }
+
+  /** Ask the device for its position and save it. Only called from a button the user taps. */
+  async useDeviceLocation(): Promise<'ok' | 'denied' | 'unavailable'> {
+    if (!navigator.geolocation) return 'unavailable';
+    const result = await new Promise<GeolocationPosition | 'denied' | 'unavailable'>(resolve =>
+      navigator.geolocation.getCurrentPosition(
+        resolve,
+        err => resolve(err.code === 1 ? 'denied' : 'unavailable'),
+        { timeout: 8000 }
+      ));
+    if (typeof result === 'string') return result;
+    const lat = result.coords.latitude;
+    const lng = result.coords.longitude;
+    const city = await this.resolveCity(lat, lng);
+    return (await this.setLocation({ lat, lng, city })) ? 'ok' : 'unavailable';
+  }
+
+  /** Look up towns by name with Open-Meteo's geocoding service. */
+  async searchCities(query: string, language: string): Promise<CityResult[]> {
+    const q = query.trim();
+    if (q.length < 2) return [];
+    const res = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}` +
+      `&count=6&language=${encodeURIComponent(language)}&format=json`
+    );
+    if (!res.ok) throw new Error('City search failed: ' + res.status);
+    const data = await res.json();
+    return (data.results ?? []).map((r: any): CityResult => ({
+      name: r.name,
+      region: r.admin1 ?? null,
+      country: r.country ?? null,
+      lat: r.latitude,
+      lng: r.longitude,
+    }));
+  }
+
+  private async resolveCity(lat: number, lng: number): Promise<string | null> {
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
-        { headers: { 'User-Agent': 'GrowWatch/1.0 (sergiiliuk@gmail.com)' } }
+        { signal: AbortSignal.timeout(5000), headers: { 'User-Agent': 'GrowWatch/1.0 (sergiiliuk@gmail.com)' } }
       );
+      if (!res.ok) return null;
       const data = await res.json();
       return (
         data.address?.city ||
         data.address?.town ||
         data.address?.village ||
         data.address?.county ||
-        'Unknown'
+        null
       );
     } catch {
-      return 'Unknown';
+      return null;
     }
   }
 
   async fetchWeather(): Promise<void> {
+    const loc = this.currentLocation();
+    if (!loc) {
+      // Until settings have loaded we cannot know that no location is saved.
+      if (this.userSettings.loaded()) {
+        this.locationMissing.set(true);
+        this.weather.set(null);
+      }
+      return;
+    }
+    this.locationMissing.set(false);
+    this.lastUsed = { lat: loc.lat, lng: loc.lng };
     this.loading.set(true);
     try {
-      const loc = await this.getLocation();
       const { lat, lng } = loc;
 
-      let city = loc.city;
+      let city: string | null = loc.city ?? null;
       if (!city) {
         city = await this.resolveCity(lat, lng);
         localStorage.setItem(LOCATION_KEY, JSON.stringify({ lat, lng, city }));
       }
 
-      // Mirror location to UserSettings so the backend smart-tip scheduler
-      // can fetch weather for the user without depending on the browser.
-      const existing = this.userSettings.location();
-      if (!existing || existing.lat !== lat || existing.lng !== lng || existing.city !== city) {
-        this.userSettings.setLocation({ lat, lng, city }).catch(() => {/* non-fatal */});
+      // Mirror a cache-only location to UserSettings so the backend can fetch
+      // weather for the user without depending on the browser. Silent: this is
+      // a background sync, not something the user just changed.
+      // Never overwrite a server value, and wait until settings are loaded so a
+      // stale browser copy cannot clobber a location saved from another device.
+      if (this.userSettings.loaded() && !this.userSettings.location()) {
+        this.userSettings.setLocation({ lat, lng, city }, true).catch(() => {/* non-fatal */});
       }
 
       const res = await fetch(
@@ -133,9 +217,18 @@ export class WeatherService {
   }
 
   async fetchForecast(): Promise<void> {
+    const loc = this.currentLocation();
+    if (!loc) {
+      if (this.userSettings.loaded()) {
+        this.locationMissing.set(true);
+        this.forecast.set(null);
+      }
+      return;
+    }
+    this.lastUsed = { lat: loc.lat, lng: loc.lng };
     this.forecastLoading.set(true);
     try {
-      const { lat, lng } = await this.getLocation();
+      const { lat, lng } = loc;
       const res = await fetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
         `&daily=temperature_2m_min,temperature_2m_max,wind_speed_10m_max,weather_code` +

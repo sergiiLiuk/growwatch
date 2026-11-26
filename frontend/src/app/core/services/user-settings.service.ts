@@ -2,6 +2,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { ApolloClient, gql } from '@apollo/client/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { GraphQLClientService } from './graphql-client.service';
+import { ToastService } from './toast.service';
 import { AuthService } from './auth.service';
 
 /**
@@ -13,6 +14,7 @@ import { AuthService } from './auth.service';
 export class UserSettingsService {
   private auth = inject(AuthService);
   private transloco = inject(TranslocoService);
+  private toast = inject(ToastService);
   private apolloClient: ApolloClient;
 
   readonly DEFAULT_FROST_THRESHOLD = 2;
@@ -34,6 +36,8 @@ export class UserSettingsService {
   morningTipTime = signal<string | null>(null);
   eveningTipTime = signal<string | null>(null);
   timezone = signal<string | null>(null);
+  /** True once the first settings load has finished (successfully or not). */
+  loaded = signal(false);
   location = signal<{ lat: number; lng: number; city?: string | null } | null>(null);
 
   effectiveFrostThreshold = computed(() => this.frostThreshold() ?? this.DEFAULT_FROST_THRESHOLD);
@@ -57,6 +61,7 @@ export class UserSettingsService {
       if (this.auth.isAuthenticated()) {
         this.loadFromBackend();
       } else {
+        this.loaded.set(false);
         this.name.set(null);
         this.frostThreshold.set(null);
         this.heatThreshold.set(null);
@@ -126,6 +131,8 @@ export class UserSettingsService {
       }
     } catch (err) {
       console.error('Failed to load user settings:', err);
+    } finally {
+      this.loaded.set(true);
     }
   }
 
@@ -139,7 +146,7 @@ export class UserSettingsService {
     const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (browserTz && browserTz !== stored) {
       this.timezone.set(browserTz);
-      this.persist({ timezone: browserTz });
+      this.persist({ timezone: browserTz }, true);
     }
   }
 
@@ -147,7 +154,10 @@ export class UserSettingsService {
   setSmartTipsEnabled(value: boolean | null) { this.smartTipsEnabled.set(value); return this.persist({ smartTipsEnabled: value }); }
   setMorningTipTime(value: string | null) { this.morningTipTime.set(value); return this.persist({ morningTipTime: value }); }
   setEveningTipTime(value: string | null) { this.eveningTipTime.set(value); return this.persist({ eveningTipTime: value }); }
-  setLocation(value: { lat: number; lng: number; city?: string | null } | null) { this.location.set(value); return this.persist({ location: value }); }
+  setLocation(value: { lat: number; lng: number; city?: string | null } | null, silent = false): Promise<boolean> {
+    this.location.set(value);
+    return this.persist({ location: value }, silent);
+  }
 
   setFrostThreshold(value: number | null) { this.frostThreshold.set(value); return this.persist({ frostThreshold: value }); }
   setHeatThreshold(value: number | null) { this.heatThreshold.set(value); return this.persist({ heatThreshold: value }); }
@@ -155,7 +165,7 @@ export class UserSettingsService {
   setAlertsEnabled(value: boolean | null) { this.alertsEnabled.set(value); return this.persist({ alertsEnabled: value }); }
   setLocale(value: string | null) { this.locale.set(value); return this.persist({ locale: value }); }
 
-  async resetWeatherThresholds(): Promise<void> {
+  async resetWeatherThresholds(): Promise<boolean> {
     this.frostThreshold.set(null);
     this.heatThreshold.set(null);
     this.windThreshold.set(null);
@@ -174,7 +184,7 @@ export class UserSettingsService {
     eveningTipTime?: string | null;
     timezone?: string | null;
     location?: { lat: number; lng: number; city?: string | null } | null;
-  }): Promise<void> {
+  }, silent = false): Promise<boolean> {
     try {
       const result = await this.apolloClient.mutate<{
         updateUserSettings: {
@@ -234,8 +244,16 @@ export class UserSettingsService {
         this.timezone.set(s.timezone);
         this.location.set(s.location);
       }
+      return true;
     } catch (err) {
       console.error('Failed to save user settings:', err);
+      // Background syncs stay quiet; anything the user changed is reported
+      // and reverted to what the server actually holds.
+      if (!silent) {
+        this.toast.error('common.saveFailed');
+        await this.loadFromBackend();
+      }
+      return false;
     }
   }
 }

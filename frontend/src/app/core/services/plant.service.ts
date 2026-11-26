@@ -5,6 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import { GraphQLClientService } from './graphql-client.service';
 import { daysAgo } from '../utils/time';
+import { ToastService } from './toast.service';
 
 export type PlantType =
   | 'TOMATO' | 'PEPPER' | 'CUCUMBER' | 'ZUCCHINI' | 'EGGPLANT'
@@ -156,8 +157,11 @@ interface RawPlant {
 export class PlantService {
   private client: ApolloClient;
   private transloco = inject(TranslocoService);
+  private toast = inject(ToastService);
   private allPlants = signal<Plant[]>([]);
   plantsLoading = signal(true);
+  /** True when the last attempt to load the plant list failed. */
+  plantsError = signal(false);
 
   // Default `plants` excludes archived for backwards compatibility with all existing callers
   // Sort by type then by name so plants of the same kind cluster together.
@@ -181,10 +185,19 @@ export class PlantService {
   reload() { this.loadPlants(); }
 
   private loadPlants() {
+    this.plantsLoading.set(true);
+    this.plantsError.set(false);
     this.client
       .query<{ plants: RawPlant[] }>({ query: PLANTS_QUERY_ALL, fetchPolicy: 'network-only' })
-      .then(result => this.allPlants.set(this.mapPlants(result.data?.plants ?? [])))
-      .catch(err => console.error('Failed to load plants:', err))
+      .then(result => {
+        this.allPlants.set(this.mapPlants(result.data?.plants ?? []));
+        this.plantsError.set(false);
+      })
+      .catch(err => {
+        console.error('Failed to load plants:', err);
+        this.plantsError.set(true);
+        if (this.allPlants().length > 0) this.toast.error('common.loadFailedBody');
+      })
       .finally(() => this.plantsLoading.set(false));
   }
 

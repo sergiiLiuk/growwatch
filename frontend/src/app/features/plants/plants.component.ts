@@ -1,4 +1,5 @@
 import { Component, signal, inject, computed, HostListener } from '@angular/core';
+import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PlantService, Plant, PlantType } from '../../core/services/plant.service';
@@ -12,10 +13,11 @@ import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.c
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { TranslocoDirective } from '@jsverse/transloco';
 import dayjs from 'dayjs';
+import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 
 @Component({
   selector: 'app-plants',
-  imports: [FormsModule, PlantEditModalComponent, QuickLogSheetComponent, PlantCareFieldsComponent, StatusBadgeComponent, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective],
+  imports: [FormsModule, PlantEditModalComponent, QuickLogSheetComponent, PlantCareFieldsComponent, StatusBadgeComponent, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
@@ -126,7 +128,9 @@ import dayjs from 'dayjs';
       </div>
 
       <!-- Empty state -->
-      @if (!plantsLoading() && plants().length === 0) {
+      @if (plantsError() && plants().length === 0) {
+        <app-load-error (retry)="plantService.reload()" />
+      } @else if (!plantsLoading() && plants().length === 0) {
         <app-empty-state emoji="🌱" [title]="t('plants.noPlantsYet')"
                          [subtitle]="t('plants.noPlantsSubtitle')" />
       }
@@ -243,7 +247,7 @@ import dayjs from 'dayjs';
     @if (showForm()) {
       <div class="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center"
            (click)="cancelForm()" *transloco="let t">
-        <div class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl shadow-gw-sm"
+        <div class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl shadow-gw-sm max-h-[90dvh] overflow-y-auto overscroll-contain"
              (click)="$event.stopPropagation()">
           <div class="flex justify-center pt-3 pb-1 sm:hidden">
             <div class="w-10 h-1 bg-gray-200 rounded-full"></div>
@@ -289,7 +293,7 @@ import dayjs from 'dayjs';
                 </div>
                 <p class="text-[11px] text-gray-400 mt-1.5">{{ t('plants.countHint') }}</p>
               </div>
-              <app-plant-care-fields [(care)]="formCare" />
+              <app-plant-care-fields [(care)]="formCare" [startOpen]="false" />
               <div class="flex gap-2 pt-1 pb-4">
                 <button (click)="addPlant()"
                         [disabled]="!canSubmit() || saving()"
@@ -346,8 +350,10 @@ import dayjs from 'dayjs';
 export class PlantsComponent {
   plantService = inject(PlantService);
   private router = inject(Router);
+  private toast = inject(ToastService);
   plants = this.plantService.plants;
   plantsLoading = this.plantService.plantsLoading;
+  plantsError = this.plantService.plantsError;
 
   // Quick log batch
   quickLogOpen = signal(false);
@@ -437,7 +443,7 @@ export class PlantsComponent {
         this.selectMode.set(false);
         this.selectedIds.set(new Set());
       },
-      error: err => { console.error('Failed to archive plants:', err); this.archiving.set(false); },
+      error: err => { console.error('Failed to archive plants:', err); this.archiving.set(false); this.toast.error('common.saveFailed'); },
     });
   }
 
@@ -482,7 +488,7 @@ export class PlantsComponent {
     this.plantService.add(this.formName(), type, dayjs(this.formDate()).toDate(), this.formCount(), this.formCare())
       .subscribe({
         next: () => this.cancelForm(),
-        error: err => { console.error('Failed to add plant:', err); this.saving.set(false); },
+        error: err => { console.error('Failed to add plant:', err); this.saving.set(false); this.toast.error('common.saveFailed'); },
       });
   }
 
@@ -505,7 +511,9 @@ export class PlantsComponent {
   }
 
   toggleMonitored(plant: Plant) {
-    this.plantService.setMonitored(plant.id, !plant.monitored).subscribe();
+    this.plantService.setMonitored(plant.id, !plant.monitored).subscribe({
+      error: err => { console.error('Failed to update plant:', err); this.toast.error('common.saveFailed'); },
+    });
   }
 
   startDelete(plant: Plant) {
@@ -519,7 +527,7 @@ export class PlantsComponent {
     this.plantService.remove(plant.id)
       .subscribe({
         next: () => this.cancelDelete(),
-        error: err => { console.error('Failed to remove plant:', err); this.deleting.set(false); },
+        error: err => { console.error('Failed to remove plant:', err); this.deleting.set(false); this.toast.error('common.deleteFailed'); },
       });
   }
 

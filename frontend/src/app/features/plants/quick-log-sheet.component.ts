@@ -1,4 +1,5 @@
 import { Component, signal, computed, inject, input, output, effect } from '@angular/core';
+import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { forkJoin } from 'rxjs';
@@ -103,6 +104,7 @@ import { PLANT_ACTIONS, PLANT_ACTION_META } from '../../core/constants/plant-act
 })
 export class QuickLogSheetComponent {
   private actionService = inject(PlantActionService);
+  private toast = inject(ToastService);
 
   open = input.required<boolean>();
   plants = input.required<Plant[]>();
@@ -127,7 +129,9 @@ export class QuickLogSheetComponent {
   undoLast() {
     const last = this.lastLogged();
     if (!last) return;
-    last.actionIds.forEach(id => this.actionService.remove(id).subscribe());
+    last.actionIds.forEach(id => this.actionService.remove(id).subscribe({
+      error: err => { console.error('Failed to undo quick log:', err); this.toast.error('common.deleteFailed'); },
+    }));
     this.clearLastLogged();
   }
 
@@ -224,6 +228,7 @@ export class QuickLogSheetComponent {
       error: err => {
         console.error('Quick-log failed:', err);
         this.saving.set(false);
+        this.toast.error('common.saveFailed');
       },
     });
   }

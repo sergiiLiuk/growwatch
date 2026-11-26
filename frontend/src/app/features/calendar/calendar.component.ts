@@ -10,6 +10,7 @@ import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.component';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
+import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 
 dayjs.extend(isoWeek);
 
@@ -26,7 +27,7 @@ interface DayCell {
 
 @Component({
   selector: 'app-calendar',
-  imports: [RouterLink, IconComponent, EmptyStateComponent, PullToRefreshDirective, TranslocoDirective],
+  imports: [RouterLink, IconComponent, EmptyStateComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
 
@@ -118,9 +119,12 @@ interface DayCell {
       @if (loading()) {
         <p class="text-[12px] text-gray-400 text-center py-6">{{ t('calendar.loading') }}</p>
       }
+      @if (!loading() && loadError()) {
+        <app-load-error (retry)="reload()" />
+      }
 
       <!-- Selected day events -->
-      @if (!loading()) {
+      @if (!loading() && !loadError()) {
         <div class="mb-3 bg-white shadow-gw-sm rounded-2xl overflow-hidden">
           <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50">
             <span class="text-[12px] font-semibold text-gw-green-dark">{{ selectedDayLabel() }}</span>
@@ -160,7 +164,7 @@ interface DayCell {
       }
 
       <!-- Other days in this week (collapsed) -->
-      @if (!loading()) {
+      @if (!loading() && !loadError()) {
         @for (cell of otherDays(); track cell.iso) {
           <button (click)="selectDay(cell.date)"
                   class="w-full mb-2 flex items-center justify-between px-4 py-2.5 bg-white shadow-gw-sm rounded-xl hover:border-gray-300 transition-colors">
@@ -181,7 +185,7 @@ interface DayCell {
       }
 
       <!-- Upcoming next 7 days -->
-      @if (!loading()) {
+      @if (!loading() && !loadError()) {
         <div class="mt-6">
           <div class="flex items-center justify-between mb-2">
             <div class="text-[11px] text-gray-400 font-medium uppercase tracking-wide">{{ t('calendar.upcomingTitle') }}</div>
@@ -232,6 +236,7 @@ export class CalendarComponent implements OnInit {
 
   events = signal<PlantEvent[]>([]);
   loading = signal(false);
+  loadError = signal(false);
 
   /** Distinct plant types present in the user's collection. */
   availableTypes = computed(() => {
@@ -298,8 +303,8 @@ export class CalendarComponent implements OnInit {
     const from = dayjs(this.weekStart()).startOf('day').toDate();
     const to = dayjs(this.weekStart()).add(21, 'day').endOf('day').toDate();
     this.eventService.list(from, to).subscribe({
-      next: list => { this.events.set(list); this.loading.set(false); },
-      error: err => { console.error('Failed to load plant events:', err); this.loading.set(false); },
+      next: list => { this.events.set(list); this.loadError.set(false); this.loading.set(false); },
+      error: err => { console.error('Failed to load plant events:', err); this.loadError.set(true); this.loading.set(false); },
     });
   }
 

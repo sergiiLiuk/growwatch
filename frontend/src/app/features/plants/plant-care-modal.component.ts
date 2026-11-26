@@ -1,4 +1,5 @@
 import { Component, input, output, effect, signal, inject } from '@angular/core';
+import { ToastService } from '../../core/services/toast.service';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { PlantService, Plant, PlantCare } from '../../core/services/plant.service';
 import { PlantCareFieldsComponent, emptyCare } from './plant-care-fields.component';
@@ -10,7 +11,7 @@ import { PlantCareFieldsComponent, emptyCare } from './plant-care-fields.compone
     @if (plant()) {
       <div class="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center"
            (click)="cancel()" *transloco="let t">
-        <div class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl shadow-gw-sm"
+        <div class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl shadow-gw-sm max-h-[90dvh] overflow-y-auto overscroll-contain"
              (click)="$event.stopPropagation()">
           <div class="flex justify-center pt-3 pb-1 sm:hidden">
             <div class="w-10 h-1 bg-gray-200 rounded-full"></div>
@@ -40,6 +41,7 @@ import { PlantCareFieldsComponent, emptyCare } from './plant-care-fields.compone
 })
 export class PlantCareModalComponent {
   private plantService = inject(PlantService);
+  private toast = inject(ToastService);
 
   plant = input<Plant | null>(null);
   saved = output<void>();
@@ -65,7 +67,7 @@ export class PlantCareModalComponent {
     this.plantService.update(p.id, p.name, p.type, p.plantedDate, p.count, this.care())
       .subscribe({
         next: () => { this.saving.set(false); this.saved.emit(); },
-        error: err => { console.error('Failed to update care plan:', err); this.saving.set(false); },
+        error: err => { console.error('Failed to update care plan:', err); this.saving.set(false); this.toast.error('common.saveFailed'); },
       });
   }
 

@@ -91,7 +91,21 @@
     "userId": "bruger-ID",
     "email": "e-mail",
     "role": "rolle",
-    "copy": "kopiér"
+    "copy": "kopiér",
+    "confirmEmail": "Skriv din e-mailadresse for at bekræfte",
+    "deleteAccountBodyNoPassword": "Alle dine planter, handlingshistorik, påmindelser og indstillinger slettes permanent. Skriv din e-mailadresse for at bekræfte.",
+    "pushFailed": "Kunne ikke slå notifikationer til. Tillad notifikationer for GrowWatch i telefonens indstillinger, og prøv igen.",
+    "location": "Havens placering",
+    "locationNotSet": "Ikke angivet",
+    "locationHint": "Bruges til vejr og til varsler om frost, varme og vind.",
+    "useMyLocation": "Brug min placering",
+    "locating": "Finder din placering…",
+    "locationDenied": "Adgang til placering blev blokeret. Søg efter din by i stedet.",
+    "locationUnavailable": "Kunne ikke finde din placering. Søg efter din by i stedet.",
+    "yourLocation": "Din placering",
+    "citySearchPlaceholder": "Søg efter en by",
+    "citySearch": "Søg",
+    "cityNoResults": "Ingen steder fundet."
   },
   "plantTypes": {
     "TOMATO": "Tomat",
@@ -195,7 +209,8 @@
   "account": {
     "demoCannotDelete": "Demo-konti kan ikke slettes.",
     "demoCannotExport": "Demo-konti kan ikke eksporteres.",
-    "notFound": "Konto blev ikke fundet. Log ind igen."
+    "notFound": "Konto blev ikke fundet. Log ind igen.",
+    "emailMismatch": "Det matcher ikke din kontos e-mailadresse."
   },
   "verifyEmail": {
     "checking": "Bekræfter din e-mail…",
@@ -289,7 +304,14 @@
     "save": "Gem",
     "remove": "Fjern",
     "edit": "Rediger",
-    "archived": "Arkiveret"
+    "archived": "Arkiveret",
+    "saveFailed": "Kunne ikke gemme. Tjek din forbindelse, og prøv igen.",
+    "deleteFailed": "Kunne ikke slette. Tjek din forbindelse, og prøv igen.",
+    "loadFailedTitle": "Kunne ikke hente dine data",
+    "loadFailedBody": "Tjek din forbindelse, og prøv igen.",
+    "retry": "Prøv igen",
+    "loading": "Indlæser…",
+    "dismiss": "Luk"
   },
   "quickLog": {
     "button": "Hurtig log",
@@ -393,7 +415,10 @@
     "weatherUnavailable": "Vejr utilgængeligt",
     "loadingWeather": "Henter vejr…",
     "addPlant": "+ Tilføj",
-    "daysAgo": "{{ n }}d siden"
+    "daysAgo": "{{ n }}d siden",
+    "locationMissingTitle": "Angiv havens placering",
+    "locationMissingBody": "Vi skal bruge den til at vise lokalt vejr og advare dig før frost eller varme.",
+    "chooseCity": "Vælg en by"
   },
   "admin": {
     "title": "Admin",
@@ -450,7 +475,10 @@
       "frost": "Frost",
       "heat": "Varme",
       "wind": "Vind"
-    }
+    },
+    "locationFor": "Prognose for {{city}}",
+    "changeLocation": "Skift",
+    "locationMissing": "Angiv havens placering i Indstillinger for at se prognosen."
   },
   "plantCare": {
     "modalTitle": "Plejeplan",

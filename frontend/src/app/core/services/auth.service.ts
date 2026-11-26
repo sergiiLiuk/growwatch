@@ -62,11 +62,13 @@ export class AuthService {
           localStorage.removeItem(TOKEN_KEY);
           localStorage.removeItem(TIER_KEY);
           localStorage.removeItem(ROLE_KEY);
+          localStorage.removeItem(STORAGE_KEYS.LOCATION);
         }
       } catch {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(TIER_KEY);
         localStorage.removeItem(ROLE_KEY);
+          localStorage.removeItem(STORAGE_KEYS.LOCATION);
       }
     }
   }
@@ -172,16 +174,33 @@ export class AuthService {
     await this.refreshMe();
   }
 
-  /** Permanently delete the signed-in user's account and all related data. */
-  async deleteAccount(password: string): Promise<void> {
+  /** Whether the signed-in account has a password (false for Google-only accounts). */
+  async accountHasPassword(): Promise<boolean> {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) throw new Error('Not signed in');
+    const res = await fetch(environment.backendHttpUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ query: `query MyAccountHasPassword { myAccountHasPassword }` }),
+    });
+    const json = await res.json();
+    if (json.errors?.length) throw new Error(json.errors[0].message);
+    return json.data.myAccountHasPassword === true;
+  }
+
+  /**
+   * Permanently delete the signed-in user's account and all related data.
+   * Pass `password` for accounts that have one, `confirmEmail` otherwise.
+   */
+  async deleteAccount(confirm: { password?: string; confirmEmail?: string }): Promise<void> {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) throw new Error('Not signed in');
     const res = await fetch(environment.backendHttpUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({
-        query: `mutation DeleteMyAccount($password: String!) { deleteMyAccount(password: $password) }`,
-        variables: { password },
+        query: `mutation DeleteMyAccount($password: String, $confirmEmail: String) { deleteMyAccount(password: $password, confirmEmail: $confirmEmail) }`,
+        variables: confirm,
       }),
     });
     const json = await res.json();
@@ -273,6 +292,7 @@ export class AuthService {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TIER_KEY);
     localStorage.removeItem(ROLE_KEY);
+          localStorage.removeItem(STORAGE_KEYS.LOCATION);
     this._user.set(null);
     this.router.navigate(['/login']);
   }

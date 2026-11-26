@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { WeatherService } from '../../core/services/weather.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { analyzeForecast, DailyRisk } from '../../core/utils/weather-risk';
@@ -19,7 +19,7 @@ interface DayCard {
 
 @Component({
   selector: 'app-forecast',
-  imports: [PageContainerComponent, TranslocoDirective],
+  imports: [PageContainerComponent, RouterLink, TranslocoDirective],
   template: `
     <app-page-container>
       <ng-container *transloco="let t">
@@ -32,9 +32,23 @@ interface DayCard {
       <div class="mb-6">
         <h1 class="text-[18px] font-medium text-gray-800">{{ t('forecast.title') }}</h1>
         <p class="text-[11px] text-gray-400 mt-0.5">{{ t('forecast.subtitle') }}</p>
+        @if (hasLocation()) {
+          <p class="text-[13px] text-gray-700 mt-2">
+            <span aria-hidden="true">📍</span> {{ t('forecast.locationFor', { city: cityName() || t('settings.yourLocation') }) }}
+            <a routerLink="/settings" class="ml-1 underline text-gw-green-dark">{{ t('forecast.changeLocation') }}</a>
+          </p>
+        }
       </div>
 
-      @if (weather.forecastLoading() && cards().length === 0) {
+      @if (weather.locationMissing()) {
+        <div class="bg-white rounded-xl p-6 shadow-gw-sm text-center">
+          <p class="text-[14px] text-gray-700">{{ t('forecast.locationMissing') }}</p>
+          <a routerLink="/settings"
+             class="inline-flex items-center min-h-11 mt-3 px-5 rounded-xl bg-gw-green-dark text-white text-[14px] font-medium">
+            {{ t('settings.location') }}
+          </a>
+        </div>
+      } @else if (weather.forecastLoading() && cards().length === 0) {
         <div class="flex flex-col gap-3">
           @for (i of [1,2,3]; track i) {
             <div class="bg-white rounded-xl p-4 shadow-gw-sm h-32 animate-pulse"></div>
@@ -102,6 +116,9 @@ export class ForecastComponent implements OnInit {
     this.transloco.langChanges$.subscribe(l => this.localeKey.set(l));
   }
 
+  cityName = computed(() => this.settings.location()?.city ?? null);
+  hasLocation = computed(() => !!this.settings.location());
+
   cards = computed<DayCard[]>(() => {
     this.localeKey();
     const forecast = this.weather.forecast();
@@ -136,7 +153,8 @@ export class ForecastComponent implements OnInit {
   back() { this.router.navigate(['/']); }
 
   ngOnInit() {
-    if (!this.weather.forecast()) this.weather.fetchForecast();
+    // Always refetch: the location may have been changed in Settings since the last visit.
+    this.weather.fetchForecast();
   }
 
   private headline(dateStr: string, index: number): string {

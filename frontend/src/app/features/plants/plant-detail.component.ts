@@ -1,4 +1,5 @@
 import { Component, inject, computed, signal, HostListener, OnInit } from '@angular/core';
+import { ToastService } from '../../core/services/toast.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PlantService, Plant, PlantType } from '../../core/services/plant.service';
 import { PlantActionService, PlantAction, PlantActionType, SmartTip } from '../../core/services/plant-action.service';
@@ -18,10 +19,11 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { StatusBadgeComponent } from '../../shared/components/atoms/status-badge.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
+import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 
 @Component({
   selector: 'app-plant-detail',
-  imports: [FormsModule, RouterLink, PlantEditModalComponent, PlantCareModalComponent, PlantNoteModalComponent, HarvestSummaryModalComponent, IconComponent, StatusBadgeComponent, TranslocoDirective],
+  imports: [FormsModule, RouterLink, PlantEditModalComponent, PlantCareModalComponent, PlantNoteModalComponent, HarvestSummaryModalComponent, IconComponent, StatusBadgeComponent, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pt-5 pb-6" *transloco="let t">
 
@@ -413,8 +415,12 @@ import dayjs from 'dayjs';
           }
         }
 
+      } @else if (plantService.plantsLoading()) {
+        <p class="text-[13px] text-gray-600 text-center py-12">{{ t('common.loading') }}</p>
+      } @else if (plantService.plantsError()) {
+        <app-load-error (retry)="plantService.reload()" />
       } @else {
-        <p class="text-[13px] text-gray-400">{{ t('plants.plantNotFound') }}</p>
+        <p class="text-[13px] text-gray-600">{{ t('plants.plantNotFound') }}</p>
       }
 
     </div>
@@ -472,6 +478,7 @@ export class PlantDetailComponent implements OnInit {
   plantService = inject(PlantService);
   auth = inject(AuthService);
   private share = inject(ShareService);
+  private toast = inject(ToastService);
 
   reminders = signal<PlantReminder[]>([]);
   readonly intervalOptions: ReadonlyArray<{ days: number; labelKey: string; n: number }> = [
@@ -573,6 +580,7 @@ export class PlantDetailComponent implements OnInit {
       error: err => {
         console.error('Failed to remove plant:', err);
         this.deleting.set(false);
+        this.toast.error('common.deleteFailed');
       },
     });
   }
@@ -598,7 +606,9 @@ export class PlantDetailComponent implements OnInit {
     e.stopPropagation();
     const p = this.plant();
     if (!p) return;
-    this.plantService.setMonitored(p.id, !p.monitored).subscribe();
+    this.plantService.setMonitored(p.id, !p.monitored).subscribe({
+      error: err => { console.error('Failed to update plant:', err); this.toast.error('common.saveFailed'); },
+    });
     this.menuOpen.set(false);
   }
 
@@ -643,18 +653,22 @@ export class PlantDetailComponent implements OnInit {
   private logAction(type: PlantActionType, note?: string) {
     const p = this.plant();
     if (!p) return;
-    this.actions.log(p.id, type, note).subscribe(a => {
-      this.plantActions.update(list => [a, ...list]);
-      // The backend resets matching reminders on log; pull the fresh copy.
-      if (type === 'water' || type === 'fertilize') {
-        this.reminderService.list(p.id).subscribe(list => this.reminders.set(list));
-      }
+    this.actions.log(p.id, type, note).subscribe({
+      next: a => {
+        this.plantActions.update(list => [a, ...list]);
+        // The backend resets matching reminders on log; pull the fresh copy.
+        if (type === 'water' || type === 'fertilize') {
+          this.reminderService.list(p.id).subscribe(list => this.reminders.set(list));
+        }
+      },
+      error: err => { console.error('Failed to log action:', err); this.toast.error('common.saveFailed'); },
     });
   }
 
   removeAction(id: string) {
-    this.actions.remove(id).subscribe(() => {
-      this.plantActions.update(list => list.filter(a => a.id !== id));
+    this.actions.remove(id).subscribe({
+      next: () => this.plantActions.update(list => list.filter(a => a.id !== id)),
+      error: err => { console.error('Failed to remove action:', err); this.toast.error('common.deleteFailed'); },
     });
   }
 
@@ -693,6 +707,7 @@ export class PlantDetailComponent implements OnInit {
       next: updated => this.mergeReminder(type, updated),
       error: err => {
         console.error('reminder save failed:', err);
+        this.toast.error('common.saveFailed');
         // Pull fresh state so the UI doesn't keep showing an unsaved value.
         this.reminderService.list(p.id).subscribe(list => this.reminders.set(list));
       },
@@ -725,8 +740,9 @@ export class PlantDetailComponent implements OnInit {
   }
 
   snoozeReminder(id: string) {
-    this.reminderService.snooze(id, 24).subscribe(updated => {
-      this.reminders.update(list => list.map(r => r.id === id ? updated : r));
+    this.reminderService.snooze(id, 24).subscribe({
+      next: updated => this.reminders.update(list => list.map(r => r.id === id ? updated : r)),
+      error: err => { console.error('Failed to snooze reminder:', err); this.toast.error('common.saveFailed'); },
     });
   }
 
@@ -817,14 +833,16 @@ export class PlantDetailComponent implements OnInit {
     this.archiving.set(true);
     this.plantService.archiveWithSummary(p.id, summary).subscribe({
       next: () => { this.archiving.set(false); this.archivingPlant.set(null); },
-      error: err => { console.error('Failed to archive plant:', err); this.archiving.set(false); },
+      error: err => { console.error('Failed to archive plant:', err); this.archiving.set(false); this.toast.error('common.saveFailed'); },
     });
   }
 
   unarchive() {
     const p = this.plant();
     if (!p) return;
-    this.plantService.setArchived(p.id, false).subscribe();
+    this.plantService.setArchived(p.id, false).subscribe({
+      error: err => { console.error('Failed to restore plant:', err); this.toast.error('common.saveFailed'); },
+    });
   }
 
   // ── History rendering helpers ─────────────────────────────────────────────
