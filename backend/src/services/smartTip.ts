@@ -1,4 +1,4 @@
-import { SmartTip, PlantAction, Plant, DailyBriefing, BriefingCycle, UserSettings, AiUsage } from '../models';
+import { SmartTip, PlantAction, Plant, DailyBriefing, BriefingCycle, UserSettings, AiUsage, PlantReminder } from '../models';
 import { fetchWeatherContext } from './weatherFetch';
 
 // ── Briefing context types ──────────────────────────────────────────────────
@@ -23,15 +23,23 @@ export interface BriefingPlant {
     name: string;
     type: string;
     ageWeeks: number;
+    care: Record<string, string | number> | null;
     recentActions: { type: string; daysAgo: number; note?: string }[];
+}
+
+export interface BriefingReminder {
+    plantId: string;
+    plantName: string;
+    actionType: string;
+    overdueDays: number;
 }
 
 export interface BriefingContext {
     cycle: BriefingCycle;
     locale: 'en' | 'da';
     weather: { current: CurrentWeatherSnapshot | null; forecast3d: DailyForecastSnapshot[] };
-    sensors: { temperature?: number; humidity?: number; co2?: number; lightLevel?: number } | null;
     plants: BriefingPlant[];
+    dueReminders: BriefingReminder[];
 }
 
 export interface Briefing {
@@ -50,18 +58,16 @@ export interface LlmProvider {
 // Used when ANTHROPIC_API_KEY is absent. Returns templated text.
 
 const STUB_OVERVIEW = (ctx: BriefingContext): string => {
-    const t = ctx.sensors?.temperature;
-    const h = ctx.sensors?.humidity;
     if (ctx.locale === 'da') {
-        const w = ctx.weather.current ? `${ctx.weather.current.conditionLabel} ude` : 'ingen vejrdata';
+        const w = ctx.weather.current ? `${ctx.weather.current.conditionLabel}, ${ctx.weather.current.temperature}°C ude` : 'ingen vejrdata';
         return ctx.cycle === 'morning'
-            ? `God morgen! Drivhuset er ${t != null ? t.toFixed(1) + '°C' : '—'} og ${h != null ? h + '%' : '—'} fugtigt. ${w}. Plan din pasning i overensstemmelse hermed.`
-            : `Aften-status: drivhuset endte på ${t != null ? t.toFixed(1) + '°C' : '—'} og ${h != null ? h + '%' : '—'} fugtigt. ${w}. Tjek planterne inden natten.`;
+            ? `God morgen! ${w}. Plan dagens pasning derefter.`
+            : `Aften-status: ${w}. Tjek planterne inden natten.`;
     }
-    const w = ctx.weather.current ? `${ctx.weather.current.conditionLabel} outside` : 'no weather data';
+    const w = ctx.weather.current ? `${ctx.weather.current.conditionLabel}, ${ctx.weather.current.temperature}°C outside` : 'no weather data';
     return ctx.cycle === 'morning'
-        ? `Good morning! Greenhouse is ${t != null ? t.toFixed(1) + '°C' : '—'} and ${h != null ? h + '%' : '—'} humid. ${w}. Plan today's care accordingly.`
-        : `Evening check-in: greenhouse ended at ${t != null ? t.toFixed(1) + '°C' : '—'} and ${h != null ? h + '%' : '—'} humid. ${w}. Look in on the plants before nightfall.`;
+        ? `Good morning! ${w}. Plan today's care accordingly.`
+        : `Evening check-in: ${w}. Look in on the plants before nightfall.`;
 };
 
 const STUB_PLANT_TIP = (ctx: BriefingContext, p: BriefingPlant): string => {
@@ -129,8 +135,6 @@ export class SmartTipService {
 
         const weather = await fetchWeatherContext(location?.lat, location?.lng, location?.city);
 
-        const sensors = await this.latestSensors(userId);
-
         const plants = await Plant.find({ userId, monitored: true, archived: { $ne: true } }).sort({ createdAt: 1 }).lean();
         const briefingPlants: BriefingPlant[] = [];
         const now = Date.now();
@@ -142,11 +146,15 @@ export class SmartTipService {
                 : new Date(raw).getTime();
             const safePlantedMs = isNaN(plantedMs) ? now : plantedMs;
             const ageWeeks = Math.max(1, Math.floor((now - safePlantedMs) / (7 * 24 * 60 * 60 * 1000)));
+            const careEntries = Object.entries((p as any).care ?? {})
+                .filter(([, v]) => v !== null && v !== undefined && v !== '');
+            const care = careEntries.length > 0 ? Object.fromEntries(careEntries) as Record<string, string | number> : null;
             briefingPlants.push({
                 id: p._id.toString(),
                 name: p.name,
                 type: p.type,
                 ageWeeks,
+                care,
                 recentActions: actions.map((a: any) => ({
                     type: a.type,
                     daysAgo: Math.floor((now - new Date(a.createdAt).getTime()) / (24 * 60 * 60 * 1000)),
@@ -155,20 +163,19 @@ export class SmartTipService {
             });
         }
 
-        return { cycle, locale, weather, sensors, plants: briefingPlants };
-    }
+        const DAY_MS = 24 * 60 * 60 * 1000;
+        const names = new Map(briefingPlants.map(p => [p.id, p.name]));
+        const reminders = await PlantReminder.find({ userId, enabled: true, nextDueAt: { $lte: new Date(now + DAY_MS) } }).lean();
+        const dueReminders: BriefingReminder[] = reminders
+            .filter(r => names.has(r.plantId))
+            .map(r => ({
+                plantId: r.plantId,
+                plantName: names.get(r.plantId)!,
+                actionType: r.actionType,
+                overdueDays: Math.max(0, Math.floor((now - new Date(r.nextDueAt).getTime()) / DAY_MS)),
+            }));
 
-    private async latestSensors(userId: string): Promise<BriefingContext['sensors']> {
-        // Access the in-memory sensor store via a lazy import to avoid circular deps.
-        const { getLatestForUser } = await import('../sensorStore');
-        const latest = getLatestForUser(userId);
-        if (!latest) return null;
-        return {
-            temperature: latest.temperature,
-            humidity: latest.humidity,
-            co2: latest.co2,
-            lightLevel: latest.lightLevel,
-        };
+        return { cycle, locale, weather, plants: briefingPlants, dueReminders };
     }
 
     private async persistBriefing(userId: string, cycle: BriefingCycle, briefing: Briefing): Promise<void> {

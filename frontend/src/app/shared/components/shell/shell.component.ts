@@ -109,8 +109,7 @@ export class ShellComponent implements OnInit {
     { path: '/',         label: 'Home',     icon: 'home'     as const },
     { path: '/plants',   label: 'Plants',   icon: 'plants'   as const },
     { path: '/calendar', label: 'Calendar', icon: 'calendar' as const },
-    { path: '/digest',   label: 'Digest',   icon: 'digest'   as const },
-    { path: '/alerts',   label: 'Alerts',   icon: 'alerts'   as const },
+    { path: '/history',  label: 'History',  icon: 'archive'  as const },
   ];
 
   allNavItems = [
@@ -118,7 +117,7 @@ export class ShellComponent implements OnInit {
     { path: '/settings', label: 'Settings', icon: 'settings' as const },
   ];
 
-  // Mobile bottom nav: insert Admin between Alerts and Settings for superusers
+  // Mobile bottom nav: insert Admin before Settings for superusers
   mobileNavItems = computed(() => {
     const isSuper = this.auth.user()?.role === 'superuser';
     if (!isSuper) return this.allNavItems;

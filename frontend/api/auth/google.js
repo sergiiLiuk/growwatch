@@ -12,7 +12,11 @@ module.exports = async function handler(req, res) {
   try {
     const response = await fetch(`${backendUrl}/auth/google`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        ...(req.headers['x-forwarded-for'] && { 'x-forwarded-for': req.headers['x-forwarded-for'] }),
+        ...(process.env.PROXY_SECRET && { 'x-proxy-secret': process.env.PROXY_SECRET }),
+      },
       body: JSON.stringify(req.body),
     });
 

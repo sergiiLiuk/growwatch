@@ -1,7 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { TierService } from '../../core/services/tier.service';
 import { PushService } from '../../core/services/push.service';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../core/services/auth.service';
@@ -12,7 +10,7 @@ import { ReminderService } from '../../core/services/reminder.service';
 
 @Component({
   selector: 'app-settings',
-  imports: [FormsModule, RouterLink, IconComponent, TranslocoDirective],
+  imports: [FormsModule, IconComponent, TranslocoDirective],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" *transloco="let t">
 
@@ -60,18 +58,6 @@ import { ReminderService } from '../../core/services/reminder.service';
         <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
           <div class="flex items-center gap-3 p-4 border-b border-gray-100">
             <div class="flex-1">
-              <div class="text-[14px] font-medium text-gray-800">{{ t('settings.dailyDigest') }}</div>
-              <div class="text-[11px] text-gray-400 mt-0.5">{{ t('settings.dailyDigestDescription') }}</div>
-            </div>
-            <button (click)="settings.setDigestEnabled(!settings.effectiveDigestEnabled())"
-                    class="w-10 h-6 rounded-full transition-colors relative shrink-0"
-                    [class]="settings.effectiveDigestEnabled() ? 'bg-gw-green' : 'bg-gray-200'">
-              <div class="absolute top-1 w-4 h-4 rounded-full bg-white transition-all"
-                   [class]="settings.effectiveDigestEnabled() ? 'left-5' : 'left-1'"></div>
-            </button>
-          </div>
-          <div class="flex items-center gap-3 p-4 border-b border-gray-100">
-            <div class="flex-1">
               <div class="text-[14px] font-medium text-gray-800">{{ t('settings.smartAlerts') }}</div>
               <div class="text-[11px] text-gray-400 mt-0.5">{{ t('settings.smartAlertsDescription') }}</div>
             </div>
@@ -104,16 +90,6 @@ import { ReminderService } from '../../core/services/reminder.service';
         </div>
       </div>
 
-      <!-- Digest time -->
-      <div class="mb-5">
-        <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.dailyDigestTime') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl p-4 flex items-center gap-3">
-          <div class="text-[13px] text-gray-500 flex-1">{{ t('settings.sendDigestAt') }}</div>
-          <input type="time" [ngModel]="settings.effectiveDigestTime()" (ngModelChange)="onDigestTimeChange($event)"
-                 class="text-[13px] text-gray-800 shadow-gw-sm rounded-lg px-2 py-1 outline-none focus:border-gw-green transition-colors" />
-        </div>
-      </div>
-
       }
 
       @if (activeTab() === 'account') {
@@ -130,134 +106,10 @@ import { ReminderService } from '../../core/services/reminder.service';
         </div>
       </div>
 
-      <!-- Subscription — hidden for demo accounts -->
-      @if (tier.canSeeSubscription()) {
-        <div class="mb-5">
-          <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.subscription') }}</div>
-          <a routerLink="/upgrade"
-             class="bg-white shadow-gw-sm rounded-xl p-4 flex items-center gap-3 hover:border-gw-green-light transition-colors">
-            <div class="flex-1">
-              <div class="text-[13px] font-medium text-gray-800">{{ t('settings.currentPlan') }}: {{ t('upgrade.' + tier.current()) }}</div>
-              <div class="text-[11px] text-gray-400 mt-0.5">{{ t('settings.viewPlans') }}</div>
-            </div>
-            <span class="text-gray-300">›</span>
-          </a>
-        </div>
-      }
-
       }
 
       @if (activeTab() === 'prefs') {
-      <!-- Temperature range -->
-      @if (tier.canSeeSensors()) {
-      <div class="mb-5">
-        <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.temperatureRange') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl p-4">
-          <div class="flex items-center justify-center gap-3">
-
-            <!-- Min -->
-            <div class="flex-1 flex flex-col items-center">
-              <span class="text-[10px] text-gray-400 uppercase tracking-wide mb-1.5">{{ t('settings.min') }}</span>
-              <div class="relative">
-                <select [ngModel]="settings.effectiveTempMin()" (ngModelChange)="onTempMinChange($event)"
-                        class="appearance-none w-20 text-center text-[15px] font-medium text-gw-green-dark bg-white border-[0.5px] border-gw-green-light rounded-lg pl-2 pr-6 py-1.5 outline-none focus:border-gw-green transition-colors cursor-pointer">
-                  @for (t of tempOptions; track t) {
-                    <option [ngValue]="t">{{ t }}°</option>
-                  }
-                </select>
-                <app-icon name="chevron-down" strokeWidth="2"
-                          class="w-3 h-3 text-gw-green-dark/60 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
-
-            <span class="text-gray-300 text-[14px] pt-5">–</span>
-
-            <!-- Max -->
-            <div class="flex-1 flex flex-col items-center">
-              <span class="text-[10px] text-gray-400 uppercase tracking-wide mb-1.5">{{ t('settings.max') }}</span>
-              <div class="relative">
-                <select [ngModel]="settings.effectiveTempMax()" (ngModelChange)="onTempMaxChange($event)"
-                        class="appearance-none w-20 text-center text-[15px] font-medium text-gw-green-dark bg-white border-[0.5px] border-gw-green-light rounded-lg pl-2 pr-6 py-1.5 outline-none focus:border-gw-green transition-colors cursor-pointer">
-                  @for (t of tempOptions; track t) {
-                    <option [ngValue]="t">{{ t }}°</option>
-                  }
-                </select>
-                <app-icon name="chevron-down" strokeWidth="2"
-                          class="w-3 h-3 text-gw-green-dark/60 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
-
-          </div>
-        </div>
-        <div class="flex items-center justify-between mt-2 px-1">
-          <p class="text-[11px] text-gray-400 leading-relaxed flex-1">
-            {{ t('settings.alertsTriggerOutside') }}
-          </p>
-          <button (click)="resetTempRange()"
-                  class="text-[11px] text-gw-green-dark hover:underline ml-3 shrink-0">
-            {{ t('settings.resetTo') }} ({{ settings.DEFAULT_TEMP_MIN }}–{{ settings.DEFAULT_TEMP_MAX }}°)
-          </button>
-        </div>
-      </div>
-
-      }
-
-      <!-- Humidity range -->
-      @if (tier.canSeeSensors()) {
-      <div class="mb-5">
-        <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.humidityRange') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl p-4">
-          <div class="flex items-center justify-center gap-3">
-
-            <!-- Min -->
-            <div class="flex-1 flex flex-col items-center">
-              <span class="text-[10px] text-gray-400 uppercase tracking-wide mb-1.5">{{ t('settings.min') }}</span>
-              <div class="relative">
-                <select [ngModel]="settings.effectiveHumidityMin()" (ngModelChange)="onHumidityMinChange($event)"
-                        class="appearance-none w-20 text-center text-[15px] font-medium text-gw-green-dark bg-white border-[0.5px] border-gw-green-light rounded-lg pl-2 pr-6 py-1.5 outline-none focus:border-gw-green transition-colors cursor-pointer">
-                  @for (h of humidityOptions; track h) {
-                    <option [ngValue]="h">{{ h }}%</option>
-                  }
-                </select>
-                <app-icon name="chevron-down" strokeWidth="2"
-                          class="w-3 h-3 text-gw-green-dark/60 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
-
-            <span class="text-gray-300 text-[14px] pt-5">–</span>
-
-            <!-- Max -->
-            <div class="flex-1 flex flex-col items-center">
-              <span class="text-[10px] text-gray-400 uppercase tracking-wide mb-1.5">{{ t('settings.max') }}</span>
-              <div class="relative">
-                <select [ngModel]="settings.effectiveHumidityMax()" (ngModelChange)="onHumidityMaxChange($event)"
-                        class="appearance-none w-20 text-center text-[15px] font-medium text-gw-green-dark bg-white border-[0.5px] border-gw-green-light rounded-lg pl-2 pr-6 py-1.5 outline-none focus:border-gw-green transition-colors cursor-pointer">
-                  @for (h of humidityOptions; track h) {
-                    <option [ngValue]="h">{{ h }}%</option>
-                  }
-                </select>
-                <app-icon name="chevron-down" strokeWidth="2"
-                          class="w-3 h-3 text-gw-green-dark/60 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-            </div>
-
-          </div>
-        </div>
-        <div class="flex items-center justify-between mt-2 px-1">
-          <p class="text-[11px] text-gray-400 leading-relaxed flex-1">
-            {{ t('settings.humidityAlertsTriggerOutside') }}
-          </p>
-          <button (click)="resetHumidityRange()"
-                  class="text-[11px] text-gw-green-dark hover:underline ml-3 shrink-0">
-            {{ t('settings.resetTo') }} ({{ settings.DEFAULT_HUMIDITY_MIN }}–{{ settings.DEFAULT_HUMIDITY_MAX }}%)
-          </button>
-        </div>
-      </div>
-
-      }
-
       <!-- Weather warnings -->
-      @if (tier.canSeeWeatherWarnings()) {
       <div class="mb-5">
         <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.weatherWarnings') }}</div>
         <div class="bg-white shadow-gw-sm rounded-xl p-4 flex flex-col gap-3">
@@ -316,10 +168,8 @@ import { ReminderService } from '../../core/services/reminder.service';
         </div>
       </div>
 
-      }
-
       <!-- Smart tips -->
-      @if (tier.canSeeAi()) {
+      @if (auth.isSuperuser()) {
       <div class="mb-5">
         <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.smartTips') }}</div>
         <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
@@ -359,13 +209,9 @@ import { ReminderService } from '../../core/services/reminder.service';
             <div class="text-[13px] text-gray-500 flex-1">{{ t('settings.app') }}</div>
             <div class="text-[13px] text-gray-800">GrowWatch</div>
           </div>
-          <div class="flex items-center gap-3 p-4 border-b border-gray-100">
+          <div class="flex items-center gap-3 p-4">
             <div class="text-[13px] text-gray-500 flex-1">{{ t('settings.version') }}</div>
             <div class="text-[13px] text-gray-800">0.1.0 MVP</div>
-          </div>
-          <div class="flex items-center gap-3 p-4">
-            <div class="text-[13px] text-gray-500 flex-1">{{ t('settings.dataInterval') }}</div>
-            <div class="text-[13px] text-gray-800">{{ t('settings.dataIntervalValue') }}</div>
           </div>
         </div>
       </div>
@@ -389,26 +235,6 @@ import { ReminderService } from '../../core/services/reminder.service';
       }
 
       @if (activeTab() === 'prefs') {
-      <!-- Shelly setup — Pro only (sensors are a Pro-tier feature) -->
-      @if (tier.canSeeSensors()) {
-        <div class="mt-5">
-          <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.setup') }}</div>
-          <div class="space-y-2">
-            <button (click)="openShellySetup()"
-                    class="w-full bg-white shadow-gw-sm rounded-xl p-4 flex items-center gap-3 hover:border-gray-300 transition-colors">
-              <div class="w-8 h-8 rounded-full bg-gw-green-light flex items-center justify-center shrink-0">
-                <app-icon name="wifi" class="w-4 h-4 text-gw-green-dark" />
-              </div>
-              <div class="flex-1 text-left">
-                <div class="text-[14px] font-medium text-gray-800">{{ t('shelly.settingsLinkTitle') }}</div>
-                <div class="text-[11px] text-gray-400 mt-0.5">{{ t('shelly.settingsLinkSubtitle') }}</div>
-              </div>
-              <app-icon name="chevron-right" class="w-4 h-4 text-gray-300" />
-            </button>
-          </div>
-        </div>
-      }
-
       <!-- Debug info (temporary) -->
       <div class="mt-5">
         <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.debug') }}</div>
@@ -446,7 +272,7 @@ import { ReminderService } from '../../core/services/reminder.service';
 
       @if (activeTab() === 'account') {
       <!-- Privacy — data export (GDPR Art. 20). Hidden for demo accounts. -->
-      @if (!tier.isDemo()) {
+      @if (!auth.isDemo()) {
         <div class="mt-6">
           <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('settings.privacy') }}</div>
           <div class="bg-white shadow-gw-sm rounded-2xl p-4 flex items-start gap-3">
@@ -467,7 +293,7 @@ import { ReminderService } from '../../core/services/reminder.service';
       }
 
       <!-- Danger zone — permanent account deletion. Hidden for demo accounts. -->
-      @if (!tier.isDemo()) {
+      @if (!auth.isDemo()) {
         <div class="mt-6">
           <div class="text-[11px] text-gw-red mb-2 font-medium uppercase tracking-wide">{{ t('settings.dangerZone') }}</div>
           <div class="bg-white border-[0.5px] border-red-200 rounded-2xl p-4 flex items-start gap-3">
@@ -538,10 +364,8 @@ import { ReminderService } from '../../core/services/reminder.service';
   `,
 })
 export class SettingsComponent implements OnInit {
-  private router = inject(Router);
-  private auth = inject(AuthService);
+  auth = inject(AuthService);
   settings = inject(UserSettingsService);
-  tier = inject(TierService);
   push = inject(PushService);
   private reminders = inject(ReminderService);
 
@@ -662,8 +486,6 @@ export class SettingsComponent implements OnInit {
     try { await navigator.clipboard.writeText(value); } catch {}
   }
 
-  readonly tempOptions = Array.from({ length: 41 }, (_, i) => i); // 0..40
-  readonly humidityOptions = Array.from({ length: 21 }, (_, i) => i * 5); // 0,5,...,100
   readonly frostOptions = Array.from({ length: 11 }, (_, i) => i - 5); // -5..5
   readonly heatOptions = Array.from({ length: 11 }, (_, i) => 28 + i); // 28..38
   readonly windOptions = [5, 8, 10, 12, 14, 17, 20, 25, 30]; // m/s — light breeze through severe gale
@@ -672,39 +494,6 @@ export class SettingsComponent implements OnInit {
     { code: 'en', label: 'English',  flag: '🇬🇧' },
     { code: 'da', label: 'Dansk',    flag: '🇩🇰' },
   ];
-
-  onTempMinChange(value: number | null) {
-    const v = typeof value === 'number' && Number.isFinite(value) ? value : null;
-    this.settings.setTempMin(v);
-  }
-
-  onTempMaxChange(value: number | null) {
-    const v = typeof value === 'number' && Number.isFinite(value) ? value : null;
-    this.settings.setTempMax(v);
-  }
-
-  onDigestTimeChange(value: string | null) {
-    const v = typeof value === 'string' && value.length > 0 ? value : null;
-    this.settings.setDigestTime(v);
-  }
-
-  resetTempRange() {
-    this.settings.resetTempRange();
-  }
-
-  onHumidityMinChange(value: number | null) {
-    const v = typeof value === 'number' && Number.isFinite(value) ? value : null;
-    this.settings.setHumidityMin(v);
-  }
-
-  onHumidityMaxChange(value: number | null) {
-    const v = typeof value === 'number' && Number.isFinite(value) ? value : null;
-    this.settings.setHumidityMax(v);
-  }
-
-  resetHumidityRange() {
-    this.settings.resetHumidityRange();
-  }
 
   onFrostChange(value: number | null) {
     const v = typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -745,7 +534,6 @@ export class SettingsComponent implements OnInit {
     if (raw) localStorage.removeItem(this.STORAGE_KEY);
   }
 
-  openShellySetup() { this.router.navigate(['/settings/shelly-setup']); }
   logout() { this.auth.logout(); }
 
 }

@@ -32,19 +32,6 @@ export class AdminService {
     );
   }
 
-  setSubscriptionTier(userId: string, tier: SubscriptionTier): Observable<AdminUser> {
-    return defer(() =>
-      this.apolloClient.mutate<{ setSubscriptionTier: AdminUser }>({
-        mutation: gql`
-          mutation SetSubscriptionTier($userId: String!, $tier: String!) {
-            setSubscriptionTier(userId: $userId, tier: $tier) { ${USER_FIELDS} }
-          }
-        `,
-        variables: { userId, tier },
-      }).then(result => result.data!.setSubscriptionTier)
-    );
-  }
-
   createUser(email: string, password: string, role: 'user' | 'superuser' | 'demo', tier: SubscriptionTier): Observable<AdminUser> {
     return defer(() =>
       this.apolloClient.mutate<{ adminCreateUser: AdminUser }>({

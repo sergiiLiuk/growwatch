@@ -1,10 +1,7 @@
 import { Component, OnInit, OnDestroy, signal, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { SensorCardComponent } from '../../shared/components/atoms/sensor-card.component';
 import { OnboardingComponent, hasOnboarded } from '../onboarding/onboarding.component';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
-import { SensorService, SensorData, HourlySensorData, MoodInfo } from '../../core/services/sensor.service';
 import { PlantService, Plant } from '../../core/services/plant.service';
 import { getSeasonInfo } from '../../core/utils/season';
 import { calculateStreak } from '../../core/utils/streak';
@@ -12,10 +9,10 @@ import { WeatherService } from '../../core/services/weather.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { PlantActionService, DailyBriefing } from '../../core/services/plant-action.service';
 import { ReminderService, PlantReminder, ReminderActionType } from '../../core/services/reminder.service';
+import { analyzeForecast } from '../../core/utils/weather-risk';
 import dayjs from 'dayjs';
-import { TierService } from '../../core/services/tier.service';
 import { AuthService } from '../../core/services/auth.service';
-import { isNight, isDawnOrDusk, daysAgo } from '../../core/utils/time';
+import { daysAgo } from '../../core/utils/time';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
@@ -27,15 +24,9 @@ const PLANT_EMOJI: Record<string, string> = {
   GRAPES: '🍇', MELON: '🍈', WATERMELON: '🍉',
 };
 
-interface ActivityEvent {
-  time: string;
-  label: string;
-  ok: boolean;
-}
-
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, SensorCardComponent, OnboardingComponent, IconComponent, PullToRefreshDirective, TranslocoDirective],
+  imports: [RouterLink, OnboardingComponent, IconComponent, PullToRefreshDirective, TranslocoDirective],
   template: `
     @if (showOnboarding()) {
       <app-onboarding (done)="showOnboarding.set(false)" />
@@ -56,11 +47,6 @@ interface ActivityEvent {
           </h1>
           <p class="font-body text-gw-muted mt-1">{{ t('home.subtitle') }}</p>
         </div>
-        <a routerLink="/alerts"
-           class="relative w-10 h-10 rounded-full bg-white shadow-gw-sm flex items-center justify-center text-gw-text hover:bg-gw-green-light/40 transition-colors"
-           [attr.aria-label]="t('nav.alerts')">
-          <app-icon name="alerts" class="w-5 h-5" />
-        </a>
       </div>
 
       <!-- Verify-email banner -->
@@ -79,7 +65,7 @@ interface ActivityEvent {
         </div>
       }
 
-      <!-- Weather card — tap to open 3-day forecast (Plus only) -->
+      <!-- Weather card — tap to open the forecast -->
       <a [routerLink]="weatherTarget()" class="block bg-white shadow-gw-sm rounded-2xl p-4 mb-2 hover:shadow-gw-md transition-shadow"
          [class.cursor-pointer]="weatherTarget() !== null">
         @if (weather(); as w) {
@@ -125,6 +111,24 @@ interface ActivityEvent {
         <p class="text-center text-[11px] text-gw-subtle mb-4">{{ weatherAgoLabel() }}</p>
       } @else {
         <div class="mb-4"></div>
+      }
+
+      <!-- Weather warnings for today -->
+      @if (weatherWarnings().length > 0) {
+        <div class="mb-5 flex flex-col gap-2">
+          @for (w of weatherWarnings(); track w.id) {
+            <a routerLink="/forecast"
+               class="rounded-2xl p-4 flex gap-3 shadow-gw-sm hover:shadow-gw-md transition-shadow"
+               [class.bg-gw-red-light]="w.severe"
+               [class.bg-gw-amber-light]="!w.severe">
+              <span class="text-xl leading-none shrink-0">⚠️</span>
+              <div class="flex-1 min-w-0">
+                <div class="font-h2" [class.text-gw-red-dark]="w.severe" [class.text-gw-amber-dark]="!w.severe">{{ w.title }}</div>
+                <p class="font-body mt-0.5" [class.text-gw-red-dark]="w.severe" [class.text-gw-amber-dark]="!w.severe">{{ w.message }}</p>
+              </div>
+            </a>
+          }
+        </div>
       }
 
       <!-- Greenhouse status — large success/attention card with optional illustration -->
@@ -187,18 +191,8 @@ interface ActivityEvent {
         </div>
       }
 
-      <!-- Plus upsell strip — only for free users with plants -->
-      @if (tier.isFree() && tier.canSeeSubscription() && plants().length > 0) {
-        <a routerLink="/upgrade"
-           class="flex items-center gap-3 mb-5 rounded-xl bg-white shadow-gw-sm px-4 py-3 hover:bg-gw-green-light/30 transition-colors">
-          <span class="w-8 h-8 rounded-full bg-gw-green-light/60 flex items-center justify-center text-gw-green-dark text-base shrink-0">⭐</span>
-          <span class="font-body text-gw-muted flex-1">{{ t('home.upgradeStrip') }}</span>
-          <span class="font-body font-medium text-gw-green-dark flex items-center gap-1">{{ t('home.seePlans') }} <span>›</span></span>
-        </a>
-      }
-
-      <!-- AI brief — for Plus/Pro -->
-      @if (tier.canSeeAi() && briefing(); as b) {
+      <!-- AI brief — superuser only -->
+      @if (auth.isSuperuser() && briefing(); as b) {
         <div class="mb-5 rounded-2xl bg-gw-green-light p-4 shadow-gw-sm">
           <div class="flex items-center justify-between mb-1.5">
             <div class="flex items-center gap-2">
@@ -212,68 +206,6 @@ interface ActivityEvent {
           <p class="font-body text-gw-green-dark leading-relaxed">{{ b.overview }}</p>
         </div>
       }
-
-      <!-- Sensors — Pro only -->
-      @if (tier.canSeeSensors()) {
-        <div class="mb-5">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <p class="font-caption font-semibold text-gw-subtle uppercase tracking-widest">{{ t('home.sensors') }}</p>
-            <div class="flex items-center gap-1.5 text-[11px] shrink-0"
-                 [class.text-gw-subtle]="!sensorIsStale()"
-                 [class.text-gw-amber-dark]="sensorIsStale()">
-              <span class="inline-flex items-center gap-1"><span>{{ sensorIsStale() ? '⚠️' : '🏠' }}</span>{{ t('home.indoor') }}</span>
-              @if (sensorAgeLabel()) {
-                <span class="opacity-70">· {{ sensorAgeLabel() }}</span>
-              }
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <app-sensor-card
-              [label]="t('home.temp')" [value]="tempValue()" unit="°C"
-              [status]="tempStatus()" [sparkValues]="tempSpark()"
-              [statusLabel]="t('home.statusLabel.' + tempStatus())"
-              tone="green" link="/temperature" />
-            <app-sensor-card
-              [label]="t('home.humidity')" [value]="humidValue()" unit="%"
-              [status]="humidStatus()" [sparkValues]="humidSpark()"
-              [statusLabel]="t('home.statusLabel.' + humidStatus())"
-              tone="blue" link="/humidity" />
-          </div>
-          @if (sensorIsStale()) {
-            <p class="mt-2 text-[11px] text-gw-amber-dark flex items-start gap-1.5 leading-snug">
-              <span class="shrink-0">⚠️</span>
-              <span>{{ t('home.sensorStale') }}</span>
-            </p>
-          }
-        </div>
-      }
-
-      <!-- Recent activity -->
-      <div class="mb-5">
-        <p class="font-caption font-semibold text-gw-subtle uppercase tracking-widest mb-3">{{ t('home.recentActivity') }}</p>
-        @if (activityFeed().length === 0) {
-          <a routerLink="/digest" class="block bg-white shadow-gw-sm rounded-2xl px-4 py-3 flex items-center gap-3 hover:bg-gw-green-light/20 transition-colors">
-            <div class="w-9 h-9 rounded-full bg-gw-green-light/60 flex items-center justify-center text-gw-green-dark shrink-0">
-              <app-icon name="calendar" class="w-4 h-4" />
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="font-h2 text-gw-text">{{ t('home.noEventsLast24h') }}</div>
-              <div class="font-caption text-gw-muted">{{ t('home.youreAllSet') }}</div>
-            </div>
-            <span class="text-gw-subtle">›</span>
-          </a>
-        } @else {
-          <div class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border">
-            @for (event of activityFeed(); track event.time + event.label) {
-              <div class="flex items-center gap-3 px-4 py-3">
-                <span class="w-1.5 h-1.5 rounded-full shrink-0" [class]="event.ok ? 'bg-gw-green' : 'bg-gw-amber'"></span>
-                <span class="font-caption text-gw-muted tabular-nums shrink-0">{{ event.time }}</span>
-                <span class="font-body text-gw-text flex-1">{{ event.label }}</span>
-              </div>
-            }
-          </div>
-        }
-      </div>
 
       <!-- Plants strip -->
       <div class="mb-5">
@@ -290,8 +222,10 @@ interface ActivityEvent {
               <span class="inline-flex items-center gap-1 text-[11px] text-gw-muted bg-gw-parchment rounded-full px-2 py-0.5">
                 <span>📅</span>{{ t('home.dayN', { n: plantDays(plant) }) }}
               </span>
-              <span class="inline-flex items-center gap-1.5 text-[11px]" [class]="plantStatusClass(plant)">
-                <span class="w-1.5 h-1.5 rounded-full" [class]="plantStatusDotClass(plant)"></span>{{ plantStatus(plant) }}
+              <span class="inline-flex items-center gap-1.5 text-[11px]"
+                    [class.text-gw-green-dark]="plant.monitored" [class.text-gw-muted]="!plant.monitored">
+                <span class="w-1.5 h-1.5 rounded-full" [class.bg-gw-green]="plant.monitored" [class.bg-gw-subtle]="!plant.monitored"></span>
+                {{ plant.monitored ? t('plants.monitored') : t('plants.paused') }}
               </span>
             </a>
           }
@@ -308,27 +242,24 @@ interface ActivityEvent {
   `,
 })
 export class HomeComponent implements OnInit, OnDestroy {
-  private sensorService = inject(SensorService);
   private plantService = inject(PlantService);
   weatherService = inject(WeatherService);
   private userSettings = inject(UserSettingsService);
   private plantActions = inject(PlantActionService);
+  private reminderService = inject(ReminderService);
   private transloco = inject(TranslocoService);
-  tier = inject(TierService);
-  private auth = inject(AuthService);
+  auth = inject(AuthService);
 
   // First-launch onboarding overlay. Skipped on subsequent visits.
   showOnboarding = signal(!hasOnboarded());
 
-  /** Re-fetch the live sensor, plant list, and streak. Wired to pull-to-refresh. */
+  /** Re-fetch plants, streak, weather and reminders. Wired to pull-to-refresh. */
   reload() {
-    this.sensorService.getLatestSensorData().subscribe(d => this.latestData.set(d));
-    this.sensorService.getHourlyData(24).subscribe(d => this.hourlyData.set(d));
     this.plantService.reload();
     this.plantActions.listAll(200).subscribe(list => this.streakDays.set(calculateStreak(list.map(a => a.createdAt))));
-    this.weatherService.fetchWeather();
-    this.weatherFetchedAt.set(Date.now());
-    this.reminderService?.list().subscribe(list => this.dueReminders.set(list));
+    this.fetchWeatherAndMarkTime();
+    this.weatherService.fetchForecast();
+    this.reminderService.list().subscribe(list => this.dueReminders.set(list));
   }
 
   // Cross-plant care streak — refreshed on init; recomputed when actions change.
@@ -357,221 +288,32 @@ export class HomeComponent implements OnInit, OnDestroy {
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
   private localeKey = signal(this.transloco.getActiveLang());
-  private sub?: Subscription;
   private weatherTimer?: ReturnType<typeof setInterval>;
 
-  latestData = signal<SensorData | null>(null);
-  hourlyData = signal<HourlySensorData[]>([]);
   plants = this.plantService.plants;
   plantsLoading = this.plantService.plantsLoading;
-  monitoredPlants = computed(() => this.plants().filter(p => p.monitored));
   weather = this.weatherService.weather;
 
-  // Seasonal tip — static, locale-reactive, no backend cost. Shown to free users
-  // in place of the AI briefing they don't have access to.
-  seasonalTip = computed(() => {
+  /** Today's frost/heat/wind warnings from the forecast, respecting the user's thresholds and toggle. */
+  weatherWarnings = computed(() => {
     this.localeKey();
-    const month = new Date().getMonth();
-    return this.transloco.translate(`home.seasonalTips.${month}`);
-  });
-
-  // ── Phase countdown ──────────────────────────────────────────────────────────
-
-  phaseCountdown = computed<string>(() => {
-    this.localeKey();
-    const w = this.weather();
-    if (!w?.sunrise || !w?.sunset) return '';
-    const now = new Date();
-    const sunrise = new Date(w.sunrise);
-    const sunset = new Date(w.sunset);
-
-    let target: Date;
-    let key: 'home.lightCycleStartsIn' | 'home.lightCycleEndsIn';
-
-    if (now < sunrise) {
-      target = sunrise; key = 'home.lightCycleStartsIn';
-    } else if (now < sunset) {
-      target = sunset; key = 'home.lightCycleEndsIn';
-    } else {
-      // After today's sunset — calculate tomorrow's sunrise by adding 24h as approximation
-      target = new Date(sunrise.getTime() + 24 * 60 * 60 * 1000);
-      key = 'home.lightCycleStartsIn';
-    }
-
-    const diff = target.getTime() - now.getTime();
-    if (diff <= 0) return '';
-    const h = Math.floor(diff / 3_600_000);
-    const m = Math.floor((diff % 3_600_000) / 60_000);
-    const time = h > 0 ? `${h}h ${m}m` : `${m}m`;
-    return this.transloco.translate(key, { time });
-  });
-
-  // ── Mood ─────────────────────────────────────────────────────────────────────
-
-  // If the latest hourly record is older than this, escalate from "waiting" → "offline"
-  private readonly SILENT_THRESHOLD_MS = 2 * 60 * 60 * 1000; // 2h
-
-  mood = computed<MoodInfo>(() => {
-    this.localeKey();
+    if (!this.userSettings.effectiveAlertsEnabled()) return [];
+    const forecast = this.weatherService.forecast();
+    if (!forecast || forecast.length === 0) return [];
+    const today = analyzeForecast(forecast, {
+      frost: this.userSettings.effectiveFrostThreshold(),
+      heat: this.userSettings.effectiveHeatThreshold(),
+      wind: this.userSettings.effectiveWindThreshold(),
+    })[0];
+    if (!today) return [];
     const t = (key: string, params?: Record<string, any>) => this.transloco.translate(key, params);
-    const live = this.latestData();
-
-    // No live reading — split between "just waiting" and "truly silent for hours"
-    if (!live) {
-      const h = this.hourlyData()[0];
-      if (!h) {
-        return { mood: 'waiting', label: t('mood.waiting'), description: t('mood.waitingDesc') };
-      }
-      const ageMs = Date.now() - new Date(h.hour).getTime();
-      if (ageMs > this.SILENT_THRESHOLD_MS) {
-        return { mood: 'offline', label: t('mood.sensorSilent'), description: t('mood.sensorSilentDesc', { ago: this.formatAge(ageMs) }) };
-      }
-      return { mood: 'waiting', label: t('mood.waiting'), description: t('mood.waitingDesc') };
-    }
-
-    const base = this.sensorService.getMood(live);
-    const sr = this.weather()?.sunrise;
-    const ss = this.weather()?.sunset;
-    if (base.mood === 'stressed' && isNight(sr, ss))
-      return { mood: 'good', label: t('mood.resting'), description: t('mood.restingDesc') };
-    if (base.mood === 'stressed' && isDawnOrDusk(sr, ss))
-      return { mood: 'good', label: t('mood.lowLight'), description: t('mood.lowLightDesc') };
-    return base;
+    return today.messages.map(m => ({
+      id: `${today.date}-${m.type}`,
+      severe: m.severity === 'severe',
+      title: t(`forecast.alert.${m.type}Title`),
+      message: t(m.bodyKey, m.bodyParams) + ' ' + t(m.actionKey),
+    }));
   });
-
-  private formatAge(ms: number): string {
-    const t = (key: string, params?: Record<string, any>) => this.transloco.translate(key, params);
-    const minutes = Math.floor(ms / 60_000);
-    if (minutes < 60) return t('home.minutesAgo', { n: minutes });
-    const hours = Math.floor(ms / 3_600_000);
-    if (hours < 24) return t('home.hoursAgo', { n: hours });
-    const days = Math.floor(ms / 86_400_000);
-    return t('home.daysAgo', { n: days });
-  }
-
-  moodBg = computed(() => {
-    const m = this.mood().mood;
-    if (m === 'thriving' || m === 'good') return 'bg-gw-green-light';
-    if (m === 'stressed') return 'bg-gw-amber-light';
-    if (m === 'critical' || m === 'offline') return 'bg-gw-red-light';
-    return 'bg-gray-100'; // waiting
-  });
-
-  moodIconColor = computed(() => {
-    const m = this.mood().mood;
-    if (m === 'thriving' || m === 'good') return 'text-gw-green-dark';
-    if (m === 'stressed') return 'text-gw-amber-dark';
-    if (m === 'critical' || m === 'offline') return 'text-gw-red-dark';
-    return 'text-gray-400'; // waiting
-  });
-
-  // ── Sensor values ─────────────────────────────────────────────────────────────
-
-  // Each value/status falls back to the most recent hourly average when no live reading is available.
-  // The mood card (which depends on latestData being null to detect "waiting"/"silent") is unaffected.
-
-  tempValue = computed(() => {
-    const t = this.latestData()?.temperature ?? this.hourlyData()[0]?.avgTemperature;
-    return t != null ? t.toFixed(1) : '—';
-  });
-  tempStatus = computed<'ok' | 'warn' | 'missing'>(() => {
-    const t = this.latestData()?.temperature ?? this.hourlyData()[0]?.avgTemperature;
-    if (t == null) return 'missing';
-    return t < 15 || t > 30 ? 'warn' : 'ok';
-  });
-
-  humidValue = computed(() => {
-    const h = this.latestData()?.humidity ?? this.hourlyData()[0]?.avgHumidity;
-    return h != null ? Math.round(h).toString() : '—';
-  });
-  humidStatus = computed<'ok' | 'warn' | 'missing'>(() => {
-    const h = this.latestData()?.humidity ?? this.hourlyData()[0]?.avgHumidity;
-    if (h == null) return 'missing';
-    return h < this.userSettings.effectiveHumidityMin() || h > this.userSettings.effectiveHumidityMax() ? 'warn' : 'ok';
-  });
-
-  /** "Updated N min ago" freshness for the indoor sensor cards. Ticks with `now`. */
-  sensorAgeLabel = computed(() => {
-    this.localeKey();
-    const ts = this.latestData()?.timestamp ?? this.hourlyData()[0]?.hour;
-    if (!ts) return '';
-    const ms = this.now() - new Date(ts).getTime();
-    const minutes = Math.floor(ms / 60_000);
-    if (minutes < 1) return this.transloco.translate('home.updatedJustNow');
-    if (minutes < 60) return this.transloco.translate('home.updatedMinutesAgo', { n: minutes });
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return this.transloco.translate('home.updatedHoursAgo', { n: hours });
-    return this.transloco.translate('home.updatedDaysAgo', { n: Math.floor(hours / 24) });
-  });
-
-  /**
-   * The indoor feed is considered stale when the newest reading is older than 2h.
-   * The Shelly Cloud poller runs every 5 min, so >2h means the device itself has
-   * stopped reporting to the cloud (offline / asleep / low battery) — the values
-   * shown are the last known reading, not live.
-   */
-  sensorIsStale = computed(() => {
-    const ts = this.latestData()?.timestamp ?? this.hourlyData()[0]?.hour;
-    if (!ts) return false;
-    return this.now() - new Date(ts).getTime() > 2 * 60 * 60 * 1000;
-  });
-
-  // ── Sparklines ────────────────────────────────────────────────────────────────
-
-  private chronological = computed(() => [...this.hourlyData()].reverse());
-
-  tempSpark = computed(() => this.chronological().map(h => h.avgTemperature).filter((v): v is number => v != null));
-  humidSpark = computed(() => this.chronological().map(h => h.avgHumidity).filter((v): v is number => v != null));
-
-  // ── Range labels (calibration cue under sparkline — shows optimal range, not historical) ──
-
-  tempRange = computed(() => ({ min: '15°', max: '30°' }));
-  humidRange = computed(() => ({
-    min: `${this.userSettings.effectiveHumidityMin()}%`,
-    max: `${this.userSettings.effectiveHumidityMax()}%`,
-  }));
-
-  // ── Activity feed ─────────────────────────────────────────────────────────────
-
-  activityFeed = computed<ActivityEvent[]>(() => {
-    this.localeKey();
-    const data = this.chronological();
-    if (data.length < 2) return [];
-
-    const events: ActivityEvent[] = [];
-
-    for (let i = 1; i < data.length; i++) {
-      const prev = data[i - 1];
-      const curr = data[i];
-      const time = this.fmtHour(curr.hour);
-
-      // Temperature threshold crossings (in/out of optimal range)
-      if (prev.avgTemperature != null && curr.avgTemperature != null) {
-        const prevOk = prev.avgTemperature >= 15 && prev.avgTemperature <= 30;
-        const currOk = curr.avgTemperature >= 15 && curr.avgTemperature <= 30;
-        if (prevOk && !currOk) events.push({ time, label: this.transloco.translate('home.tempOutOfRange'), ok: false });
-        else if (!prevOk && currOk) events.push({ time, label: this.transloco.translate('home.tempBackInRange'), ok: true });
-      }
-    }
-
-    // Add a baseline "all sensors" event from earliest hour if no other events
-    if (events.length === 0 && data.length > 0) {
-      const first = data[0];
-      const allOk = first.avgTemperature == null || (first.avgTemperature >= 15 && first.avgTemperature <= 30);
-      events.push({ time: this.fmtHour(first.hour), label: allOk ? this.transloco.translate('home.allInRange') : this.transloco.translate('home.monitoringStarted'), ok: allOk });
-    }
-
-    return events.sort((a, b) => b.time.localeCompare(a.time)).slice(0, 5);
-  });
-
-  private fmtHour(hour: string): string {
-    try {
-      const d = new Date(hour);
-      return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    } catch {
-      return '';
-    }
-  }
 
   // ── Plants ────────────────────────────────────────────────────────────────────
 
@@ -579,36 +321,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   plantEmoji(plant: Plant): string {
     return PLANT_EMOJI[plant.type] ?? '🌱';
-  }
-
-  plantStatus(plant: Plant): string {
-    if (plant.monitored) {
-      const m = this.mood().mood;
-      if (m === 'thriving') return this.transloco.translate('mood.thriving');
-      if (m === 'good') return this.transloco.translate('mood.healthy');
-      if (m === 'stressed') return this.transloco.translate('mood.stressed');
-      if (m === 'critical') return this.transloco.translate('mood.critical');
-    }
-    const days = daysAgo(plant.plantedDate);
-    return this.transloco.translate('home.dayCounter', { n: days });
-  }
-
-  plantStatusClass(plant: Plant): string {
-    if (plant.monitored) {
-      const m = this.mood().mood;
-      if (m === 'thriving' || m === 'good') return 'text-gw-green-dark';
-      if (m === 'stressed' || m === 'critical') return 'text-gw-amber-dark';
-    }
-    return 'text-gw-muted';
-  }
-
-  plantStatusDotClass(plant: Plant): string {
-    if (plant.monitored) {
-      const m = this.mood().mood;
-      if (m === 'thriving' || m === 'good') return 'bg-gw-green';
-      if (m === 'stressed' || m === 'critical') return 'bg-gw-amber';
-    }
-    return 'bg-gw-subtle';
   }
 
   plantDays(plant: Plant): number {
@@ -629,8 +341,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   /** User's display name from settings (returns empty string when not set). */
   greetingName = computed(() => (this.userSettings.name() ?? '').trim());
 
-  /** Route the weather card links to — `/forecast` for Plus+, null otherwise. */
-  weatherTarget = computed(() => this.tier.canSeeWeatherWarnings() ? '/forecast' : null);
+  /** The weather card always opens the forecast page. */
+  weatherTarget = computed(() => '/forecast');
 
   /** Wall-clock tick (every 30 s) used by greeting + weather-ago labels. */
   private now = signal(Date.now());
@@ -707,16 +419,11 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────────
 
-  private reminderService = inject(ReminderService);
-
   ngOnInit() {
     this.transloco.langChanges$.subscribe(l => this.localeKey.set(l));
-    this.sensorService.getLatestSensorData().subscribe(d => this.latestData.set(d));
-    this.sub = this.sensorService.subscribeToSensorData().subscribe(d => { if (d) this.latestData.set(d); });
-    this.sensorService.getHourlyData(24).subscribe(d => this.hourlyData.set(d));
     this.fetchWeatherAndMarkTime();
-    if (this.tier.canSeeWeatherWarnings()) this.weatherService.fetchForecast();
-    if (this.tier.canSeeAi()) this.plantActions.getDailyBriefing().subscribe(b => this.briefing.set(b));
+    this.weatherService.fetchForecast();
+    if (this.auth.isSuperuser()) this.plantActions.getDailyBriefing().subscribe(b => this.briefing.set(b));
     this.plantActions.listAll(200).subscribe(list => this.streakDays.set(calculateStreak(list.map(a => a.createdAt))));
     this.reminderService.list().subscribe(list => this.dueReminders.set(list));
     this.weatherTimer = setInterval(() => {
@@ -734,7 +441,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.sub?.unsubscribe();
     if (this.weatherTimer) clearInterval(this.weatherTimer);
     if (this.nowTimer) clearInterval(this.nowTimer);
   }

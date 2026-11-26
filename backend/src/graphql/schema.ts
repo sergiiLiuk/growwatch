@@ -1,0 +1,22 @@
+import { makeExecutableSchema } from '@graphql-tools/schema';
+import * as auth from '../modules/auth/typeDefs';
+import * as authR from '../modules/auth/resolvers';
+import * as account from '../modules/account/typeDefs';
+import * as accountR from '../modules/account/resolvers';
+import * as plants from '../modules/plants/typeDefs';
+import * as plantsR from '../modules/plants/resolvers';
+import * as reminders from '../modules/reminders/typeDefs';
+import * as remindersR from '../modules/reminders/resolvers';
+import * as settings from '../modules/settings/typeDefs';
+import * as settingsR from '../modules/settings/resolvers';
+import * as admin from '../modules/admin/typeDefs';
+import * as adminR from '../modules/admin/resolvers';
+import * as ai from '../modules/ai/typeDefs';
+import * as aiR from '../modules/ai/resolvers';
+
+export function buildSchema() {
+    return makeExecutableSchema({
+        typeDefs: [auth.typeDefs, account.typeDefs, plants.typeDefs, reminders.typeDefs, settings.typeDefs, admin.typeDefs, ai.typeDefs],
+        resolvers: [authR.resolvers, accountR.resolvers, plantsR.resolvers, remindersR.resolvers, settingsR.resolvers, adminR.resolvers, aiR.resolvers],
+    });
+}

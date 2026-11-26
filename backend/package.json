@@ -1,20 +1,19 @@
 {
     "name": "smart-greenhouse-server",
     "version": "1.0.0",
-    "description": "Node.js TypeScript GraphQL server for real-time ESP32 sensor data",
+    "description": "GrowWatch GraphQL API",
     "main": "dist/index.js",
     "scripts": {
         "dev": "ts-node src/index.ts",
         "build": "tsc",
-        "start": "tsc && node dist/index.js",
-        "watch": "tsc -w"
+        "start": "node dist/index.js",
+        "watch": "tsc -w",
+        "test": "vitest run"
     },
     "keywords": [
         "graphql",
         "express",
-        "typescript",
-        "esp32",
-        "websocket"
+        "typescript"
     ],
     "author": "",
     "license": "MIT",
@@ -23,34 +22,26 @@
         "@graphql-tools/schema": "^10.0.0",
         "apollo-server-express": "^3.13.0",
         "bcryptjs": "^3.0.2",
-        "chart.js": "^4.5.1",
-        "cors": "^2.8.5",
         "dayjs": "^1.11.20",
         "dotenv": "^17.4.2",
         "express": "^4.18.2",
         "google-auth-library": "^10.7.0",
         "graphql": "^16.8.0",
-        "graphql-subscriptions": "^2.0.0",
         "graphql-tag": "^2.12.6",
-        "graphql-ws": "^5.14.0",
         "jsonwebtoken": "^9.0.2",
         "mongoose": "^9.6.1",
-        "ng2-charts": "^10.0.0",
         "resend": "^6.12.4",
-        "uuid": "^9.0.0",
-        "web-push": "^3.6.7",
-        "ws": "^8.14.2"
+        "web-push": "^3.6.7"
     },
     "devDependencies": {
         "@types/bcryptjs": "^2.4.6",
-        "@types/cors": "^2.8.0",
         "@types/express": "^4.17.20",
         "@types/jsonwebtoken": "^9.0.5",
         "@types/node": "^20.8.0",
-        "@types/uuid": "^10.0.0",
         "@types/web-push": "^3.6.4",
-        "@types/ws": "^8.5.8",
+        "mongodb-memory-server": "^11.4.0",
         "ts-node": "^10.9.1",
-        "typescript": "^5.2.2"
+        "typescript": "^5.2.2",
+        "vitest": "^4.1.12"
     }
 }

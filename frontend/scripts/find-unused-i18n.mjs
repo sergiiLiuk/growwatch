@@ -1,0 +1,44 @@
+// Lists translation keys in en.json that no source file references, and keys
+// present in only one of en.json / da.json. Dynamic keys built from a prefix
+// (e.g. t('plantTypes.' + type)) are covered by DYNAMIC_PREFIXES. 'account.' and
+// 'auth.' are error codes thrown by the backend and translated on the client.
+// Usage: node scripts/find-unused-i18n.mjs
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const en = JSON.parse(readFileSync(join(root, 'public/i18n/en.json'), 'utf8'));
+const da = JSON.parse(readFileSync(join(root, 'public/i18n/da.json'), 'utf8'));
+
+const flatten = (obj, prefix = '') =>
+  Object.entries(obj).flatMap(([k, v]) =>
+    v && typeof v === 'object' && !Array.isArray(v) ? flatten(v, `${prefix}${k}.`) : [`${prefix}${k}`]);
+
+const DYNAMIC_PREFIXES = [
+  'plantTypes.', 'plantTypeGroups.', 'settings.tab.', 'plants.sortBy.', 'forecast.alert.',
+  'home.greeting.', 'legal.', 'privacy.', 'terms.', 'plantCare.', 'harvest.',
+  'forecast.badge.', 'account.', 'auth.', 'calendar.', 'season.', 'reminders.', 'plantDetail.', 'quickLog.', 'onboarding.', 'share.',
+];
+
+const sources = [];
+const walk = dir => {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (/\.(ts|html)$/.test(name) && !name.endsWith('.spec.ts')) sources.push(readFileSync(p, 'utf8'));
+  }
+};
+walk(join(root, 'src'));
+const code = sources.join('\n');
+
+const enKeys = flatten(en);
+const daKeys = new Set(flatten(da));
+const unused = enKeys.filter(k => !code.includes(`'${k}'`) && !code.includes(`"${k}"`) && !code.includes(`\`${k}\``)
+  && !DYNAMIC_PREFIXES.some(p => k.startsWith(p)));
+const onlyEn = enKeys.filter(k => !daKeys.has(k));
+const onlyDa = [...daKeys].filter(k => !enKeys.includes(k));
+
+console.log(`Unused in code (${unused.length}):`); unused.forEach(k => console.log('  ' + k));
+console.log(`Only in en (${onlyEn.length}):`); onlyEn.forEach(k => console.log('  ' + k));
+console.log(`Only in da (${onlyDa.length}):`); onlyDa.forEach(k => console.log('  ' + k));

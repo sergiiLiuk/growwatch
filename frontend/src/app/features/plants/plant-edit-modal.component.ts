@@ -84,7 +84,6 @@ export class PlantEditModalComponent {
   name = signal('');
   date = signal('');
   count = signal(1);
-  dailyLightHours = signal(12);
   saving = signal(false);
 
   typeGroups = Array.from(
@@ -104,7 +103,6 @@ export class PlantEditModalComponent {
         this.name.set(p.name);
         this.date.set(dayjs(p.plantedDate).format('YYYY-MM-DD'));
         this.count.set(p.count);
-        this.dailyLightHours.set(p.dailyLightHours ?? 12);
         this.saving.set(false);
       }
     });
@@ -114,7 +112,7 @@ export class PlantEditModalComponent {
     const p = this.plant();
     if (!p || !this.canSave()) return;
     this.saving.set(true);
-    this.plantService.update(p.id, this.name(), p.type, dayjs(this.date()).toDate(), this.count(), this.dailyLightHours(), p.care ?? null)
+    this.plantService.update(p.id, this.name(), p.type, dayjs(this.date()).toDate(), this.count(), p.care ?? null)
       .subscribe({
         next: () => { this.saving.set(false); this.saved.emit(); },
         error: err => { console.error('Failed to update plant:', err); this.saving.set(false); },

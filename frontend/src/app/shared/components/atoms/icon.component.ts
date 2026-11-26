@@ -16,7 +16,7 @@ export type IconName =
   // Brand
   | 'logo' | 'leaf'
   // Nav
-  | 'home' | 'plants' | 'digest' | 'alerts' | 'settings' | 'logout' | 'admin' | 'calendar'
+  | 'home' | 'plants' | 'digest' | 'alerts' | 'settings' | 'logout' | 'admin' | 'calendar' | 'archive'
   // Chevrons
   | 'chevron-right' | 'chevron-left' | 'chevron-down' | 'chevron-up'
   // Actions
@@ -61,6 +61,11 @@ export type IconName =
         @case ('alerts') {
           <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
           <path d="M13.73 21a2 2 0 01-3.46 0"/>
+        }
+        @case ('archive') {
+          <rect x="2" y="3" width="20" height="5" rx="1"/>
+          <path d="M4 8v11a2 2 0 002 2h12a2 2 0 002-2V8"/>
+          <line x1="10" y1="12" x2="14" y2="12"/>
         }
         @case ('settings') {
           <circle cx="12" cy="12" r="3"/>

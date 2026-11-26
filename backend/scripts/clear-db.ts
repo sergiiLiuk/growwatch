@@ -8,7 +8,7 @@
  * Targets whichever MONGODB_URI is in your .env. Verify before running.
  */
 import { connectDB } from '../src/db';
-import { User, Plant, HourlySensorData, Device } from '../src/models';
+import { User, Plant } from '../src/models';
 import mongoose from 'mongoose';
 
 async function main() {
@@ -21,27 +21,23 @@ async function main() {
 
     if (!confirmed) {
         console.log('');
-        console.log('⚠️  This will DELETE all users, plants, hourly data, and devices.');
+        console.log('⚠️  This will DELETE all users and plants.');
         console.log('   Re-run with --yes to confirm:');
         console.log('   npx ts-node scripts/clear-db.ts --yes');
         process.exit(1);
     }
 
     await connectDB();
-    const [users, plants, hourly, devices] = await Promise.all([
+    const [users, plants] = await Promise.all([
         User.deleteMany({}),
         Plant.deleteMany({}),
-        HourlySensorData.deleteMany({}),
-        Device.deleteMany({}),
     ]);
     console.log(`🧹 Cleared:`);
     console.log(`     ${users.deletedCount}  users`);
     console.log(`     ${plants.deletedCount}  plants`);
-    console.log(`     ${hourly.deletedCount}  hourly records`);
-    console.log(`     ${devices.deletedCount}  devices`);
 
     await mongoose.disconnect();
-    console.log('✅ Done. Restart the backend — superuser will be re-seeded automatically.');
+    console.log('✅ Done. Re-create the superuser with: npx ts-node scripts/create-superuser.ts <email> <password>');
     process.exit(0);
 }
 

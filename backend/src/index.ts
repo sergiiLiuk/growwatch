@@ -1,143 +1,26 @@
+import 'dotenv/config';
 import express, { Express, Request, Response } from 'express';
 import { ApolloServer } from 'apollo-server-express';
-import { makeExecutableSchema } from '@graphql-tools/schema';
-import { WebSocketServer } from 'ws';
-import { useServer } from 'graphql-ws/lib/use/ws';
 import { createServer } from 'http';
-import { typeDefs } from './schema';
-import { resolvers, startHourlyAggregation, initPlantCache, setSuperuserId, setLlmProvider } from './resolvers';
-import { startShellyCloudPoller } from './shellyCloudPoller';
+import { buildSchema } from './graphql/schema';
+import { setLlmProvider } from './modules/ai/resolvers';
 import { StubLlmProvider } from './services/smartTip';
 import { ClaudeLlmProvider } from './services/claudeLlmProvider';
 import { startSmartTipScheduler } from './services/smartTipScheduler';
 import { configurePush } from './services/pushSender';
 import { startReminderScheduler, maybeTickFromRequest } from './services/reminderScheduler';
 import { connectDB } from './db';
-import { User, Plant, HourlySensorData, UserSettings } from './models';
-import { hashPassword, verifyToken, signToken } from './auth';
+import { User } from './models';
+import { verifyToken, signToken } from './auth';
 import { OAuth2Client } from 'google-auth-library';
+import { authLimiter } from './security/rateLimit';
+import { allowedOrigins } from './security/cors';
+import { clientIp } from './security/clientIp';
 
 const PORT = Number(process.env.PORT) || 4000;
 
-async function seedAndMigrate(): Promise<string> {
-    // Auto-seed the superuser if missing
-    let superuser = await User.findOne({ email: 'super' });
-    if (!superuser) {
-        const passwordHash = await hashPassword('test1234!');
-        superuser = await User.create({ email: 'super', passwordHash, role: 'superuser' });
-        console.log('🌱 Superuser created (email: super, password: test1234!)');
-    }
-
-    const superuserId = superuser._id.toString();
-
-    // Keep the seeded superuser on pro tier so dev/testing always has full access
-    if (superuser.subscriptionTier !== 'pro') {
-        superuser.subscriptionTier = 'pro';
-        await superuser.save();
-        console.log('🌱 Superuser tier set to pro');
-    }
-
-    // Backfill pre-existing users (no subscriptionTier field) to free
-    const tierMigrated = await User.updateMany(
-        { subscriptionTier: { $exists: false } },
-        { $set: { subscriptionTier: 'free' } },
-    );
-    if (tierMigrated.modifiedCount > 0) {
-        console.log(`🔄 Backfilled ${tierMigrated.modifiedCount} users → free tier`);
-    }
-
-    // Backfill emailVerified for users created before this feature existed.
-    // They've already proven they can receive emails (via password reset etc.)
-    // so trust their address — don't pester them with a banner.
-    const verifiedBackfill = await User.updateMany(
-        { emailVerified: { $exists: false } },
-        { $set: { emailVerified: true } },
-    );
-    if (verifiedBackfill.modifiedCount > 0) {
-        console.log(`🔄 Backfilled ${verifiedBackfill.modifiedCount} legacy users → emailVerified:true`);
-    }
-
-    // One-shot migration: windThreshold switched from km/h to m/s. Any saved value
-    // >= 25 was almost certainly a km/h number (no one sets 25 m/s threshold).
-    // Convert by dividing by 3.6 and rounding.
-    const windyUsers = await UserSettings.find({ windThreshold: { $gte: 25 } }).lean();
-    if (windyUsers.length > 0) {
-        for (const u of windyUsers) {
-            const ms = Math.round((u.windThreshold ?? 50) / 3.6);
-            await UserSettings.updateOne({ _id: u._id }, { $set: { windThreshold: ms } });
-        }
-        console.log(`💨 Converted ${windyUsers.length} windThreshold values from km/h to m/s`);
-    }
-
-    // Backfill plant codes for rows created before the code field existed.
-    // Numbering is per-(user, type), incrementing oldest-first by createdAt.
-    const codelessPlants = await Plant.find({ $or: [{ code: { $exists: false } }, { code: null }] })
-        .sort({ createdAt: 1 }).lean();
-    if (codelessPlants.length > 0) {
-        const seqByKey = new Map<string, number>();
-        for (const p of codelessPlants) {
-            const key = `${p.userId}|${p.type}`;
-            const prefix = p.type.slice(0, 3).toUpperCase();
-            const seq = (seqByKey.get(key) ?? 0) + 1;
-            seqByKey.set(key, seq);
-            const code = `${prefix}-${String(seq).padStart(2, '0')}`;
-            await Plant.updateOne({ _id: p._id }, { $set: { code } });
-        }
-        console.log(`🔢 Backfilled codes for ${codelessPlants.length} plants`);
-    }
-
-    // Migration: isDemo:true rows become role:'demo' and the field is dropped.
-    const demoMigrated = await User.collection.updateMany(
-        { isDemo: true },
-        { $set: { role: 'demo', subscriptionTier: 'free' }, $unset: { isDemo: '' } },
-    );
-    if (demoMigrated.modifiedCount > 0) {
-        console.log(`🔄 Migrated ${demoMigrated.modifiedCount} isDemo users → role:'demo'`);
-    }
-    // Drop the field entirely from any remaining rows so the schema stays clean.
-    const demoFieldStripped = await User.collection.updateMany(
-        { isDemo: { $exists: true } },
-        { $unset: { isDemo: '' } },
-    );
-    if (demoFieldStripped.modifiedCount > 0) {
-        console.log(`🧹 Cleared isDemo field from ${demoFieldStripped.modifiedCount} users`);
-    }
-
-    // Attribute legacy records that have no userId to the superuser
-    const [hourlyMigrated, plantsMigrated] = await Promise.all([
-        HourlySensorData.updateMany({ userId: { $exists: false } }, { $set: { userId: superuserId } }),
-        Plant.updateMany({ userId: { $exists: false } }, { $set: { userId: superuserId } }),
-    ]);
-    if (hourlyMigrated.modifiedCount > 0)
-        console.log(`🔄 Migrated ${hourlyMigrated.modifiedCount} hourly records → superuser`);
-    if (plantsMigrated.modifiedCount > 0)
-        console.log(`🔄 Migrated ${plantsMigrated.modifiedCount} plant records → superuser`);
-
-    // The old schema had `hour: { unique: true }` — drop that legacy single-column index if it
-    // still exists, so the new compound (userId, hour) index can coexist without conflict.
-    try {
-        const indexes = await HourlySensorData.collection.indexes();
-        const oldHourIndex = indexes.find((i: any) => i.key && i.key.hour === 1 && Object.keys(i.key).length === 1 && i.unique);
-        if (oldHourIndex && oldHourIndex.name) {
-            await HourlySensorData.collection.dropIndex(oldHourIndex.name);
-            console.log(`🗑️  Dropped legacy unique index ${oldHourIndex.name} on hour`);
-        }
-    } catch (err) {
-        // Non-fatal — the index might not exist on a fresh DB, or already be gone
-        console.warn('⚠️  Could not check/drop legacy hour index:', (err as Error).message);
-    }
-
-    return superuserId;
-}
-
 async function startServer() {
     await connectDB();
-    await initPlantCache();
-
-    const superuserId = await seedAndMigrate();
-    setSuperuserId(superuserId);
-
-    startHourlyAggregation();
 
     // ─── Smart tips: choose provider + start scheduler ─────────────────────
     const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -157,6 +40,9 @@ async function startServer() {
     startReminderScheduler();
 
     const app: Express = express();
+    // Trust only Railway's own edge hop, so req.ip for direct traffic is the real connecting address.
+    // Traffic via the Vercel proxy is resolved separately by clientIp() using PROXY_SECRET.
+    app.set('trust proxy', 1);
     const httpServer = createServer(app);
 
     app.use(express.json());
@@ -198,6 +84,10 @@ async function startServer() {
 
     app.post('/auth/google', async (req: Request, res: Response) => {
         try {
+            if (!authLimiter.hit(`google:${clientIp(req)}`)) {
+                res.status(429).json({ error: 'auth.tooManyAttempts' });
+                return;
+            }
             if (!googleClient) {
                 res.status(503).json({ error: 'Google sign-in is not configured' });
                 return;
@@ -259,33 +149,29 @@ async function startServer() {
     });
 
     // ─── GraphQL ──────────────────────────────────────────────────────────────
-    const schema = makeExecutableSchema({ typeDefs, resolvers });
-
-    const wsServer = new WebSocketServer({ server: httpServer, path: '/graphql' });
-    useServer({ schema }, wsServer);
+    const schema = buildSchema();
 
     const apolloServer = new ApolloServer({
         schema,
         context: ({ req }: { req: Request }) => {
             const authHeader = req.headers.authorization;
-            if (!authHeader?.startsWith('Bearer ')) return { user: null };
+            if (!authHeader?.startsWith('Bearer ')) return { user: null, ip: clientIp(req) };
             try {
                 const user = verifyToken(authHeader.slice(7));
                 // Authenticated traffic also drives the reminder scheduler — keeps
                 // pushes flowing on hosts that sleep the dyno between requests.
                 // Internally debounced to once per 10 min; effectively free.
                 maybeTickFromRequest();
-                return { user };
+                return { user, ip: clientIp(req) };
             } catch {
-                return { user: null };
+                return { user: null, ip: clientIp(req) };
             }
         },
     });
     await apolloServer.start();
-    apolloServer.applyMiddleware({ app: app as any, path: '/graphql', cors: { origin: true, credentials: true } });
+    apolloServer.applyMiddleware({ app: app as any, path: '/graphql', cors: { origin: allowedOrigins(), credentials: true } });
 
     // ─── Start ────────────────────────────────────────────────────────────────
-    startShellyCloudPoller();
     httpServer.listen(PORT, '0.0.0.0', () => {
         console.log(`🚀 Server running on port ${PORT}`);
         console.log(`📊 GraphQL:  http://localhost:${PORT}/graphql`);

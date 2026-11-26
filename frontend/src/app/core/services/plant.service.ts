@@ -74,13 +74,13 @@ export interface Plant {
   count: number;
   monitored: boolean;
   archived: boolean;
-  dailyLightHours: number;
+  archivedAt: Date | null;
   code: string | null;
   care: PlantCare | null;
   harvestSummary: HarvestSummary | null;
 }
 
-const PLANT_FIELDS = `id name type plantedDate count monitored archived dailyLightHours code
+const PLANT_FIELDS = `id name type plantedDate count monitored archived archivedAt code
   care { waterAmount waterFrequency waterFrequencyOther fertilizerFrequency fertilizerFrequencyOther fertilizerType }
   harvestSummary { taste fertility recommendation notes archivedAt }`;
 
@@ -103,14 +103,20 @@ const PLANTS_QUERY_ALL = gql`
 `;
 
 const ADD_PLANT = gql`
-  mutation AddPlant($name: String!, $type: PlantType!, $plantedDate: String!, $count: Int!, $dailyLightHours: Int, $care: PlantCareInput) {
-    addPlant(name: $name, type: $type, plantedDate: $plantedDate, count: $count, dailyLightHours: $dailyLightHours, care: $care) { ${PLANT_FIELDS} }
+  mutation AddPlant($name: String!, $type: PlantType!, $plantedDate: String!, $count: Int!, $care: PlantCareInput) {
+    addPlant(name: $name, type: $type, plantedDate: $plantedDate, count: $count, care: $care) { ${PLANT_FIELDS} }
   }
 `;
 
 const UPDATE_PLANT = gql`
-  mutation UpdatePlant($id: String!, $name: String!, $type: PlantType!, $plantedDate: String!, $count: Int!, $dailyLightHours: Int, $care: PlantCareInput) {
-    updatePlant(id: $id, name: $name, type: $type, plantedDate: $plantedDate, count: $count, dailyLightHours: $dailyLightHours, care: $care) { ${PLANT_FIELDS} }
+  mutation UpdatePlant($id: String!, $name: String!, $type: PlantType!, $plantedDate: String!, $count: Int!, $care: PlantCareInput) {
+    updatePlant(id: $id, name: $name, type: $type, plantedDate: $plantedDate, count: $count, care: $care) { ${PLANT_FIELDS} }
+  }
+`;
+
+const ARCHIVE_PLANTS = gql`
+  mutation ArchivePlants($ids: [String!]!) {
+    archivePlants(ids: $ids)
   }
 `;
 
@@ -141,7 +147,7 @@ function stripCare(care: PlantCare | null): PlantCare | null {
 
 interface RawPlant {
   id: string; name: string; type: string; plantedDate: string;
-  count: number; monitored: boolean; archived: boolean; dailyLightHours: number; code: string | null;
+  count: number; monitored: boolean; archived: boolean; archivedAt: string | null; code: string | null;
   care: PlantCare | null;
   harvestSummary: HarvestSummary | null;
 }
@@ -192,7 +198,7 @@ export class PlantService {
         count: p.count ?? 1,
         monitored: p.monitored ?? true,
         archived: p.archived ?? false,
-        dailyLightHours: p.dailyLightHours ?? 12,
+        archivedAt: p.archivedAt && dayjs(p.archivedAt).isValid() ? dayjs(p.archivedAt).toDate() : null,
         code: p.code ?? null,
         care: p.care ?? null,
         harvestSummary: p.harvestSummary ?? null,
@@ -200,11 +206,11 @@ export class PlantService {
     });
   }
 
-  add(name: string, type: PlantType, plantedDate: Date, count: number, dailyLightHours = 12, care: PlantCare | null = null): Observable<Plant> {
+  add(name: string, type: PlantType, plantedDate: Date, count: number, care: PlantCare | null = null): Observable<Plant> {
     return defer(() =>
       this.client.mutate<{ addPlant: RawPlant }>({
         mutation: ADD_PLANT,
-        variables: { name: name.trim(), type: type.trim(), plantedDate: dayjs(plantedDate).toISOString(), count, dailyLightHours, care: stripCare(care) },
+        variables: { name: name.trim(), type: type.trim(), plantedDate: dayjs(plantedDate).toISOString(), count, care: stripCare(care) },
       }).then(result => {
         const mapped = this.mapPlants([result.data!.addPlant])[0];
         this.allPlants.update(ps => [...ps, mapped]);
@@ -213,11 +219,11 @@ export class PlantService {
     );
   }
 
-  update(id: string, name: string, type: PlantType, plantedDate: Date, count: number, dailyLightHours = 12, care: PlantCare | null = null): Observable<Plant> {
+  update(id: string, name: string, type: PlantType, plantedDate: Date, count: number, care: PlantCare | null = null): Observable<Plant> {
     return defer(() =>
       this.client.mutate<{ updatePlant: RawPlant }>({
         mutation: UPDATE_PLANT,
-        variables: { id, name: name.trim(), type, plantedDate: dayjs(plantedDate).toISOString(), count, dailyLightHours, care: stripCare(care) },
+        variables: { id, name: name.trim(), type, plantedDate: dayjs(plantedDate).toISOString(), count, care: stripCare(care) },
       }).then(result => {
         const mapped = this.mapPlants([result.data!.updatePlant])[0];
         this.allPlants.update(ps => ps.map(p => p.id === id ? mapped : p));
@@ -273,6 +279,19 @@ export class PlantService {
         const mapped = this.mapPlants([result.data!.setPlantArchived])[0];
         this.allPlants.update(ps => ps.map(p => p.id === id ? mapped : p));
         return mapped;
+      })
+    );
+  }
+
+  /** Archive several active plants at once (no harvest summary). Reloads to pick up archivedAt. */
+  archiveMany(ids: string[]): Observable<number> {
+    return defer(() =>
+      this.client.mutate<{ archivePlants: number }>({
+        mutation: ARCHIVE_PLANTS,
+        variables: { ids },
+      }).then(result => {
+        this.loadPlants();
+        return result.data?.archivePlants ?? 0;
       })
     );
   }

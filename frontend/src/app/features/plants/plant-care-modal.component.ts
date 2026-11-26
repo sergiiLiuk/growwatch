@@ -62,7 +62,7 @@ export class PlantCareModalComponent {
     const p = this.plant();
     if (!p) return;
     this.saving.set(true);
-    this.plantService.update(p.id, p.name, p.type, p.plantedDate, p.count, p.dailyLightHours ?? 12, this.care())
+    this.plantService.update(p.id, p.name, p.type, p.plantedDate, p.count, this.care())
       .subscribe({
         next: () => { this.saving.set(false); this.saved.emit(); },
         error: err => { console.error('Failed to update care plan:', err); this.saving.set(false); },

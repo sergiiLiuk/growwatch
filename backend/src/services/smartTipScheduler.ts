@@ -1,5 +1,5 @@
 import { UserSettings } from '../models';
-import { getSmartTipService } from '../resolvers';
+import { getSmartTipService } from '../modules/ai/resolvers';
 
 const DEFAULT_MORNING = '07:00';
 const DEFAULT_EVENING = '20:00';
@@ -39,17 +39,14 @@ async function tick() {
     const candidates = await UserSettings.find({ smartTipsEnabled: { $ne: false } }).lean();
     if (candidates.length === 0) return;
 
-    // Restrict to paid tiers — free users never trigger Claude calls.
+    // AI features are superuser-only until the AI tier exists.
     const { User } = await import('../models');
     const userIds = candidates.map(c => c.userId);
-    const paidUsers = await User.find({
-        _id: { $in: userIds },
-        subscriptionTier: { $in: ['plus', 'pro'] },
-    }).select('_id').lean();
-    const paidIds = new Set(paidUsers.map((u: any) => u._id.toString()));
+    const allowed = await User.find({ _id: { $in: userIds }, role: 'superuser' }).select('_id').lean();
+    const allowedIds = new Set(allowed.map((u: any) => u._id.toString()));
 
     for (const s of candidates) {
-        if (!paidIds.has(s.userId)) continue;
+        if (!allowedIds.has(s.userId)) continue;
 
         const { hhmm, dayKey } = localParts(now, s.timezone);
         const morning = s.morningTipTime ?? DEFAULT_MORNING;

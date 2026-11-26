@@ -4,18 +4,18 @@ import type { LlmProvider, BriefingContext, Briefing } from './smartTip';
 const DEFAULT_MODEL = 'claude-haiku-4-5';
 
 const SYSTEM_PROMPTS = {
-    en: `You are a friendly, concise greenhouse-care assistant for a hobby grower.
-You will be given the current cycle (morning or evening), live sensor and weather context, and a list of monitored plants with their recent care actions.
+    en: `You are a friendly, concise garden-care assistant for a hobby grower.
+You will be given the current cycle (morning or evening), the local weather and 3-day forecast, the grower's active plants with their age, care plan and recent care actions, and any care reminders that are due.
 Return ONLY valid JSON matching this exact shape:
-{ "overview": "1-2 sentence greenhouse-wide tip", "plantTips": { "<plantId>": "1-2 sentence plant-specific tip" } }
-Tips should be specific, actionable, and reference the provided data when relevant.
+{ "overview": "1-2 sentence garden-wide tip", "plantTips": { "<plantId>": "1-2 sentence plant-specific tip" } }
+Tips should be specific, actionable, and reference the provided data when relevant. Mention due reminders when they matter.
 Never invent plants. Only include plantTips entries for the plant IDs you were given.
 No prose outside the JSON, no markdown fences.`,
-    da: `Du er en venlig, kortfattet drivhus-assistent for en hobbygartner.
-Du modtager den aktuelle cyklus (morgen eller aften), live sensor- og vejrdata samt en liste af overvågede planter med deres seneste pasningshandlinger.
+    da: `Du er en venlig, kortfattet have-assistent for en hobbygartner.
+Du modtager den aktuelle cyklus (morgen eller aften), lokalt vejr og 3-dages prognose, gartnerens aktive planter med alder, plejeplan og seneste pasningshandlinger, samt eventuelle plejepåmindelser, der er forfaldne.
 Returnér KUN gyldig JSON i præcis denne form:
-{ "overview": "1-2 sætninger om drivhuset generelt", "plantTips": { "<plantId>": "1-2 sætninger specifikt for planten" } }
-Råd skal være konkrete og handlingsorienterede og referere til de givne data, når det er relevant.
+{ "overview": "1-2 sætninger om haven generelt", "plantTips": { "<plantId>": "1-2 sætninger specifikt for planten" } }
+Råd skal være konkrete og handlingsorienterede og referere til de givne data, når det er relevant. Nævn forfaldne påmindelser, når de er vigtige.
 Opfind aldrig planter. Inkluder kun plantTips-poster for de plante-ID'er, du har fået.
 Ingen prosa uden for JSON, ingen markdown-fences.`,
 };
@@ -28,14 +28,14 @@ function buildUserMessage(ctx: BriefingContext): string {
     return [
         cycleLine,
         '',
-        'Sensors:',
-        JSON.stringify(ctx.sensors, null, 2),
-        '',
         'Weather:',
         JSON.stringify(ctx.weather, null, 2),
         '',
         'Plants:',
         JSON.stringify(ctx.plants, null, 2),
+        '',
+        'Due reminders:',
+        JSON.stringify(ctx.dueReminders, null, 2),
     ].join('\n');
 }
 

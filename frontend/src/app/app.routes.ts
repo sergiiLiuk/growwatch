@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { ShellComponent } from './shared/components/shell/shell.component';
 import { authGuard } from './core/guards/auth.guard';
 import { superuserGuard } from './core/guards/superuser.guard';
-import { tierGuard } from './core/guards/tier.guard';
 
 export const routes: Routes = [
   {
@@ -51,44 +50,20 @@ export const routes: Routes = [
         loadComponent: () => import('./features/calendar/calendar.component').then(m => m.CalendarComponent),
       },
       {
+        path: 'history',
+        loadComponent: () => import('./features/history/history.component').then(m => m.HistoryComponent),
+      },
+      {
         path: 'plants/:id',
         loadComponent: () => import('./features/plants/plant-detail.component').then(m => m.PlantDetailComponent),
       },
       {
-        path: 'temperature',
-        canActivate: [tierGuard('pro')],
-        loadComponent: () => import('./features/temperature/temperature-insights.component').then(m => m.TemperatureInsightsComponent),
-      },
-      {
-        path: 'humidity',
-        canActivate: [tierGuard('pro')],
-        loadComponent: () => import('./features/humidity/humidity-insights.component').then(m => m.HumidityInsightsComponent),
-      },
-      {
         path: 'forecast',
-        canActivate: [tierGuard('plus')],
         loadComponent: () => import('./features/forecast/forecast.component').then(m => m.ForecastComponent),
-      },
-      {
-        path: 'upgrade',
-        loadComponent: () => import('./features/upgrade/upgrade.component').then(m => m.UpgradeComponent),
-      },
-      {
-        path: 'digest',
-        loadComponent: () => import('./features/digest/digest.component').then(m => m.DigestComponent),
-      },
-      {
-        path: 'alerts',
-        loadComponent: () => import('./features/alerts/alerts.component').then(m => m.AlertsComponent),
       },
       {
         path: 'settings',
         loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent),
-      },
-      {
-        path: 'settings/shelly-setup',
-        canActivate: [tierGuard('pro')],
-        loadComponent: () => import('./features/settings/shelly-setup.component').then(m => m.ShellySetupComponent),
       },
       {
         path: 'admin',

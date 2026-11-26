@@ -9,6 +9,8 @@ module.exports = async function handler(req, res) {
         // Forward the Bearer token so the Apollo Server context can identify the user.
         // Without this, the proxy strips Authorization and every authenticated query returns empty.
         ...(req.headers.authorization && { authorization: req.headers.authorization }),
+        ...(req.headers['x-forwarded-for'] && { 'x-forwarded-for': req.headers['x-forwarded-for'] }),
+        ...(process.env.PROXY_SECRET && { 'x-proxy-secret': process.env.PROXY_SECRET }),
       },
       body: req.method === 'POST' ? JSON.stringify(req.body) : undefined,
     });

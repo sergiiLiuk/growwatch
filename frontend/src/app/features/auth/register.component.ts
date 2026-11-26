@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, signal, inject, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthService, GOOGLE_CLIENT_ID } from '../../core/services/auth.service';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { renderGsiButton, isGsiEnvironmentSupported } from './gsi-helper';
@@ -116,6 +116,7 @@ export class RegisterComponent implements AfterViewInit {
   private auth = inject(AuthService);
   private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);
+  private transloco = inject(TranslocoService);
 
   email = '';
   password = '';
@@ -158,8 +159,9 @@ export class RegisterComponent implements AfterViewInit {
     try {
       await this.auth.loginWithGoogle(credential);
       this.router.navigate(['/']);
-    } catch {
-      this.error.set('Google sign-in failed');
+    } catch (err: any) {
+      const msg = String(err?.message ?? '');
+      this.error.set(msg.startsWith('auth.') ? this.transloco.translate(msg) : 'Google sign-in failed');
     } finally {
       this.loading.set(false);
     }
@@ -189,7 +191,8 @@ export class RegisterComponent implements AfterViewInit {
       await this.auth.register(email, this.password);
       this.router.navigate(['/']);
     } catch (err: any) {
-      this.error.set(err.message || 'Registration failed');
+      const msg = String(err?.message ?? '');
+      this.error.set(msg.startsWith('auth.') ? this.transloco.translate(msg) : msg || 'Registration failed');
     } finally {
       this.loading.set(false);
     }

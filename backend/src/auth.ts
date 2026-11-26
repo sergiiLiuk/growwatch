@@ -1,7 +1,13 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'growwatch-dev-secret-change-in-prod';
+export function resolveJwtSecret(env: NodeJS.ProcessEnv = process.env): string {
+    if (env.JWT_SECRET) return env.JWT_SECRET;
+    if (env.NODE_ENV === 'production') throw new Error('JWT_SECRET must be set in production');
+    return 'growwatch-dev-secret-change-in-prod';
+}
+
+const JWT_SECRET = resolveJwtSecret();
 
 export interface JwtPayload {
     userId: string;

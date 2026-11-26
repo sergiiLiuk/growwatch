@@ -1,0 +1,126 @@
+import { gql } from 'graphql-tag';
+
+export const typeDefs = gql`
+  enum PlantType {
+    TOMATO
+    PEPPER
+    CUCUMBER
+    ZUCCHINI
+    EGGPLANT
+    LETTUCE
+    SPINACH
+    KALE
+    ARUGULA
+    RADISH
+    BASIL
+    MINT
+    PARSLEY
+    CILANTRO
+    CHIVE
+    OREGANO
+    THYME
+    ROSEMARY
+    STRAWBERRY
+    GRAPES
+    MELON
+    WATERMELON
+  }
+
+  type PlantCare {
+    waterAmount: Int
+    waterFrequency: String
+    waterFrequencyOther: String
+    fertilizerFrequency: String
+    fertilizerFrequencyOther: String
+    fertilizerType: String
+  }
+
+  input PlantCareInput {
+    waterAmount: Int
+    waterFrequency: String
+    waterFrequencyOther: String
+    fertilizerFrequency: String
+    fertilizerFrequencyOther: String
+    fertilizerType: String
+  }
+
+  type HarvestSummary {
+    taste: Int!
+    fertility: Int!
+    recommendation: String!
+    notes: String
+    archivedAt: String!
+  }
+
+  input HarvestSummaryInput {
+    taste: Int!
+    fertility: Int!
+    recommendation: String!
+    notes: String
+  }
+
+  type Plant {
+    id: String!
+    name: String!
+    type: PlantType!
+    plantedDate: String!
+    count: Int!
+    monitored: Boolean!
+    archived: Boolean!
+    archivedAt: String
+    code: String
+    care: PlantCare
+    harvestSummary: HarvestSummary
+  }
+
+  enum PlantActionType {
+    water
+    fertilize
+    prune
+    harvest
+    bloom
+    note
+  }
+
+  type PlantAction {
+    id: String!
+    plantId: String!
+    type: PlantActionType!
+    note: String
+    createdAt: String!
+  }
+
+  enum PlantEventStatus {
+    completed
+    upcoming
+  }
+
+  type PlantEvent {
+    id: String!
+    plantId: String!
+    plantName: String!
+    plantType: PlantType!
+    type: PlantActionType!
+    scheduledAt: String!
+    status: PlantEventStatus!
+    note: String
+  }
+
+  type Query {
+    plants(includeArchived: Boolean): [Plant!]!
+    plantActions(plantId: String, limit: Int): [PlantAction!]!
+    plantEvents(from: String!, to: String!): [PlantEvent!]!
+  }
+
+  type Mutation {
+    addPlant(name: String!, type: PlantType!, plantedDate: String!, count: Int!, care: PlantCareInput): Plant!
+    updatePlant(id: String!, name: String!, type: PlantType!, plantedDate: String!, count: Int!, care: PlantCareInput): Plant!
+    removePlant(id: String!): Boolean!
+    setPlantMonitored(id: String!, monitored: Boolean!): Plant!
+    setPlantArchived(id: String!, archived: Boolean!): Plant!
+    archivePlants(ids: [String!]!): Int!
+    archivePlantWithSummary(id: String!, summary: HarvestSummaryInput!): Plant!
+    logPlantAction(plantId: String!, type: PlantActionType!, note: String): PlantAction!
+    removePlantAction(id: String!): Boolean!
+  }
+`;

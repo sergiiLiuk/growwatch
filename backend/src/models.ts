@@ -1,7 +1,5 @@
-import mongoose, { Schema, Document, Model } from 'mongoose';
-import { PLANT_LIGHT_RANGES, PlantType } from './lightUtils';
-
-const PLANT_TYPE_VALUES = Object.keys(PLANT_LIGHT_RANGES) as PlantType[];
+import mongoose, { Schema, Document } from 'mongoose';
+import { PLANT_TYPES, PlantType } from './plantTypes';
 
 // ── User ────────────────────────────────────────────────────────────────────
 
@@ -115,7 +113,7 @@ export interface IPlant extends Document {
     count: number;
     monitored: boolean;
     archived: boolean;
-    dailyLightHours: number;
+    archivedAt?: Date | null;
     code?: string;
     userId?: string;
     care?: IPlantCare;
@@ -125,12 +123,12 @@ export interface IPlant extends Document {
 const plantSchema = new Schema<IPlant>(
     {
         name: { type: String, required: true },
-        type: { type: String, required: true, enum: PLANT_TYPE_VALUES },
+        type: { type: String, required: true, enum: PLANT_TYPES as unknown as string[] },
         plantedDate: { type: Date, required: true },
         count: { type: Number, required: true, default: 1 },
         monitored: { type: Boolean, required: true, default: true },
         archived: { type: Boolean, required: true, default: false },
-        dailyLightHours: { type: Number, required: true, default: 12 },
+        archivedAt: { type: Date, default: null },
         code: { type: String, index: true },
         userId: { type: String, index: true },
         care: {
@@ -210,58 +208,6 @@ smartTipSchema.index({ userId: 1, plantId: 1 }, { unique: true });
 
 export const SmartTip = mongoose.model<ISmartTip>('SmartTip', smartTipSchema);
 
-// ── HourlySensorData ────────────────────────────────────────────────────────
-
-export interface IHourlySensorData extends Document {
-    hour: Date;
-    lightLevel: number;
-    minLight: number;
-    maxLight: number;
-    avgLight: number;
-    readingCount: number;
-    avgTemperature?: number;
-    minTemperature?: number;
-    maxTemperature?: number;
-    avgHumidity?: number;
-    minHumidity?: number;
-    maxHumidity?: number;
-    avgPressure?: number;
-    avgCo2?: number;
-    userId?: string;
-    deviceId?: string;
-    createdAt: Date;
-}
-
-const hourlySensorDataSchema = new Schema<IHourlySensorData>(
-    {
-        hour: { type: Date, required: true },
-        lightLevel: { type: Number, required: true },
-        minLight: { type: Number, required: true },
-        maxLight: { type: Number, required: true },
-        avgLight: { type: Number, required: true },
-        readingCount: { type: Number, required: true },
-        avgTemperature: Number,
-        minTemperature: Number,
-        maxTemperature: Number,
-        avgHumidity: Number,
-        minHumidity: Number,
-        maxHumidity: Number,
-        avgPressure: Number,
-        avgCo2: Number,
-        userId: { type: String, index: true },
-        deviceId: { type: String, index: true },
-    },
-    { timestamps: true }
-);
-
-// Compound uniqueness: one record per (user, hour). Was previously unique on hour alone.
-hourlySensorDataSchema.index({ userId: 1, hour: 1 }, { unique: true });
-
-export const HourlySensorData = mongoose.model<IHourlySensorData>(
-    'HourlySensorData',
-    hourlySensorDataSchema
-);
-
 // ── UserSettings ────────────────────────────────────────────────────────────
 // One row per user. Holds per-user UI/alert thresholds that don't belong on the
 // User record (which is auth-only). Created lazily on first write.
@@ -270,15 +216,9 @@ export interface IUserSettings extends Document {
     userId: string;
     /** Display name shown in greetings. Trimmed to 40 chars on save. */
     name?: string;
-    tempMin?: number;
-    tempMax?: number;
-    humidityMin?: number;
-    humidityMax?: number;
     frostThreshold?: number;
     heatThreshold?: number;
     windThreshold?: number;
-    digestTime?: string;       // 'HH:MM' (24h)
-    digestEnabled?: boolean;
     alertsEnabled?: boolean;
     locale?: string;           // 'en' | 'da' (extensible)
     smartTipsEnabled?: boolean;
@@ -296,15 +236,9 @@ const userSettingsSchema = new Schema<IUserSettings>(
     {
         userId: { type: String, required: true, unique: true, index: true },
         name: { type: String, maxlength: 40 },
-        tempMin: { type: Number },
-        tempMax: { type: Number },
-        humidityMin: { type: Number },
-        humidityMax: { type: Number },
         frostThreshold: { type: Number },
         heatThreshold: { type: Number },
         windThreshold: { type: Number },
-        digestTime: { type: String },
-        digestEnabled: { type: Boolean },
         alertsEnabled: { type: Boolean },
         locale: { type: String },
         smartTipsEnabled: { type: Boolean },
@@ -449,60 +383,3 @@ const dailyBriefingSchema = new Schema<IDailyBriefing>(
 );
 
 export const DailyBriefing = mongoose.model<IDailyBriefing>('DailyBriefing', dailyBriefingSchema);
-
-// ── Shelly H&T Gen3 device ─────────────────────────────────────────────────────────────
-
-export interface IShellyDevice extends Document {
-    userId: string;
-    deviceId: string;          // Shelly serial, e.g. "shellyhtg3-AABBCCDDEEFF"
-    name: string;
-    lastSeenAt?: Date;
-    lastReportedAt?: Date;
-    lastBatteryPercent?: number;
-    createdAt: Date;
-}
-
-const shellyDeviceSchema = new Schema<IShellyDevice>(
-    {
-        userId: { type: String, required: true, index: true },
-        deviceId: { type: String, required: true },
-        name: { type: String, required: true },
-        lastSeenAt: { type: Date },
-        lastReportedAt: { type: Date },
-        lastBatteryPercent: { type: Number, min: 0, max: 100 },
-        createdAt: { type: Date, default: Date.now },
-    },
-    { collection: 'shelly_devices' }
-);
-
-shellyDeviceSchema.index({ deviceId: 1 }, { unique: true });
-
-shellyDeviceSchema.index({ userId: 1, deviceId: 1 }, { unique: true });
-
-export const ShellyDevice: Model<IShellyDevice> =
-    mongoose.models.ShellyDevice || mongoose.model<IShellyDevice>('ShellyDevice', shellyDeviceSchema);
-
-// ── Shelly Cloud account (one per user) ──────────────────────────────────────
-export type ShellyAccountStatus = 'ok' | 'auth_error';
-
-export interface IShellyAccount extends Document {
-    userId: string;
-    authKeyEnc: string;     // encrypted with crypto.ts; never returned via GraphQL
-    serverHost: string;     // e.g. "shelly-XX-eu.shelly.cloud"
-    status: ShellyAccountStatus;
-    createdAt: Date;
-}
-
-const shellyAccountSchema = new Schema<IShellyAccount>(
-    {
-        userId: { type: String, required: true, unique: true, index: true },
-        authKeyEnc: { type: String, required: true },
-        serverHost: { type: String, required: true },
-        status: { type: String, enum: ['ok', 'auth_error'], default: 'ok' },
-        createdAt: { type: Date, default: Date.now },
-    },
-    { collection: 'shelly_accounts' }
-);
-
-export const ShellyAccount: Model<IShellyAccount> =
-    mongoose.models.ShellyAccount || mongoose.model<IShellyAccount>('ShellyAccount', shellyAccountSchema);

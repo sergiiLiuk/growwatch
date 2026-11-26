@@ -1,0 +1,88 @@
+import { UserSettings } from '../../models';
+import { Ctx, requireUser } from '../../graphql/context';
+
+function mapSettings(settings: any) {
+    return {
+        name: settings?.name ?? null,
+        frostThreshold: settings?.frostThreshold ?? null,
+        heatThreshold: settings?.heatThreshold ?? null,
+        windThreshold: settings?.windThreshold ?? null,
+        alertsEnabled: settings?.alertsEnabled ?? null,
+        locale: settings?.locale ?? null,
+        smartTipsEnabled: settings?.smartTipsEnabled ?? null,
+        morningTipTime: settings?.morningTipTime ?? null,
+        eveningTipTime: settings?.eveningTipTime ?? null,
+        timezone: settings?.timezone ?? null,
+        location: settings?.location
+            ? { lat: settings.location.lat, lng: settings.location.lng, city: settings.location.city ?? null }
+            : null,
+    };
+}
+
+export const resolvers = {
+    Query: {
+        myUserSettings: async (_: any, __: any, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            const settings = await UserSettings.findOne({ userId: user.userId }).lean();
+            return mapSettings(settings);
+        },
+    },
+
+    Mutation: {
+        updateUserSettings: async (
+            _: any,
+            args: {
+                name?: string | null;
+                frostThreshold?: number | null;
+                heatThreshold?: number | null;
+                windThreshold?: number | null;
+                alertsEnabled?: boolean | null;
+                locale?: string | null;
+                smartTipsEnabled?: boolean | null;
+                morningTipTime?: string | null;
+                eveningTipTime?: string | null;
+                timezone?: string | null;
+                location?: { lat: number; lng: number; city?: string | null } | null;
+            },
+            ctx: Ctx
+        ) => {
+            const user = requireUser(ctx);
+
+            const $set: any = {};
+            const $unset: any = {};
+
+            // null explicitly resets a field to default; undefined leaves it unchanged
+            const apply = <T>(key: string, value: T | null | undefined, validate: (v: any) => boolean) => {
+                if (value === null) $unset[key] = '';
+                else if (value !== undefined && validate(value)) $set[key] = value;
+            };
+
+            apply('name', args.name?.trim().slice(0, 40) ?? args.name, (v) => typeof v === 'string' && v.length > 0);
+            apply('frostThreshold', args.frostThreshold, (v) => typeof v === 'number');
+            apply('heatThreshold', args.heatThreshold, (v) => typeof v === 'number');
+            apply('windThreshold', args.windThreshold, (v) => typeof v === 'number');
+            apply('alertsEnabled', args.alertsEnabled, (v) => typeof v === 'boolean');
+            apply('locale', args.locale, (v) => typeof v === 'string');
+            apply('smartTipsEnabled', args.smartTipsEnabled, (v) => typeof v === 'boolean');
+            apply('morningTipTime', args.morningTipTime, (v) => typeof v === 'string' && /^\d{2}:\d{2}$/.test(v));
+            apply('eveningTipTime', args.eveningTipTime, (v) => typeof v === 'string' && /^\d{2}:\d{2}$/.test(v));
+            apply('timezone', args.timezone, (v) => {
+                if (typeof v !== 'string' || !v) return false;
+                // Reject anything Intl can't resolve so a bad value can't break the scheduler.
+                try { new Intl.DateTimeFormat('en-GB', { timeZone: v }); return true; } catch { return false; }
+            });
+            apply('location', args.location, (v) => v && typeof v.lat === 'number' && typeof v.lng === 'number');
+
+            const update: any = { $setOnInsert: { userId: user.userId } };
+            if (Object.keys($set).length) update.$set = $set;
+            if (Object.keys($unset).length) update.$unset = $unset;
+
+            const settings = await UserSettings.findOneAndUpdate(
+                { userId: user.userId },
+                update,
+                { upsert: true, new: true }
+            ).lean();
+            return mapSettings(settings);
+        },
+    },
+};

@@ -15,7 +15,7 @@ let tickInFlight = false;
 
 /**
  * Looks for due reminders that haven't been notified in the last 24h, sends
- * push notifications, and stamps lastNotifiedAt. The /alerts page surfaces
+ * push notifications, and stamps lastNotifiedAt. The Home page surfaces
  * due reminders live regardless — this scheduler exists only to drive push.
  */
 async function tick() {

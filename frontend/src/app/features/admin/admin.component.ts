@@ -54,17 +54,16 @@ interface UserFormState {
 
         <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
           <!-- Header -->
-          <div class="hidden sm:grid grid-cols-[1.5fr_0.6fr_0.8fr_0.5fr_0.9fr_0.7fr] gap-3 p-3 border-b border-gray-100 text-[11px] font-medium uppercase tracking-wide text-gray-400">
+          <div class="hidden sm:grid grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-3 border-b border-gray-100 text-[11px] font-medium uppercase tracking-wide text-gray-400">
             <div>{{ t('admin.emailHeader') }}</div>
             <div>{{ t('admin.roleHeader') }}</div>
-            <div>{{ t('admin.tier') }}</div>
             <div class="text-right">{{ t('admin.plantsHeader') }}</div>
             <div class="text-right">{{ t('admin.createdHeader') }}</div>
             <div class="text-right">{{ t('admin.actionsHeader') }}</div>
           </div>
 
           @for (u of users(); track u.id) {
-            <div class="sm:grid sm:grid-cols-[1.5fr_0.6fr_0.8fr_0.5fr_0.9fr_0.7fr] gap-3 p-4 border-b border-gray-100 last:border-b-0 flex flex-col sm:items-center">
+            <div class="sm:grid sm:grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-4 border-b border-gray-100 last:border-b-0 flex flex-col sm:items-center">
               <div class="text-[13px] font-medium text-gray-800 break-all flex items-center gap-2">
                 {{ u.email }}
                 @if (u.role === 'superuser') {
@@ -75,26 +74,6 @@ interface UserFormState {
                 }
               </div>
               <div class="text-[12px] text-gray-500 sm:block hidden">{{ u.role }}</div>
-              <div>
-                <span class="sm:hidden text-[11px] text-gray-400">{{ t('admin.tier') }}: </span>
-                @if (u.role === 'superuser') {
-                  <span class="text-[12px] text-gray-500 px-2 py-1 inline-block" [title]="t('admin.superuserAlwaysPro')">
-                    {{ t('upgrade.pro') }}
-                  </span>
-                } @else if (u.role === 'demo') {
-                  <span class="text-[12px] text-gray-500 px-2 py-1 inline-block" [title]="t('admin.demoAlwaysFree')">
-                    {{ t('upgrade.free') }}
-                  </span>
-                } @else {
-                  <select [ngModel]="u.subscriptionTier"
-                          (ngModelChange)="onTierChange(u.id, $event)"
-                          class="text-[12px] shadow-gw-sm rounded-md px-2 py-1 outline-none focus:border-gw-green transition-colors">
-                    <option value="free">{{ t('upgrade.free') }}</option>
-                    <option value="plus">{{ t('upgrade.plus') }}</option>
-                    <option value="pro">{{ t('upgrade.pro') }}</option>
-                  </select>
-                }
-              </div>
               <div class="text-[12px] text-gray-700 sm:text-right">
                 <span class="sm:hidden text-gray-400">{{ t('admin.plantsHeader') }}: </span>{{ u.plantCount }}
               </div>
@@ -158,22 +137,6 @@ interface UserFormState {
               </select>
               @if (form().role === 'demo') {
                 <span class="text-[10px] text-gray-400 mt-0.5 block">{{ t('admin.demoAccountHint') }}</span>
-              }
-            </label>
-
-            <label class="block">
-              <span class="text-[11px] text-gray-400">{{ t('admin.tier') }}</span>
-              <select [ngModel]="form().tier" (ngModelChange)="updateForm({ tier: $event })"
-                      [disabled]="form().role !== 'user'"
-                      class="w-full mt-1 text-[14px] text-gray-800 shadow-gw-sm rounded-lg px-3 py-2 outline-none focus:border-gw-green transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
-                <option value="free">{{ t('upgrade.free') }}</option>
-                <option value="plus">{{ t('upgrade.plus') }}</option>
-                <option value="pro">{{ t('upgrade.pro') }}</option>
-              </select>
-              @if (form().role === 'superuser') {
-                <span class="text-[10px] text-gray-400 mt-0.5 block">{{ t('admin.superuserAlwaysPro') }}</span>
-              } @else if (form().role === 'demo') {
-                <span class="text-[10px] text-gray-400 mt-0.5 block">{{ t('admin.demoAlwaysFree') }}</span>
               }
             </label>
           </div>
@@ -256,15 +219,6 @@ export class AdminComponent implements OnInit {
     return d.isValid() ? d.format('D MMM YYYY') : '—';
   }
 
-  onTierChange(userId: string, tier: SubscriptionTier) {
-    this.adminService.setSubscriptionTier(userId, tier).subscribe({
-      next: updated => {
-        this.users.update(list => list.map(u => u.id === userId ? { ...u, subscriptionTier: updated.subscriptionTier } : u));
-      },
-      error: err => this.errorMessage.set(err?.message ?? 'Failed to update tier'),
-    });
-  }
-
   // ── Add / Edit ─────────────────────────────────────────────────────────────
 
   openAddModal() {
@@ -304,7 +258,7 @@ export class AdminComponent implements OnInit {
     this.formError.set(null);
 
     const obs = f.id
-      ? this.adminService.updateUser(f.id, { email: f.email.trim(), role: f.role, tier: f.tier })
+      ? this.adminService.updateUser(f.id, { email: f.email.trim(), role: f.role })
       : this.adminService.createUser(f.email.trim(), f.password, f.role, f.tier);
 
     obs.subscribe({

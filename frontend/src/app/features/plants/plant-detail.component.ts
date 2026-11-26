@@ -4,7 +4,7 @@ import { PlantService, Plant, PlantType } from '../../core/services/plant.servic
 import { PlantActionService, PlantAction, PlantActionType, SmartTip } from '../../core/services/plant-action.service';
 import { ReminderService, PlantReminder, ReminderActionType } from '../../core/services/reminder.service';
 import { PushService } from '../../core/services/push.service';
-import { TierService } from '../../core/services/tier.service';
+import { AuthService } from '../../core/services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { PlantEditModalComponent } from './plant-edit-modal.component';
 import { PlantCareModalComponent } from './plant-care-modal.component';
@@ -135,26 +135,8 @@ import dayjs from 'dayjs';
         <!-- Active sections are hidden for archived plants -->
         @if (!p.archived) {
 
-          <!-- Locked smart-tip teaser: shown to free users (real subscribers only,
-               i.e. not demo) so they see where Plus value would appear. -->
-          @if (!tier.canSeeAi() && tier.canSeeSubscription()) {
-            <div class="mb-4">
-              <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.recommendations') }}</div>
-              <a routerLink="/upgrade"
-                 class="block bg-white border-[0.5px] border-dashed border-gray-300 rounded-xl p-3 hover:border-gw-green/60 hover:bg-gw-green-light/10 transition-colors">
-                <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-2 text-gray-500">
-                    <span class="opacity-50">✨</span>
-                    <span class="text-[12px] leading-relaxed">{{ t('home.smartTipLocked') }}</span>
-                  </div>
-                  <span class="text-[11px] font-medium text-gw-green-dark shrink-0">{{ t('home.smartTipLockedCta') }}</span>
-                </div>
-              </a>
-            </div>
-          }
-
           <!-- Smart tip -->
-          @if (tier.canSeeAi() && (smartTip() || smartTipLoading())) {
+          @if (auth.isSuperuser() && (smartTip() || smartTipLoading())) {
             <div class="mb-4">
               <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.recommendations') }}</div>
 
@@ -488,7 +470,7 @@ export class PlantDetailComponent implements OnInit {
   push = inject(PushService);
   private transloco = inject(TranslocoService);
   plantService = inject(PlantService);
-  tier = inject(TierService);
+  auth = inject(AuthService);
   private share = inject(ShareService);
 
   reminders = signal<PlantReminder[]>([]);
@@ -883,7 +865,7 @@ export class PlantDetailComponent implements OnInit {
     if (!id) return;
 
     this.actions.list(id).subscribe(list => this.plantActions.set(list));
-    if (this.tier.canSeeAi()) this.actions.getSmartTip(id).subscribe(tip => this.smartTip.set(tip));
+    if (this.auth.isSuperuser()) this.actions.getSmartTip(id).subscribe(tip => this.smartTip.set(tip));
     this.reminderService.list(id).subscribe(list => this.reminders.set(list));
   }
 }

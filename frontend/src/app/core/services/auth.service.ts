@@ -35,6 +35,8 @@ export class AuthService {
 
   readonly user = this._user.asReadonly();
   readonly isAuthenticated = computed(() => this._user() !== null);
+  readonly isSuperuser = computed(() => this._user()?.role === 'superuser');
+  readonly isDemo = computed(() => this._user()?.role === 'demo');
 
   constructor() {
     const token = localStorage.getItem(TOKEN_KEY);

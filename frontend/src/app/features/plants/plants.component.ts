@@ -1,6 +1,6 @@
 import { Component, signal, inject, computed, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { PlantService, Plant, PlantType } from '../../core/services/plant.service';
 import { PlantEditModalComponent } from './plant-edit-modal.component';
 import { QuickLogSheetComponent } from './quick-log-sheet.component';
@@ -15,7 +15,7 @@ import dayjs from 'dayjs';
 
 @Component({
   selector: 'app-plants',
-  imports: [FormsModule, RouterLink, PlantEditModalComponent, QuickLogSheetComponent, PlantCareFieldsComponent, StatusBadgeComponent, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective],
+  imports: [FormsModule, PlantEditModalComponent, QuickLogSheetComponent, PlantCareFieldsComponent, StatusBadgeComponent, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
@@ -32,6 +32,12 @@ import dayjs from 'dayjs';
           </p>
         </div>
         <div class="flex items-center gap-2">
+          @if (plants().length > 0) {
+            <button (click)="toggleSelectMode()"
+                    class="text-[13px] bg-white shadow-gw-sm text-gray-700 px-4 py-2 rounded-xl hover:bg-gray-50 transition-colors">
+              {{ selectMode() ? t('common.cancel') : t('plants.select') }}
+            </button>
+          }
           @if (plants().length > 0) {
             <button (click)="quickLogOpen.set(true)"
                     class="text-[13px] bg-gw-green text-white px-4 py-2 rounded-xl hover:bg-gw-green-dark transition-colors">
@@ -136,6 +142,14 @@ import dayjs from 'dayjs';
             <!-- Card -->
             <div class="bg-white shadow-gw-sm rounded-xl p-4 flex items-center gap-3 cursor-pointer hover:border-gray-300 transition-colors"
                  (click)="navigateTo(plant.id)">
+              @if (selectMode()) {
+                <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0"
+                      [class.bg-gw-green]="selectedIds().has(plant.id)"
+                      [class.border-gw-green]="selectedIds().has(plant.id)"
+                      [class.border-gray-300]="!selectedIds().has(plant.id)">
+                  @if (selectedIds().has(plant.id)) { <app-icon name="check" class="w-3.5 h-3.5 text-white" /> }
+                </span>
+              }
               <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-xl"
                    [class]="getStyle(plant.type).bg">
                 {{ getStyle(plant.type).emoji }}
@@ -146,6 +160,7 @@ import dayjs from 'dayjs';
                   {{ getTypeLabel(plant.type) }} · {{ plantService.getAgeLabel(plant) }} · ×{{ plant.count }}
                 </div>
               </div>
+              @if (!selectMode()) {
               <div class="flex items-center gap-2 shrink-0">
                 <app-status-badge [label]="plant.monitored ? t('plants.monitored') : t('plants.paused')"
                                   [variant]="plant.monitored ? 'green' : 'gray'" />
@@ -154,6 +169,7 @@ import dayjs from 'dayjs';
                   <app-icon name="dots-vertical" class="w-[14px] h-[14px]" />
                 </button>
               </div>
+              }
             </div>
 
             <!-- Floating popover -->
@@ -189,31 +205,39 @@ import dayjs from 'dayjs';
           {{ t('plants.addAnotherPlant') }}
         </button>
       }
-
-      <!-- Archived plants -->
-      @if (archivedPlants().length > 0) {
-        <div class="mt-5 border-t border-gray-100 pt-4">
-          <button (click)="showArchived.set(!showArchived())"
-                  class="text-[11px] text-gray-400 hover:text-gray-600 transition-colors mb-2">
-            {{ showArchived() ? t('plants.hideArchived') : t('plants.showArchived', { n: archivedPlants().length }) }}
-          </button>
-          @if (showArchived()) {
-            <div class="flex flex-col gap-2">
-              @for (plant of archivedPlants(); track plant.id) {
-                <a [routerLink]="['/plants', plant.id]"
-                   class="bg-gray-50 shadow-gw-sm rounded-xl p-3 flex items-center gap-3 hover:border-gray-300 transition-colors">
-                  <span class="text-xl opacity-60">{{ getEmoji(plant.type) }}</span>
-                  <div class="flex-1 min-w-0">
-                    <div class="text-[13px] font-medium text-gray-600 truncate">{{ plant.name }}</div>
-                    <div class="text-[11px] text-gray-400">{{ t('common.archived') }}</div>
-                  </div>
-                </a>
-              }
-            </div>
-          }
-        </div>
-      }
     </div>
+
+    @if (selectMode()) {
+      <div class="fixed inset-x-0 bottom-20 lg:bottom-6 z-[55] flex justify-center px-4" *transloco="let t">
+        <button (click)="confirmArchiveOpen.set(true)" [disabled]="selectedIds().size === 0"
+                class="bg-gw-green text-white text-[13px] font-medium px-6 py-3 rounded-xl shadow-gw-md hover:bg-gw-green-dark disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+          {{ t('plants.archiveSelected', { n: selectedIds().size }) }}
+        </button>
+      </div>
+    }
+
+    @if (confirmArchiveOpen()) {
+      <div class="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center px-4"
+           (click)="confirmArchiveOpen.set(false)" *transloco="let t">
+        <div class="w-full max-w-sm bg-white rounded-xl shadow-gw-sm p-6 text-center" (click)="$event.stopPropagation()">
+          <div class="w-14 h-14 bg-gw-green-light rounded-full flex items-center justify-center mx-auto mb-4">
+            <app-icon name="archive" class="w-[22px] h-[22px] text-gw-green-dark" />
+          </div>
+          <h2 class="text-[16px] font-medium text-gray-900 mb-2">{{ t('plants.archiveConfirmTitle', { n: selectedIds().size }) }}</h2>
+          <p class="text-[13px] text-gray-500 mb-6 leading-relaxed">{{ t('plants.archiveConfirmBody') }}</p>
+          <div class="flex gap-3">
+            <button (click)="confirmArchiveOpen.set(false)"
+                    class="flex-1 py-3 text-[13px] text-gray-700 bg-white shadow-gw-sm rounded-xl hover:bg-gray-50 transition-colors">
+              {{ t('common.cancel') }}
+            </button>
+            <button (click)="archiveSelected()" [disabled]="archiving()"
+                    class="flex-1 py-3 text-[13px] text-white bg-gw-green rounded-xl hover:bg-gw-green-dark disabled:opacity-40 transition-colors font-medium">
+              {{ archiving() ? t('plants.archiving') : t('plants.archiveConfirm') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
 
     <!-- Add plant modal -->
     @if (showForm()) {
@@ -324,8 +348,6 @@ export class PlantsComponent {
   private router = inject(Router);
   plants = this.plantService.plants;
   plantsLoading = this.plantService.plantsLoading;
-  archivedPlants = this.plantService.archivedPlants;
-  showArchived = signal(false);
 
   // Quick log batch
   quickLogOpen = signal(false);
@@ -369,10 +391,6 @@ export class PlantsComponent {
     this.sortMenuOpen.set(false);
   }
 
-  getEmoji(type: PlantType): string {
-    return PLANT_TYPE_STYLE[type]?.emoji ?? '🌿';
-  }
-
   // Add form
   showForm = signal(false);
   formName = signal('');
@@ -388,6 +406,40 @@ export class PlantsComponent {
   // Delete confirmation
   deletePlant = signal<Plant | null>(null);
   deleting = signal(false);
+
+  // Multi-select archive
+  selectMode = signal(false);
+  selectedIds = signal<Set<string>>(new Set());
+  confirmArchiveOpen = signal(false);
+  archiving = signal(false);
+
+  toggleSelectMode() {
+    this.selectMode.update(v => !v);
+    this.selectedIds.set(new Set());
+  }
+
+  toggleSelected(id: string) {
+    this.selectedIds.update(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  archiveSelected() {
+    const ids = [...this.selectedIds()];
+    if (ids.length === 0) return;
+    this.archiving.set(true);
+    this.plantService.archiveMany(ids).subscribe({
+      next: () => {
+        this.archiving.set(false);
+        this.confirmArchiveOpen.set(false);
+        this.selectMode.set(false);
+        this.selectedIds.set(new Set());
+      },
+      error: err => { console.error('Failed to archive plants:', err); this.archiving.set(false); },
+    });
+  }
 
   // Edit modal
   editingPlant = signal<Plant | null>(null);
@@ -411,6 +463,7 @@ export class PlantsComponent {
   }
 
   navigateTo(id: string) {
+    if (this.selectMode()) { this.toggleSelected(id); return; }
     this.router.navigate(['/plants', id]);
   }
 
@@ -426,7 +479,7 @@ export class PlantsComponent {
     const type = this.formType();
     if (!this.canSubmit() || !type) return;
     this.saving.set(true);
-    this.plantService.add(this.formName(), type, dayjs(this.formDate()).toDate(), this.formCount(), 12, this.formCare())
+    this.plantService.add(this.formName(), type, dayjs(this.formDate()).toDate(), this.formCount(), this.formCare())
       .subscribe({
         next: () => this.cancelForm(),
         error: err => { console.error('Failed to add plant:', err); this.saving.set(false); },
