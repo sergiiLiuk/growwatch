@@ -38,6 +38,8 @@ Paths are relative to the repository root. `FE` means `frontend/src/app`.
 >
 > Findings 5, 11, 12, 13, 16, 17 and 18 were addressed by pass 2 ([design](2026-11-26-ux-pass-2-add-planting-design.md), [plan](../plans/2026-11-27-ux-pass-2-add-planting.md); implemented 2026-11-27, verified at phone size).
 
+> Findings 6, 7, 8, 9, 10, 19, 34, 35, 36 and 41, and parts of 22, 27 and 29, were addressed by pass 3A ([design](2026-11-27-ux-pass-3a-launch-readiness-design.md), [plan](../plans/2026-11-27-ux-pass-3a-launch-readiness.md); implemented 2026-11-27, verified at phone size). The privacy policy's Railway region is still marked `[confirm before launch]`.
+
 | # | Finding | Evidence | Fix |
 |---|---|---|---|
 | 1 | **Google sign-in users cannot delete their account.** Deletion always checks a password; Google accounts are created with an empty one. This also breaks the promise on the privacy page. **Verified.** | `backend/src/modules/account/resolvers.ts:68-80`; `backend/src/index.ts:125`; `FE/features/settings/settings.component.ts:318-335` | For accounts without a password, confirm by typing the email address or by a fresh Google sign-in. |

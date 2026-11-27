@@ -72,4 +72,4 @@ Angular 21 standalone components, no NgModules. Tailwind CSS v4. Transloco for i
 - **i18n**: always update both `public/i18n/en.json` and `public/i18n/da.json` with identical key sets. After changes run `node scripts/find-unused-i18n.mjs`; it must report 0 unused / 0 only-in-en / 0 only-in-da. Keys built dynamically need their prefix in `DYNAMIC_PREFIXES` in that script.
 - Persist per-user state in MongoDB; use `localStorage` only when the DB isn't feasible.
 
-**`localStorage` keys** (see [frontend/src/app/core/constants/storage-keys.ts](frontend/src/app/core/constants/storage-keys.ts)): `growwatch-token`, `growwatch-tier`, `growwatch-role`, `growwatch-location`, `growwatch-settings`, `growwatch-show-debug`.
+**`localStorage` keys** (see [frontend/src/app/core/constants/storage-keys.ts](frontend/src/app/core/constants/storage-keys.ts)): `growwatch-token`, `growwatch-tier`, `growwatch-role`, `growwatch-location`, `growwatch-settings`, `growwatch-show-debug`, `growwatch-has-signed-in` (device flag: set after any sign-in, never cleared; the auth guard sends signed-out visitors to `/login` when set, else `/register`).
