@@ -16,14 +16,14 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
         <h1 class="text-[1.75rem] tracking-tight">
           <span class="font-bold text-gw-green-dark">Grow</span><span class="font-normal text-gray-500">Watch</span>
         </h1>
-        <p class="text-gray-400 text-sm mt-1">{{ t('auth.resetTagline') }}</p>
+        <p class="text-gw-muted text-sm mt-1">{{ t('auth.resetTagline') }}</p>
       </div>
 
       <form (ngSubmit)="submit()" autocomplete="on"
             class="w-full max-w-sm bg-gw-surface rounded-2xl p-8 shadow-sm border border-gw-border/50">
 
         @if (!token()) {
-          <p class="text-sm text-red-500 text-center">{{ t('auth.missingToken') }}</p>
+          <p class="text-sm text-gw-red-dark text-center">{{ t('auth.missingToken') }}</p>
           <a routerLink="/forgot-password" class="block text-center text-[13px] text-gw-green-dark font-medium hover:underline mt-6">{{ t('auth.requestNewLink') }}</a>
         } @else if (done()) {
           <p class="text-sm text-gray-700 text-center leading-relaxed">{{ t('auth.resetSuccess') }}</p>
@@ -41,11 +41,11 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
                 class="w-full px-4 py-3 pr-11 rounded-xl shadow-gw-sm bg-white text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-gw-green/30 focus:border-gw-green transition-colors"
               />
               <button type="button" (click)="showPassword.set(!showPassword())"
-                      class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-gw-muted hover:text-gw-text transition-colors">
                 <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" class="w-[18px] h-[18px]" strokeWidth="1.8" />
               </button>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1.5">{{ t('auth.passwordHint') }}</p>
+            <p class="text-[11px] text-gw-muted mt-1.5">{{ t('auth.passwordHint') }}</p>
           </div>
 
           <div class="mb-6">
@@ -61,7 +61,7 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
           </div>
 
           @if (error()) {
-            <p class="text-sm text-red-500 mb-4 text-center">{{ error() }}</p>
+            <p class="text-sm text-gw-red-dark mb-4 text-center">{{ error() }}</p>
           }
 
           <button

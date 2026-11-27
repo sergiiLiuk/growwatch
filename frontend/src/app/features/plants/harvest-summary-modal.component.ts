@@ -1,3 +1,4 @@
+import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { Component, input, output, signal, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -8,104 +9,88 @@ type Rec = HarvestRecommendation;
 
 @Component({
   selector: 'app-harvest-summary-modal',
-  imports: [FormsModule, TranslocoDirective],
+  imports: [DialogComponent, FormsModule, TranslocoDirective],
   template: `
-    @if (plant()) {
-      <div class="fixed inset-0 z-[70] bg-black/40 flex items-end sm:items-center justify-center"
-           (click)="cancel()" *transloco="let t">
-        <div class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl shadow-gw-sm max-h-[90vh] overflow-y-auto"
-             (click)="$event.stopPropagation()">
-          <div class="flex justify-center pt-3 pb-1 sm:hidden">
-            <div class="w-10 h-1 bg-gray-200 rounded-full"></div>
-          </div>
-          <div class="p-6">
-            <h2 class="text-[15px] font-medium text-gray-800 mb-1">{{ t('harvest.title', { name: plant()!.name }) }}</h2>
-            <p class="text-[12px] text-gray-500 mb-5 leading-relaxed">{{ t('harvest.subtitle') }}</p>
-
-            <div class="flex flex-col gap-5">
-              <!-- Taste -->
-              <div>
-                <label class="block text-[12px] font-medium text-gray-700 mb-2">{{ t('harvest.taste') }}</label>
-                <div class="flex items-center gap-2">
-                  @for (n of [1,2,3,4,5]; track n) {
-                    <button type="button" (click)="taste.set(n)"
-                            class="flex-1 py-2.5 rounded-lg border-[0.5px] text-[15px] transition-colors"
-                            [class.border-gw-green]="taste() === n"
-                            [class.bg-gw-green-light]="taste() === n"
-                            [class.border-gray-200]="taste() !== n">
-                      {{ n <= taste() ? '★' : '☆' }}
-                    </button>
-                  }
-                </div>
-                @if (taste()) { <p class="text-[11px] text-gray-400 mt-1">{{ t('harvest.tasteScale.' + taste()) }}</p> }
+    <ng-container *transloco="let t">
+      <app-dialog [open]="!!plant()" variant="sheet"
+                  [title]="plant() ? t('harvest.title', { name: plant()!.name }) : ''"
+                  [subtitle]="t('harvest.subtitle')"
+                  (closed)="cancel()">
+        @if (plant()) {
+          <div class="flex flex-col gap-5">
+            <!-- Taste -->
+            <div>
+              <label class="block text-[12px] font-medium text-gray-700 mb-2">{{ t('harvest.taste') }}</label>
+              <div class="flex items-center gap-2">
+                @for (n of [1,2,3,4,5]; track n) {
+                  <button type="button" (click)="taste.set(n)"
+                          class="flex-1 py-2.5 rounded-lg border-[0.5px] text-[15px] transition-colors"
+                          [class.border-gw-green]="taste() === n"
+                          [class.bg-gw-green-light]="taste() === n"
+                          [class.border-gray-200]="taste() !== n">
+                    {{ n <= taste() ? '★' : '☆' }}
+                  </button>
+                }
               </div>
+              @if (taste()) { <p class="text-[11px] text-gw-muted mt-1">{{ t('harvest.tasteScale.' + taste()) }}</p> }
+            </div>
 
-              <!-- Fertility / yield -->
-              <div>
-                <label class="block text-[12px] font-medium text-gray-700 mb-2">{{ t('harvest.fertility') }}</label>
-                <div class="flex items-center gap-2">
-                  @for (n of [1,2,3,4,5]; track n) {
-                    <button type="button" (click)="fertility.set(n)"
-                            class="flex-1 py-2.5 rounded-lg border-[0.5px] text-[15px] transition-colors"
-                            [class.border-gw-green]="fertility() === n"
-                            [class.bg-gw-green-light]="fertility() === n"
-                            [class.border-gray-200]="fertility() !== n">
-                      {{ n <= fertility() ? '★' : '☆' }}
-                    </button>
-                  }
-                </div>
-                @if (fertility()) { <p class="text-[11px] text-gray-400 mt-1">{{ t('harvest.fertilityScale.' + fertility()) }}</p> }
+            <!-- Fertility / yield -->
+            <div>
+              <label class="block text-[12px] font-medium text-gray-700 mb-2">{{ t('harvest.fertility') }}</label>
+              <div class="flex items-center gap-2">
+                @for (n of [1,2,3,4,5]; track n) {
+                  <button type="button" (click)="fertility.set(n)"
+                          class="flex-1 py-2.5 rounded-lg border-[0.5px] text-[15px] transition-colors"
+                          [class.border-gw-green]="fertility() === n"
+                          [class.bg-gw-green-light]="fertility() === n"
+                          [class.border-gray-200]="fertility() !== n">
+                    {{ n <= fertility() ? '★' : '☆' }}
+                  </button>
+                }
               </div>
+              @if (fertility()) { <p class="text-[11px] text-gw-muted mt-1">{{ t('harvest.fertilityScale.' + fertility()) }}</p> }
+            </div>
 
-              <!-- Recommendation -->
-              <div>
-                <label class="block text-[12px] font-medium text-gray-700 mb-2">{{ t('harvest.recommendation') }}</label>
-                <div class="grid grid-cols-3 gap-2">
-                  @for (r of recs; track r) {
-                    <button type="button" (click)="recommendation.set(r)"
-                            class="py-2.5 rounded-lg border-[0.5px] text-[12px] font-medium transition-colors"
-                            [class.border-gw-green]="recommendation() === r"
-                            [class.bg-gw-green-light]="recommendation() === r"
-                            [class.text-gw-green-dark]="recommendation() === r"
-                            [class.border-gray-200]="recommendation() !== r"
-                            [class.text-gray-600]="recommendation() !== r">
-                      {{ t('harvest.rec.' + r) }}
-                    </button>
-                  }
-                </div>
-              </div>
-
-              <!-- Notes -->
-              <div>
-                <label class="block text-[12px] font-medium text-gray-700 mb-2">{{ t('harvest.notes') }}</label>
-                <textarea [ngModel]="notes()" (ngModelChange)="notes.set($event)"
-                          rows="3"
-                          [placeholder]="t('harvest.notesPlaceholder')"
-                          class="w-full shadow-gw-sm rounded-lg px-3 py-2 text-[12px] outline-none focus:border-gw-green transition-colors resize-none"></textarea>
-              </div>
-
-              <div class="flex gap-2 pt-1 pb-4">
-                <button (click)="submit()"
-                        [disabled]="!canSubmit() || saving()"
-                        class="flex-1 bg-gw-green text-white text-[13px] py-3 rounded-xl font-medium hover:bg-gw-green-dark disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                  {{ saving() ? t('harvest.saving') : t('harvest.confirm') }}
-                </button>
-                <button type="button" (click)="shareSummary()"
-                        [disabled]="!canSubmit()"
-                        class="px-3 bg-white shadow-gw-sm text-gray-600 text-[13px] py-3 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                        [title]="t('share.share')">
-                  📤
-                </button>
-                <button (click)="cancel()"
-                        class="px-4 text-[13px] text-gray-400 hover:text-gray-600 transition-colors">
-                  {{ t('common.cancel') }}
-                </button>
+            <!-- Recommendation -->
+            <div>
+              <label class="block text-[12px] font-medium text-gray-700 mb-2">{{ t('harvest.recommendation') }}</label>
+              <div class="grid grid-cols-3 gap-2">
+                @for (r of recs; track r) {
+                  <button type="button" (click)="recommendation.set(r)"
+                          class="py-2.5 rounded-lg border-[0.5px] text-[12px] font-medium transition-colors"
+                          [class.border-gw-green]="recommendation() === r"
+                          [class.bg-gw-green-light]="recommendation() === r"
+                          [class.text-gw-green-dark]="recommendation() === r"
+                          [class.border-gray-200]="recommendation() !== r"
+                          [class.text-gray-600]="recommendation() !== r">
+                    {{ t('harvest.rec.' + r) }}
+                  </button>
+                }
               </div>
             </div>
+
+            <!-- Notes -->
+            <div>
+              <label class="block text-[12px] font-medium text-gray-700 mb-2">{{ t('harvest.notes') }}</label>
+              <textarea [ngModel]="notes()" (ngModelChange)="notes.set($event)"
+                        rows="3"
+                        [placeholder]="t('harvest.notesPlaceholder')"
+                        class="w-full shadow-gw-sm rounded-lg px-3 py-2 text-[12px] outline-none focus:border-gw-green transition-colors resize-none"></textarea>
+            </div>
           </div>
+        }
+        <div dialog-actions class="flex gap-3">
+          <button type="button" (click)="cancel()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
+          <button type="button" (click)="shareSummary()" [disabled]="!canSubmit()"
+                  [title]="t('share.share')" [attr.aria-label]="t('share.share')"
+                  class="btn-secondary px-3">📤</button>
+          <button type="button" (click)="submit()" [disabled]="!canSubmit() || saving()" class="btn-primary flex-1">
+            {{ saving() ? t('harvest.saving') : t('harvest.confirm') }}
+          </button>
         </div>
-      </div>
-    }
+      </app-dialog>
+    </ng-container>
   `,
 })
 export class HarvestSummaryModalComponent {
@@ -154,6 +139,7 @@ export class HarvestSummaryModalComponent {
   }
 
   cancel() {
+    if (this.saving()) return;
     this.taste.set(0);
     this.fertility.set(0);
     this.recommendation.set(null);

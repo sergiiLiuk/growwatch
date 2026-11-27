@@ -48,4 +48,20 @@ describe('AI features', () => {
         expect(ctx.plants[0].care).toEqual({ waterFrequency: 'twice_week' });
         expect(ctx.dueReminders).toEqual([{ plantId, plantName: 'Sungold', actionType: 'water', overdueDays: 0 }]);
     });
+
+    it('briefs on paused plantings and leaves out archived ones', async () => {
+        const s = await createUser('s@test.dk', 'superuser');
+        const paused = (await exec(
+            `mutation { addPlant(name: "Basil", type: BASIL, plantedDate: "2026-04-01", count: 1) { id } }`, {}, s,
+        )).data.addPlant.id;
+        await exec(`mutation($id: String!) { setPlantMonitored(id: $id, monitored: false) { id } }`, { id: paused }, s);
+        const archived = (await exec(
+            `mutation { addPlant(name: "Old mint", type: MINT, plantedDate: "2026-03-01", count: 1) { id } }`, {}, s,
+        )).data.addPlant.id;
+        await exec(`mutation($id: String!) { setPlantArchived(id: $id, archived: true) { id } }`, { id: archived }, s);
+
+        const res = await exec(`mutation { regenerateBriefing { overview } }`, {}, s);
+        expect(res.errors).toBeUndefined();
+        expect(provider.last!.plants.map(p => p.name)).toEqual(['Basil']);
+    });
 });

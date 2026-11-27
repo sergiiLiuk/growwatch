@@ -26,7 +26,7 @@ type Status = 'pending' | 'success' | 'error';
           <p class="text-[13px] text-gray-500 leading-relaxed mb-5">{{ t('verifyEmail.successBody') }}</p>
           <a routerLink="/" class="inline-block py-3 px-6 rounded-xl bg-gw-green text-white font-medium text-[13px] hover:bg-gw-green-dark transition-colors">{{ t('verifyEmail.continue') }}</a>
         } @else {
-          <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-3 text-2xl text-red-500">!</div>
+          <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-3 text-2xl text-gw-red-dark">!</div>
           <h2 class="text-[16px] font-medium text-gray-900 mb-1">{{ t('verifyEmail.errorTitle') }}</h2>
           <p class="text-[13px] text-gray-500 leading-relaxed mb-5">{{ errorMessage() }}</p>
           <a routerLink="/" class="text-[13px] text-gw-green-dark font-medium hover:underline">{{ t('verifyEmail.backHome') }}</a>

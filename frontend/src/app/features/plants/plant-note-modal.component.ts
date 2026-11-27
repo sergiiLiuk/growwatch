@@ -1,33 +1,24 @@
+import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-plant-note-modal',
-  imports: [FormsModule, TranslocoDirective],
+  imports: [DialogComponent, FormsModule, TranslocoDirective],
   template: `
-    @if (open) {
-      <div class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/30" (click)="cancel()">
-        <div class="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-5 pb-24 sm:pb-5 max-h-[85vh] overflow-y-auto"
-             (click)="$event.stopPropagation()" *transloco="let t">
-          <h2 class="text-[16px] font-medium text-gray-800 mb-3">{{ t('plantDetail.note.title') }}</h2>
-          <textarea [(ngModel)]="text" rows="4"
-                    [placeholder]="t('plantDetail.note.placeholder')"
-                    class="w-full text-[14px] text-gray-800 shadow-gw-sm rounded-lg p-3 outline-none focus:border-gw-green resize-none"></textarea>
-          <div class="flex justify-end gap-2 mt-4">
-            <button (click)="cancel()"
-                    class="text-[13px] text-gray-500 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
-              {{ t('plantDetail.note.cancel') }}
-            </button>
-            <button (click)="save()"
-                    [disabled]="!text.trim()"
-                    class="text-[13px] font-medium bg-gw-green text-white px-4 py-2 rounded-lg hover:bg-gw-green-dark transition-colors disabled:opacity-40">
-              {{ t('plantDetail.note.save') }}
-            </button>
-          </div>
+    <ng-container *transloco="let t">
+      <app-dialog [open]="open" variant="sheet" [title]="t('plantDetail.note.title')" (closed)="cancel()">
+        <textarea autofocus [(ngModel)]="text" rows="4"
+                  [attr.aria-label]="t('plantDetail.note.title')"
+                  [placeholder]="t('plantDetail.note.placeholder')"
+                  class="w-full text-[14px] text-gray-800 shadow-gw-sm rounded-lg p-3 outline-none focus:border-gw-green resize-none"></textarea>
+        <div dialog-actions class="flex gap-3">
+          <button type="button" (click)="cancel()" class="btn-secondary flex-1">{{ t('plantDetail.note.cancel') }}</button>
+          <button type="button" (click)="save()" [disabled]="!text.trim()" class="btn-primary flex-1">{{ t('plantDetail.note.save') }}</button>
         </div>
-      </div>
-    }
+      </app-dialog>
+    </ng-container>
   `,
 })
 export class PlantNoteModalComponent {

@@ -10,12 +10,12 @@ import { TranslocoDirective } from '@jsverse/transloco';
   imports: [RouterLink, TranslocoDirective],
   template: `
     <a routerLink="/forecast" class="block" *transloco="let t">
-      <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-3">{{ t('forecast.title') }}</p>
+      <p class="text-[10px] font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('forecast.title') }}</p>
       <div class="grid grid-cols-3 gap-3">
         @for (day of cells(); track day.date) {
           <div class="rounded-2xl p-3 border-[0.5px] flex flex-col items-center text-center transition-all cursor-pointer hover:border-gray-300"
                [class]="cellClass(day.severity)">
-            <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{{ day.dayLabel }}</span>
+            <span class="text-[10px] font-semibold text-gw-muted uppercase tracking-wide">{{ day.dayLabel }}</span>
             <span class="text-2xl my-1 leading-none">{{ day.icon }}</span>
             <span class="text-[12px] font-medium text-gray-700 tabular-nums">{{ day.tempMax }}°/{{ day.tempMin }}°</span>
             @if (day.badges.length > 0) {

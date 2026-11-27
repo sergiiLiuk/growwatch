@@ -54,12 +54,6 @@ export const resolvers = {
             if (!(await verifyPassword(password, user.passwordHash))) {
                 throw new Error('auth.invalidPassword');
             }
-            // Block login until the email has been verified. The frontend
-            // catches this key and offers an inline "resend verification"
-            // button (calls resendVerificationEmail which doesn't require auth).
-            if (!user.emailVerified) {
-                throw new Error('auth.emailNotVerified');
-            }
             const userId = user._id.toString();
             const token = signToken({ userId, email: user.email, role: user.role });
             return { token, email: user.email, role: user.role, userId, subscriptionTier: user.subscriptionTier ?? 'free', emailVerified: user.emailVerified ?? false };
@@ -119,8 +113,8 @@ export const resolvers = {
         },
         resendVerificationEmail: async (_: any, { email }: { email: string }, ctx: Ctx) => {
             enforceAuthLimit('verify', ctx.ip);
-            // Unauthenticated — needed because users who can't log in (because
-            // they're unverified) need a way to get the email re-sent. Always
+            // Unauthenticated re-send by address. The app now uses the signed-in
+            // requestEmailVerification; this stays for API compatibility. Always
             // returns true so this can't be used to enumerate accounts.
             const trimmedEmail = email.trim().toLowerCase();
             const user = await User.findOne({ email: trimmedEmail });
@@ -152,7 +146,7 @@ export const resolvers = {
             await record.save();
             return true;
         },
-        register: async (_: any, { email, password }: { email: string; password: string }, ctx: Ctx) => {
+        register: async (_: any, { email, password, locale }: { email: string; password: string; locale?: string | null }, ctx: Ctx) => {
             enforceAuthLimit('register', ctx.ip);
             const trimmedEmail = email.trim().toLowerCase();
             if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -172,8 +166,10 @@ export const resolvers = {
                 emailVerified: false,
             });
             const userId = doc._id.toString();
-            // Fire the verification email — best effort, don't block signup on failure.
-            issueVerificationEmail(userId, doc.email, 'da').catch(err =>
+            // Fire the verification email in the sign-up language ('en' or 'da';
+            // anything else falls back to 'da'). Best effort; don't block signup.
+            const emailLocale: EmailLocale = locale === 'en' ? 'en' : 'da';
+            issueVerificationEmail(userId, doc.email, emailLocale).catch(err =>
                 console.error('verification email on register failed:', err)
             );
             const token = signToken({ userId, email: doc.email, role: doc.role });

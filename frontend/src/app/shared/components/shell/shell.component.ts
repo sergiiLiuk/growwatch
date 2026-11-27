@@ -1,22 +1,38 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/auth.service';
 import { PushService } from '../../../core/services/push.service';
 import { IconComponent } from '../atoms/icon.component';
 import { ToastComponent } from '../atoms/toast.component';
 
+interface NavItem {
+  path: string;
+  labelKey: string;
+  icon: 'home' | 'plants' | 'calendar' | 'archive' | 'admin' | 'settings';
+}
+
+const MAIN_ITEMS: NavItem[] = [
+  { path: '/',         labelKey: 'nav.home',     icon: 'home' },
+  { path: '/plants',   labelKey: 'nav.plants',   icon: 'plants' },
+  { path: '/calendar', labelKey: 'nav.calendar', icon: 'calendar' },
+  { path: '/history',  labelKey: 'nav.history',  icon: 'archive' },
+];
+const ADMIN_ITEM: NavItem = { path: '/admin', labelKey: 'nav.admin', icon: 'admin' };
+const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', icon: 'settings' };
+
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ToastComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ToastComponent, TranslocoDirective],
   template: `
-    <div class="flex h-dvh bg-gw-parchment overflow-hidden">
+    <div class="flex h-dvh bg-gw-parchment overflow-hidden" *transloco="let t">
 
-      <!-- Desktop sidebar — icon-only rail -->
+      <!-- Desktop sidebar — icon-only rail; each link is named for screen readers -->
       <aside class="hidden lg:flex flex-col w-16 bg-gw-parchment border-r border-gw-border shrink-0">
 
         <!-- Logo -->
         <div class="flex items-center justify-center py-4 shrink-0">
-          <a routerLink="/" title="Home"
+          <a routerLink="/" [title]="t('nav.home')" [attr.aria-label]="t('nav.home')"
              class="w-8 h-8 rounded-lg bg-gw-green-light flex items-center justify-center hover:bg-gw-green-light/60 transition-colors text-gw-green-dark">
             <app-icon name="logo" class="w-4 h-4" strokeWidth="1.8" />
           </a>
@@ -24,13 +40,13 @@ import { ToastComponent } from '../atoms/toast.component';
 
         <!-- Nav -->
         <nav class="flex flex-col items-center gap-1 px-2 flex-1">
-          @for (item of navItems; track item.path) {
-            <a [routerLink]="item.path" [title]="item.label"
-               routerLinkActive="" #rla="routerLinkActive"
+          @for (item of mainItems; track item.path) {
+            <a [routerLink]="item.path" [title]="t(item.labelKey)" [attr.aria-label]="t(item.labelKey)"
+               routerLinkActive="" #rla="routerLinkActive" ariaCurrentWhenActive="page"
                [routerLinkActiveOptions]="{exact: item.path === '/'}"
                [class.bg-gw-green-light]="rla.isActive"
                [class.text-gw-green-dark]="rla.isActive"
-               [class.text-gray-400]="!rla.isActive"
+               [class.text-gw-muted]="!rla.isActive"
                class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gw-surface hover:text-gray-600 transition-colors">
               <app-icon [name]="item.icon" class="w-[22px] h-[22px]" />
             </a>
@@ -39,26 +55,18 @@ import { ToastComponent } from '../atoms/toast.component';
 
         <!-- Admin (superuser only) + Settings + Logout -->
         <div class="flex flex-col items-center gap-1 px-2 pb-5">
-          @if (isSuperuser()) {
-            <a routerLink="/admin" title="Admin"
-               routerLinkActive="" #arla="routerLinkActive"
-               [class.bg-gw-green-light]="arla.isActive"
-               [class.text-gw-green-dark]="arla.isActive"
-               [class.text-gray-400]="!arla.isActive"
+          @for (item of railFooterItems(); track item.path) {
+            <a [routerLink]="item.path" [title]="t(item.labelKey)" [attr.aria-label]="t(item.labelKey)"
+               routerLinkActive="" #frla="routerLinkActive" ariaCurrentWhenActive="page"
+               [class.bg-gw-green-light]="frla.isActive"
+               [class.text-gw-green-dark]="frla.isActive"
+               [class.text-gw-muted]="!frla.isActive"
                class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gw-surface hover:text-gray-600 transition-colors">
-              <app-icon name="admin" class="w-[22px] h-[22px]" />
+              <app-icon [name]="item.icon" class="w-[22px] h-[22px]" />
             </a>
           }
-          <a routerLink="/settings" title="Settings"
-             routerLinkActive="" #srla="routerLinkActive"
-             [class.bg-gw-green-light]="srla.isActive"
-             [class.text-gw-green-dark]="srla.isActive"
-             [class.text-gray-400]="!srla.isActive"
-             class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gw-surface hover:text-gray-600 transition-colors">
-            <app-icon name="settings" class="w-[22px] h-[22px]" />
-          </a>
-          <button (click)="logout()" title="Log out"
-                  class="w-10 h-10 flex items-center justify-center rounded-xl text-gray-400 hover:bg-gw-surface hover:text-red-500 transition-colors">
+          <button type="button" (click)="logout()" [title]="t('nav.logout')" [attr.aria-label]="t('nav.logout')"
+                  class="w-10 h-10 flex items-center justify-center rounded-xl text-gw-muted hover:bg-gw-surface hover:text-red-500 transition-colors">
             <app-icon name="logout" class="w-[22px] h-[22px]" />
           </button>
         </div>
@@ -71,20 +79,20 @@ import { ToastComponent } from '../atoms/toast.component';
       </main>
       <app-toasts />
 
-      <!-- Mobile bottom nav -->
+      <!-- Mobile bottom nav — icon with its label underneath -->
       <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-gw-surface/95 backdrop-blur-sm border-t border-gw-border flex z-50">
-        @for (item of mobileNavItems(); track item.path) {
+        @for (item of mobileItems(); track item.path) {
           <a [routerLink]="item.path"
-             routerLinkActive="active-tab"
+             routerLinkActive="" #mrla="routerLinkActive" ariaCurrentWhenActive="page"
              [routerLinkActiveOptions]="{exact: item.path === '/'}"
-             #rla="routerLinkActive"
-             class="flex-1 flex items-center justify-center py-3 text-gray-400 transition-colors">
-            <span class="w-10 h-10 flex items-center justify-center rounded-xl transition-colors"
-                  [class.bg-gw-green-light]="rla.isActive"
-                  [class.text-gw-green-dark]="rla.isActive"
-                  [class.text-gray-400]="!rla.isActive">
+             [class.text-gw-green-dark]="mrla.isActive"
+             [class.text-gw-muted]="!mrla.isActive"
+             class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 pt-1.5 pb-2 transition-colors">
+            <span class="w-12 h-8 flex items-center justify-center rounded-full transition-colors"
+                  [class.bg-gw-green-light]="mrla.isActive">
               <app-icon [name]="item.icon" class="w-[22px] h-[22px]" />
             </span>
+            <span class="block max-w-full truncate px-0.5 text-[12px] leading-4" [class.font-semibold]="mrla.isActive">{{ t(item.labelKey) }}</span>
           </a>
         }
       </nav>
@@ -97,6 +105,15 @@ export class ShellComponent implements OnInit {
   private push = inject(PushService);
   private router = inject(Router);
 
+  readonly mainItems = MAIN_ITEMS;
+
+  /** Desktop rail footer: Admin for superusers, then Settings. */
+  readonly railFooterItems = computed<NavItem[]>(() =>
+    this.auth.isSuperuser() ? [ADMIN_ITEM, SETTINGS_ITEM] : [SETTINGS_ITEM]);
+
+  /** Mobile bottom nav: Admin goes before Settings for superusers. */
+  readonly mobileItems = computed<NavItem[]>(() => [...MAIN_ITEMS, ...this.railFooterItems()]);
+
   ngOnInit() {
     // Route push notification clicks to the plant page that triggered them.
     this.push.onClicks(({ notification }) => {
@@ -106,31 +123,6 @@ export class ShellComponent implements OnInit {
       }
     });
   }
-
-  navItems = [
-    { path: '/',         label: 'Home',     icon: 'home'     as const },
-    { path: '/plants',   label: 'Plants',   icon: 'plants'   as const },
-    { path: '/calendar', label: 'Calendar', icon: 'calendar' as const },
-    { path: '/history',  label: 'History',  icon: 'archive'  as const },
-  ];
-
-  allNavItems = [
-    ...this.navItems,
-    { path: '/settings', label: 'Settings', icon: 'settings' as const },
-  ];
-
-  // Mobile bottom nav: insert Admin before Settings for superusers
-  mobileNavItems = computed(() => {
-    const isSuper = this.auth.user()?.role === 'superuser';
-    if (!isSuper) return this.allNavItems;
-    return [
-      ...this.navItems,
-      { path: '/admin',    label: 'Admin',    icon: 'admin' as const    },
-      { path: '/settings', label: 'Settings', icon: 'settings' as const },
-    ];
-  });
-
-  isSuperuser = () => this.auth.user()?.role === 'superuser';
 
   logout() {
     this.auth.logout();

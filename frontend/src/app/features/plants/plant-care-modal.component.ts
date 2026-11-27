@@ -1,3 +1,4 @@
+import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { Component, input, output, effect, signal, inject } from '@angular/core';
 import { ToastService } from '../../core/services/toast.service';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -6,37 +7,24 @@ import { PlantCareFieldsComponent, emptyCare } from './plant-care-fields.compone
 
 @Component({
   selector: 'app-plant-care-modal',
-  imports: [TranslocoDirective, PlantCareFieldsComponent],
+  imports: [DialogComponent, TranslocoDirective, PlantCareFieldsComponent],
   template: `
-    @if (plant()) {
-      <div class="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center"
-           (click)="cancel()" *transloco="let t">
-        <div class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl shadow-gw-sm max-h-[90dvh] overflow-y-auto overscroll-contain"
-             (click)="$event.stopPropagation()">
-          <div class="flex justify-center pt-3 pb-1 sm:hidden">
-            <div class="w-10 h-1 bg-gray-200 rounded-full"></div>
-          </div>
-          <div class="p-6">
-            <h2 class="text-[14px] font-medium text-gray-800 mb-1">{{ t('plantCare.modalTitle') }}</h2>
-            <p class="text-[13px] text-gray-400 mb-5">{{ t('plantCare.modalSubtitle', { name: plant()!.name }) }}</p>
-            <div class="flex flex-col gap-4">
-              <app-plant-care-fields [(care)]="care" />
-              <div class="flex gap-2 pt-1 pb-4">
-                <button (click)="save()"
-                        [disabled]="saving()"
-                        class="flex-1 bg-gw-green text-white text-[13px] py-3 rounded-xl font-medium hover:bg-gw-green-dark disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                  {{ saving() ? t('plants.saving') : t('common.save') }}
-                </button>
-                <button (click)="cancel()"
-                        class="px-4 text-[13px] text-gray-400 hover:text-gray-600 transition-colors">
-                  {{ t('common.cancel') }}
-                </button>
-              </div>
-            </div>
-          </div>
+    <ng-container *transloco="let t">
+      <app-dialog [open]="!!plant()" variant="sheet"
+                  [title]="t('plantCare.modalTitle')"
+                  [subtitle]="plant() ? t('plantCare.modalSubtitle', { name: plant()!.name }) : ''"
+                  (closed)="cancel()">
+        @if (plant()) {
+          <app-plant-care-fields [(care)]="care" [autofocusFirst]="true" />
+        }
+        <div dialog-actions class="flex gap-3">
+          <button type="button" (click)="cancel()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
+          <button type="button" (click)="save()" [disabled]="saving()" class="btn-primary flex-1">
+            {{ saving() ? t('plants.saving') : t('common.save') }}
+          </button>
         </div>
-      </div>
-    }
+      </app-dialog>
+    </ng-container>
   `,
 })
 export class PlantCareModalComponent {
@@ -72,7 +60,7 @@ export class PlantCareModalComponent {
   }
 
   cancel() {
-    this.saving.set(false);
+    if (this.saving()) return;
     this.cancelled.emit();
   }
 }

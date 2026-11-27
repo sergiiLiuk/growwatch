@@ -5,6 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import { AdminService, AdminUser } from '../../core/services/admin.service';
 import { AuthService, SubscriptionTier } from '../../core/services/auth.service';
+import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 
 interface UserFormState {
@@ -17,14 +18,14 @@ interface UserFormState {
 
 @Component({
   selector: 'app-admin',
-  imports: [FormsModule, TranslocoDirective, IconComponent],
+  imports: [FormsModule, TranslocoDirective, IconComponent, DialogComponent],
   template: `
     <div class="max-w-4xl mx-auto px-4 pb-6" *transloco="let t">
 
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 mb-3 flex items-start justify-between gap-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
         <div>
           <h1 class="text-[18px] font-medium text-gray-800">{{ t('admin.title') }}</h1>
-          <p class="text-[11px] text-gray-400 mt-0.5">{{ t('admin.subtitle') }}</p>
+          <p class="text-[11px] text-gw-muted mt-0.5">{{ t('admin.subtitle') }}</p>
         </div>
         <button (click)="openAddModal()"
                 class="text-[13px] font-medium bg-gw-green text-white px-4 py-2 rounded-lg hover:bg-gw-green-dark transition-colors shrink-0">
@@ -39,7 +40,7 @@ interface UserFormState {
       }
 
       @if (loading()) {
-        <div class="bg-white shadow-gw-sm rounded-xl p-6 text-center text-[13px] text-gray-400">
+        <div class="bg-white shadow-gw-sm rounded-xl p-6 text-center text-[13px] text-gw-muted">
           {{ t('admin.loadingUsers') }}
         </div>
       } @else if (users().length === 0) {
@@ -48,13 +49,13 @@ interface UserFormState {
         </div>
       } @else {
 
-        <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">
+        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">
           {{ users().length }} {{ users().length === 1 ? t('admin.user') : t('admin.users') }}
         </div>
 
         <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
           <!-- Header -->
-          <div class="hidden sm:grid grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-3 border-b border-gray-100 text-[11px] font-medium uppercase tracking-wide text-gray-400">
+          <div class="hidden sm:grid grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-3 border-b border-gray-100 text-[11px] font-medium uppercase tracking-wide text-gw-muted">
             <div>{{ t('admin.emailHeader') }}</div>
             <div>{{ t('admin.roleHeader') }}</div>
             <div class="text-right">{{ t('admin.plantsHeader') }}</div>
@@ -75,21 +76,21 @@ interface UserFormState {
               </div>
               <div class="text-[12px] text-gray-500 sm:block hidden">{{ u.role }}</div>
               <div class="text-[12px] text-gray-700 sm:text-right">
-                <span class="sm:hidden text-gray-400">{{ t('admin.plantsHeader') }}: </span>{{ u.plantCount }}
+                <span class="sm:hidden text-gw-muted">{{ t('admin.plantsHeader') }}: </span>{{ u.plantCount }}
               </div>
-              <div class="text-[11px] text-gray-400 sm:text-right">
+              <div class="text-[11px] text-gw-muted sm:text-right">
                 <span class="sm:hidden">{{ t('admin.joined') }} </span>{{ formatCreated(u.createdAt) }}
               </div>
               <div class="flex items-center gap-1 sm:justify-end">
                 <button (click)="openEditModal(u)"
                         [title]="t('admin.edit')"
-                        class="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-gw-green-dark rounded hover:bg-gray-50 transition-colors">
+                        class="w-7 h-7 flex items-center justify-center text-gw-muted hover:text-gw-green-dark rounded hover:bg-gray-50 transition-colors">
                   <app-icon name="pencil-square" class="w-3.5 h-3.5" />
                 </button>
                 @if (u.id !== currentUserId()) {
                   <button (click)="confirmDelete(u)"
                           [title]="t('admin.delete')"
-                          class="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-gw-red rounded hover:bg-red-50 transition-colors">
+                          class="w-7 h-7 flex items-center justify-center text-gw-muted hover:text-gw-red rounded hover:bg-red-50 transition-colors">
                     <app-icon name="trash" class="w-3.5 h-3.5" />
                   </button>
                 }
@@ -101,93 +102,74 @@ interface UserFormState {
       }
     </div>
 
-    <!-- Add / Edit modal -->
-    @if (formOpen()) {
-      <div class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/30" (click)="closeForm()">
-        <div class="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-5 pb-24 sm:pb-5 max-h-[85vh] overflow-y-auto"
-             (click)="$event.stopPropagation()" *transloco="let t">
-          <h2 class="text-[16px] font-medium text-gray-800 mb-4">
-            {{ form().id ? t('admin.editUser') : t('admin.addUser') }}
-          </h2>
+    <ng-container *transloco="let t">
+      <!-- Add / Edit -->
+      <app-dialog [open]="formOpen()" variant="sheet"
+                  [title]="form().id ? t('admin.editUser') : t('admin.addUser')"
+                  (closed)="closeForm()">
+        <div class="flex flex-col gap-3">
+          <label class="block">
+            <span class="text-[11px] text-gw-muted">{{ t('admin.emailHeader') }}</span>
+            <input type="email" autofocus [ngModel]="form().email" (ngModelChange)="updateForm({ email: $event })"
+                   class="w-full mt-1 text-[14px] text-gray-800 shadow-gw-sm rounded-lg px-3 py-2 outline-none focus:border-gw-green transition-colors" />
+          </label>
 
-          <div class="flex flex-col gap-3">
+          @if (!form().id) {
             <label class="block">
-              <span class="text-[11px] text-gray-400">{{ t('admin.emailHeader') }}</span>
-              <input type="email" [ngModel]="form().email" (ngModelChange)="updateForm({ email: $event })"
+              <span class="text-[11px] text-gw-muted">{{ t('admin.password') }}</span>
+              <input type="password" [ngModel]="form().password" (ngModelChange)="updateForm({ password: $event })"
+                     autocomplete="new-password"
                      class="w-full mt-1 text-[14px] text-gray-800 shadow-gw-sm rounded-lg px-3 py-2 outline-none focus:border-gw-green transition-colors" />
+              <span class="text-[10px] text-gw-muted mt-0.5 block">{{ t('admin.passwordHint') }}</span>
             </label>
+          }
 
-            @if (!form().id) {
-              <label class="block">
-                <span class="text-[11px] text-gray-400">{{ t('admin.password') }}</span>
-                <input type="password" [ngModel]="form().password" (ngModelChange)="updateForm({ password: $event })"
-                       autocomplete="new-password"
-                       class="w-full mt-1 text-[14px] text-gray-800 shadow-gw-sm rounded-lg px-3 py-2 outline-none focus:border-gw-green transition-colors" />
-                <span class="text-[10px] text-gray-400 mt-0.5 block">{{ t('admin.passwordHint') }}</span>
-              </label>
+          <label class="block">
+            <span class="text-[11px] text-gw-muted">{{ t('admin.roleHeader') }}</span>
+            <select [ngModel]="form().role" (ngModelChange)="onRoleChange($event)"
+                    class="w-full mt-1 text-[14px] text-gray-800 shadow-gw-sm rounded-lg px-3 py-2 outline-none focus:border-gw-green transition-colors">
+              <option value="user">user</option>
+              <option value="demo">demo</option>
+              <option value="superuser">superuser</option>
+            </select>
+            @if (form().role === 'demo') {
+              <span class="text-[10px] text-gw-muted mt-0.5 block">{{ t('admin.demoAccountHint') }}</span>
             }
-
-            <label class="block">
-              <span class="text-[11px] text-gray-400">{{ t('admin.roleHeader') }}</span>
-              <select [ngModel]="form().role" (ngModelChange)="onRoleChange($event)"
-                      class="w-full mt-1 text-[14px] text-gray-800 shadow-gw-sm rounded-lg px-3 py-2 outline-none focus:border-gw-green transition-colors">
-                <option value="user">user</option>
-                <option value="demo">demo</option>
-                <option value="superuser">superuser</option>
-              </select>
-              @if (form().role === 'demo') {
-                <span class="text-[10px] text-gray-400 mt-0.5 block">{{ t('admin.demoAccountHint') }}</span>
-              }
-            </label>
-          </div>
-
-          @if (formError()) {
-            <div class="mt-3 p-2 rounded-md bg-red-50 border border-red-200 text-[11px] text-red-700">
-              {{ formError() }}
-            </div>
-          }
-
-          <div class="flex justify-end gap-2 mt-5">
-            <button (click)="closeForm()"
-                    class="text-[13px] text-gray-500 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
-              {{ t('common.cancel') }}
-            </button>
-            <button (click)="submitForm()" [disabled]="saving()"
-                    class="text-[13px] font-medium bg-gw-green text-white px-4 py-2 rounded-lg hover:bg-gw-green-dark transition-colors disabled:opacity-40">
-              {{ saving() ? t('plants.saving') : t('common.save') }}
-            </button>
-          </div>
+          </label>
         </div>
-      </div>
-    }
 
-    <!-- Delete confirmation -->
-    @if (deletingUser(); as d) {
-      <div class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/30" (click)="cancelDelete()">
-        <div class="bg-white w-full sm:max-w-sm sm:rounded-2xl rounded-t-2xl p-5 pb-24 sm:pb-5"
-             (click)="$event.stopPropagation()" *transloco="let t">
-          <h2 class="text-[15px] font-medium text-gray-800 mb-2">{{ t('admin.deleteConfirmTitle', { email: d.email }) }}</h2>
-          <p class="text-[12px] text-gray-500 leading-relaxed mb-4">{{ t('admin.deleteConfirmBody') }}</p>
-
-          @if (formError()) {
-            <div class="mb-3 p-2 rounded-md bg-red-50 border border-red-200 text-[11px] text-red-700">
-              {{ formError() }}
-            </div>
-          }
-
-          <div class="flex justify-end gap-2">
-            <button (click)="cancelDelete()"
-                    class="text-[13px] text-gray-500 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
-              {{ t('common.cancel') }}
-            </button>
-            <button (click)="doDelete()" [disabled]="saving()"
-                    class="text-[13px] font-medium bg-gw-red text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-40">
-              {{ saving() ? t('plants.removing') : t('admin.delete') }}
-            </button>
+        @if (formError()) {
+          <div class="mt-3 p-2 rounded-md bg-red-50 border border-red-200 text-[11px] text-red-700">
+            {{ formError() }}
           </div>
+        }
+
+        <div dialog-actions class="flex gap-3">
+          <button type="button" (click)="closeForm()" [disabled]="saving()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
+          <button type="button" (click)="submitForm()" [disabled]="saving()" class="btn-primary flex-1">
+            {{ saving() ? t('plants.saving') : t('common.save') }}
+          </button>
         </div>
-      </div>
-    }
+      </app-dialog>
+
+      <!-- Delete confirmation -->
+      <app-dialog [open]="!!deletingUser()"
+                  [title]="deletingUser() ? t('admin.deleteConfirmTitle', { email: deletingUser()!.email }) : ''"
+                  [subtitle]="t('admin.deleteConfirmBody')"
+                  (closed)="cancelDelete()">
+        @if (formError()) {
+          <div class="p-2 rounded-md bg-red-50 border border-red-200 text-[11px] text-red-700">
+            {{ formError() }}
+          </div>
+        }
+        <div dialog-actions class="flex gap-3">
+          <button type="button" (click)="cancelDelete()" [disabled]="saving()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
+          <button type="button" (click)="doDelete()" [disabled]="saving()" class="btn-danger flex-1">
+            {{ saving() ? t('plants.removing') : t('admin.delete') }}
+          </button>
+        </div>
+      </app-dialog>
+    </ng-container>
   `,
 })
 export class AdminComponent implements OnInit {
@@ -244,6 +226,7 @@ export class AdminComponent implements OnInit {
   }
 
   closeForm() {
+    if (this.saving()) return;
     this.formOpen.set(false);
     this.formError.set(null);
   }
@@ -285,6 +268,7 @@ export class AdminComponent implements OnInit {
   }
 
   cancelDelete() {
+    if (this.saving()) return;
     this.deletingUser.set(null);
     this.formError.set(null);
   }

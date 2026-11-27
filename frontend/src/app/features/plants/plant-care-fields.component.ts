@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, ElementRef, effect, input, model, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { PlantCare, WaterAmount, WateringFrequency, FertilizerFrequency } from '../../core/services/plant.service';
@@ -12,13 +12,13 @@ const FERT_FREQ_OPTIONS: FertilizerFrequency[] = ['once_week', 'once_two_weeks',
   template: `
     <div class="flex flex-col gap-4" *transloco="let t">
       <details [attr.open]="startOpen() ? '' : null" class="shadow-gw-sm rounded-xl">
-        <summary class="flex items-center justify-between cursor-pointer px-3.5 py-2.5 text-[12px] font-medium text-gray-700 select-none">
+        <summary #firstSummary class="flex items-center justify-between cursor-pointer px-3.5 py-2.5 text-[12px] font-medium text-gray-700 select-none">
           <span>💧 {{ t('plantCare.waterTitle') }}</span>
-          <span class="text-[11px] text-gray-400">{{ t('plantCare.optional') }}</span>
+          <span class="text-[11px] text-gw-muted">{{ t('plantCare.optional') }}</span>
         </summary>
         <div class="px-3.5 pb-3.5 pt-1 flex flex-col gap-3 border-t border-gray-100">
           <div>
-            <label class="block text-[11px] text-gray-400 mb-1.5">{{ t('plantCare.waterAmount') }}</label>
+            <label class="block text-[11px] text-gw-muted mb-1.5">{{ t('plantCare.waterAmount') }}</label>
             <div class="grid grid-cols-3 gap-2">
               @for (n of [1, 2, 3]; track n) {
                 <button type="button" (click)="setWaterAmount(n)"
@@ -34,7 +34,7 @@ const FERT_FREQ_OPTIONS: FertilizerFrequency[] = ['once_week', 'once_two_weeks',
             </div>
           </div>
           <div>
-            <label class="block text-[11px] text-gray-400 mb-1.5">{{ t('plantCare.waterFrequency') }}</label>
+            <label class="block text-[11px] text-gw-muted mb-1.5">{{ t('plantCare.waterFrequency') }}</label>
             <div class="grid grid-cols-2 gap-2">
               @for (f of freqOptions; track f) {
                 <button type="button" (click)="setWaterFreq(f)"
@@ -61,18 +61,18 @@ const FERT_FREQ_OPTIONS: FertilizerFrequency[] = ['once_week', 'once_two_weeks',
       <details [attr.open]="startOpen() ? '' : null" class="shadow-gw-sm rounded-xl">
         <summary class="flex items-center justify-between cursor-pointer px-3.5 py-2.5 text-[12px] font-medium text-gray-700 select-none">
           <span>🌿 {{ t('plantCare.fertilizerTitle') }}</span>
-          <span class="text-[11px] text-gray-400">{{ t('plantCare.optional') }}</span>
+          <span class="text-[11px] text-gw-muted">{{ t('plantCare.optional') }}</span>
         </summary>
         <div class="px-3.5 pb-3.5 pt-1 flex flex-col gap-3 border-t border-gray-100">
           <div>
-            <label class="block text-[11px] text-gray-400 mb-1.5">{{ t('plantCare.fertilizerType') }}</label>
+            <label class="block text-[11px] text-gw-muted mb-1.5">{{ t('plantCare.fertilizerType') }}</label>
             <input type="text" [ngModel]="care().fertilizerType ?? ''"
                    (ngModelChange)="patch({ fertilizerType: $event })"
                    [placeholder]="t('plantCare.fertilizerTypePlaceholder')"
                    class="w-full shadow-gw-sm rounded-lg px-3 py-2 text-[12px] outline-none focus:border-gw-green transition-colors" />
           </div>
           <div>
-            <label class="block text-[11px] text-gray-400 mb-1.5">{{ t('plantCare.fertilizerFrequency') }}</label>
+            <label class="block text-[11px] text-gw-muted mb-1.5">{{ t('plantCare.fertilizerFrequency') }}</label>
             <div class="grid grid-cols-2 gap-2">
               @for (f of fertFreqOptions; track f) {
                 <button type="button" (click)="setFertFreq(f)"
@@ -102,6 +102,19 @@ export class PlantCareFieldsComponent {
   care = model<PlantCare>(emptyCare());
   /** Whether the two sections start expanded. The add-plant form passes false to keep the sheet short. */
   startOpen = input(true);
+  autofocusFirst = input(false);
+  private firstSummary = viewChild<ElementRef<HTMLElement>>('firstSummary');
+
+  constructor() {
+    // Covers both orders: before showModal() the attribute picks the focus target; if the dialog is already open, focus it directly.
+    effect(() => {
+      const el = this.firstSummary()?.nativeElement;
+      if (!el || !this.autofocusFirst()) return;
+      el.setAttribute('autofocus', '');
+      if (el.closest('dialog[open]')) el.focus();
+    });
+  }
+
   freqOptions = FREQ_OPTIONS;
   fertFreqOptions = FERT_FREQ_OPTIONS;
 

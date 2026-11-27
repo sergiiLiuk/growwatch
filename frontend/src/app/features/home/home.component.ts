@@ -43,9 +43,9 @@ import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
       <!-- Verify-email banner -->
       @if (!emailVerified()) {
         <div class="mb-5 rounded-xl bg-amber-50 px-3 py-2 flex items-center gap-3 shadow-gw-sm">
-          <span class="font-caption text-amber-800 flex-1">
+          <span class="font-caption text-amber-800 flex-1 min-w-0 break-words">
             @if (resentVerification()) { {{ t('home.verifyEmailResent') }} }
-            @else { {{ t('home.verifyEmailHint') }} }
+            @else { {{ t('home.verifyEmailHintAddress', { email: auth.user()?.email ?? '' }) }} }
           </span>
           @if (!resentVerification()) {
             <button (click)="resendVerification()" [disabled]="resendingVerification()"
@@ -92,7 +92,7 @@ import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
               </div>
             </div>
             @if (weatherTarget()) {
-              <span class="text-gw-subtle shrink-0">›</span>
+              <span class="text-gw-muted shrink-0">›</span>
             }
           </div>
           <!-- Bottom row: 3 stats with a hairline above -->
@@ -118,7 +118,7 @@ import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
       </a>
 
       @if (weatherAgoLabel()) {
-        <p class="text-center text-[11px] text-gw-subtle mb-4">{{ weatherAgoLabel() }}</p>
+        <p class="text-center text-[11px] text-gw-muted mb-4">{{ weatherAgoLabel() }}</p>
       } @else {
         <div class="mb-4"></div>
       }
@@ -234,7 +234,7 @@ import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
 
       <!-- Plants strip -->
       <div class="mb-5">
-        <p class="font-caption font-semibold text-gw-subtle uppercase tracking-widest mb-3">{{ t('nav.plants') }}</p>
+        <p class="font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('nav.plants') }}</p>
         <div class="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1" style="scrollbar-width:none">
           @for (plant of plants(); track plant.id) {
             <a [routerLink]="['/plants', plant.id]"
@@ -246,11 +246,6 @@ import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
               <span class="font-h2 text-gw-text truncate w-full">{{ plant.name }}</span>
               <span class="inline-flex items-center gap-1 text-[11px] text-gw-muted bg-gw-parchment rounded-full px-2 py-0.5">
                 <span>📅</span>{{ t('home.dayN', { n: plantDays(plant) }) }}
-              </span>
-              <span class="inline-flex items-center gap-1.5 text-[11px]"
-                    [class.text-gw-green-dark]="plant.monitored" [class.text-gw-muted]="!plant.monitored">
-                <span class="w-1.5 h-1.5 rounded-full" [class.bg-gw-green]="plant.monitored" [class.bg-gw-subtle]="!plant.monitored"></span>
-                {{ plant.monitored ? t('plants.monitored') : t('plants.paused') }}
               </span>
             </a>
           }

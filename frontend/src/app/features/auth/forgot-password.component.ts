@@ -15,7 +15,7 @@ import { AuthService } from '../../core/services/auth.service';
         <h1 class="text-[1.75rem] tracking-tight">
           <span class="font-bold text-gw-green-dark">Grow</span><span class="font-normal text-gray-500">Watch</span>
         </h1>
-        <p class="text-gray-400 text-sm mt-1">{{ t('auth.forgotTagline') }}</p>
+        <p class="text-gw-muted text-sm mt-1">{{ t('auth.forgotTagline') }}</p>
       </div>
 
       <form (ngSubmit)="submit()" autocomplete="on"
@@ -36,11 +36,11 @@ import { AuthService } from '../../core/services/auth.service';
               [placeholder]="t('auth.emailPlaceholder')"
               class="w-full px-4 py-3 rounded-xl shadow-gw-sm bg-white text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-gw-green/30 focus:border-gw-green transition-colors"
             />
-            <p class="text-[11px] text-gray-400 mt-1.5">{{ t('auth.forgotHint') }}</p>
+            <p class="text-[11px] text-gw-muted mt-1.5">{{ t('auth.forgotHint') }}</p>
           </div>
 
           @if (error()) {
-            <p class="text-sm text-red-500 mb-4 text-center">{{ error() }}</p>
+            <p class="text-sm text-gw-red-dark mb-4 text-center">{{ error() }}</p>
           }
 
           <button

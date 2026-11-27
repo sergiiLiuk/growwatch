@@ -1,5 +1,6 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 import { environment } from '../../../environments/environment';
 import { STORAGE_KEYS } from '../constants/storage-keys';
 
@@ -31,6 +32,7 @@ interface TokenPayload {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private router = inject(Router);
+  private transloco = inject(TranslocoService);
   private _user = signal<User | null>(null);
 
   readonly user = this._user.asReadonly();
@@ -44,6 +46,8 @@ export class AuthService {
       try {
         const payload = this.decodeToken(token);
         if (payload.exp * 1000 > Date.now()) {
+          // A restored session means this device has signed in before.
+          markSignedInOnDevice();
           const tier = (localStorage.getItem(TIER_KEY) as SubscriptionTier | null) ?? 'free';
           // JWT role doesn't include 'demo' yet (legacy tokens), so trust ROLE_KEY when present.
           const storedRole = (localStorage.getItem(ROLE_KEY) as UserRole | null);
@@ -85,10 +89,11 @@ export class AuthService {
 
   async register(email: string, password: string): Promise<void> {
     await this.authMutation(
-      `mutation Register($email: String!, $password: String!) {
-        register(email: $email, password: $password) { token email role userId subscriptionTier emailVerified }
+      `mutation Register($email: String!, $password: String!, $locale: String) {
+        register(email: $email, password: $password, locale: $locale) { token email role userId subscriptionTier emailVerified }
       }`,
-      { email, password },
+      // The verification email goes out in the language the user signed up in.
+      { email, password, locale: this.transloco.getActiveLang() },
       'register',
     );
   }
@@ -113,6 +118,7 @@ export class AuthService {
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(TIER_KEY, tier);
     localStorage.setItem(ROLE_KEY, userRole);
+    markSignedInOnDevice();
     this._user.set({ email: userEmail, role: userRole, userId, subscriptionTier: tier, emailVerified: !!emailVerified });
     return { isNewUser: !!isNewUser };
   }
@@ -145,15 +151,6 @@ export class AuthService {
     });
     const json = await res.json();
     if (json.errors?.length) throw new Error(json.errors[0].message);
-  }
-
-  /** Unauthenticated — used by the login screen when the user gets
-   *  'auth.emailNotVerified' and needs the verification email re-sent. */
-  async resendVerificationByEmail(email: string): Promise<void> {
-    await this.plainMutation(
-      `mutation ResendVerificationEmail($email: String!) { resendVerificationEmail(email: $email) }`,
-      { email },
-    );
   }
 
   async verifyEmail(token: string): Promise<void> {
@@ -249,6 +246,7 @@ export class AuthService {
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(TIER_KEY, tier);
     localStorage.setItem(ROLE_KEY, userRole);
+    markSignedInOnDevice();
     this._user.set({ email: userEmail, role: userRole, userId, subscriptionTier: tier, emailVerified: !!emailVerified });
   }
 
@@ -295,5 +293,14 @@ export class AuthService {
 
   private decodeToken(token: string): TokenPayload {
     return JSON.parse(atob(token.split('.')[1]));
+  }
+}
+
+/** Device flag for the first-launch decision in authGuard. Logout and account deletion keep it. */
+function markSignedInOnDevice(): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.HAS_SIGNED_IN, '1');
+  } catch {
+    // Storage unavailable (private mode): first launch shows Create account again.
   }
 }

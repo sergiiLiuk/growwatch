@@ -135,7 +135,7 @@ export class SmartTipService {
 
         const weather = await fetchWeatherContext(location?.lat, location?.lng, location?.city);
 
-        const plants = await Plant.find({ userId, monitored: true, archived: { $ne: true } }).sort({ createdAt: 1 }).lean();
+        const plants = await Plant.find({ userId, archived: { $ne: true } }).sort({ createdAt: 1 }).lean();
         const briefingPlants: BriefingPlant[] = [];
         const now = Date.now();
         for (const p of plants) {

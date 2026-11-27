@@ -1,22 +1,26 @@
 {
   "legal": {
-    "back": "Tilbage til log ind",
+    "back": "Tilbage",
     "lastUpdated": "Sidst opdateret:"
   },
   "privacy": {
     "title": "Privatlivspolitik",
-    "lastUpdated": "5. juni 2026",
-    "body": "GrowWatch er en plantedagbogs-app drevet af SL, en soloudvikler baseret i Danmark. Denne politik forklarer hvilke data vi indsamler, hvorfor, hvor længe vi gemmer dem, og dine rettigheder under EU GDPR.\n\n1. Data vi indsamler\n• Konto: e-mailadresse og en envejs-hashet adgangskode. E-mailen bruges også til at sende bekræftelseslinks og nulstilling af adgangskode.\n• Planter du tilføjer: navn, type, plantedato, antal, brugerkode og din handlingslog (vanding, gødning, beskæring, noter osv.).\n• Valgfri placering: bredde- og længdegrad du gemmer i Indstillinger, bruges kun til at hente lokalt vejr og solopgangs-/solnedgangstider.\n• Indstillinger: notifikationspræferencer, sprog.\n• Push-abonnementer: teknisk endpoint + nøgler udstedt af din browser, bruges til at levere push-notifikationer.\n\n2. Hvorfor vi behandler det (lovligt grundlag)\n• Aftaleopfyldelse (GDPR Art. 6(1)(b)) — at drive den app, du tilmeldte dig.\n• Legitim interesse (Art. 6(1)(f)) — sikkerhedslogning, misbrugsforebyggelse, levering af transaktions-e-mails.\n• Samtykke (Art. 6(1)(a)) — push-notifikationer (du tilvælger i Indstillinger), placeringslagring (du indtaster den).\n\n3. Hvor det opbevares\n• Primær database: MongoDB Atlas.\n• Backend-hosting: Railway.\n• E-maillevering: Resend (EU/Irland-region).\n• AI-smarte tips (kun for udvalgte konti): Anthropic (Claude API).\n• Vejrdata: Open-Meteo (ingen persondata, kun lat/lng).\n• Frontend-hosting: Vercel; DNS: Porkbun via Cloudflare.\n\n4. Hvor længe\n• Kontodata gemmes indtil du sletter din konto, hvorefter de slettes permanent — inklusive alle planter, handlinger, påmindelser, indstillinger, push-abonnementer og tokens.\n• Tokens til adgangskode-nulstilling og e-mail-bekræftelse udløber automatisk (henholdsvis 1 time og 24 timer).\n\n5. Dine rettigheder\n• Indsigt: se dine data i appen og anmod om eksport via e-mail.\n• Berigtigelse: rediger planter, indstillinger og e-mail fra appen.\n• Sletning: slet din konto fra Indstillinger → Farezone (uigenkaldelig).\n• Dataportabilitet: anmod om en JSON-eksport via e-mail.\n• Indsigelse/begrænsning: stop med at bruge appen, deaktiver push, eller kontakt os.\n• Klage: Datatilsynet (datatilsynet.dk) er den danske databeskyttelsesmyndighed.\n\n6. Børn\nGrowWatch er ikke beregnet til børn under 13 år. Hvis du er under 13, skal du ikke oprette en konto.\n\n7. Sikkerhed\nTransport er kun HTTPS. Adgangskoder hashes med bcrypt. Nulstillings- og bekræftelsestokens gemmes som SHA-256-hashes. Databaselagring er krypteret i hvile af MongoDB Atlas.\n\n8. Kontakt\nSpørgsmål eller dataanmodninger: sergiiliuk@gmail.com.\n\n9. Ændringer\nVi opdaterer datoen øverst, når denne politik ændres. Væsentlige ændringer meddeles via e-mail."
+    "lastUpdated": "27. november 2026",
+    "body": "GrowWatch er en plantedagbogs-app drevet af SL, en soloudvikler baseret i Danmark. Denne politik forklarer hvilke data vi indsamler, hvorfor, hvor længe vi gemmer dem, og dine rettigheder under EU GDPR.\n\n1. Data vi indsamler\n• Konto: e-mailadresse, visningsnavn (valgfrit) og en envejs-hashet adgangskode. E-mailen bruges også til at sende bekræftelseslinks og nulstilling af adgangskode.\n• Planter du tilføjer: navn, type, afgrødenavn, sort, frø eller småplante, plantedato, antal, brugerkode og din handlingslog (vanding, gødning, beskæring, noter osv.).\n• Påmindelser du opretter: handling, interval og tidspunkt.\n• Høstopsamlinger, når du arkiverer en plantning: vurderinger, svar på om du vil dyrke den igen, og noter.\n• Valgfri placering: bredde- og længdegrad, gemt når du vælger en by eller bruger din enheds placering (Indstillinger eller Hjem); bruges kun til lokalt vejr og advarsler om frost, hede og vind.\n• Indstillinger: notifikationspræferencer, sprog.\n• Push-abonnementer: teknisk endpoint + nøgler udstedt af din browser, bruges til at levere push-notifikationer.\n\n2. Hvorfor vi behandler det (lovligt grundlag)\n• Aftaleopfyldelse (GDPR Art. 6(1)(b)) — at drive den app, du tilmeldte dig.\n• Legitim interesse (Art. 6(1)(f)) — sikkerhedslogning, misbrugsforebyggelse, levering af transaktions-e-mails.\n• Samtykke (Art. 6(1)(a)) — push-notifikationer (du tilvælger i Indstillinger), placering (du vælger selv at angive den).\n\n3. Hvor det opbevares\n• Primær database: MongoDB Atlas, AWS Stockholm, Sverige (EU).\n• Backend-hosting: Railway, region [confirm before launch].\n• Website og API-proxy: Vercel.\n• E-maillevering: Resend (EU/Irland-region).\n• AI-smarte tips (kun for udvalgte konti): Anthropic (Claude API).\n• Vejrdata og bysøgning: Open-Meteo (koordinater og det bynavn, du søger efter).\n• Bynavne: OpenStreetMap Nominatim (koordinater, for at vise navnet på din by).\n• Google: siderne til login og oprettelse af konto indlæser Googles login-knap; hvis du bruger »Log ind med Google«, deler Google dit navn og din e-mailadresse med os.\n• Push-notifikationer: din browserproducents push-tjeneste (kun hvis du slår notifikationer til).\n• DNS: Porkbun via Cloudflare.\n\n4. Hvor længe\n• Kontodata gemmes indtil du sletter din konto, hvorefter de slettes permanent — inklusive alle planter, handlinger, påmindelser, indstillinger, push-abonnementer og tokens.\n• Tokens til adgangskode-nulstilling og e-mail-bekræftelse udløber automatisk (henholdsvis 1 time og 24 timer).\n\n5. Dine rettigheder\n• Indsigt: se dine data i appen, eller download en JSON-fil med dine data fra Indstillinger → Konto.\n• Berigtigelse: rediger planter, indstillinger og e-mail fra appen.\n• Sletning: slet din konto fra Indstillinger → Farezone (uigenkaldelig).\n• Dataportabilitet: download en JSON-fil med dine data fra Indstillinger → Konto.\n• Indsigelse/begrænsning: stop med at bruge appen, deaktiver push, eller kontakt os.\n• Klage: Datatilsynet (datatilsynet.dk) er den danske databeskyttelsesmyndighed.\n\n6. Børn\nGrowWatch er ikke beregnet til børn under 13 år. Hvis du er under 13, skal du ikke oprette en konto.\n\n7. Sikkerhed\nTransport er kun HTTPS. Adgangskoder hashes med bcrypt. Nulstillings- og bekræftelsestokens gemmes som SHA-256-hashes. Databaselagring er krypteret i hvile af MongoDB Atlas.\n\n8. Kontakt\nSpørgsmål eller dataanmodninger: sergiiliuk@gmail.com.\n\n9. Ændringer\nVi opdaterer datoen øverst, når denne politik ændres. Væsentlige ændringer meddeles via e-mail."
   },
   "terms": {
     "title": "Brugervilkår",
-    "lastUpdated": "5. juni 2026",
+    "lastUpdated": "27. november 2026",
     "body": "Ved at oprette en GrowWatch-konto eller bruge appen accepterer du disse vilkår.\n\n1. Tjenesten\nGrowWatch er en hobby-plantedagbogsapp. Funktioner inkluderer plantesporing, handlingslog, påmindelser, vejradvarsler og (for udvalgte konti) AI-genererede plejetips. Tjenesten leveres \"som den er\" uden nogen form for garanti.\n\n2. Din konto\n• Du er ansvarlig for at holde din adgangskode hemmelig.\n• Del ikke din konto, forsøg ikke at få adgang til andres data, og misbrug ikke tjenesten.\n• Vi kan suspendere eller slette konti, der overtræder disse vilkår.\n• Du kan slette din konto når som helst fra Indstillinger → Farezone.\n\n3. Nøjagtighed\nGrowWatch er informativ. Vejrudsigter og AI-plejetips kan være forkerte, forsinkede eller utilgængelige. Stol ikke på dem ved sikkerhedskritiske beslutninger om dine planter, især værdifulde.\n\n4. Funktioner\nFunktioner kan ændres, efterhånden som produktet udvikler sig. AI-genererede plejetips er kun tilgængelige for udvalgte konti.\n\n5. Tredjepartsdata\nVejrdata leveres af Open-Meteo. AI-tips genereres af Anthropics Claude API. Vi er ikke ansvarlige for nøjagtigheden eller tilgængeligheden af disse tredjepartstjenester.\n\n6. Ansvar\nI det maksimale omfang loven tillader, er SL (udvikleren) ikke ansvarlig for tab af planter, data, tid eller andre skader, der opstår som følge af din brug af GrowWatch.\n\n7. Ændringer\nVi kan opdatere disse vilkår. Væsentlige ændringer vil blive meddelt via e-mail. Fortsat brug efter en ændring betyder, at du accepterer de nye vilkår.\n\n8. Gældende lov\nDansk ret finder anvendelse. Tvister er underlagt danske domstoles jurisdiktion.\n\n9. Kontakt\nsergiiliuk@gmail.com"
   },
   "nav": {
     "home": "Hjem",
     "plants": "Planter",
-    "logout": "Log ud"
+    "logout": "Log ud",
+    "calendar": "Kalender",
+    "history": "Historik",
+    "settings": "Indstillinger",
+    "admin": "Admin"
   },
   "history": {
     "title": "Historik",
@@ -54,7 +58,7 @@
     "exportFailed": "Kunne ikke forberede din eksport. Prøv igen.",
     "dangerZone": "Farezone",
     "deleteAccount": "Slet konto",
-    "deleteAccountDescription": "Fjern permanent din konto og alle planter, målinger, påmindelser og tips, vi har gemt. Det kan ikke fortrydes.",
+    "deleteAccountDescription": "Slet din konto permanent sammen med alle dine plantninger, din plejelog, dine påmindelser og indstillinger. Det kan ikke fortrydes.",
     "deleteAccountTitle": "Slet din GrowWatch-konto?",
     "deleteAccountBody": "Alle dine planter, handlingshistorik, påmindelser og indstillinger slettes permanent. Indtast din adgangskode for at bekræfte.",
     "confirmPassword": "Adgangskode",
@@ -105,7 +109,11 @@
     "yourLocation": "Din placering",
     "citySearchPlaceholder": "Søg efter en by",
     "citySearch": "Søg",
-    "cityNoResults": "Ingen steder fundet."
+    "cityNoResults": "Ingen steder fundet.",
+    "helpLegal": "Hjælp og vilkår",
+    "privacyPolicy": "Privatlivspolitik",
+    "terms": "Vilkår",
+    "contact": "Kontakt"
   },
   "plantTypes": {
     "TOMATO": "Tomat",
@@ -165,22 +173,15 @@
     },
     "noPlantsYet": "Ingen planter endnu.",
     "noPlantsSubtitle": "Tilføj din første plante for at starte din havedagbog.",
-    "monitored": "Overvåges",
-    "paused": "Pause",
-    "monitoringPaused": "Overvågning er sat på pause",
-    "allMonitored": "alle overvåges",
     "plantCount": "{{ n }} planter",
     "plantCountOne": "1 plante",
     "editPlant": "Rediger plante",
-    "pauseMonitoring": "Sæt overvågning på pause",
-    "resumeMonitoring": "Genoptag overvågning",
     "removePlant": "Fjern plante",
     "age": "alder",
     "plantName": "Plantenavn",
     "plantingDate": "Plantedato",
     "howMany": "Hvor mange planter?",
     "removeTitle": "Fjern {{ name }}?",
-    "removeBody": "Dette fjerner {{ name }} og al historik fra din have.",
     "keepIt": "Behold den",
     "removing": "Fjerner…",
     "editPlantSubtitle": "Opdater oplysninger for {{ name }}.",
@@ -200,7 +201,8 @@
     "plantedOnDate": "plantet {{ date }}",
     "crop": "Afgrøde",
     "cropName": "Afgrødens navn",
-    "variety": "Sort (valgfri)"
+    "variety": "Sort (valgfri)",
+    "removeBodyPermanent": "Dette sletter {{ name }} permanent sammen med plejelog og påmindelser. Det kan ikke fortrydes."
   },
   "account": {
     "demoCannotDelete": "Demo-konti kan ikke slettes.",
@@ -307,13 +309,14 @@
     "loadFailedBody": "Tjek din forbindelse, og prøv igen.",
     "retry": "Prøv igen",
     "loading": "Indlæser…",
-    "dismiss": "Luk"
+    "dismiss": "Luk",
+    "close": "Luk"
   },
   "quickLog": {
     "button": "Hurtig log",
     "title": "Hurtig log",
     "pickAction": "Vælg en handling",
-    "allSelectedHint": "Alle overvågede planter er valgt. Tryk for at fravælge.",
+    "allSelectedHint": "Alle plantninger er valgt. Tryk for at fravælge.",
     "selectAll": "Vælg alle",
     "clear": "Ryd",
     "logForOne": "Log {{ action }} for 1 plante",
@@ -342,14 +345,11 @@
     "loginFailed": "Kunne ikke logge dig ind. Prøv igen.",
     "userNotFound": "Ingen konto fundet med denne e-mail.",
     "invalidPassword": "Forkert adgangskode. Prøv igen eller nulstil den.",
-    "emailNotVerified": "Bekræft først din e-mail. Tjek din indbakke for bekræftelseslinket.",
-    "resendVerification": "Send bekræftelses-e-mail igen",
-    "verificationResent": "Bekræftelses-e-mail sendt. Tjek din indbakke.",
     "sending": "Sender…",
     "consentPrefix": "Jeg accepterer",
-    "consentTerms": "Brugervilkår",
+    "consentTerms": "brugervilkårene",
     "consentAnd": "og",
-    "consentPrivacy": "Privatlivspolitik",
+    "consentPrivacy": "privatlivspolitikken",
     "createAccount": "Opret konto",
     "creating": "Opretter konto…",
     "noAccount": "Ny på GrowWatch?",
@@ -366,7 +366,13 @@
     "resetting": "Nulstiller…",
     "resetSuccess": "Din adgangskode er opdateret. Du kan logge ind med den nu.",
     "missingToken": "Dette nulstillingslink mangler sit token.",
-    "requestNewLink": "Anmod om nyt link"
+    "requestNewLink": "Anmod om nyt link",
+    "fillAllFields": "Udfyld alle felter.",
+    "acceptTermsRequired": "Accepter brugervilkårene og privatlivspolitikken for at fortsætte.",
+    "passwordTooShort": "Adgangskoden skal være på mindst 8 tegn.",
+    "passwordsDontMatch": "Adgangskoderne er ikke ens.",
+    "registerFailed": "Kunne ikke oprette din konto. Prøv igen.",
+    "googleConsent": "Ved at fortsætte med Google accepterer du {{terms}} og {{privacy}}."
   },
   "home": {
     "subtitle": "Sådan ser din have ud i dag.",
@@ -392,7 +398,6 @@
     "reminderDueToday": "I dag",
     "reminderOverdue": "{{ n }}d forsinket",
     "dayN": "Dag {{ n }}",
-    "verifyEmailHint": "Bekræft din e-mail — tjek din indbakke for et link.",
     "verifyEmailResend": "Send igen",
     "verifyEmailSending": "Sender…",
     "verifyEmailResent": "Ny bekræftelses-e-mail sendt. Tjek din indbakke.",
@@ -420,7 +425,8 @@
     "setReminderButton": "Opret påmindelse",
     "nextWater": "Næste: vand {{ name }} {{ day }}.",
     "nextFertilize": "Næste: gød {{ name }} {{ day }}.",
-    "nextNote": "Næste: note til {{ name }} {{ day }}."
+    "nextNote": "Næste: note til {{ name }} {{ day }}.",
+    "verifyEmailHintAddress": "Bekræft din e-mail: vi har sendt et link til {{ email }}."
   },
   "admin": {
     "title": "Admin",
@@ -443,7 +449,7 @@
     "password": "Adgangskode",
     "passwordHint": "Mindst 8 tegn",
     "deleteConfirmTitle": "Slet {{ email }}?",
-    "deleteConfirmBody": "Dette fjerner brugerkontoen, men sletter ikke deres planter eller målinger.",
+    "deleteConfirmBody": "Dette fjerner brugerkontoen, men beholder deres plantninger.",
     "demoAccountHint": "En demokonto til at vise appen frem.",
     "demoBadge": "demo"
   },
@@ -458,15 +464,15 @@
     "risk": {
       "frostWarn": "Lavpunkter på {{ min }}°C ligger på grænsen til skade for kuldefølsomme planter.",
       "frostSevere": "Forventet minimum {{ min }}°C — direkte risiko for skade på varmekrævende afgrøder.",
-      "heatWarn": "Højpunkter på {{ max }}°C vil stresse de fleste afgrøder, især i et lukket drivhus eller plasttunnel.",
+      "heatWarn": "Temperaturer op til {{ max }}°C vil stresse de fleste afgrøder.",
       "heatSevere": "Alvorlig varme på {{ max }}°C — planter kan visne eller blive svedet uden hurtig handling.",
       "windWarn": "Vindstød op til {{ wind }} m/s kan beskadige overdækning eller vælte planter.",
-      "windSevere": "Alvorlig vind forventet på {{ wind }} m/s — høj risiko for skader."
+      "windSevere": "Kraftig vind på op til {{ wind }} m/s ventes — kan knække stængler og vælte potter."
     },
     "action": {
-      "frost": "→ Luk ventilation i nat og beskyt kuldefølsomme planter (tomater, peberfrugt, basilikum).",
-      "heat": "→ Åbn ventilation fuldt, tilføj skyggenet og vand tidligt om morgenen.",
-      "wind": "→ Fastgør løse paneler og skyggenet. Flyt potter væk fra udsatte områder."
+      "frost": "→ Dæk kuldefølsomme planter til, eller tag dem ind i nat (tomater, peberfrugt, basilikum).",
+      "heat": "→ Vand tidligt om morgenen, og giv unge planter lidt skygge.",
+      "wind": "→ Bind høje planter op, og flyt potter i læ."
     },
     "alert": {
       "frostTitle": "Frostrisiko i nat",

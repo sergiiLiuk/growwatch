@@ -25,13 +25,13 @@ interface DayCard {
       <ng-container *transloco="let t">
 
       <button (click)="back()"
-              class="flex items-center gap-1.5 text-[13px] text-gray-400 hover:text-gray-600 transition-colors mb-6">
+              class="flex items-center gap-1.5 text-[13px] text-gw-muted hover:text-gw-text transition-colors mb-6">
         ‹ {{ t('nav.home') }}
       </button>
 
       <div class="mb-6">
         <h1 class="text-[18px] font-medium text-gray-800">{{ t('forecast.title') }}</h1>
-        <p class="text-[11px] text-gray-400 mt-0.5">{{ t('forecast.subtitle') }}</p>
+        <p class="text-[11px] text-gw-muted mt-0.5">{{ t('forecast.subtitle') }}</p>
         @if (hasLocation()) {
           <p class="text-[13px] text-gray-700 mt-2">
             <span aria-hidden="true">📍</span> {{ t('forecast.locationFor', { city: cityName() || t('settings.yourLocation') }) }}
@@ -66,11 +66,11 @@ interface DayCard {
               <div class="flex items-start justify-between mb-2">
                 <div>
                   <div class="text-[13px] font-medium text-gray-800">{{ card.headline }}</div>
-                  <div class="text-[11px] text-gray-400 mt-0.5">{{ card.icon }} {{ card.conditionLabel }}</div>
+                  <div class="text-[11px] text-gw-muted mt-0.5">{{ card.icon }} {{ card.conditionLabel }}</div>
                 </div>
                 <div class="text-right">
                   <div class="text-[14px] font-medium text-gray-800 tabular-nums">{{ card.tempMax }}°/{{ card.tempMin }}°</div>
-                  <div class="text-[11px] text-gray-400 tabular-nums">{{ t('forecast.windTo', { wind: card.windMax }) }}</div>
+                  <div class="text-[11px] text-gw-muted tabular-nums">{{ t('forecast.windTo', { wind: card.windMax }) }}</div>
                 </div>
               </div>
 
@@ -82,7 +82,7 @@ interface DayCard {
                     @for (m of card.risk.messages; track m.type) {
                       <div>
                         <div class="text-[13px] font-medium leading-snug"
-                             [class]="m.severity === 'severe' ? 'text-gw-red' : 'text-gw-amber-dark'">
+                             [class]="m.severity === 'severe' ? 'text-gw-red-dark' : 'text-gw-amber-dark'">
                           {{ m.icon }} {{ riskLabel(m.type) }}
                         </div>
                         <div class="text-[12px] text-gray-600 mt-1 leading-relaxed">

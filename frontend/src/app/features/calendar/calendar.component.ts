@@ -100,7 +100,7 @@ interface DayCell {
                   [class.border-[0.5px]]="!cell.isSelected"
                   [class.border-gray-200]="!cell.isSelected"
                   [class.text-gray-700]="!cell.isSelected && !cell.isWeekend"
-                  [class.text-gw-red]="!cell.isSelected && cell.isWeekend">
+                  [class.text-gw-red-dark]="!cell.isSelected && cell.isWeekend">
             <span class="text-[10px] uppercase tracking-wider opacity-70">{{ t('calendar.weekday.' + cell.weekdayKey) }}</span>
             <span class="text-[15px] font-semibold tabular-nums">{{ cell.day }}</span>
             <span class="flex gap-0.5 h-1.5">
@@ -117,7 +117,7 @@ interface DayCell {
 
       <!-- Loading -->
       @if (loading()) {
-        <p class="text-[12px] text-gray-400 text-center py-6">{{ t('calendar.loading') }}</p>
+        <p class="text-[12px] text-gw-muted text-center py-6">{{ t('calendar.loading') }}</p>
       }
       @if (!loading() && loadError()) {
         <app-load-error (retry)="reload()" />
@@ -131,7 +131,7 @@ interface DayCell {
             <span class="text-[11px] text-gray-500">{{ selectedDayCountLabel() }}</span>
           </div>
           @if (selectedDayEvents().length === 0) {
-            <p class="text-[12px] text-gray-400 text-center py-6">{{ t('calendar.noEventsThisDay') }}</p>
+            <p class="text-[12px] text-gw-muted text-center py-6">{{ t('calendar.noEventsThisDay') }}</p>
           } @else {
             <div class="divide-y divide-gray-100">
               @for (e of selectedDayEvents(); track e.id) {
@@ -169,16 +169,16 @@ interface DayCell {
           <button (click)="selectDay(cell.date)"
                   class="w-full mb-2 flex items-center justify-between px-4 py-2.5 bg-white shadow-gw-sm rounded-xl hover:border-gray-300 transition-colors">
             <span class="text-[12px] font-medium"
-                  [class.text-gw-red]="cell.isWeekend"
+                  [class.text-gw-red-dark]="cell.isWeekend"
                   [class.text-gray-700]="!cell.isWeekend">
               {{ formatDayLong(cell.date) }}
             </span>
             <span class="flex items-center gap-2">
               <span class="text-[11px] px-2 py-0.5 rounded-full"
-                    [class]="cell.events.length > 0 ? 'bg-gw-green-light text-gw-green-dark' : 'bg-gray-100 text-gray-400'">
+                    [class]="cell.events.length > 0 ? 'bg-gw-green-light text-gw-green-dark' : 'bg-gray-100 text-gw-muted'">
                 {{ cellCountLabel(cell) }}
               </span>
-              <span class="text-gray-300 text-[12px]">›</span>
+              <span class="text-gw-muted text-[12px]">›</span>
             </span>
           </button>
         }
@@ -188,8 +188,8 @@ interface DayCell {
       @if (!loading() && !loadError()) {
         <div class="mt-6">
           <div class="flex items-center justify-between mb-2">
-            <div class="text-[11px] text-gray-400 font-medium uppercase tracking-wide">{{ t('calendar.upcomingTitle') }}</div>
-            <span class="text-[11px] text-gray-400">{{ t('calendar.upcomingSubtitle') }}</span>
+            <div class="text-[11px] text-gw-muted font-medium uppercase tracking-wide">{{ t('calendar.upcomingTitle') }}</div>
+            <span class="text-[11px] text-gw-muted">{{ t('calendar.upcomingSubtitle') }}</span>
           </div>
           @if (upcomingEvents().length === 0) {
             <app-empty-state emoji="📅" [title]="t('calendar.noUpcomingTitle')" [subtitle]="t('calendar.noUpcomingBody')" />
@@ -199,8 +199,8 @@ interface DayCell {
                 <a [routerLink]="['/plants', e.plantId]"
                    class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
                   <div class="text-center shrink-0 w-12">
-                    <div class="text-[10px] text-gray-400 uppercase">{{ formatMonthShort(e.scheduledAt) }} {{ e.scheduledAt.getDate() }}</div>
-                    <div class="text-[10px] text-gray-400 mt-0.5">{{ formatWeekdayShort(e.scheduledAt) }}</div>
+                    <div class="text-[10px] text-gw-muted uppercase">{{ formatMonthShort(e.scheduledAt) }} {{ e.scheduledAt.getDate() }}</div>
+                    <div class="text-[10px] text-gw-muted mt-0.5">{{ formatWeekdayShort(e.scheduledAt) }}</div>
                   </div>
                   <div class="w-9 h-9 rounded-full flex items-center justify-center text-lg shrink-0"
                        [class]="getStyle(e.plantType).bg">

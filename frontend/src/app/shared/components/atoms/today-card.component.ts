@@ -18,14 +18,14 @@ interface DueRow {
   template: `
     <div class="bg-white shadow-gw-sm rounded-2xl p-4" *transloco="let t">
       <div class="flex items-center justify-between mb-3">
-        <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">{{ t('home.todayTitle') }}</div>
+        <div class="text-[10px] font-semibold text-gw-muted uppercase tracking-widest">{{ t('home.todayTitle') }}</div>
         @if (visibleRows().length > 0) {
           <span class="text-[11px] text-gw-green-dark">{{ t('home.todayCount', { n: dueRows().length }) }}</span>
         }
       </div>
 
       @if (loading()) {
-        <p class="text-[12px] text-gray-400 py-3 text-center">{{ t('home.todayLoading') }}</p>
+        <p class="text-[12px] text-gw-muted py-3 text-center">{{ t('home.todayLoading') }}</p>
       } @else if (visibleRows().length === 0) {
         <div class="py-4 flex items-center gap-3">
           <div class="w-9 h-9 rounded-full bg-gw-green-light/60 flex items-center justify-center text-base shrink-0">✓</div>
@@ -44,7 +44,7 @@ interface DueRow {
               </div>
               <div class="flex-1 min-w-0">
                 <div class="text-[13px] font-medium text-gray-800 truncate">{{ t(actionLabelKey(row.reminder.actionType)) }} {{ row.plant.name }}</div>
-                <div class="text-[11px] text-gray-400 truncate">{{ plantTypeEmoji(row.plant) }} {{ row.plant.name }} · {{ dueLabel(row.reminder) }}</div>
+                <div class="text-[11px] text-gw-muted truncate">{{ plantTypeEmoji(row.plant) }} {{ row.plant.name }} · {{ dueLabel(row.reminder) }}</div>
               </div>
             </a>
           }

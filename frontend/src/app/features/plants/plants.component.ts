@@ -1,3 +1,4 @@
+import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { Component, signal, inject, computed, HostListener } from '@angular/core';
 import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +8,6 @@ import { PlantEditModalComponent } from './plant-edit-modal.component';
 import { QuickLogSheetComponent } from './quick-log-sheet.component';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
-import { StatusBadgeComponent } from '../../shared/components/atoms/status-badge.component';
 import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.component';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -16,37 +16,31 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
 
 @Component({
   selector: 'app-plants',
-  imports: [FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, StatusBadgeComponent, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
+  imports: [DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
       <!-- Sticky top: title + actions + search + type filter -->
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
 
-      <!-- Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div>
+      <!-- Header: title full width; actions below it under 640px -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div class="min-w-0">
           <h1 class="text-[18px] font-medium text-gray-800">{{ t('plants.myPlants') }}</h1>
-          <p class="text-[11px] text-gray-400 mt-0.5">
+          <p class="text-[11px] text-gw-muted mt-0.5">
             {{ plants().length === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n: plants().length }) }}
-            @if (plants().length > 0) { · {{ t('plants.allMonitored') }} }
           </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           @if (plants().length > 0) {
-            <button (click)="toggleSelectMode()"
-                    class="text-[13px] bg-white shadow-gw-sm text-gray-700 px-4 py-2 rounded-xl hover:bg-gray-50 transition-colors">
+            <button type="button" (click)="toggleSelectMode()" class="btn-secondary whitespace-nowrap">
               {{ selectMode() ? t('common.cancel') : t('plants.select') }}
             </button>
-          }
-          @if (plants().length > 0) {
-            <button (click)="quickLogOpen.set(true)"
-                    class="text-[13px] bg-gw-green text-white px-4 py-2 rounded-xl hover:bg-gw-green-dark transition-colors">
+            <button type="button" (click)="quickLogOpen.set(true)" class="btn-secondary whitespace-nowrap">
               {{ t('quickLog.button') }}
             </button>
           }
-          <a routerLink="/plants/new"
-             class="text-[13px] bg-white shadow-gw-sm text-gray-700 px-4 py-2 rounded-xl hover:bg-gray-50 transition-colors">
+          <a routerLink="/plants/new" class="btn-primary whitespace-nowrap">
             {{ t('plants.addPlantingButton') }}
           </a>
         </div>
@@ -56,7 +50,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
       @if (plants().length > 0) {
         <div class="flex items-center gap-2 mb-3 relative">
           <div class="flex-1 relative">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gw-muted">
               <app-icon name="search" class="w-4 h-4" />
             </span>
             <input type="text" [ngModel]="search()" (ngModelChange)="search.set($event)"
@@ -65,7 +59,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
             @if (search()) {
               <button type="button" (click)="search.set('')"
                       [attr.aria-label]="t('plants.clearSearch')"
-                      class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors">
+                      class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-gw-muted hover:text-gw-text rounded-full hover:bg-gray-100 transition-colors">
                 <app-icon name="x" class="w-3.5 h-3.5" />
               </button>
             }
@@ -140,7 +134,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
       }
 
       @if (plants().length > 0 && visiblePlants().length === 0) {
-        <p class="text-[12px] text-gray-400 text-center py-6">{{ t('plants.noMatches') }}</p>
+        <p class="text-[12px] text-gw-muted text-center py-6">{{ t('plants.noMatches') }}</p>
       }
 
       <!-- Plant list -->
@@ -164,17 +158,15 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
               </div>
               <div class="flex-1 min-w-0">
                 <div class="font-medium text-[14px] text-gray-900 truncate">{{ plant.name }}</div>
-                <div class="text-[11px] text-gray-400 mt-0.5">
+                <div class="text-[11px] text-gw-muted mt-0.5">
                   {{ plant.count === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n: plant.count }) }}
                   · <span class="whitespace-nowrap">{{ t('plants.plantedOnDate', { date: plantedLabel(plant) }) }}</span>
                 </div>
               </div>
               @if (!selectMode()) {
               <div class="flex items-center gap-2 shrink-0">
-                <app-status-badge [label]="plant.monitored ? t('plants.monitored') : t('plants.paused')"
-                                  [variant]="plant.monitored ? 'green' : 'gray'" />
-                <button (click)="$event.stopPropagation(); toggleMenu(plant.id)"
-                        class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-gray-500 rounded-lg hover:bg-gray-50 transition-colors">
+                <button (click)="$event.stopPropagation(); toggleMenu(plant.id, $event.currentTarget)"
+                        class="w-7 h-7 flex items-center justify-center text-gw-muted hover:text-gw-text rounded-lg hover:bg-gray-50 transition-colors">
                   <app-icon name="dots-vertical" class="w-[14px] h-[14px]" />
                 </button>
               </div>
@@ -190,13 +182,8 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                   <app-icon name="pencil-square" class="w-[14px] h-[14px]" />
                   {{ t('plants.editPlant') }}
                 </button>
-                <button (click)="toggleMonitored(plant)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors">
-                  <app-icon [name]="plant.monitored ? 'pause' : 'play'" class="w-[14px] h-[14px]" />
-                  {{ plant.monitored ? t('plants.pauseMonitoring') : t('plants.resumeMonitoring') }}
-                </button>
                 <button (click)="startDelete(plant)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-gw-red hover:bg-gw-red-light transition-colors">
+                        class="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-gw-red-dark hover:bg-gw-red-light transition-colors">
                   <app-icon name="trash-simple" class="w-[14px] h-[14px]" />
                   {{ t('plants.removePlant') }}
                 </button>
@@ -224,63 +211,41 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
       </div>
     }
 
-    @if (confirmArchiveOpen()) {
-      <div class="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center px-4"
-           (click)="confirmArchiveOpen.set(false)" *transloco="let t">
-        <div class="w-full max-w-sm bg-white rounded-xl shadow-gw-sm p-6 text-center" (click)="$event.stopPropagation()">
-          <div class="w-14 h-14 bg-gw-green-light rounded-full flex items-center justify-center mx-auto mb-4">
-            <app-icon name="archive" class="w-[22px] h-[22px] text-gw-green-dark" />
-          </div>
-          <h2 class="text-[16px] font-medium text-gray-900 mb-2">{{ t('plants.archiveConfirmTitle', { n: selectedIds().size }) }}</h2>
-          <p class="text-[13px] text-gray-500 mb-6 leading-relaxed">{{ t('plants.archiveConfirmBody') }}</p>
-          <div class="flex gap-3">
-            <button (click)="confirmArchiveOpen.set(false)"
-                    class="flex-1 py-3 text-[13px] text-gray-700 bg-white shadow-gw-sm rounded-xl hover:bg-gray-50 transition-colors">
-              {{ t('common.cancel') }}
-            </button>
-            <button (click)="archiveSelected()" [disabled]="archiving()"
-                    class="flex-1 py-3 text-[13px] text-white bg-gw-green rounded-xl hover:bg-gw-green-dark disabled:opacity-40 transition-colors font-medium">
-              {{ archiving() ? t('plants.archiving') : t('plants.archiveConfirm') }}
-            </button>
-          </div>
+    <ng-container *transloco="let t">
+      <app-dialog [open]="confirmArchiveOpen()"
+                  [title]="t('plants.archiveConfirmTitle', { n: selectedIds().size })"
+                  [subtitle]="t('plants.archiveConfirmBody')"
+                  (closed)="cancelArchive()">
+        <div dialog-actions class="flex gap-3">
+          <button type="button" (click)="cancelArchive()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
+          <button type="button" (click)="archiveSelected()" [disabled]="archiving()" class="btn-primary flex-1">
+            {{ archiving() ? t('plants.archiving') : t('plants.archiveConfirm') }}
+          </button>
         </div>
-      </div>
-    }
+      </app-dialog>
+    </ng-container>
 
     <!-- Quick log sheet (handles its own inline success banner + undo) -->
     <app-quick-log-sheet [open]="quickLogOpen()" [plants]="plants()"
                          (closed)="quickLogOpen.set(false)" />
 
     <!-- Edit plant modal -->
-    <app-plant-edit-modal [plant]="editingPlant()" (saved)="cancelEdit()" (cancelled)="cancelEdit()" />
+    <app-plant-edit-modal [plant]="editingPlant()" [returnFocus]="menuTrigger()" (saved)="cancelEdit()" (cancelled)="cancelEdit()" />
 
-    <!-- Delete confirmation modal -->
-    @if (deletePlant()) {
-      <div class="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center px-4"
-           (click)="cancelDelete()" *transloco="let t">
-        <div class="w-full max-w-sm bg-white rounded-xl shadow-gw-sm p-6 text-center"
-             (click)="$event.stopPropagation()">
-          <div class="w-14 h-14 bg-gw-red-light rounded-full flex items-center justify-center mx-auto mb-4">
-            <app-icon name="trash-simple" class="w-[22px] h-[22px] text-gw-red" />
-          </div>
-          <h2 class="text-[16px] font-medium text-gray-900 mb-2">{{ t('plants.removeTitle', { name: deletePlant()!.name }) }}</h2>
-          <p class="text-[13px] text-gray-500 mb-6 leading-relaxed">
-            {{ t('plants.removeBody', { name: deletePlant()!.name }) }}
-          </p>
-          <div class="flex gap-3">
-            <button (click)="cancelDelete()"
-                    class="flex-1 py-3 text-[13px] text-gray-700 bg-white shadow-gw-sm rounded-xl hover:bg-gray-50 transition-colors">
-              {{ t('plants.keepIt') }}
-            </button>
-            <button (click)="doDelete()"
-                    [disabled]="deleting()"
-                    class="flex-1 py-3 text-[13px] text-white bg-gw-red rounded-xl hover:bg-gw-red-dark disabled:opacity-40 transition-colors font-medium">
-              {{ deleting() ? t('plants.removing') : t('common.remove') }}
-            </button>
-          </div>
+    <!-- Delete confirmation -->
+    <ng-container *transloco="let t">
+      <app-dialog [open]="!!deletePlant()" [returnFocus]="menuTrigger()"
+                  [title]="deletePlant() ? t('plants.removeTitle', { name: deletePlant()!.name }) : ''"
+                  [subtitle]="deletePlant() ? t('plants.removeBodyPermanent', { name: deletePlant()!.name }) : ''"
+                  (closed)="cancelDelete()">
+        <div dialog-actions class="flex gap-3">
+          <button type="button" (click)="cancelDelete()" [disabled]="deleting()" class="btn-secondary flex-1">{{ t('plants.keepIt') }}</button>
+          <button type="button" (click)="doDelete()" [disabled]="deleting()" class="btn-danger flex-1">
+            {{ deleting() ? t('plants.removing') : t('common.remove') }}
+          </button>
         </div>
-      </div>
-    }
+      </app-dialog>
+    </ng-container>
   `,
 })
 export class PlantsComponent {
@@ -336,6 +301,8 @@ export class PlantsComponent {
 
   // 3-dot menu
   menuOpenId = signal<string | null>(null);
+  /** The ⋮ button that opened the menu; dialogs opened from it return focus here. */
+  menuTrigger = signal<HTMLElement | null>(null);
 
   // Delete confirmation
   deletePlant = signal<Plant | null>(null);
@@ -358,6 +325,11 @@ export class PlantsComponent {
       if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
+  }
+
+  cancelArchive() {
+    if (this.archiving()) return;
+    this.confirmArchiveOpen.set(false);
   }
 
   archiveSelected() {
@@ -384,7 +356,8 @@ export class PlantsComponent {
     this.sortMenuOpen.set(false);
   }
 
-  toggleMenu(plantId: string) {
+  toggleMenu(plantId: string, trigger?: EventTarget | null) {
+    if (trigger instanceof HTMLElement) this.menuTrigger.set(trigger);
     this.menuOpenId.update(id => id === plantId ? null : plantId);
   }
 
@@ -413,12 +386,6 @@ export class PlantsComponent {
     this.editingPlant.set(null);
   }
 
-  toggleMonitored(plant: Plant) {
-    this.plantService.setMonitored(plant.id, !plant.monitored).subscribe({
-      error: err => { console.error('Failed to update plant:', err); this.toast.error('common.saveFailed'); },
-    });
-  }
-
   startDelete(plant: Plant) {
     this.deletePlant.set(plant);
   }
@@ -429,13 +396,14 @@ export class PlantsComponent {
     this.deleting.set(true);
     this.plantService.remove(plant.id)
       .subscribe({
-        next: () => this.cancelDelete(),
+        next: () => { this.deleting.set(false); this.deletePlant.set(null); },
         error: err => { console.error('Failed to remove plant:', err); this.deleting.set(false); this.toast.error('common.deleteFailed'); },
       });
   }
 
+  /** Close the remove dialog; ignored while a delete is in flight. */
   cancelDelete() {
+    if (this.deleting()) return;
     this.deletePlant.set(null);
-    this.deleting.set(false);
   }
 }

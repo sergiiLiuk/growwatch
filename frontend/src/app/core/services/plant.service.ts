@@ -95,12 +95,6 @@ const PLANT_FIELDS = `id name type plantedDate count monitored archived archived
   care { waterAmount waterFrequency waterFrequencyOther fertilizerFrequency fertilizerFrequencyOther fertilizerType }
   harvestSummary { taste fertility recommendation notes archivedAt }`;
 
-const SET_MONITORED = gql`
-  mutation SetPlantMonitored($id: String!, $monitored: Boolean!) {
-    setPlantMonitored(id: $id, monitored: $monitored) { ${PLANT_FIELDS} }
-  }
-`;
-
 const SET_ARCHIVED = gql`
   mutation SetPlantArchived($id: String!, $archived: Boolean!) {
     setPlantArchived(id: $id, archived: $archived) { ${PLANT_FIELDS} }
@@ -330,19 +324,6 @@ export class PlantService {
       }).then(() => {
         this.allPlants.update(ps => ps.filter(p => p.id !== id));
         return true;
-      })
-    );
-  }
-
-  setMonitored(id: string, monitored: boolean): Observable<Plant> {
-    return defer(() =>
-      this.client.mutate<{ setPlantMonitored: RawPlant }>({
-        mutation: SET_MONITORED,
-        variables: { id, monitored },
-      }).then(result => {
-        const mapped = this.mapPlants([result.data!.setPlantMonitored])[0];
-        this.allPlants.update(ps => ps.map(p => p.id === id ? mapped : p));
-        return mapped;
       })
     );
   }

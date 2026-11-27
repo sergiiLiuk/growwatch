@@ -1,3 +1,4 @@
+import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { Component, inject, computed, signal, HostListener, OnInit } from '@angular/core';
 import { ToastService } from '../../core/services/toast.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,27 +17,26 @@ import { PLANT_ACTION_META, PLANT_ACTIONS } from '../../core/constants/plant-act
 import { getSeasonInfo } from '../../core/utils/season';
 import { ShareService } from '../../core/services/share.service';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
-import { StatusBadgeComponent } from '../../shared/components/atoms/status-badge.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 
 @Component({
   selector: 'app-plant-detail',
-  imports: [FormsModule, RouterLink, PlantEditModalComponent, PlantCareModalComponent, PlantNoteModalComponent, HarvestSummaryModalComponent, IconComponent, StatusBadgeComponent, TranslocoDirective, LoadErrorComponent],
+  imports: [DialogComponent, FormsModule, RouterLink, PlantEditModalComponent, PlantCareModalComponent, PlantNoteModalComponent, HarvestSummaryModalComponent, IconComponent, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pt-5 pb-6" *transloco="let t">
 
       <!-- Header -->
       <div class="flex items-center justify-between mb-6">
         <button (click)="back()"
-                class="flex items-center gap-1.5 text-[13px] text-gray-400 hover:text-gray-600 transition-colors">
+                class="flex items-center gap-1.5 text-[13px] text-gw-muted hover:text-gw-text transition-colors">
           ‹ {{ t('plants.myPlants') }}
         </button>
         @if (plant()) {
           <div class="relative">
-            <button (click)="toggleMenu($event)"
-                    class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-50 transition-colors">
+            <button (click)="toggleMenu($event); menuTrigger.set($any($event.currentTarget))"
+                    class="w-8 h-8 flex items-center justify-center text-gw-muted hover:text-gw-text rounded-lg hover:bg-gray-50 transition-colors">
               <app-icon name="dots-vertical" class="w-[14px] h-[14px]" />
             </button>
             @if (menuOpen()) {
@@ -47,18 +47,13 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                   <app-icon name="pencil-square" class="w-[14px] h-[14px]" />
                   {{ t('plants.editPlant') }}
                 </button>
-                <button (click)="toggleMonitored($event)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors">
-                  <app-icon [name]="plant()!.monitored ? 'pause' : 'play'" class="w-[14px] h-[14px]" />
-                  {{ plant()!.monitored ? t('plants.pauseMonitoring') : t('plants.resumeMonitoring') }}
-                </button>
                 <button (click)="sharePlant($event)"
                         class="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors">
                   <app-icon name="share" class="w-[14px] h-[14px]" />
                   {{ shareToastKey() ? t(shareToastKey()!) : t('share.share') }}
                 </button>
                 <button (click)="startDelete($event)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-gw-red hover:bg-gw-red-light transition-colors">
+                        class="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-gw-red-dark hover:bg-gw-red-light transition-colors">
                   <app-icon name="trash-simple" class="w-[14px] h-[14px]" />
                   {{ t('plants.removePlant') }}
                 </button>
@@ -71,19 +66,14 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
       @if (plant(); as p) {
 
         <!-- Plant card — sticky at top while detail content scrolls under it -->
-        <div class="sticky top-0 z-30 rounded-2xl p-5 mb-4 shadow-sm transition-colors"
-             [class.bg-gw-green-light]="p.monitored"
-             [class.bg-gray-100]="!p.monitored">
+        <div class="sticky top-0 z-30 rounded-2xl p-5 mb-4 shadow-sm bg-gw-green-light">
           <div class="flex items-center gap-4 mb-5">
-            <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center text-3xl shrink-0"
-                 [class.opacity-60]="!p.monitored">
+            <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center text-3xl shrink-0">
               {{ getEmoji(p.type) }}
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <h1 class="text-[20px] font-semibold leading-tight"
-                    [class.text-gw-green-dark]="p.monitored"
-                    [class.text-gray-700]="!p.monitored">
+                <h1 class="text-[20px] font-semibold leading-tight text-gw-green-dark">
                   {{ p.name }}
                 </h1>
                 @if (p.code) {
@@ -93,21 +83,10 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                     {{ p.code }}
                   </button>
                 }
-                @if (!p.monitored) {
-                  <app-status-badge [label]="t('plants.paused')" variant="gray" />
-                }
               </div>
-              <p class="text-[13px] mt-0.5"
-                 [class.text-gw-green-dark/70]="p.monitored"
-                 [class.text-gray-500]="!p.monitored">
+              <p class="text-[13px] mt-0.5 text-gw-green-dark/70">
                 {{ plantService.cropLabel(p) }} · {{ p.count === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n: p.count }) }}
               </p>
-              @if (!p.monitored) {
-                <p class="text-[11px] text-gray-400 mt-1.5 flex items-center gap-1">
-                  <app-icon name="pause" class="w-3 h-3" />
-                  {{ t('plants.monitoringPaused') }}
-                </p>
-              }
             </div>
           </div>
 
@@ -115,12 +94,12 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
           <div class="grid grid-cols-3 gap-2">
             <div class="bg-white rounded-xl p-3 text-center">
               <div class="text-[16px] font-semibold text-gw-green-dark">{{ plantService.getAgeShort(p) }}</div>
-              <div class="text-[11px] text-gray-400 mt-0.5">{{ t('plants.age') }}</div>
+              <div class="text-[11px] text-gw-muted mt-0.5">{{ t('plants.age') }}</div>
             </div>
             <div class="bg-white rounded-xl p-3 text-center flex flex-col justify-between">
               <div>
                 <div class="text-[15px] font-semibold text-gw-green-dark">{{ t('season.weekN', { n: season(p).week }) }}</div>
-                <div class="text-[11px] text-gray-400 mt-0.5">{{ t('season.phase.' + season(p).phase) }}</div>
+                <div class="text-[11px] text-gw-muted mt-0.5">{{ t('season.phase.' + season(p).phase) }}</div>
               </div>
               <div class="mt-1.5 h-1 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div class="h-full bg-gw-green rounded-full transition-all"
@@ -129,7 +108,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
             </div>
             <div class="bg-white rounded-xl p-3 text-center">
               <div class="text-[16px] font-semibold text-gw-green-dark">{{ p.count }}</div>
-              <div class="text-[11px] text-gray-400 mt-0.5">{{ t('nav.plants') }}</div>
+              <div class="text-[11px] text-gw-muted mt-0.5">{{ t('nav.plants') }}</div>
             </div>
           </div>
         </div>
@@ -140,7 +119,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
           <!-- Smart tip -->
           @if (auth.isSuperuser() && (smartTip() || smartTipLoading())) {
             <div class="mb-4">
-              <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.recommendations') }}</div>
+              <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.recommendations') }}</div>
 
               <div class="bg-white shadow-gw-sm rounded-xl p-3 flex flex-col gap-3">
                 <div class="border-l-2 border-gw-green pl-3 py-1 bg-gw-green-light/40 rounded-r-md">
@@ -183,10 +162,10 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                nothing's set; shows a subtle "+ Add care plan" link instead. -->
           <div class="mb-4">
             <div class="flex items-center justify-between mb-2">
-              <div class="text-[11px] text-gray-400 font-medium uppercase tracking-wide">{{ t('plantCare.sectionTitle') }}</div>
+              <div class="text-[11px] text-gw-muted font-medium uppercase tracking-wide">{{ t('plantCare.sectionTitle') }}</div>
               @if (hasCarePlan()) {
                 <button (click)="openCareEdit($event)"
-                        class="text-[11px] text-gray-400 hover:text-gw-green-dark transition-colors">
+                        class="text-[11px] text-gw-muted hover:text-gw-green-dark transition-colors">
                   {{ t('common.edit') }}
                 </button>
               }
@@ -216,7 +195,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
               </div>
             } @else {
               <button (click)="openCareEdit($event)"
-                      class="w-full bg-white border-[0.5px] border-dashed border-gray-300 rounded-xl px-3 py-2.5 text-[12px] text-gray-400 hover:border-gw-green/60 hover:text-gw-green-dark transition-colors text-left">
+                      class="w-full bg-white border-[0.5px] border-dashed border-gray-300 rounded-xl px-3 py-2.5 text-[12px] text-gw-muted hover:border-gw-green/60 hover:text-gw-green-dark transition-colors text-left">
                 {{ t('plantCare.addLink') }}
               </button>
             }
@@ -226,7 +205,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                notifications are useless. Show a CTA pointing to Settings instead. -->
           @if (push.enabled()) {
           <div class="mb-4">
-            <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('reminders.title') }}</div>
+            <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('reminders.title') }}</div>
             <div class="bg-white shadow-gw-sm rounded-xl divide-y divide-gray-100">
 
               @for (row of reminderRows(); track row.type) {
@@ -237,8 +216,8 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                     <div class="flex-1 min-w-0">
                       <div class="text-[13px] font-medium text-gray-800">{{ t(row.labelKey) }}</div>
                       <div class="text-[11px]"
-                           [class.text-gw-red]="isReminderDue(row.reminder)"
-                           [class.text-gray-400]="!isReminderDue(row.reminder)">
+                           [class.text-gw-red-dark]="isReminderDue(row.reminder)"
+                           [class.text-gw-muted]="!isReminderDue(row.reminder)">
                         {{ reminderDueLabel(row.reminder) }}
                       </div>
                     </div>
@@ -251,7 +230,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                   </div>
                   @if (row.reminder?.enabled) {
                     <div class="flex items-center flex-wrap gap-2 pl-8">
-                      <span class="text-[11px] text-gray-400">{{ t('reminders.every') }}</span>
+                      <span class="text-[11px] text-gw-muted">{{ t('reminders.every') }}</span>
                       <select [ngModel]="row.reminder!.intervalDays"
                               (ngModelChange)="changeReminderInterval(row.type, $event)"
                               class="text-[12px] shadow-gw-sm rounded-md px-2 py-1 outline-none focus:border-gw-green transition-colors">
@@ -259,7 +238,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                           <option [ngValue]="opt.days">{{ t(opt.labelKey, { n: opt.n }) }}</option>
                         }
                       </select>
-                      <span class="text-[11px] text-gray-400">{{ t('reminders.atTime') }}</span>
+                      <span class="text-[11px] text-gw-muted">{{ t('reminders.atTime') }}</span>
                       <input type="time"
                              [ngModel]="row.reminder!.notifyTime ?? ''"
                              (ngModelChange)="changeReminderTime(row.type, $event)"
@@ -290,7 +269,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
 
           <!-- Log action -->
           <div class="mb-4">
-            <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.logAction') }}</div>
+            <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.logAction') }}</div>
             <div class="bg-white shadow-gw-sm rounded-xl p-3">
               <div class="grid grid-cols-3 gap-2">
                 @for (a of actionButtons(); track a.type) {
@@ -299,7 +278,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                           [class]="a.highlighted ? a.activeClass : 'border-gray-200 hover:border-gray-300 bg-white'">
                     <span class="text-xl leading-none">{{ a.emoji }}</span>
                     <span class="text-[11px] font-medium text-gray-700">{{ t(a.labelKey) }}</span>
-                    <span class="text-[10px] text-gray-400">{{ a.subtitle }}</span>
+                    <span class="text-[10px] text-gw-muted">{{ a.subtitle }}</span>
                   </button>
                 }
               </div>
@@ -308,10 +287,10 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
 
           <!-- History — excludes notes; they get their own diary below -->
           <div class="mb-4">
-            <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.historyTitle') }}</div>
+            <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.historyTitle') }}</div>
             <div class="bg-white shadow-gw-sm rounded-xl divide-y divide-gray-100">
               @if (recentNonNoteActions().length === 0) {
-                <p class="text-[12px] text-gray-400 p-4 text-center">{{ t('plantDetail.never') }}</p>
+                <p class="text-[12px] text-gw-muted p-4 text-center">{{ t('plantDetail.never') }}</p>
               }
               @for (a of recentNonNoteActions(); track a.id) {
                 <div class="flex items-center gap-3 p-3">
@@ -319,10 +298,10 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                        [class]="historyIconBg(a.type)">{{ historyIconEmoji(a.type) }}</div>
                   <div class="flex-1 min-w-0">
                     <div class="text-[13px] font-medium text-gray-800 truncate">{{ historyLabel(a) }}</div>
-                    <div class="text-[11px] text-gray-400">{{ historyDateLabel(a.createdAt) }}</div>
+                    <div class="text-[11px] text-gw-muted">{{ historyDateLabel(a.createdAt) }}</div>
                   </div>
                   <button (click)="removeAction(a.id)"
-                          class="w-6 h-6 flex items-center justify-center text-gray-300 hover:text-gw-red rounded transition-colors"
+                          class="w-6 h-6 flex items-center justify-center text-gw-muted hover:text-gw-red rounded transition-colors"
                           [title]="t('plantDetail.deleteAction')">
                     <app-icon name="trash" class="w-3.5 h-3.5" />
                   </button>
@@ -334,17 +313,17 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
           <!-- Diary — multi-line notes, newest first, full body visible -->
           @if (recentNotes().length > 0) {
             <div class="mb-4">
-              <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.diaryTitle') }}</div>
+              <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.diaryTitle') }}</div>
               <div class="bg-white shadow-gw-sm rounded-xl divide-y divide-gray-100">
                 @for (n of recentNotes(); track n.id) {
                   <div class="flex gap-3 p-3">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center text-base shrink-0 bg-amber-50">📝</div>
                     <div class="flex-1 min-w-0">
-                      <div class="text-[11px] text-gray-400">{{ historyDateLabel(n.createdAt) }}</div>
+                      <div class="text-[11px] text-gw-muted">{{ historyDateLabel(n.createdAt) }}</div>
                       <p class="mt-1 text-[13px] text-gray-700 leading-relaxed whitespace-pre-line">{{ n.note }}</p>
                     </div>
                     <button (click)="removeAction(n.id)"
-                            class="w-6 h-6 flex items-center justify-center text-gray-300 hover:text-gw-red rounded transition-colors self-start"
+                            class="w-6 h-6 flex items-center justify-center text-gw-muted hover:text-gw-red rounded transition-colors self-start"
                             [title]="t('plantDetail.deleteAction')">
                       <app-icon name="trash" class="w-3.5 h-3.5" />
                     </button>
@@ -367,19 +346,19 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
           <!-- Archived plant: harvest summary + unarchive -->
           @if (p.harvestSummary; as h) {
             <div class="mt-4 bg-white shadow-gw-sm rounded-xl p-4">
-              <div class="text-[11px] text-gray-400 mb-3 font-medium uppercase tracking-wide">{{ t('harvest.summaryTitle') }}</div>
+              <div class="text-[11px] text-gw-muted mb-3 font-medium uppercase tracking-wide">{{ t('harvest.summaryTitle') }}</div>
               <div class="grid grid-cols-2 gap-3 mb-3">
                 <div>
-                  <div class="text-[11px] text-gray-400">{{ t('harvest.taste') }}</div>
+                  <div class="text-[11px] text-gw-muted">{{ t('harvest.taste') }}</div>
                   <div class="text-[14px] text-gw-green-dark font-medium mt-0.5">{{ stars(h.taste) }}</div>
                 </div>
                 <div>
-                  <div class="text-[11px] text-gray-400">{{ t('harvest.fertility') }}</div>
+                  <div class="text-[11px] text-gw-muted">{{ t('harvest.fertility') }}</div>
                   <div class="text-[14px] text-gw-green-dark font-medium mt-0.5">{{ stars(h.fertility) }}</div>
                 </div>
               </div>
               <div class="text-[12px] text-gray-600">
-                <span class="text-gray-400">{{ t('harvest.recommendation') }}:</span>
+                <span class="text-gw-muted">{{ t('harvest.recommendation') }}:</span>
                 <span class="ml-1 font-medium">{{ t('harvest.rec.' + h.recommendation) }}</span>
               </div>
               @if (h.notes) {
@@ -398,7 +377,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
           <!-- Archived history is still visible (read-only) -->
           @if (recentActions().length > 0) {
             <div class="mt-4">
-              <div class="text-[11px] text-gray-400 mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.historyTitle') }}</div>
+              <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.historyTitle') }}</div>
               <div class="bg-white shadow-gw-sm rounded-xl divide-y divide-gray-100">
                 @for (a of recentActions(); track a.id) {
                   <div class="flex items-center gap-3 p-3">
@@ -406,7 +385,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                          [class]="historyIconBg(a.type)">{{ historyIconEmoji(a.type) }}</div>
                     <div class="flex-1 min-w-0">
                       <div class="text-[13px] font-medium text-gray-800 truncate">{{ historyLabel(a) }}</div>
-                      <div class="text-[11px] text-gray-400">{{ historyDateLabel(a.createdAt) }}</div>
+                      <div class="text-[11px] text-gw-muted">{{ historyDateLabel(a.createdAt) }}</div>
                     </div>
                   </div>
                 }
@@ -426,7 +405,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
     </div>
 
     <!-- Edit modal -->
-    <app-plant-edit-modal [plant]="editingPlant()" (saved)="cancelEdit()" (cancelled)="cancelEdit()" />
+    <app-plant-edit-modal [plant]="editingPlant()" [returnFocus]="menuTrigger()" (saved)="cancelEdit()" (cancelled)="cancelEdit()" />
     <app-plant-care-modal [plant]="editingCarePlan()" (saved)="cancelCareEdit()" (cancelled)="cancelCareEdit()" />
 
     <!-- Note modal -->
@@ -440,32 +419,19 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                                (cancelled)="archivingPlant.set(null)" />
 
     <!-- Delete confirmation -->
-    @if (deleteOpen() && plant(); as p) {
-      <div class="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center px-4"
-           (click)="cancelDelete()" *transloco="let t">
-        <div class="w-full max-w-sm bg-white rounded-xl shadow-gw-sm p-6 text-center"
-             (click)="$event.stopPropagation()">
-          <div class="w-14 h-14 bg-gw-red-light rounded-full flex items-center justify-center mx-auto mb-4">
-            <app-icon name="trash-simple" class="w-[22px] h-[22px] text-gw-red" />
-          </div>
-          <h2 class="text-[16px] font-medium text-gray-900 mb-2">{{ t('plants.removeTitle', { name: p.name }) }}</h2>
-          <p class="text-[13px] text-gray-500 mb-6 leading-relaxed">
-            {{ t('plants.removeBody', { name: p.name }) }}
-          </p>
-          <div class="flex gap-3">
-            <button (click)="cancelDelete()"
-                    class="flex-1 py-3 text-[13px] text-gray-700 bg-white shadow-gw-sm rounded-xl hover:bg-gray-50 transition-colors">
-              {{ t('plants.keepIt') }}
-            </button>
-            <button (click)="doDelete()"
-                    [disabled]="deleting()"
-                    class="flex-1 py-3 text-[13px] text-white bg-gw-red rounded-xl hover:bg-gw-red-dark disabled:opacity-40 transition-colors font-medium">
-              {{ deleting() ? t('plants.removing') : t('common.remove') }}
-            </button>
-          </div>
+    <ng-container *transloco="let t">
+      <app-dialog [open]="deleteOpen() && !!plant()" [returnFocus]="menuTrigger()"
+                  [title]="plant() ? t('plants.removeTitle', { name: plant()!.name }) : ''"
+                  [subtitle]="plant() ? t('plants.removeBodyPermanent', { name: plant()!.name }) : ''"
+                  (closed)="cancelDelete()">
+        <div dialog-actions class="flex gap-3">
+          <button type="button" (click)="cancelDelete()" [disabled]="deleting()" class="btn-secondary flex-1">{{ t('plants.keepIt') }}</button>
+          <button type="button" (click)="doDelete()" [disabled]="deleting()" class="btn-danger flex-1">
+            {{ deleting() ? t('plants.removing') : t('common.remove') }}
+          </button>
         </div>
-      </div>
-    }
+      </app-dialog>
+    </ng-container>
   `,
 })
 export class PlantDetailComponent implements OnInit {
@@ -509,6 +475,8 @@ export class PlantDetailComponent implements OnInit {
   });
 
   menuOpen = signal(false);
+  /** The ⋮ button that opened the menu; dialogs opened from it return focus here. */
+  menuTrigger = signal<HTMLElement | null>(null);
   editingPlant = signal<Plant | null>(null);
   editingCarePlan = signal<Plant | null>(null);
   noteModalOpen = signal(false);
@@ -596,16 +564,6 @@ export class PlantDetailComponent implements OnInit {
   copyCode(code: string) {
     if (!navigator.clipboard) return;
     navigator.clipboard.writeText(code).catch(() => {/* non-fatal */});
-  }
-
-  toggleMonitored(e: Event) {
-    e.stopPropagation();
-    const p = this.plant();
-    if (!p) return;
-    this.plantService.setMonitored(p.id, !p.monitored).subscribe({
-      error: err => { console.error('Failed to update plant:', err); this.toast.error('common.saveFailed'); },
-    });
-    this.menuOpen.set(false);
   }
 
   startEdit(e: Event) {

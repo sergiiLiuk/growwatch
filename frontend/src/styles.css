@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Self-hosted Inter (variable). No request goes to Google Fonts. */
+@import '@fontsource-variable/inter';
 
 @theme {
   /* ─────────────────────────────────────────────────────────────────────────
@@ -49,8 +51,8 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  /* Inter is the primary type per the guide; SF Pro and system fonts as fallbacks */
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  /* Inter (self-hosted variable font) per the guide; system fonts as fallback */
+  font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
   font-feature-settings: 'cv11', 'ss01', 'ss03'; /* slashed-zero + alt 1, cleaner numerals */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -100,3 +102,48 @@ body {
 .gw-light-card {
   background: linear-gradient(150deg, #ffffff 0%, #fafafa 100%);
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Buttons (pass 3A). At least 44px tall. Contrast of each pair:
+   btn-primary   white on gw-green-dark  ≈ 6.5:1
+   btn-secondary gw-text on white        ≈ 17:1 (border slate-300)
+   btn-danger    white on gw-red-dark    ≈ 6.5:1
+   Utilities (w-full, flex-1, px-3, …) still override these, because Tailwind
+   puts utilities after components.
+   ────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .btn-primary { background-color: var(--color-gw-green-dark); color: #ffffff; }
+  .btn-primary:hover:not(:disabled) { background-color: #185530; }
+  .btn-secondary { background-color: #ffffff; color: var(--color-gw-text); border-color: #cbd5e1; }
+  .btn-secondary:hover:not(:disabled) { background-color: #f8fafc; }
+  .btn-danger { background-color: var(--color-gw-red-dark); color: #ffffff; }
+  .btn-danger:hover:not(:disabled) { background-color: #991b1b; }
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-danger:focus-visible { outline: 2px solid var(--color-gw-green); outline-offset: 2px; }
+}
+
+/* Lock page scroll behind an open modal dialog. */
+html { scrollbar-gutter: stable; }
+html:has(dialog:modal) { overflow: hidden; }
