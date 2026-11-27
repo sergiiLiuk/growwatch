@@ -8,3 +8,6 @@ Thumbs.db
 
 # Claude Code local settings (per-machine, not for commit)
 .claude/
+
+# Brainstorming companion mockups (local only)
+.superpowers/
