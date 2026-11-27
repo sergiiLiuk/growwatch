@@ -4,7 +4,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import { PlantEventService, PlantEvent } from '../../core/services/plant-event.service';
-import { PlantService, PlantType } from '../../core/services/plant.service';
+import { PlantService, PlantType, Plant } from '../../core/services/plant.service';
 import { PLANT_ACTION_META } from '../../core/constants/plant-actions';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
@@ -147,7 +147,7 @@ interface DayCell {
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="text-[13px] font-semibold text-gray-900 truncate">{{ t('plantDetail.action.' + e.type) }}</div>
-                    <div class="text-[11px] text-gray-500 truncate">{{ e.plantName }} · {{ getTypeLabel(e.plantType) }}</div>
+                    <div class="text-[11px] text-gray-500 truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
                   </div>
                   <div class="text-right shrink-0">
                     <div class="text-[11px] text-gray-500 tabular-nums">{{ formatTime(e.scheduledAt) }}</div>
@@ -212,7 +212,7 @@ interface DayCell {
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="text-[12px] font-semibold text-gray-900 truncate">{{ t('plantDetail.action.' + e.type) }}</div>
-                    <div class="text-[11px] text-gray-500 truncate">{{ e.plantName }} · {{ getTypeLabel(e.plantType) }}</div>
+                    <div class="text-[11px] text-gray-500 truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
                   </div>
                   <div class="text-[11px] text-gray-500 tabular-nums shrink-0">{{ formatTime(e.scheduledAt) }}</div>
                 </a>
@@ -382,4 +382,9 @@ export class CalendarComponent implements OnInit {
   actionBg(type: string): string { return PLANT_ACTION_META[type as keyof typeof PLANT_ACTION_META]?.iconBg ?? 'bg-gray-100'; }
   getStyle(type: PlantType) { return PLANT_TYPE_STYLE[type] ?? { emoji: '🌿', bg: 'bg-green-50' }; }
   getTypeLabel(type: PlantType): string { return this.plantService.getTypeLabel(type); }
+  private plantsById = computed(() => new Map<string, Plant>([...this.plantService.plants(), ...this.plantService.archivedPlants()].map(p => [p.id, p])));
+  cropLabelFor(e: PlantEvent): string {
+    const plant = this.plantsById().get(e.plantId);
+    return plant ? this.plantService.cropLabel(plant) : this.getTypeLabel(e.plantType);
+  }
 }

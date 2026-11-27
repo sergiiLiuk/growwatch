@@ -5,5 +5,4 @@ export const STORAGE_KEYS = {
   LOCATION: 'growwatch-location',
   SETTINGS: 'growwatch-settings',
   DEBUG: 'growwatch-show-debug',
-  ONBOARDED: 'growwatch-onboarded',
 } as const;

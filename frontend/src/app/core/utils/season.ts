@@ -17,6 +17,8 @@ export const SEASON_WEEKS: Record<PlantType, number> = {
   OREGANO: 12, THYME: 12, ROSEMARY: 16,
   // Fruit
   STRAWBERRY: 16, GRAPES: 20, MELON: 14, WATERMELON: 14,
+  // Unknown crop: a middle-of-the-road season
+  OTHER: 12,
 };
 
 export type GrowthPhase = 'seedling' | 'growing' | 'flowering' | 'harvest' | 'mature';

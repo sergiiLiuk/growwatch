@@ -24,6 +24,12 @@ export const typeDefs = gql`
     GRAPES
     MELON
     WATERMELON
+    OTHER
+  }
+
+  enum StartedFrom {
+    seed
+    seedling
   }
 
   type PlantCare {
@@ -71,6 +77,10 @@ export const typeDefs = gql`
     code: String
     care: PlantCare
     harvestSummary: HarvestSummary
+    cropName: String
+    variety: String
+    startedFrom: StartedFrom
+    createdAt: String
   }
 
   enum PlantActionType {
@@ -113,8 +123,10 @@ export const typeDefs = gql`
   }
 
   type Mutation {
-    addPlant(name: String!, type: PlantType!, plantedDate: String!, count: Int!, care: PlantCareInput): Plant!
-    updatePlant(id: String!, name: String!, type: PlantType!, plantedDate: String!, count: Int!, care: PlantCareInput): Plant!
+    addPlant(name: String!, type: PlantType!, plantedDate: String!, count: Int!, care: PlantCareInput,
+             cropName: String, variety: String, startedFrom: StartedFrom): Plant!
+    updatePlant(id: String!, name: String!, type: PlantType!, plantedDate: String!, count: Int!, care: PlantCareInput,
+                cropName: String, variety: String, startedFrom: StartedFrom): Plant!
     removePlant(id: String!): Boolean!
     setPlantMonitored(id: String!, monitored: Boolean!): Plant!
     setPlantArchived(id: String!, archived: Boolean!): Plant!

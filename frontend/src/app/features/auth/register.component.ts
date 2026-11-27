@@ -157,8 +157,9 @@ export class RegisterComponent implements AfterViewInit {
     this.error.set('');
     this.loading.set(true);
     try {
-      await this.auth.loginWithGoogle(credential);
-      this.router.navigate(['/']);
+      const { isNewUser } = await this.auth.loginWithGoogle(credential);
+      if (isNewUser) this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 } });
+      else this.router.navigate(['/']);
     } catch (err: any) {
       const msg = String(err?.message ?? '');
       this.error.set(msg.startsWith('auth.') ? this.transloco.translate(msg) : 'Google sign-in failed');
@@ -189,7 +190,8 @@ export class RegisterComponent implements AfterViewInit {
     this.loading.set(true);
     try {
       await this.auth.register(email, this.password);
-      this.router.navigate(['/']);
+      // A brand-new account has no plantings: start with the add flow.
+      this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 } });
     } catch (err: any) {
       const msg = String(err?.message ?? '');
       this.error.set(msg.startsWith('auth.') ? this.transloco.translate(msg) : msg || 'Registration failed');

@@ -1,23 +1,22 @@
 import { Component, signal, inject, computed, HostListener } from '@angular/core';
 import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { PlantService, Plant, PlantType } from '../../core/services/plant.service';
 import { PlantEditModalComponent } from './plant-edit-modal.component';
 import { QuickLogSheetComponent } from './quick-log-sheet.component';
-import { PlantCareFieldsComponent, emptyCare } from './plant-care-fields.component';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { StatusBadgeComponent } from '../../shared/components/atoms/status-badge.component';
 import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.component';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
-import { TranslocoDirective } from '@jsverse/transloco';
-import dayjs from 'dayjs';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { formatPlantedDate } from '../../core/utils/planting';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 
 @Component({
   selector: 'app-plants',
-  imports: [FormsModule, PlantEditModalComponent, QuickLogSheetComponent, PlantCareFieldsComponent, StatusBadgeComponent, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
+  imports: [FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, StatusBadgeComponent, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
@@ -46,11 +45,10 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
               {{ t('quickLog.button') }}
             </button>
           }
-          <button (click)="showForm.set(true)"
-                  [disabled]="showForm()"
-                  class="text-[13px] bg-white shadow-gw-sm text-gray-700 px-4 py-2 rounded-xl hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-            {{ t('plants.addPlantButton') }}
-          </button>
+          <a routerLink="/plants/new"
+             class="text-[13px] bg-white shadow-gw-sm text-gray-700 px-4 py-2 rounded-xl hover:bg-gray-50 transition-colors">
+            {{ t('plants.addPlantingButton') }}
+          </a>
         </div>
       </div>
 
@@ -133,6 +131,12 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
       } @else if (!plantsLoading() && plants().length === 0) {
         <app-empty-state emoji="🌱" [title]="t('plants.noPlantsYet')"
                          [subtitle]="t('plants.noPlantsSubtitle')" />
+        <div class="flex justify-center -mt-8">
+          <a routerLink="/plants/new"
+             class="min-h-11 px-5 rounded-xl bg-gw-green-dark text-white text-[14px] font-medium flex items-center">
+            {{ t('plants.addFirstPlanting') }}
+          </a>
+        </div>
       }
 
       @if (plants().length > 0 && visiblePlants().length === 0) {
@@ -161,7 +165,8 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
               <div class="flex-1 min-w-0">
                 <div class="font-medium text-[14px] text-gray-900 truncate">{{ plant.name }}</div>
                 <div class="text-[11px] text-gray-400 mt-0.5">
-                  {{ getTypeLabel(plant.type) }} · {{ plantService.getAgeLabel(plant) }} · ×{{ plant.count }}
+                  {{ plant.count === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n: plant.count }) }}
+                  · <span class="whitespace-nowrap">{{ t('plants.plantedOnDate', { date: plantedLabel(plant) }) }}</span>
                 </div>
               </div>
               @if (!selectMode()) {
@@ -203,11 +208,10 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
 
       <!-- Add another — bottom CTA -->
       @if (plants().length > 0) {
-        <button (click)="showForm.set(true)"
-                [disabled]="showForm()"
-                class="w-full mt-3 py-4 text-[13px] text-gray-400 hover:text-gray-600 border-t border-dashed border-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-          {{ t('plants.addAnotherPlant') }}
-        </button>
+        <a routerLink="/plants/new"
+           class="block w-full mt-3 py-4 text-center text-[13px] text-gray-500 hover:text-gray-700 border-t border-dashed border-gray-200 transition-colors">
+          {{ t('plants.addAnotherPlanting') }}
+        </a>
       }
     </div>
 
@@ -238,74 +242,6 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                     class="flex-1 py-3 text-[13px] text-white bg-gw-green rounded-xl hover:bg-gw-green-dark disabled:opacity-40 transition-colors font-medium">
               {{ archiving() ? t('plants.archiving') : t('plants.archiveConfirm') }}
             </button>
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- Add plant modal -->
-    @if (showForm()) {
-      <div class="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center"
-           (click)="cancelForm()" *transloco="let t">
-        <div class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl shadow-gw-sm max-h-[90dvh] overflow-y-auto overscroll-contain"
-             (click)="$event.stopPropagation()">
-          <div class="flex justify-center pt-3 pb-1 sm:hidden">
-            <div class="w-10 h-1 bg-gray-200 rounded-full"></div>
-          </div>
-          <div class="p-6">
-            <h2 class="text-[14px] font-medium text-gray-800 mb-1">{{ t('plants.addPlant') }}</h2>
-            <p class="text-[13px] text-gray-400 mb-5">{{ t('plants.addPlantSubtitle') }}</p>
-            <div class="flex flex-col gap-4">
-              <div>
-                <label class="block text-[11px] text-gray-400 mb-1.5">{{ t('plants.plantName') }}</label>
-                <input [ngModel]="formName()" (ngModelChange)="formName.set($event)"
-                       type="text" [placeholder]="t('plants.namePlaceholder')"
-                       class="w-full shadow-gw-sm rounded-xl px-3.5 py-2.5 text-[13px] outline-none focus:border-gw-green transition-colors" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-gray-400 mb-1.5">{{ t('plants.plantType') }}</label>
-                <select [ngModel]="formType()" (ngModelChange)="formType.set($event)"
-                        class="w-full shadow-gw-sm rounded-xl px-3.5 py-2.5 text-[13px] outline-none focus:border-gw-green transition-colors bg-white">
-                  <option value="">{{ t('plants.selectType') }}</option>
-                  @for (group of typeGroups; track group.name) {
-                    <optgroup [label]="t('plantTypeGroups.' + group.name)">
-                      @for (opt of group.options; track opt.value) {
-                        <option [value]="opt.value">{{ t('plantTypes.' + opt.value) }}</option>
-                      }
-                    </optgroup>
-                  }
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] text-gray-400 mb-1.5">{{ t('plants.plantingDate') }}</label>
-                <input [ngModel]="formDate()" (ngModelChange)="formDate.set($event)"
-                       type="date"
-                       class="w-full shadow-gw-sm rounded-xl px-3.5 py-2.5 text-[13px] outline-none focus:border-gw-green transition-colors" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-gray-400 mb-1.5">{{ t('plants.howMany') }}</label>
-                <div class="flex items-center gap-3">
-                  <button (click)="formCount.update(n => n > 1 ? n - 1 : 1)"
-                          class="w-10 h-10 rounded-xl shadow-gw-sm text-gray-600 text-lg hover:bg-gray-50 transition-colors flex items-center justify-center">−</button>
-                  <span class="flex-1 text-center text-[15px] font-medium text-gray-800">{{ formCount() }}</span>
-                  <button (click)="formCount.update(n => n + 1)"
-                          class="w-10 h-10 rounded-xl shadow-gw-sm text-gray-600 text-lg hover:bg-gray-50 transition-colors flex items-center justify-center">+</button>
-                </div>
-                <p class="text-[11px] text-gray-400 mt-1.5">{{ t('plants.countHint') }}</p>
-              </div>
-              <app-plant-care-fields [(care)]="formCare" [startOpen]="false" />
-              <div class="flex gap-2 pt-1 pb-4">
-                <button (click)="addPlant()"
-                        [disabled]="!canSubmit() || saving()"
-                        class="flex-1 bg-gw-green text-white text-[13px] py-3 rounded-xl font-medium hover:bg-gw-green-dark disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                  {{ saving() ? t('plants.adding') : (formName().trim() ? t('plants.addToGreenhouse', { name: formName().trim() }) : t('plants.addPlantGeneric')) }}
-                </button>
-                <button (click)="cancelForm()"
-                        class="px-4 text-[13px] text-gray-400 hover:text-gray-600 transition-colors">
-                  {{ t('common.cancel') }}
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -351,6 +287,7 @@ export class PlantsComponent {
   plantService = inject(PlantService);
   private router = inject(Router);
   private toast = inject(ToastService);
+  private transloco = inject(TranslocoService);
   plants = this.plantService.plants;
   plantsLoading = this.plantService.plantsLoading;
   plantsError = this.plantService.plantsError;
@@ -397,15 +334,6 @@ export class PlantsComponent {
     this.sortMenuOpen.set(false);
   }
 
-  // Add form
-  showForm = signal(false);
-  formName = signal('');
-  formType = signal('' as PlantType | '');
-  formDate = signal('');
-  formCount = signal(1);
-  formCare = signal(emptyCare());
-  saving = signal(false);
-
   // 3-dot menu
   menuOpenId = signal<string | null>(null);
 
@@ -450,14 +378,6 @@ export class PlantsComponent {
   // Edit modal
   editingPlant = signal<Plant | null>(null);
 
-  typeGroups = this.plantService.typeGroups;
-
-  canSubmit = computed(() =>
-    this.formName().trim().length > 0 &&
-    this.formType().length > 0 &&
-    this.formDate().length > 0
-  );
-
   @HostListener('document:click')
   closeMenu() {
     this.menuOpenId.set(null);
@@ -481,25 +401,8 @@ export class PlantsComponent {
     return this.plantService.getTypeLabel(type);
   }
 
-  addPlant() {
-    const type = this.formType();
-    if (!this.canSubmit() || !type) return;
-    this.saving.set(true);
-    this.plantService.add(this.formName(), type, dayjs(this.formDate()).toDate(), this.formCount(), this.formCare())
-      .subscribe({
-        next: () => this.cancelForm(),
-        error: err => { console.error('Failed to add plant:', err); this.saving.set(false); this.toast.error('common.saveFailed'); },
-      });
-  }
-
-  cancelForm() {
-    this.formName.set('');
-    this.formType.set('');
-    this.formDate.set('');
-    this.formCount.set(1);
-    this.formCare.set(emptyCare());
-    this.saving.set(false);
-    this.showForm.set(false);
+  plantedLabel(plant: Plant): string {
+    return formatPlantedDate(plant.plantedDate, this.transloco.getActiveLang());
   }
 
   startEdit(plant: Plant) {

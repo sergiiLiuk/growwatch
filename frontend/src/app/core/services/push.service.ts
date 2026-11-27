@@ -31,6 +31,11 @@ export class PushService {
     return this.swPush.isEnabled;
   }
 
+  /** Warms the VAPID key cache so a later subscribe() can ask for permission straight away. */
+  async prepare(): Promise<void> {
+    try { await this.getVapidKey(); } catch { /* subscribe() retries */ }
+  }
+
   /** Asks the browser for permission + creates a subscription + posts it to the backend. */
   async subscribe(): Promise<boolean> {
     if (!this.swPush.isEnabled) return false;

@@ -23,4 +23,5 @@ export const PLANT_TYPE_STYLE: Record<PlantType, { emoji: string; bg: string }> 
   GRAPES:     { emoji: '🍇', bg: 'bg-purple-50' },
   MELON:      { emoji: '🍈', bg: 'bg-yellow-50' },
   WATERMELON: { emoji: '🍉', bg: 'bg-pink-50'   },
+  OTHER:      { emoji: '🌱', bg: 'bg-gray-50'   },
 };

@@ -152,7 +152,7 @@ export class SmartTipService {
             briefingPlants.push({
                 id: p._id.toString(),
                 name: p.name,
-                type: p.type,
+                type: p.type === 'OTHER' ? ((p as any).cropName ?? 'OTHER') : p.type,
                 ageWeeks,
                 care,
                 recentActions: actions.map((a: any) => ({

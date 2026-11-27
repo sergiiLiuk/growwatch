@@ -1,7 +1,7 @@
 import { Component, input, output, effect, signal, inject } from '@angular/core';
 import { ToastService } from '../../core/services/toast.service';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { PlantService, Plant, PlantCare } from '../../core/services/plant.service';
+import { PlantService, Plant, PlantCare, plantInputFrom } from '../../core/services/plant.service';
 import { PlantCareFieldsComponent, emptyCare } from './plant-care-fields.component';
 
 @Component({
@@ -64,7 +64,7 @@ export class PlantCareModalComponent {
     const p = this.plant();
     if (!p) return;
     this.saving.set(true);
-    this.plantService.update(p.id, p.name, p.type, p.plantedDate, p.count, this.care())
+    this.plantService.update(p.id, { ...plantInputFrom(p), care: this.care() })
       .subscribe({
         next: () => { this.saving.set(false); this.saved.emit(); },
         error: err => { console.error('Failed to update care plan:', err); this.saving.set(false); this.toast.error('common.saveFailed'); },

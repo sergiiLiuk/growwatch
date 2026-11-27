@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { PLANT_TYPES, PlantType } from './plantTypes';
+import { PLANT_TYPES, PlantType, STARTED_FROM, StartedFrom } from './plantTypes';
 
 // ── User ────────────────────────────────────────────────────────────────────
 
@@ -118,6 +118,11 @@ export interface IPlant extends Document {
     userId?: string;
     care?: IPlantCare;
     harvestSummary?: IHarvestSummary;
+    /** Free-text crop name; only set when `type` is OTHER. */
+    cropName?: string;
+    variety?: string;
+    startedFrom?: StartedFrom;
+    createdAt?: Date;
 }
 
 const plantSchema = new Schema<IPlant>(
@@ -146,6 +151,9 @@ const plantSchema = new Schema<IPlant>(
             notes: { type: String },
             archivedAt: { type: Date },
         },
+        cropName: { type: String, maxlength: 40 },
+        variety: { type: String, maxlength: 40 },
+        startedFrom: { type: String, enum: STARTED_FROM as unknown as string[] },
     },
     { timestamps: true }
 );

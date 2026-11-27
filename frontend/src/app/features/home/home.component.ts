@@ -1,6 +1,5 @@
 import { Component, OnInit, OnDestroy, signal, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { OnboardingComponent, hasOnboarded } from '../onboarding/onboarding.component';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { PlantService, Plant } from '../../core/services/plant.service';
 import { getSeasonInfo } from '../../core/utils/season';
@@ -17,22 +16,13 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 
-const PLANT_EMOJI: Record<string, string> = {
-  TOMATO: '🍅', PEPPER: '🌶️', CUCUMBER: '🥒', ZUCCHINI: '🥒', EGGPLANT: '🍆',
-  LETTUCE: '🥬', SPINACH: '🥬', KALE: '🥬', ARUGULA: '🥬', RADISH: '🌱',
-  BASIL: '🌿', MINT: '🌿', PARSLEY: '🌿', CILANTRO: '🌿', CHIVE: '🌿',
-  OREGANO: '🌿', THYME: '🌿', ROSEMARY: '🌿', STRAWBERRY: '🍓',
-  GRAPES: '🍇', MELON: '🍈', WATERMELON: '🍉',
-};
+import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
+import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, OnboardingComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
+  imports: [RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
-    @if (showOnboarding()) {
-      <app-onboarding (done)="showOnboarding.set(false)" />
-    }
-
     <div class="max-w-2xl mx-auto px-4 py-6" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
 
       <!-- Header -->
@@ -152,8 +142,36 @@ const PLANT_EMOJI: Record<string, string> = {
         </div>
       }
 
-      <!-- Greenhouse status — large success/attention card with optional illustration -->
-      @if (plants().length > 0) {
+      <!-- Status: first planting / first reminder / caught up / needs attention -->
+      @if (plantsError() && plants().length === 0) {
+        <app-load-error (retry)="reload()" />
+      } @else if (step().kind === 'noPlantings') {
+        <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4 border border-gw-green">
+          <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0">
+            <app-icon name="plants" class="w-5 h-5 text-gw-green-dark" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-h2 text-gw-green-dark">{{ t('home.firstPlantingTitle') }}</p>
+            <p class="font-body text-gw-muted mt-1">{{ t('home.firstPlantingBody') }}</p>
+            <a routerLink="/plants/new"
+               class="inline-flex items-center min-h-11 mt-3 font-caption font-medium bg-gw-green-dark text-white px-4 rounded-xl hover:bg-gw-green transition-colors">
+              {{ t('home.firstPlantingButton') }}
+            </a>
+          </div>
+        </div>
+      } @else if (reminderPlant(); as rp) {
+        <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4 border border-gw-green">
+          <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0 text-xl" aria-hidden="true">💧</div>
+          <div class="flex-1 min-w-0">
+            <p class="font-h2 text-gw-green-dark">{{ t('home.setReminderTitle') }}</p>
+            <p class="font-body text-gw-muted mt-1">{{ t('home.setReminderBody', { name: rp.name }) }}</p>
+            <a [routerLink]="['/plants', rp.id]"
+               class="inline-flex items-center min-h-11 mt-3 font-caption font-medium bg-gw-green-dark text-white px-4 rounded-xl hover:bg-gw-green transition-colors">
+              {{ t('home.setReminderButton') }}
+            </a>
+          </div>
+        </div>
+      } @else if (step().kind === 'caughtUp' || step().kind === 'attention') {
         <div class="mb-5 rounded-2xl p-5 flex items-center gap-4 shadow-gw-sm"
              [class.bg-gw-green-light]="statusGood()"
              [class.bg-gw-amber-light]="!statusGood()">
@@ -167,7 +185,7 @@ const PLANT_EMOJI: Record<string, string> = {
               {{ statusGood() ? t('home.allCaughtUp') : t('home.needsAttention') }}
             </div>
             @if (statusGood()) {
-              <p class="font-body mt-1 text-gw-green-dark">{{ t('home.allCaughtUpBody') }}</p>
+              <p class="font-body mt-1 text-gw-green-dark">{{ nextLabel() || t('home.allCaughtUpBody') }}</p>
             } @else if (dueItemsShown().length > 0) {
               <div class="mt-2 flex flex-col gap-1.5">
                 @for (item of dueItemsShown(); track item.id) {
@@ -195,22 +213,6 @@ const PLANT_EMOJI: Record<string, string> = {
             }
           </div>
           <span class="hidden sm:block text-5xl leading-none opacity-80 self-start">🏡</span>
-        </div>
-      } @else if (plantsError()) {
-        <app-load-error (retry)="reload()" />
-      } @else if (!plantsLoading()) {
-        <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4">
-          <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0">
-            <app-icon name="plants" class="w-5 h-5 text-gw-green-dark" />
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="font-h2 text-gw-green-dark">{{ t('home.addYourFirstPlant') }}</p>
-            <p class="font-body text-gw-muted mt-1">{{ t('home.addYourFirstPlantBody') }}</p>
-            <a routerLink="/plants"
-               class="inline-block mt-3 font-caption font-medium bg-gw-green text-white px-4 py-2 rounded-xl hover:bg-gw-green-dark transition-colors">
-              {{ t('home.addAPlant') }}
-            </a>
-          </div>
         </div>
       }
 
@@ -252,7 +254,7 @@ const PLANT_EMOJI: Record<string, string> = {
               </span>
             </a>
           }
-          <a routerLink="/plants"
+          <a routerLink="/plants/new"
              class="flex-shrink-0 w-32 bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 text-center hover:bg-gw-green-light/20 transition-colors"
              style="border: 1.5px dashed var(--color-gw-border)">
             <span class="text-2xl text-gw-green">+</span>
@@ -273,16 +275,20 @@ export class HomeComponent implements OnInit, OnDestroy {
   private transloco = inject(TranslocoService);
   auth = inject(AuthService);
 
-  // First-launch onboarding overlay. Skipped on subsequent visits.
-  showOnboarding = signal(!hasOnboarded());
-
   /** Re-fetch plants, streak, weather and reminders. Wired to pull-to-refresh. */
   reload() {
     this.plantService.reload();
     this.plantActions.listAll(200).subscribe(list => this.streakDays.set(calculateStreak(list.map(a => a.createdAt))));
     this.fetchWeatherAndMarkTime();
     this.weatherService.fetchForecast();
-    this.reminderService.list().subscribe(list => this.dueReminders.set(list));
+    this.loadReminders();
+  }
+
+  private loadReminders() {
+    this.reminderService.list().subscribe({
+      next: list => this.allReminders.set(list),
+      error: err => console.error('Failed to load reminders:', err),
+    });
   }
 
   // Cross-plant care streak — refreshed on init; recomputed when actions change.
@@ -344,7 +350,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   plantSeason(plant: Plant) { return getSeasonInfo(plant.plantedDate, plant.type); }
 
   plantEmoji(plant: Plant): string {
-    return PLANT_EMOJI[plant.type] ?? '🌱';
+    return PLANT_TYPE_STYLE[plant.type]?.emoji ?? '🌱';
   }
 
   plantDays(plant: Plant): number {
@@ -387,11 +393,15 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // ── Greenhouse status (caught up vs. needs attention) ────────────────────────
 
-  private dueReminders = signal<PlantReminder[]>([]);
+  /** null until the reminder list has loaded; stays null if loading fails. */
+  private allReminders = signal<PlantReminder[] | null>(null);
 
   private dueRemindersToday = computed(() => {
     const endOfToday = dayjs().endOf('day');
-    return this.dueReminders().filter(r => {
+    // Archived plants keep their reminders; only count those of active plants.
+    const active = new Set(this.plants().map(p => p.id));
+    return (this.allReminders() ?? []).filter(r => {
+      if (!active.has(r.plantId)) return false;
       if (!r.enabled) return false;
       const snoozedUntil = r.snoozedUntil ? dayjs(r.snoozedUntil) : null;
       if (snoozedUntil && snoozedUntil.isAfter(endOfToday)) return false;
@@ -439,7 +449,35 @@ export class HomeComponent implements OnInit, OnDestroy {
   dueItemsShown = computed(() => this.dueItems().slice(0, 3));
   dueItemsOverflow = computed(() => Math.max(0, this.dueItems().length - 3));
 
-  statusGood = computed(() => this.dueCount() === 0);
+  /** Which status card to show; see homeNextStep. */
+  step = computed(() => homeNextStep({
+    plants: this.plants(),
+    plantsLoading: this.plantsLoading(),
+    plantsError: this.plantsError(),
+    reminders: this.allReminders(),
+    dueCount: this.dueCount(),
+  }));
+
+  statusGood = computed(() => this.step().kind === 'caughtUp');
+
+  /** The planting the "Set a watering reminder" card points at. */
+  reminderPlant = computed(() => {
+    const s = this.step();
+    return s.kind === 'noReminders' ? s.plant : null;
+  });
+
+  /** "Next: water Tomatoes on Saturday." for the caught-up card. */
+  nextLabel = computed(() => {
+    this.localeKey();
+    this.now(); // keeps the weekday right after midnight
+    const s = this.step();
+    if (s.kind !== 'caughtUp' || !s.next) return '';
+    const keys = { water: 'home.nextWater', fertilize: 'home.nextFertilize', note: 'home.nextNote' } as const;
+    return this.transloco.translate(keys[s.next.actionType], {
+      name: s.next.plantName,
+      day: formatReminderDay(s.next.dueAt, this.transloco.getActiveLang()),
+    });
+  });
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────────
 
@@ -449,7 +487,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.weatherService.fetchForecast();
     if (this.auth.isSuperuser()) this.plantActions.getDailyBriefing().subscribe(b => this.briefing.set(b));
     this.plantActions.listAll(200).subscribe(list => this.streakDays.set(calculateStreak(list.map(a => a.createdAt))));
-    this.reminderService.list().subscribe(list => this.dueReminders.set(list));
+    this.loadReminders();
     this.weatherTimer = setInterval(() => {
       this.fetchWeatherAndMarkTime();
       this.weatherService.fetchForecast();

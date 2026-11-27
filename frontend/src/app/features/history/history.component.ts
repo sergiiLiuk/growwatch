@@ -49,7 +49,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
                         @if (plant.code) { <span class="text-[11px] font-mono text-gray-400 ml-1">{{ plant.code }}</span> }
                       </div>
                       <div class="text-[11px] text-gray-400 mt-0.5">
-                        {{ plantService.getTypeLabel(plant.type) }} · {{ t('history.planted') }} {{ fmt(plant.plantedDate) }} · {{ t('history.archived') }} {{ fmt(archivedOn(plant)) }}
+                        {{ plantService.cropLabel(plant) }} · {{ t('history.planted') }} {{ fmt(plant.plantedDate) }} · {{ t('history.archived') }} {{ fmt(archivedOn(plant)) }}
                       </div>
                       @if (plant.harvestSummary; as h) {
                         <div class="text-[11px] text-gw-green-dark mt-0.5">

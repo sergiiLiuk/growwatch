@@ -100,7 +100,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
               <p class="text-[13px] mt-0.5"
                  [class.text-gw-green-dark/70]="p.monitored"
                  [class.text-gray-500]="!p.monitored">
-                {{ getTypeLabel(p.type) }} · {{ p.count === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n: p.count }) }}
+                {{ plantService.cropLabel(p) }} · {{ p.count === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n: p.count }) }}
               </p>
               @if (!p.monitored) {
                 <p class="text-[11px] text-gray-400 mt-1.5 flex items-center gap-1">
@@ -589,10 +589,6 @@ export class PlantDetailComponent implements OnInit {
     return PLANT_TYPE_STYLE[type]?.emoji ?? '🌿';
   }
 
-  getTypeLabel(type: PlantType): string {
-    return this.plantService.getTypeLabel(type);
-  }
-
   getPlantedLabel(plant: Plant): string {
     return dayjs(plant.plantedDate).format('D MMM');
   }
@@ -776,7 +772,7 @@ export class PlantDetailComponent implements OnInit {
     const url = typeof window !== 'undefined' ? `${window.location.origin}/plants/${p.id}` : '';
     const outcome = await this.share.share({
       title: this.transloco.translate('share.plantTitle', { name: p.name }),
-      text: this.transloco.translate('share.plantText', { name: p.name, type: this.plantService.getTypeLabel(p.type) }),
+      text: this.transloco.translate('share.plantText', { name: p.name, type: this.plantService.cropLabel(p) }),
       url,
     });
     this.shareToastKey.set(

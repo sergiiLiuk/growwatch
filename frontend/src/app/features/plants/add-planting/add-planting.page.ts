@@ -1,0 +1,183 @@
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import dayjs from 'dayjs';
+import { Plant, PlantService } from '../../../core/services/plant.service';
+import { ReminderService } from '../../../core/services/reminder.service';
+import { PushService } from '../../../core/services/push.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { PLANT_TYPE_STYLE } from '../../../core/constants/plant-styles';
+import {
+  ChosenCrop, FIRST_REMINDER_TIME, PlantingForm, defaultPlantingForm, displayName, formatReminderDay, reminderIntervalFor,
+} from '../../../core/utils/planting';
+import { CropPickerComponent } from './crop-picker.component';
+import { PlantingDetailsComponent } from './planting-details.component';
+
+/**
+ * /plants/new: step 1 picks a crop, step 2 (?step=2) holds the details.
+ * ?welcome=1 is used straight after sign-up.
+ */
+@Component({
+  selector: 'app-add-planting-page',
+  imports: [RouterLink, TranslocoDirective, CropPickerComponent, PlantingDetailsComponent],
+  template: `
+    <div class="max-w-lg mx-auto px-4 pt-5 pb-8" *transloco="let t">
+      <div class="flex items-center gap-2 mb-3 min-h-11">
+        @if (step() === 'details' || !welcome()) {
+          <button type="button" (click)="back()" [attr.aria-label]="t('addPlanting.back')"
+                  class="w-11 h-11 -ml-2 flex items-center justify-center rounded-xl text-gw-text hover:bg-gray-100">
+            <span class="text-2xl leading-none" aria-hidden="true">‹</span>
+          </button>
+        }
+        <p class="text-[12px] text-gw-muted">{{ t('addPlanting.stepOf', { n: step() === 'crop' ? 1 : 2 }) }}</p>
+        @if (welcome() && step() === 'crop') {
+          <a routerLink="/" class="ml-auto min-h-11 px-2 flex items-center text-[14px] font-medium text-gw-green-dark">
+            {{ t('addPlanting.skip') }}
+          </a>
+        }
+      </div>
+
+      @if (step() === 'crop') {
+        <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
+          {{ welcome() ? t('addPlanting.welcomeTitle') : t('addPlanting.title') }}
+        </h1>
+        <app-crop-picker [planted]="planted()" (picked)="choose($event)" />
+      } @else {
+        <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
+          <span aria-hidden="true">{{ emoji() }}</span> {{ cropPlural() }}
+        </h1>
+        <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" (add)="save()" />
+      }
+    </div>
+  `,
+})
+export class AddPlantingPage {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private location = inject(Location);
+  private plantService = inject(PlantService);
+  private reminders = inject(ReminderService);
+  private push = inject(PushService);
+  private toast = inject(ToastService);
+  private transloco = inject(TranslocoService);
+
+  private params = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
+  private heading = viewChild<ElementRef<HTMLElement>>('heading');
+
+  welcome = computed(() => this.params().get('welcome') === '1');
+  crop = signal<ChosenCrop | null>(null);
+  step = computed<'crop' | 'details'>(() => (this.params().get('step') === '2' && this.crop() ? 'details' : 'crop'));
+  form = signal<PlantingForm>(defaultPlantingForm());
+  saving = signal(false);
+
+  planted = computed(() => [...this.plantService.plants(), ...this.plantService.archivedPlants()]);
+  cropPlural = computed(() => {
+    const c = this.crop();
+    return c ? this.plantService.pluralLabel(c.type, c.cropName) : '';
+  });
+  emoji = computed(() => {
+    const c = this.crop();
+    return c ? PLANT_TYPE_STYLE[c.type]?.emoji ?? '🌱' : '';
+  });
+  /** "tomatoes" for listed crops; a typed name is used as typed. */
+  buttonCrop = computed(() => {
+    const c = this.crop();
+    if (!c) return '';
+    return c.type === 'OTHER' ? this.cropPlural() : this.cropPlural().toLocaleLowerCase(this.transloco.getActiveLang());
+  });
+
+  /** True when this page was reached from inside the app, so Back can go back. */
+  private cameFromApp = ((this.location.getState() as { navigationId?: number } | null)?.navigationId ?? 1) > 1;
+
+  constructor() {
+    // Fetch the push key now so the permission prompt can open straight from the Add tap.
+    if (this.push.isSupported() && !this.push.enabled()) void this.push.prepare();
+    // Step 2 without a crop (e.g. after a refresh): show step 1 and drop ?step from the URL.
+    if (this.route.snapshot.queryParamMap.get('step') === '2') {
+      this.router.navigate([], { relativeTo: this.route, queryParams: { step: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
+    // Move focus to the new heading when the step changes, so screen readers announce it.
+    effect(() => {
+      this.step();
+      setTimeout(() => this.heading()?.nativeElement.focus());
+    });
+  }
+
+  choose(crop: ChosenCrop) {
+    const prev = this.crop();
+    if (!prev || prev.type !== crop.type || prev.cropName !== crop.cropName) {
+      this.form.update(f => ({ ...f, variety: '' }));
+    }
+    this.crop.set(crop);
+    this.router.navigate([], { relativeTo: this.route, queryParams: { step: 2 }, queryParamsHandling: 'merge' });
+  }
+
+  back() {
+    if (this.step() === 'details') {
+      this.location.back();
+    } else if (this.cameFromApp) {
+      this.location.back();
+    } else {
+      this.router.navigate(['/plants']);
+    }
+  }
+
+  async save() {
+    const crop = this.crop();
+    const f = this.form();
+    if (!crop || this.saving() || !f.date) return;
+    this.saving.set(true);
+
+    const interval = reminderIntervalFor(f.reminder);
+    // Start the permission request now, inside the tap: browsers may ignore a
+    // request made after the network calls below.
+    const pushReady: Promise<boolean> =
+      interval !== null && this.push.isSupported() && !this.push.enabled()
+        ? this.push.subscribe()
+        : Promise.resolve(this.push.enabled());
+
+    const cropLabel = this.cropPlural();
+    let plant: Plant;
+    try {
+      plant = await firstValueFrom(this.plantService.add({
+        name: displayName(cropLabel, f.variety),
+        type: crop.type,
+        cropName: crop.cropName,
+        variety: f.variety,
+        startedFrom: f.startedFrom,
+        plantedDate: dayjs(f.date).toDate(),
+        count: f.count,
+        care: null,
+      }));
+    } catch (err) {
+      console.error('Failed to add planting:', err);
+      this.saving.set(false);
+      this.toast.error('common.saveFailed');
+      return;
+    }
+
+    const params = { crop: cropLabel };
+    if (interval === null) {
+      this.toast.success('addPlanting.added', params);
+    } else {
+      try {
+        const reminder = await firstValueFrom(this.reminders.set(plant.id, 'water', interval, true, FIRST_REMINDER_TIME));
+        const pushOn = await Promise.race([pushReady, new Promise<boolean>(r => setTimeout(() => r(false), 8000))]);
+        if (pushOn) {
+          const lang = this.transloco.getActiveLang();
+          const when = `${formatReminderDay(reminder.nextDueAt, lang)} ${dayjs(reminder.nextDueAt).format('HH:mm')}`;
+          this.toast.success('addPlanting.addedNext', { ...params, when });
+        } else {
+          this.toast.success('addPlanting.addedInApp', params);
+        }
+      } catch (err) {
+        console.error('Failed to set the first reminder:', err);
+        this.toast.error('addPlanting.reminderFailed', params);
+      }
+    }
+    this.router.navigate(['/plants', plant.id], { replaceUrl: true });
+  }
+}

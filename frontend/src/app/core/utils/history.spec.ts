@@ -6,7 +6,8 @@ function plant(id: string, archivedAt: string | null, extra: Partial<Plant> = {}
   return {
     id, name: id, type: 'TOMATO', plantedDate: new Date('2026-03-01'), count: 1,
     monitored: true, archived: true, archivedAt: archivedAt ? new Date(archivedAt) : null,
-    code: null, care: null, harvestSummary: null, ...extra,
+    code: null, care: null, harvestSummary: null,
+    cropName: null, variety: null, startedFrom: null, createdAt: null, ...extra,
   };
 }
 

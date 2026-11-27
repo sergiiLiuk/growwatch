@@ -54,6 +54,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/history/history.component').then(m => m.HistoryComponent),
       },
       {
+        path: 'plants/new',
+        loadComponent: () => import('./features/plants/add-planting/add-planting.page').then(m => m.AddPlantingPage),
+      },
+      {
         path: 'plants/:id',
         loadComponent: () => import('./features/plants/plant-detail.component').then(m => m.PlantDetailComponent),
       },

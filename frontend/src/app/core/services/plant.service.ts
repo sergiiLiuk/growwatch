@@ -12,7 +12,9 @@ export type PlantType =
   | 'LETTUCE' | 'SPINACH' | 'KALE' | 'ARUGULA' | 'RADISH'
   | 'BASIL' | 'MINT' | 'PARSLEY' | 'CILANTRO' | 'CHIVE'
   | 'OREGANO' | 'THYME' | 'ROSEMARY'
-  | 'STRAWBERRY' | 'GRAPES' | 'MELON' | 'WATERMELON';
+  | 'STRAWBERRY' | 'GRAPES' | 'MELON' | 'WATERMELON' | 'OTHER';
+
+export type StartedFrom = 'seed' | 'seedling';
 
 export interface PlantTypeOption {
   value: PlantType;
@@ -20,6 +22,7 @@ export interface PlantTypeOption {
   group: string;
 }
 
+/** The crop list shown in pickers. OTHER is not listed here; pickers add it last. */
 export const PLANT_TYPE_OPTIONS: PlantTypeOption[] = [
   { value: 'TOMATO',     label: 'Tomato',      group: 'Fruiting vegetables' },
   { value: 'PEPPER',     label: 'Pepper',      group: 'Fruiting vegetables' },
@@ -79,9 +82,16 @@ export interface Plant {
   code: string | null;
   care: PlantCare | null;
   harvestSummary: HarvestSummary | null;
+  /** Only set for OTHER. */
+  cropName: string | null;
+  variety: string | null;
+  startedFrom: StartedFrom | null;
+  /** When the planting was added (null for very old records). */
+  createdAt: Date | null;
 }
 
 const PLANT_FIELDS = `id name type plantedDate count monitored archived archivedAt code
+  cropName variety startedFrom createdAt
   care { waterAmount waterFrequency waterFrequencyOther fertilizerFrequency fertilizerFrequencyOther fertilizerType }
   harvestSummary { taste fertility recommendation notes archivedAt }`;
 
@@ -104,14 +114,18 @@ const PLANTS_QUERY_ALL = gql`
 `;
 
 const ADD_PLANT = gql`
-  mutation AddPlant($name: String!, $type: PlantType!, $plantedDate: String!, $count: Int!, $care: PlantCareInput) {
-    addPlant(name: $name, type: $type, plantedDate: $plantedDate, count: $count, care: $care) { ${PLANT_FIELDS} }
+  mutation AddPlant($name: String!, $type: PlantType!, $plantedDate: String!, $count: Int!, $care: PlantCareInput,
+                    $cropName: String, $variety: String, $startedFrom: StartedFrom) {
+    addPlant(name: $name, type: $type, plantedDate: $plantedDate, count: $count, care: $care,
+             cropName: $cropName, variety: $variety, startedFrom: $startedFrom) { ${PLANT_FIELDS} }
   }
 `;
 
 const UPDATE_PLANT = gql`
-  mutation UpdatePlant($id: String!, $name: String!, $type: PlantType!, $plantedDate: String!, $count: Int!, $care: PlantCareInput) {
-    updatePlant(id: $id, name: $name, type: $type, plantedDate: $plantedDate, count: $count, care: $care) { ${PLANT_FIELDS} }
+  mutation UpdatePlant($id: String!, $name: String!, $type: PlantType!, $plantedDate: String!, $count: Int!, $care: PlantCareInput,
+                       $cropName: String, $variety: String, $startedFrom: StartedFrom) {
+    updatePlant(id: $id, name: $name, type: $type, plantedDate: $plantedDate, count: $count, care: $care,
+                cropName: $cropName, variety: $variety, startedFrom: $startedFrom) { ${PLANT_FIELDS} }
   }
 `;
 
@@ -146,11 +160,45 @@ function stripCare(care: PlantCare | null): PlantCare | null {
   return Object.keys(out).length > 0 ? out : null;
 }
 
+/** Everything addPlant/updatePlant need. */
+export interface PlantInput {
+  name: string;
+  type: PlantType;
+  plantedDate: Date;
+  count: number;
+  care: PlantCare | null;
+  cropName: string | null;
+  variety: string | null;
+  startedFrom: StartedFrom | null;
+}
+
+/** The current values of a planting, for an update that changes only some of them. */
+export function plantInputFrom(p: Plant): PlantInput {
+  return {
+    name: p.name, type: p.type, plantedDate: p.plantedDate, count: p.count, care: p.care,
+    cropName: p.cropName, variety: p.variety, startedFrom: p.startedFrom,
+  };
+}
+
+function plantVariables(input: PlantInput) {
+  return {
+    name: input.name.trim(),
+    type: input.type,
+    plantedDate: dayjs(input.plantedDate).toISOString(),
+    count: input.count,
+    care: stripCare(input.care),
+    cropName: input.type === 'OTHER' ? input.cropName?.trim() || null : null,
+    variety: input.variety?.trim() || null,
+    startedFrom: input.startedFrom,
+  };
+}
+
 interface RawPlant {
   id: string; name: string; type: string; plantedDate: string;
   count: number; monitored: boolean; archived: boolean; archivedAt: string | null; code: string | null;
   care: PlantCare | null;
   harvestSummary: HarvestSummary | null;
+  cropName: string | null; variety: string | null; startedFrom: StartedFrom | null; createdAt: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -179,6 +227,18 @@ export class PlantService {
   /** Localised plant type label, e.g. TOMATO → "Tomato" / "Tomat". */
   getTypeLabel(type: PlantType | string): string {
     return this.transloco.translate(`plantTypes.${type}`);
+  }
+
+  /** Plural crop label used in display names and headings: "Tomatoes", or the typed name for OTHER. */
+  pluralLabel(type: PlantType, cropName: string | null): string {
+    if (type === 'OTHER') return cropName?.trim() || this.transloco.translate('plantTypes.OTHER');
+    return this.transloco.translate(`cropPlural.${type}`);
+  }
+
+  /** Singular crop label for a planting: "Tomato", or the typed name for OTHER. */
+  cropLabel(p: Pick<Plant, 'type' | 'cropName'>): string {
+    if (p.type === 'OTHER') return p.cropName?.trim() || this.transloco.translate('plantTypes.OTHER');
+    return this.getTypeLabel(p.type);
   }
 
   /** Re-fetch the plant list (used by pull-to-refresh on the Plants page). */
@@ -215,15 +275,19 @@ export class PlantService {
         code: p.code ?? null,
         care: p.care ?? null,
         harvestSummary: p.harvestSummary ?? null,
+        cropName: p.cropName ?? null,
+        variety: p.variety ?? null,
+        startedFrom: p.startedFrom ?? null,
+        createdAt: p.createdAt && dayjs(p.createdAt).isValid() ? dayjs(p.createdAt).toDate() : null,
       };
     });
   }
 
-  add(name: string, type: PlantType, plantedDate: Date, count: number, care: PlantCare | null = null): Observable<Plant> {
+  add(input: PlantInput): Observable<Plant> {
     return defer(() =>
       this.client.mutate<{ addPlant: RawPlant }>({
         mutation: ADD_PLANT,
-        variables: { name: name.trim(), type: type.trim(), plantedDate: dayjs(plantedDate).toISOString(), count, care: stripCare(care) },
+        variables: plantVariables(input),
       }).then(result => {
         const mapped = this.mapPlants([result.data!.addPlant])[0];
         this.allPlants.update(ps => [...ps, mapped]);
@@ -232,11 +296,11 @@ export class PlantService {
     );
   }
 
-  update(id: string, name: string, type: PlantType, plantedDate: Date, count: number, care: PlantCare | null = null): Observable<Plant> {
+  update(id: string, input: PlantInput): Observable<Plant> {
     return defer(() =>
       this.client.mutate<{ updatePlant: RawPlant }>({
         mutation: UPDATE_PLANT,
-        variables: { id, name: name.trim(), type, plantedDate: dayjs(plantedDate).toISOString(), count, care: stripCare(care) },
+        variables: { id, ...plantVariables(input) },
       }).then(result => {
         const mapped = this.mapPlants([result.data!.updatePlant])[0];
         this.allPlants.update(ps => ps.map(p => p.id === id ? mapped : p));

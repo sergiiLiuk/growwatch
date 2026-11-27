@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Plant, PlantAction, PlantActionType, PlantReminder, SmartTip } from '../../models';
 import { PlantType } from '../../plantTypes';
+import { plantingUpdate, PlantingArgs } from './plantingFields';
 import { dateAsString, toIso } from '../../graphql/dates';
 import { Ctx, requireUser } from '../../graphql/context';
 import { computeNextDueAt } from '../reminders/schedule';
@@ -16,6 +17,10 @@ function mapPlant(doc: any) {
         archived: doc.archived ?? false,
         archivedAt: doc.archivedAt ? dateAsString(doc.archivedAt) : null,
         code: doc.code ?? null,
+        cropName: doc.cropName ?? null,
+        variety: doc.variety ?? null,
+        startedFrom: doc.startedFrom ?? null,
+        createdAt: doc.createdAt ? toIso(doc.createdAt) : null,
         care: doc.care && (doc.care.waterAmount || doc.care.waterFrequency || doc.care.fertilizerFrequency || doc.care.fertilizerType)
             ? {
                 waterAmount: doc.care.waterAmount ?? null,
@@ -55,14 +60,14 @@ interface HarvestSummaryInput {
 }
 
 /**
- * Builds a human-friendly identifier for a new plant, scoped per user per type.
+ * Builds a human-friendly identifier for a new plant, scoped per user per code prefix (not per type, so a planting that changed crop keeps its number).
  * Format: <3-letter type prefix>-<zero-padded sequence>, e.g. TOM-01.
  * Sequence never reuses — if TOM-01/02/03 exist and 02 is deleted, the next
  * tomato is still TOM-04.
  */
 async function generatePlantCode(userId: string, type: PlantType): Promise<string> {
     const prefix = type.slice(0, 3).toUpperCase();
-    const existing = await Plant.find({ userId, type, code: { $regex: `^${prefix}-` } })
+    const existing = await Plant.find({ userId, code: { $regex: `^${prefix}-` } })
         .select('code').lean();
     let maxSeq = 0;
     for (const p of existing) {
@@ -172,21 +177,29 @@ export const resolvers = {
     },
 
     Mutation: {
-        addPlant: async (_: any, { name, type, plantedDate, count, care }: { name: string; type: PlantType; plantedDate: string; count: number; care?: PlantCareInput }, ctx: Ctx) => {
+        addPlant: async (_: any, args: { name: string; type: PlantType; plantedDate: string; count: number; care?: PlantCareInput } & PlantingArgs, ctx: Ctx) => {
             const user = requireUser(ctx);
+            const { name, type, plantedDate, count, care } = args;
+            const fields = plantingUpdate(type, args);
             const code = await generatePlantCode(user.userId, type);
-            const doc = await Plant.create({ name, type, plantedDate: new Date(plantedDate), count, monitored: true, code, userId: user.userId, care: care as any });
+            const doc = await Plant.create({
+                name, type, plantedDate: new Date(plantedDate), count, monitored: true, code,
+                userId: user.userId, care: care as any, ...fields.set,
+            });
             return mapPlant(doc);
         },
-        updatePlant: async (_: any, { id, name, type, plantedDate, count, care }: { id: string; name: string; type: PlantType; plantedDate: string; count: number; care?: PlantCareInput }, ctx: Ctx) => {
+        updatePlant: async (_: any, args: { id: string; name: string; type: PlantType; plantedDate: string; count: number; care?: PlantCareInput } & PlantingArgs, ctx: Ctx) => {
             const user = requireUser(ctx);
-            const update: any = { name, type, plantedDate: new Date(plantedDate), count };
-            if (care !== undefined) update.care = care;
-            const doc = await Plant.findOneAndUpdate(
-                { _id: id, userId: user.userId },
-                update,
-                { new: true }
-            );
+            const { id, name, type, plantedDate, count, care } = args;
+            const current = await Plant.findOne({ _id: id, userId: user.userId }).select('cropName').lean();
+            if (!current) throw new Error('Plant not found');
+            const fields = plantingUpdate(type, args, current as { cropName?: string | null });
+            const set: Record<string, unknown> = { name, type, plantedDate: new Date(plantedDate), count, ...fields.set };
+            if (care !== undefined) set.care = care;
+            const update: Record<string, unknown> = { $set: set };
+            if (Object.keys(fields.unset).length > 0) update.$unset = fields.unset;
+            // The code is never touched here, so changing the crop keeps it.
+            const doc = await Plant.findOneAndUpdate({ _id: id, userId: user.userId }, update, { new: true });
             if (!doc) throw new Error('Plant not found');
             return mapPlant(doc);
         },

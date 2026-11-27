@@ -174,8 +174,9 @@ export class LoginComponent implements AfterViewInit {
     this.error.set('');
     this.loading.set(true);
     try {
-      await this.auth.loginWithGoogle(credential);
-      this.router.navigate(['/']);
+      const { isNewUser } = await this.auth.loginWithGoogle(credential);
+      if (isNewUser) this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 } });
+      else this.router.navigate(['/']);
     } catch (err: any) {
       const msg = String(err?.message ?? '');
       const key = msg.startsWith('auth.') ? msg : 'auth.googleFailed';
