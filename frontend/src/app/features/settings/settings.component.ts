@@ -2,7 +2,7 @@ import { Component, ElementRef, OnInit, effect, inject, signal, viewChild } from
 import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { PushService } from '../../core/services/push.service';
+import { PushService, pushResultMessage } from '../../core/services/push.service';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../core/services/auth.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
@@ -10,7 +10,6 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 import { STORAGE_KEYS } from '../../core/constants/storage-keys';
-import { ReminderService } from '../../core/services/reminder.service';
 import { WeatherService } from '../../core/services/weather.service';
 import { CityResult, cityLabel } from '../../core/utils/location';
 
@@ -76,7 +75,7 @@ import { CityResult, cityLabel } from '../../core/utils/location';
           </div>
           <div class="flex items-center gap-3 p-4">
             <div class="flex-1">
-              <div class="text-[14px] font-medium text-gray-800">{{ t('settings.pushNotifications') }}</div>
+              <div id="push-title" class="text-[14px] font-medium text-gray-800">{{ t('settings.pushNotifications') }}</div>
               <div class="text-[11px] text-gw-muted mt-0.5">
                 @if (push.isSupported()) {
                   {{ t('settings.pushNotificationsDescription') }}
@@ -85,13 +84,19 @@ import { CityResult, cityLabel } from '../../core/utils/location';
                 }
               </div>
             </div>
-            <button (click)="togglePush()"
+            <button (click)="togglePush()" role="switch" [attr.aria-checked]="push.enabled()"
+                    aria-labelledby="push-title" aria-describedby="push-message"
                     [disabled]="!push.isSupported() || pushBusy()"
                     class="w-10 h-6 rounded-full transition-colors relative shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                     [class]="push.enabled() ? 'bg-gw-green' : 'bg-gray-200'">
               <div class="absolute top-1 w-4 h-4 rounded-full bg-white transition-all"
                    [class]="push.enabled() ? 'left-5' : 'left-1'"></div>
             </button>
+          </div>
+          <div id="push-message" aria-live="polite">
+            @if (pushMessage(); as message) {
+              <p class="px-4 pb-4 -mt-1 text-[12px] leading-5 text-gw-red-dark">{{ t(message) }}</p>
+            }
           </div>
         </div>
       </div>
@@ -432,7 +437,7 @@ import { CityResult, cityLabel } from '../../core/utils/location';
           <button type="button" (click)="cancelDisablePush()" [disabled]="disabling()" class="btn-secondary flex-1">
             {{ t('settings.cancel') }}
           </button>
-          <button type="button" (click)="confirmDisablePush()" [disabled]="disabling()" class="btn-danger flex-1">
+          <button type="button" (click)="confirmDisablePush()" [disabled]="disabling()" class="btn-primary flex-1">
             {{ disabling() ? t('settings.disabling') : t('settings.disablePushConfirm') }}
           </button>
         </div>
@@ -454,7 +459,6 @@ export class SettingsComponent implements OnInit {
   }
   settings = inject(UserSettingsService);
   push = inject(PushService);
-  private reminders = inject(ReminderService);
   private toast = inject(ToastService);
   private weather = inject(WeatherService);
 
@@ -603,33 +607,29 @@ export class SettingsComponent implements OnInit {
   }
 
   pushBusy = signal(false);
+  /** Why the last attempt to turn push on did not work (translation key), shown under the switch. */
+  pushMessage = signal<string | null>(null);
 
   async togglePush() {
     if (this.pushBusy()) return;
     if (this.push.enabled()) {
-      // Turning push off also disables reminders — confirm first.
+      // Confirm first; turning push off only affects this device, reminders stay on.
       this.disableConfirmOpen.set(true);
       return;
     }
     this.pushBusy.set(true);
     try {
-      const ok = await this.push.subscribe();
-      if (!ok) this.toast.error('settings.pushFailed');
+      this.pushMessage.set(pushResultMessage(await this.push.subscribe()));
     } finally {
       this.pushBusy.set(false);
     }
   }
 
+  /** Unsubscribes this device only. Reminders stay enabled (Home and the calendar still show them). */
   async confirmDisablePush() {
     this.disabling.set(true);
     try {
-      await this.push.unsubscribe();
-      await new Promise<void>((resolve, reject) => {
-        this.reminders.disableAll().subscribe({ next: () => resolve(), error: reject });
-      });
-    } catch (err) {
-      console.error('Failed to disable push / reset reminders:', err);
-      this.toast.error('common.saveFailed');
+      if (!(await this.push.unsubscribe())) this.toast.error('common.saveFailed');
     } finally {
       this.disabling.set(false);
       this.disableConfirmOpen.set(false);
@@ -706,6 +706,7 @@ export class SettingsComponent implements OnInit {
     // Stale localStorage cleanup — these fields now live in the DB
     const raw = localStorage.getItem(this.STORAGE_KEY);
     if (raw) localStorage.removeItem(this.STORAGE_KEY);
+    if (this.push.isSupported() && !this.push.enabled()) void this.push.prepare();
   }
 
   logout() { this.auth.logout(); }

@@ -1,8 +1,10 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Location } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, Router, RouterLink,
+} from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import { Plant, PlantService } from '../../../core/services/plant.service';
@@ -13,6 +15,7 @@ import { PLANT_TYPE_STYLE } from '../../../core/constants/plant-styles';
 import {
   ChosenCrop, FIRST_REMINDER_TIME, PlantingForm, defaultPlantingForm, displayName, formatReminderDay, reminderIntervalFor,
 } from '../../../core/utils/planting';
+import { hasInAppHistory } from '../../../core/utils/navigation';
 import { CropPickerComponent } from './crop-picker.component';
 import { PlantingDetailsComponent } from './planting-details.component';
 
@@ -25,31 +28,34 @@ import { PlantingDetailsComponent } from './planting-details.component';
   imports: [RouterLink, TranslocoDirective, CropPickerComponent, PlantingDetailsComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pt-5 pb-8" *transloco="let t">
-      <div class="flex items-center gap-2 mb-3 min-h-11">
-        @if (step() === 'details' || !welcome()) {
-          <button type="button" (click)="back()" [attr.aria-label]="t('addPlanting.back')"
-                  class="w-11 h-11 -ml-2 flex items-center justify-center rounded-xl text-gw-text hover:bg-gray-100">
-            <span class="text-2xl leading-none" aria-hidden="true">‹</span>
-          </button>
-        }
-        <p class="text-[12px] text-gw-muted">{{ t('addPlanting.stepOf', { n: step() === 'crop' ? 1 : 2 }) }}</p>
-        @if (welcome() && step() === 'crop') {
-          <a routerLink="/" class="ml-auto min-h-11 px-2 flex items-center text-[14px] font-medium text-gw-green-dark">
-            {{ t('addPlanting.skip') }}
-          </a>
-        }
-      </div>
+      <!-- Hidden while the page steps out of history after saving. -->
+      @if (!leaving()) {
+        <div class="flex items-center gap-2 mb-3 min-h-11">
+          @if (step() === 'details' || !welcome()) {
+            <button type="button" (click)="back()" [attr.aria-label]="t('addPlanting.back')"
+                    class="w-11 h-11 -ml-2 flex items-center justify-center rounded-xl text-gw-text hover:bg-gray-100">
+              <span class="text-2xl leading-none" aria-hidden="true">‹</span>
+            </button>
+          }
+          <p class="text-[12px] text-gw-muted">{{ t('addPlanting.stepOf', { n: step() === 'crop' ? 1 : 2 }) }}</p>
+          @if (welcome() && step() === 'crop') {
+            <a routerLink="/" class="ml-auto min-h-11 px-2 flex items-center text-[14px] font-medium text-gw-green-dark">
+              {{ t('addPlanting.skip') }}
+            </a>
+          }
+        </div>
 
-      @if (step() === 'crop') {
-        <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
-          {{ welcome() ? t('addPlanting.welcomeTitle') : t('addPlanting.title') }}
-        </h1>
-        <app-crop-picker [planted]="planted()" (picked)="choose($event)" />
-      } @else {
-        <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
-          <span aria-hidden="true">{{ emoji() }}</span> {{ cropPlural() }}
-        </h1>
-        <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" (add)="save()" />
+        @if (step() === 'crop') {
+          <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
+            {{ welcome() ? t('addPlanting.welcomeTitle') : t('addPlanting.title') }}
+          </h1>
+          <app-crop-picker [planted]="planted()" (picked)="choose($event)" />
+        } @else {
+          <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
+            <span aria-hidden="true">{{ emoji() }}</span> {{ cropPlural() }}
+          </h1>
+          <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" (add)="save()" />
+        }
       }
     </div>
   `,
@@ -72,6 +78,8 @@ export class AddPlantingPage {
   step = computed<'crop' | 'details'>(() => (this.params().get('step') === '2' && this.crop() ? 'details' : 'crop'));
   form = signal<PlantingForm>(defaultPlantingForm());
   saving = signal(false);
+  /** True after a save, while the page takes its own entries off the history stack. */
+  leaving = signal(false);
 
   planted = computed(() => [...this.plantService.plants(), ...this.plantService.archivedPlants()]);
   cropPlural = computed(() => {
@@ -90,7 +98,7 @@ export class AddPlantingPage {
   });
 
   /** True when this page was reached from inside the app, so Back can go back. */
-  private cameFromApp = ((this.location.getState() as { navigationId?: number } | null)?.navigationId ?? 1) > 1;
+  private cameFromApp = hasInAppHistory(this.location);
 
   constructor() {
     // Fetch the push key now so the permission prompt can open straight from the Add tap.
@@ -136,7 +144,7 @@ export class AddPlantingPage {
     // request made after the network calls below.
     const pushReady: Promise<boolean> =
       interval !== null && this.push.isSupported() && !this.push.enabled()
-        ? this.push.subscribe()
+        ? this.push.subscribe().then(result => result === 'granted')
         : Promise.resolve(this.push.enabled());
 
     const cropLabel = this.cropPlural();
@@ -178,6 +186,29 @@ export class AddPlantingPage {
         this.toast.error('addPlanting.reminderFailed', params);
       }
     }
-    this.router.navigate(['/plants', plant.id], { replaceUrl: true });
+    await this.leaveTo(plant.id);
+  }
+
+  /**
+   * Opens the new planting so that Back returns to where the add flow
+   * started (Home, Plants, …), not to the crop picker. The page's own
+   * entries are /plants/new and, on top, ?step=2: step back over ?step=2,
+   * wait for that navigation, then replace /plants/new with the planting.
+   */
+  private async leaveTo(plantId: string) {
+    this.leaving.set(true);
+    if (this.route.snapshot.queryParamMap.get('step') === '2') {
+      const settled = firstValueFrom(this.router.events.pipe(filter(e =>
+        e instanceof NavigationEnd || e instanceof NavigationCancel
+        || e instanceof NavigationError || e instanceof NavigationSkipped)));
+      this.location.historyGo(-1);
+      // Never wait forever, e.g. if the browser ignores the history step.
+      await Promise.race([settled, new Promise(resolve => setTimeout(resolve, 1000))]);
+    }
+    try {
+      if (await this.router.navigate(['/plants', plantId], { replaceUrl: true })) return;
+    } catch { /* fall through to the fallback */ }
+    this.leaving.set(false);
+    await this.router.navigateByUrl('/plants/' + plantId);
   }
 }

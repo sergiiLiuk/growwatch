@@ -1,6 +1,5 @@
 {
   "legal": {
-    "back": "Tilbage",
     "lastUpdated": "Sidst opdateret:"
   },
   "privacy": {
@@ -33,10 +32,8 @@
     "taste": "Smag",
     "yield": "Udbytte",
     "restore": "Gendan",
-    "delete": "Slet permanent",
-    "deleteTitle": "Slet {{name}} permanent?",
-    "deleteBody": "Dette fjerner planten, dens plejelog og påmindelser. Det kan ikke fortrydes.",
-    "deleteConfirm": "Slet"
+    "rateHarvest": "Vurdér høsten",
+    "restored": "{{ name }} er gendannet"
   },
   "settings": {
     "title": "Indstillinger",
@@ -45,9 +42,9 @@
       "prefs": "Indstillinger",
       "account": "Konto"
     },
-    "disablePushTitle": "Slå push-notifikationer fra?",
-    "disablePushBody": "Det deaktiverer også alle aktive påmindelser på dine planter. Du skal aktivere dem hver for sig igen, hvis du slår push til senere.",
-    "disablePushConfirm": "Slå fra og nulstil påmindelser",
+    "disablePushTitle": "Slå notifikationer fra på denne enhed?",
+    "disablePushBody": "Dine påmindelser er stadig slået til og vises på Hjem og i kalenderen.",
+    "disablePushConfirm": "Slå fra",
     "disabling": "Slår fra…",
     "cancel": "Annuller",
     "privacy": "Privatliv",
@@ -98,7 +95,6 @@
     "copy": "kopiér",
     "confirmEmail": "Skriv din e-mailadresse for at bekræfte",
     "deleteAccountBodyNoPassword": "Alle dine planter, handlingshistorik, påmindelser og indstillinger slettes permanent. Skriv din e-mailadresse for at bekræfte.",
-    "pushFailed": "Kunne ikke slå notifikationer til. Tillad notifikationer for GrowWatch i telefonens indstillinger, og prøv igen.",
     "location": "Havens placering",
     "locationNotSet": "Ikke angivet",
     "locationHint": "Bruges til vejr og til varsler om frost, varme og vind.",
@@ -176,13 +172,9 @@
     "plantCount": "{{ n }} planter",
     "plantCountOne": "1 plante",
     "editPlant": "Rediger plante",
-    "removePlant": "Fjern plante",
-    "age": "alder",
     "plantName": "Plantenavn",
     "plantingDate": "Plantedato",
     "howMany": "Hvor mange planter?",
-    "removeTitle": "Fjern {{ name }}?",
-    "keepIt": "Behold den",
     "removing": "Fjerner…",
     "editPlantSubtitle": "Opdater oplysninger for {{ name }}.",
     "saveChanges": "Gem ændringer",
@@ -202,7 +194,14 @@
     "crop": "Afgrøde",
     "cropName": "Afgrødens navn",
     "variety": "Sort (valgfri)",
-    "removeBodyPermanent": "Dette sletter {{ name }} permanent sammen med plejelog og påmindelser. Det kan ikke fortrydes."
+    "archive": "Arkivér",
+    "deletePermanently": "Slet permanent",
+    "deleteTitle": "Slet {{ name }} permanent?",
+    "deleteBody": "Dette sletter plantningen og hele dens plejelog. Det kan ikke fortrydes.",
+    "archiveInstead": "Arkivér i stedet",
+    "deleting": "Sletter…",
+    "codeCopied": "{{ code }} er kopieret",
+    "moreActions": "Flere handlinger"
   },
   "account": {
     "demoCannotDelete": "Demo-konti kan ikke slettes.",
@@ -223,6 +222,8 @@
     "off": "Slået fra",
     "every": "Hver",
     "atTime": "kl.",
+    "switchLabel": "Påmindelse: {{ label }}",
+    "timeLabel": "Tidspunkt for {{ label }}",
     "dayCount": "{{ n }} dage",
     "dueNow": "Skal gøres nu",
     "dueToday": "Skal gøres i dag",
@@ -231,32 +232,23 @@
     "snoozedFor": "Udsat i {{ hours }}t",
     "markDone": "Markér færdig",
     "snooze": "Udsæt 1d",
-    "enablePushHint": "Aktivér push-notifikationer for at bruge påmindelser.",
-    "openSettings": "Åbn indstillinger",
     "alertWaterTitle": "💧 Vand {{ name }}",
     "alertWaterBody": "{{ name }} skal vandes.",
     "alertFertilizeTitle": "🌱 Gød {{ name }}",
-    "alertFertilizeBody": "{{ name }} skal gødes."
+    "alertFertilizeBody": "{{ name }} skal gødes.",
+    "pushOff": "Notifikationer er slået fra. Påmindelser vises stadig på Hjem og i kalenderen.",
+    "turnOn": "Slå til",
+    "pushBlocked": "Notifikationer er blokeret. Tillad dem for GrowWatch i indstillingerne for din browser eller telefon.",
+    "pushUnsupported": "Denne browser kan ikke vise notifikationer.",
+    "pushFailed": "Notifikationer kunne ikke slås til. Prøv igen."
   },
   "plantDetail": {
     "recommendations": "Anbefalinger",
-    "logAction": "Log handling",
-    "historyTitle": "Historik",
-    "seeAllActions": "Se alle handlinger ›",
+    "logAction": "Registrér pleje",
     "today": "i dag",
     "yesterday": "i går",
     "never": "Aldrig",
-    "diaryTitle": "Dagbog",
     "daysAgoShort": "{{ n }} dage",
-    "rec": {
-      "waterNeededTitle": "{{ name }} trænger sandsynligvis til vand",
-      "waterNeededBody": "Det er {{ days }} dage siden, du sidst vandede.",
-      "waterNeededBodyDry": "Det er {{ days }} dage siden, du sidst vandede, og fugtigheden er faldet til {{ humidity }} %.",
-      "waterNeverBody": "{{ name }} er aldrig blevet vandet — log en vanding, når du har gjort det.",
-      "fertilizeNeededTitle": "Tid til at gøde {{ name }}",
-      "fertilizeNeededBody": "Det er {{ days }} dage siden, du sidst gødede.",
-      "fertilizeNeverBody": "{{ name }} er ikke blevet gødet endnu — overvej en gødning snart."
-    },
     "action": {
       "water": "Vand",
       "fertilize": "Gødning",
@@ -283,11 +275,7 @@
     },
     "archive": {
       "prompt": "Sæsonen slut? Arkivér og bevar historikken.",
-      "button": "Arkivér",
-      "unarchive": "Afarkivér",
-      "confirmTitle": "Arkivér {{ name }}?",
-      "confirmBody": "Arkiverede planter er skjult fra hovedlisten, men deres historik bevares.",
-      "confirm": "Arkivér"
+      "button": "Arkivér"
     },
     "note": {
       "title": "Tilføj en note",
@@ -295,12 +283,29 @@
       "save": "Gem note",
       "cancel": "Annullér"
     },
-    "deleteAction": "Fjern dette punkt"
+    "deleteAction": "Slet registreringen",
+    "careLog": "Plejelog",
+    "seeAll": "Se alle ({{ n }})",
+    "noEntries": "Intet registreret endnu.",
+    "deleteEntryTitle": "Slet denne registrering?",
+    "logged": {
+      "water": "Vanding registreret",
+      "fertilize": "Gødning registreret",
+      "prune": "Beskæring registreret",
+      "harvest": "Høst registreret",
+      "bloom": "Blomstring registreret",
+      "note": "Note gemt"
+    },
+    "summary": {
+      "fromSeed": "fra frø",
+      "fromSeedlings": "fra småplanter",
+      "planted": "plantet {{ date }}",
+      "week": "Uge {{ n }} af {{ total }}"
+    }
   },
   "common": {
     "cancel": "Annullér",
     "save": "Gem",
-    "remove": "Fjern",
     "edit": "Rediger",
     "archived": "Arkiveret",
     "saveFailed": "Kunne ikke gemme. Tjek din forbindelse, og prøv igen.",
@@ -310,7 +315,10 @@
     "retry": "Prøv igen",
     "loading": "Indlæser…",
     "dismiss": "Luk",
-    "close": "Luk"
+    "close": "Luk",
+    "back": "Tilbage",
+    "delete": "Slet",
+    "undo": "Fortryd"
   },
   "quickLog": {
     "button": "Hurtig log",
@@ -489,30 +497,20 @@
     "locationMissing": "Angiv havens placering i Indstillinger for at se prognosen."
   },
   "plantCare": {
-    "modalTitle": "Plejeplan",
+    "modalTitle": "Plejenoter",
     "modalSubtitle": "For {{name}}",
-    "sectionTitle": "Plejeplan",
-    "addLink": "+ Tilføj plejeplan",
+    "sectionTitle": "Plejenoter",
+    "addLink": "+ Tilføj plejenoter",
     "waterTitle": "Vanding",
     "fertilizerTitle": "Gødning",
     "optional": "valgfrit",
     "waterAmount": "Hvor meget vand",
-    "waterFrequency": "Hvor ofte",
-    "fertilizerFrequency": "Hvor ofte (fx hver 2. uge)",
     "fertilizerType": "Hvilken slags",
     "fertilizerTypePlaceholder": "fx kompostte, NPK 10-10-10",
-    "freqOtherPlaceholder": "Beskriv din rytme",
     "amount": {
       "1": "Lidt",
       "2": "Middel",
       "3": "Meget"
-    },
-    "freq": {
-      "once_week": "En gang om ugen",
-      "twice_week": "To gange om ugen",
-      "once_two_weeks": "Hver 2. uge",
-      "once_month": "En gang om måneden",
-      "other": "Andet"
     }
   },
   "harvest": {
@@ -524,7 +522,6 @@
     "recommendation": "Dyrk igen næste sæson?",
     "notes": "Noter",
     "notesPlaceholder": "Hvad ville du gøre anderledes? Skadedyr, tips eller erfaringer?",
-    "confirm": "Arkivér plante",
     "saving": "Gemmer…",
     "rec": {
       "yes": "Ja",
@@ -544,7 +541,11 @@
       "3": "Gennemsnitligt",
       "4": "Godt",
       "5": "Rigeligt"
-    }
+    },
+    "subtitleOptional": "Vurderinger er valgfrie. De hjælper dig med at huske til næste sæson, hvad der virkede.",
+    "archive": "Arkivér",
+    "archiveWithoutRating": "Arkivér uden vurdering",
+    "rateTitle": "Vurdér {{ name }}"
   },
   "calendar": {
     "title": "Plantekalender",
@@ -585,7 +586,6 @@
     "harvestText": "{{ name }}: smag {{ taste }}/5, udbytte {{ fertility }}/5. Dyrk næste sæson? {{ rec }}."
   },
   "season": {
-    "weekN": "Uge {{ n }}",
     "weekShort": "Uge {{ n }}",
     "phase": {
       "seedling": "Spire",

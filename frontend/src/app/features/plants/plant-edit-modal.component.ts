@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import { ToastService } from '../../core/services/toast.service';
-import { PlantService, Plant, PlantType, plantInputFrom } from '../../core/services/plant.service';
+import { PlantService, Plant, PlantType, StartedFrom, plantInputFrom } from '../../core/services/plant.service';
 import { PLANTING_TEXT_MAX, displayName } from '../../core/utils/planting';
 
 @Component({
@@ -48,6 +48,22 @@ import { PLANTING_TEXT_MAX, displayName } from '../../core/utils/planting';
               <input id="edit-variety" type="text" [maxlength]="maxText" [placeholder]="t('addPlanting.varietyPlaceholder')"
                      [ngModel]="variety()" (ngModelChange)="setVariety($event)"
                      class="w-full shadow-gw-sm rounded-xl px-3.5 py-2.5 text-[13px] outline-none focus:border-gw-green transition-colors" />
+            </div>
+            <div>
+              <span id="edit-started-label" class="block text-[12px] text-gray-500 mb-1.5">{{ t('addPlanting.startedFrom') }}</span>
+              <div class="flex gap-2" role="group" aria-labelledby="edit-started-label">
+                @for (option of startOptions; track option) {
+                  <button type="button" (click)="toggleStartedFrom(option)" [attr.aria-pressed]="startedFrom() === option"
+                          class="min-h-11 px-4 rounded-full border text-[14px] transition-colors"
+                          [class.border-gw-green-dark]="startedFrom() === option"
+                          [class.bg-gw-green-light]="startedFrom() === option"
+                          [class.text-gw-green-dark]="startedFrom() === option"
+                          [class.border-gray-400]="startedFrom() !== option"
+                          [class.text-gw-text]="startedFrom() !== option">
+                    {{ t('addPlanting.' + option) }}
+                  </button>
+                }
+              </div>
             </div>
             <div>
               <label for="edit-name" class="block text-[12px] text-gray-500 mb-1.5">{{ t('plants.plantName') }}</label>
@@ -99,7 +115,10 @@ export class PlantEditModalComponent {
   variety = signal('');
   date = signal('');
   count = signal(1);
+  startedFrom = signal<StartedFrom | null>(null);
   saving = signal(false);
+
+  readonly startOptions: StartedFrom[] = ['seed', 'seedling'];
 
   canSave = computed(() =>
     this.name().trim().length > 0 &&
@@ -117,6 +136,7 @@ export class PlantEditModalComponent {
         this.variety.set(p.variety ?? '');
         this.date.set(dayjs(p.plantedDate).format('YYYY-MM-DD'));
         this.count.set(p.count);
+        this.startedFrom.set(p.startedFrom);
         this.saving.set(false);
       }
     });
@@ -125,6 +145,11 @@ export class PlantEditModalComponent {
   setType(type: PlantType) { this.type.set(type); this.regenerateName(); }
   setCropName(value: string) { this.cropName.set(value); this.regenerateName(); }
   setVariety(value: string) { this.variety.set(value); this.regenerateName(); }
+
+  /** Tapping the selected chip clears it (same as the add flow). */
+  toggleStartedFrom(option: StartedFrom) {
+    this.startedFrom.update(current => (current === option ? null : option));
+  }
 
   /**
    * The name follows the crop and variety, but only once one of them is
@@ -148,6 +173,7 @@ export class PlantEditModalComponent {
       variety: this.variety(),
       plantedDate: dayjs(this.date()).toDate(),
       count: this.count(),
+      startedFrom: this.startedFrom(),
     }).subscribe({
       next: () => { this.saving.set(false); this.saved.emit(); },
       error: err => { console.error('Failed to update plant:', err); this.saving.set(false); this.toast.error('common.saveFailed'); },

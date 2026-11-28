@@ -50,18 +50,19 @@ export const typeDefs = gql`
     fertilizerType: String
   }
 
+  "Ratings are optional; a summary has at least one field."
   type HarvestSummary {
-    taste: Int!
-    fertility: Int!
-    recommendation: String!
+    taste: Int
+    fertility: Int
+    recommendation: String
     notes: String
     archivedAt: String!
   }
 
   input HarvestSummaryInput {
-    taste: Int!
-    fertility: Int!
-    recommendation: String!
+    taste: Int
+    fertility: Int
+    recommendation: String
     notes: String
   }
 
@@ -131,7 +132,8 @@ export const typeDefs = gql`
     setPlantMonitored(id: String!, monitored: Boolean!): Plant!
     setPlantArchived(id: String!, archived: Boolean!): Plant!
     archivePlants(ids: [String!]!): Int!
-    archivePlantWithSummary(id: String!, summary: HarvestSummaryInput!): Plant!
+    archivePlantWithSummary(id: String!, summary: HarvestSummaryInput): Plant!
+    setHarvestSummary(id: String!, summary: HarvestSummaryInput!): Plant!
     logPlantAction(plantId: String!, type: PlantActionType!, note: String): PlantAction!
     removePlantAction(id: String!): Boolean!
   }

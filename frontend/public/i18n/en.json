@@ -1,6 +1,5 @@
 {
   "legal": {
-    "back": "Back",
     "lastUpdated": "Last updated:"
   },
   "privacy": {
@@ -33,10 +32,8 @@
     "taste": "Taste",
     "yield": "Yield",
     "restore": "Restore",
-    "delete": "Delete permanently",
-    "deleteTitle": "Delete {{name}} permanently?",
-    "deleteBody": "This removes the plant, its care log and reminders. This can't be undone.",
-    "deleteConfirm": "Delete"
+    "rateHarvest": "Rate harvest",
+    "restored": "{{ name }} restored"
   },
   "settings": {
     "title": "Settings",
@@ -45,9 +42,9 @@
       "prefs": "Preferences",
       "account": "Account"
     },
-    "disablePushTitle": "Turn off push notifications?",
-    "disablePushBody": "This will also disable every active reminder on your plants. You'll need to turn them back on individually if you re-enable push later.",
-    "disablePushConfirm": "Turn off & reset reminders",
+    "disablePushTitle": "Turn off notifications on this device?",
+    "disablePushBody": "Your reminders stay on and still show on Home and in the calendar.",
+    "disablePushConfirm": "Turn off",
     "disabling": "Disabling…",
     "cancel": "Cancel",
     "privacy": "Privacy",
@@ -98,7 +95,6 @@
     "copy": "copy",
     "confirmEmail": "Type your email address to confirm",
     "deleteAccountBodyNoPassword": "All your plants, action history, reminders and settings will be permanently erased. Type your email address to confirm.",
-    "pushFailed": "Couldn't turn on notifications. Allow notifications for GrowWatch in your phone's settings, then try again.",
     "location": "Garden location",
     "locationNotSet": "Not set",
     "locationHint": "Used for weather and for frost, heat and wind warnings.",
@@ -176,13 +172,9 @@
     "plantCount": "{{ n }} plants",
     "plantCountOne": "1 plant",
     "editPlant": "Edit plant",
-    "removePlant": "Remove plant",
-    "age": "age",
     "plantName": "Plant name",
     "plantingDate": "Planting date",
     "howMany": "How many plants?",
-    "removeTitle": "Remove {{ name }}?",
-    "keepIt": "Keep it",
     "removing": "Removing…",
     "editPlantSubtitle": "Update details for {{ name }}.",
     "saveChanges": "Save changes",
@@ -202,7 +194,14 @@
     "crop": "Crop",
     "cropName": "Crop name",
     "variety": "Variety (optional)",
-    "removeBodyPermanent": "This permanently deletes {{ name }}, its care log and reminders. This can't be undone."
+    "archive": "Archive",
+    "deletePermanently": "Delete permanently",
+    "deleteTitle": "Delete {{ name }} permanently?",
+    "deleteBody": "This deletes the planting and its whole care log. It can't be undone.",
+    "archiveInstead": "Archive instead",
+    "deleting": "Deleting…",
+    "codeCopied": "{{ code }} copied",
+    "moreActions": "More actions"
   },
   "account": {
     "demoCannotDelete": "Demo accounts can't be deleted.",
@@ -223,6 +222,8 @@
     "off": "Off",
     "every": "Every",
     "atTime": "at",
+    "switchLabel": "{{ label }} reminder",
+    "timeLabel": "{{ label }} time",
     "dayCount": "{{ n }} days",
     "dueNow": "Due now",
     "dueToday": "Due today",
@@ -231,32 +232,23 @@
     "snoozedFor": "Snoozed for {{ hours }}h",
     "markDone": "Mark done",
     "snooze": "Snooze 1d",
-    "enablePushHint": "Turn on push notifications to use reminders.",
-    "openSettings": "Open Settings",
     "alertWaterTitle": "💧 Water {{ name }}",
     "alertWaterBody": "{{ name }} is due for watering.",
     "alertFertilizeTitle": "🌱 Fertilize {{ name }}",
-    "alertFertilizeBody": "{{ name }} is due for fertilizing."
+    "alertFertilizeBody": "{{ name }} is due for fertilizing.",
+    "pushOff": "Notifications are off. Reminders still show on Home and in the calendar.",
+    "turnOn": "Turn on",
+    "pushBlocked": "Notifications are blocked. Allow them for GrowWatch in your browser or phone settings.",
+    "pushUnsupported": "This browser can't show notifications.",
+    "pushFailed": "Couldn't turn on notifications. Try again."
   },
   "plantDetail": {
     "recommendations": "Recommendations",
-    "logAction": "Log action",
-    "historyTitle": "History",
-    "seeAllActions": "See all actions ›",
+    "logAction": "Log care",
     "today": "today",
     "yesterday": "yesterday",
     "never": "Never",
-    "diaryTitle": "Diary",
     "daysAgoShort": "{{ n }}d",
-    "rec": {
-      "waterNeededTitle": "{{ name }} likely needs water",
-      "waterNeededBody": "It's been {{ days }} days since you last watered.",
-      "waterNeededBodyDry": "It's been {{ days }} days since you last watered and humidity has dropped to {{ humidity }}%.",
-      "waterNeverBody": "{{ name }} has never been watered — log a watering once you've done it.",
-      "fertilizeNeededTitle": "Time to feed {{ name }}",
-      "fertilizeNeededBody": "It's been {{ days }} days since you last fertilized.",
-      "fertilizeNeverBody": "{{ name }} hasn't been fertilized yet — consider a feeding soon."
-    },
     "action": {
       "water": "Water",
       "fertilize": "Fertilize",
@@ -283,11 +275,7 @@
     },
     "archive": {
       "prompt": "Season over? Archive and keep the history.",
-      "button": "Archive",
-      "unarchive": "Unarchive",
-      "confirmTitle": "Archive {{ name }}?",
-      "confirmBody": "Archived plants are hidden from the main list but their history is preserved.",
-      "confirm": "Archive"
+      "button": "Archive"
     },
     "note": {
       "title": "Add a note",
@@ -295,12 +283,29 @@
       "save": "Save note",
       "cancel": "Cancel"
     },
-    "deleteAction": "Remove this entry"
+    "deleteAction": "Delete this entry",
+    "careLog": "Care log",
+    "seeAll": "See all ({{ n }})",
+    "noEntries": "Nothing logged yet.",
+    "deleteEntryTitle": "Delete this entry?",
+    "logged": {
+      "water": "Watered",
+      "fertilize": "Fertilized",
+      "prune": "Pruned",
+      "harvest": "Harvested",
+      "bloom": "Bloom noted",
+      "note": "Note saved"
+    },
+    "summary": {
+      "fromSeed": "from seed",
+      "fromSeedlings": "from seedlings",
+      "planted": "planted {{ date }}",
+      "week": "Week {{ n }} of {{ total }}"
+    }
   },
   "common": {
     "cancel": "Cancel",
     "save": "Save",
-    "remove": "Remove",
     "edit": "Edit",
     "archived": "Archived",
     "saveFailed": "Couldn't save. Check your connection and try again.",
@@ -310,7 +315,10 @@
     "retry": "Try again",
     "loading": "Loading…",
     "dismiss": "Dismiss",
-    "close": "Close"
+    "close": "Close",
+    "back": "Back",
+    "delete": "Delete",
+    "undo": "Undo"
   },
   "quickLog": {
     "button": "Quick log",
@@ -489,30 +497,20 @@
     "locationMissing": "Set your garden location in Settings to see the forecast."
   },
   "plantCare": {
-    "modalTitle": "Care plan",
+    "modalTitle": "Care notes",
     "modalSubtitle": "For {{name}}",
-    "sectionTitle": "Care plan",
-    "addLink": "+ Add care plan",
+    "sectionTitle": "Care notes",
+    "addLink": "+ Add care notes",
     "waterTitle": "Watering",
     "fertilizerTitle": "Fertilizer",
     "optional": "optional",
     "waterAmount": "How much water",
-    "waterFrequency": "How often",
-    "fertilizerFrequency": "How often (e.g. every 2 weeks)",
     "fertilizerType": "What kind",
     "fertilizerTypePlaceholder": "e.g. compost tea, NPK 10-10-10",
-    "freqOtherPlaceholder": "Describe your schedule",
     "amount": {
       "1": "A little",
       "2": "Medium",
       "3": "A lot"
-    },
-    "freq": {
-      "once_week": "Once a week",
-      "twice_week": "Twice a week",
-      "once_two_weeks": "Every 2 weeks",
-      "once_month": "Once a month",
-      "other": "Other"
     }
   },
   "harvest": {
@@ -524,7 +522,6 @@
     "recommendation": "Grow next season?",
     "notes": "Notes",
     "notesPlaceholder": "What would you do differently? Any pests, tips, or lessons?",
-    "confirm": "Archive plant",
     "saving": "Saving…",
     "rec": {
       "yes": "Yes",
@@ -544,7 +541,11 @@
       "3": "Average",
       "4": "Good",
       "5": "Abundant"
-    }
+    },
+    "subtitleOptional": "Ratings are optional. They help you remember what worked next season.",
+    "archive": "Archive",
+    "archiveWithoutRating": "Archive without rating",
+    "rateTitle": "Rate {{ name }}"
   },
   "calendar": {
     "title": "Plants calendar",
@@ -585,7 +586,6 @@
     "harvestText": "{{ name }}: taste {{ taste }}/5, yield {{ fertility }}/5. Grow next season? {{ rec }}."
   },
   "season": {
-    "weekN": "Week {{ n }}",
     "weekShort": "Wk {{ n }}",
     "phase": {
       "seedling": "Seedling",

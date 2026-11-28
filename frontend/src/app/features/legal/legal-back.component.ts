@@ -1,32 +1,14 @@
-import { Component, inject } from '@angular/core';
-import { Location } from '@angular/common';
-import { Router } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { Component } from '@angular/core';
+import { BackLinkComponent } from '../../shared/components/back-link/back-link.component';
 
 /**
- * Back from a legal page. The router numbers navigations from 1, so a
- * navigationId above 1 means this tab came here from inside the app (for
- * example Settings) and history.back() returns there. A tab opened straight
- * on the page goes to sign-in instead.
+ * Back from a legal page: to the previous screen (e.g. Settings), or to `/`
+ * when the page was opened directly; the auth guard then picks Home, Sign in
+ * or Create account.
  */
 @Component({
   selector: 'app-legal-back',
-  imports: [TranslocoDirective],
-  template: `
-    <button type="button" (click)="back()" *transloco="let t"
-            class="min-h-11 inline-flex items-center gap-1 text-[14px] text-gw-muted hover:text-gw-green-dark transition-colors">
-      ← {{ t('legal.back') }}
-    </button>
-  `,
+  imports: [BackLinkComponent],
+  template: `<app-back-link fallback="/" />`,
 })
-export class LegalBackComponent {
-  private location = inject(Location);
-  private router = inject(Router);
-
-  back() {
-    const state = this.location.getState() as { navigationId?: number } | null;
-    if ((state?.navigationId ?? 1) > 1) this.location.back();
-    // No in-app history: go home and let the auth guard pick Home, Sign in or Create account.
-    else this.router.navigateByUrl('/');
-  }
-}
+export class LegalBackComponent {}

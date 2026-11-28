@@ -62,12 +62,21 @@ export interface PlantCare {
   fertilizerType: string | null;
 }
 
+/** Ratings are optional; a summary has at least one field. */
 export interface HarvestSummary {
-  taste: number;
-  fertility: number;
-  recommendation: HarvestRecommendation;
+  taste: number | null;
+  fertility: number | null;
+  recommendation: HarvestRecommendation | null;
   notes: string | null;
   archivedAt: string;
+}
+
+/** What archive / rate sends: only the fields that were set. */
+export interface HarvestSummaryInput {
+  taste?: number;
+  fertility?: number;
+  recommendation?: HarvestRecommendation;
+  notes?: string;
 }
 
 export interface Plant {
@@ -130,8 +139,14 @@ const ARCHIVE_PLANTS = gql`
 `;
 
 const ARCHIVE_PLANT_WITH_SUMMARY = gql`
-  mutation ArchivePlantWithSummary($id: String!, $summary: HarvestSummaryInput!) {
+  mutation ArchivePlantWithSummary($id: String!, $summary: HarvestSummaryInput) {
     archivePlantWithSummary(id: $id, summary: $summary) { ${PLANT_FIELDS} }
+  }
+`;
+
+const SET_HARVEST_SUMMARY = gql`
+  mutation SetHarvestSummary($id: String!, $summary: HarvestSummaryInput!) {
+    setHarvestSummary(id: $id, summary: $summary) { ${PLANT_FIELDS} }
   }
 `;
 
@@ -303,17 +318,30 @@ export class PlantService {
     );
   }
 
-  archiveWithSummary(id: string, summary: { taste: number; fertility: number; recommendation: HarvestRecommendation; notes?: string }): Observable<Plant> {
+  /** Archives a planting; `summary` null archives without ratings. */
+  archiveWithSummary(id: string, summary: HarvestSummaryInput | null): Observable<Plant> {
     return defer(() =>
       this.client.mutate<{ archivePlantWithSummary: RawPlant }>({
         mutation: ARCHIVE_PLANT_WITH_SUMMARY,
-        variables: { id, summary: { ...summary, notes: summary.notes?.trim() || undefined } },
-      }).then(result => {
-        const mapped = this.mapPlants([result.data!.archivePlantWithSummary])[0];
-        this.allPlants.update(ps => ps.map(p => p.id === id ? mapped : p));
-        return mapped;
-      })
+        variables: { id, summary },
+      }).then(result => this.replacePlant(id, result.data!.archivePlantWithSummary))
     );
+  }
+
+  /** Adds or replaces the ratings of an archived planting ("Rate harvest"). */
+  setHarvestSummary(id: string, summary: HarvestSummaryInput): Observable<Plant> {
+    return defer(() =>
+      this.client.mutate<{ setHarvestSummary: RawPlant }>({
+        mutation: SET_HARVEST_SUMMARY,
+        variables: { id, summary },
+      }).then(result => this.replacePlant(id, result.data!.setHarvestSummary))
+    );
+  }
+
+  private replacePlant(id: string, raw: RawPlant): Plant {
+    const mapped = this.mapPlants([raw])[0];
+    this.allPlants.update(ps => ps.map(p => (p.id === id ? mapped : p)));
+    return mapped;
   }
 
   remove(id: string): Observable<boolean> {

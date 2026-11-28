@@ -1,9 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ToastService } from '../../core/services/toast.service';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
-import { PlantService, Plant, PlantType } from '../../core/services/plant.service';
+import { PlantService, Plant, PlantType, HarvestSummary, HarvestSummaryInput } from '../../core/services/plant.service';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { groupArchivedPlants, archiveDate } from '../../core/utils/history';
 import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.component';
@@ -11,15 +11,18 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
+import { HarvestSummaryModalComponent } from '../plants/harvest-summary-modal.component';
+
+type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 @Component({
   selector: 'app-history',
-  imports: [RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, DialogComponent],
+  imports: [RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, DialogComponent, HarvestSummaryModalComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 mb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
-        <h1 class="text-[18px] font-medium text-gray-800">{{ t('history.title') }}</h1>
+        <h1 #pageHeading tabindex="-1" class="text-[18px] font-medium text-gray-800 outline-none">{{ t('history.title') }}</h1>
         <p class="text-[11px] text-gw-muted mt-0.5">{{ t('history.subtitle', { n: total() }) }}</p>
       </div>
 
@@ -39,34 +42,42 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
             <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ monthLabel(year.year, month.month) }}</div>
             <div class="flex flex-col gap-2 mb-4">
               @for (plant of month.plants; track plant.id) {
-                <div class="bg-white shadow-gw-sm rounded-xl p-3 flex items-center gap-3">
-                  <a [routerLink]="['/plants', plant.id]" class="flex items-center gap-3 flex-1 min-w-0">
-                    <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-lg" [class]="style(plant.type).bg">
-                      {{ style(plant.type).emoji }}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                      <div class="text-[14px] font-medium text-gray-900 truncate">
-                        {{ plant.name }}
-                        @if (plant.code) { <span class="text-[11px] font-mono text-gw-muted ml-1">{{ plant.code }}</span> }
+                <div class="bg-white shadow-gw-sm rounded-xl p-3">
+                  <div class="flex items-center gap-3">
+                    <a [routerLink]="['/plants', plant.id]" class="flex items-center gap-3 flex-1 min-w-0">
+                      <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-lg" [class]="style(plant.type).bg">
+                        {{ style(plant.type).emoji }}
                       </div>
-                      <div class="text-[11px] text-gw-muted mt-0.5">
-                        {{ plantService.cropLabel(plant) }} · {{ t('history.planted') }} {{ fmt(plant.plantedDate) }} · {{ t('history.archived') }} {{ fmt(archivedOn(plant)) }}
-                      </div>
-                      @if (plant.harvestSummary; as h) {
-                        <div class="text-[11px] text-gw-green-dark mt-0.5">
-                          {{ t('history.taste') }} {{ stars(h.taste) }} · {{ t('history.yield') }} {{ stars(h.fertility) }}
+                      <div class="flex-1 min-w-0">
+                        <div class="text-[14px] font-medium text-gray-900 truncate">
+                          {{ plant.name }}
+                          @if (plant.code) { <span class="text-[11px] font-mono text-gw-muted ml-1">{{ plant.code }}</span> }
                         </div>
-                      }
-                    </div>
-                  </a>
-                  <button (click)="restore(plant)" [disabled]="busyId() === plant.id"
-                          class="text-[12px] font-medium text-gw-green-dark border-[0.5px] border-gw-green-light px-3 py-1.5 rounded-md hover:bg-gw-green-light/40 transition-colors disabled:opacity-40 shrink-0">
-                    {{ t('history.restore') }}
-                  </button>
-                  <button (click)="confirmDelete.set(plant)" [attr.aria-label]="t('history.delete')"
-                          class="w-8 h-8 flex items-center justify-center text-gw-muted hover:text-gw-red rounded-lg hover:bg-gw-red-light transition-colors shrink-0">
-                    <app-icon name="trash-simple" class="w-[14px] h-[14px]" />
-                  </button>
+                        <div class="text-[11px] text-gw-muted mt-0.5">
+                          {{ plantService.cropLabel(plant) }} · {{ t('history.planted') }} {{ fmt(plant.plantedDate) }} · {{ t('history.archived') }} {{ fmt(archivedOn(plant)) }}
+                        </div>
+                        @if (plant.harvestSummary; as h) {
+                          @if (ratingLine(h, t); as line) {
+                            <div class="text-[11px] text-gw-green-dark mt-0.5">{{ line }}</div>
+                          }
+                        }
+                      </div>
+                    </a>
+                    <button type="button" (click)="restore(plant)" [disabled]="busyId() === plant.id"
+                            class="text-[12px] font-medium text-gw-green-dark border-[0.5px] border-gw-green-light px-3 min-h-9 rounded-md hover:bg-gw-green-light/40 transition-colors disabled:opacity-40 shrink-0">
+                      {{ t('history.restore') }}
+                    </button>
+                    <button type="button" (click)="confirmDelete.set(plant)" [attr.aria-label]="t('plants.deletePermanently')"
+                            class="w-11 h-11 -mr-1 flex items-center justify-center text-gw-muted hover:text-gw-red-dark rounded-lg hover:bg-gw-red-light transition-colors shrink-0">
+                      <app-icon name="trash-simple" class="w-4 h-4" />
+                    </button>
+                  </div>
+                  @if (!plant.harvestSummary) {
+                    <button type="button" (click)="ratingPlant.set(plant)"
+                            class="mt-1 ml-[52px] min-h-11 text-[13px] font-medium text-gw-green-dark underline underline-offset-2">
+                      {{ t('history.rateHarvest') }}
+                    </button>
+                  }
                 </div>
               }
             </div>
@@ -75,14 +86,20 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
       }
     </div>
 
+    <!-- Rate harvest (ratings for a planting archived without them) -->
+    <app-harvest-summary-modal [plant]="ratingPlant()" mode="rate" [saving]="ratingSaving()" [returnFocus]="pageHeading()?.nativeElement ?? null"
+                               (confirmed)="saveRating($event)" (cancelled)="closeRating()" />
+
     <ng-container *transloco="let t">
       <app-dialog [open]="!!confirmDelete()"
-                  [title]="confirmDelete() ? t('history.deleteTitle', { name: confirmDelete()!.name }) : ''"
-                  [subtitle]="t('history.deleteBody')"
+                  [title]="confirmDelete() ? t('plants.deleteTitle', { name: confirmDelete()!.name }) : ''"
+                  [subtitle]="t('plants.deleteBody')"
                   (closed)="cancelDelete()">
         <div dialog-actions class="flex gap-3">
           <button type="button" (click)="cancelDelete()" [disabled]="!!busyId()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <button type="button" (click)="confirmDeleteNow()" [disabled]="!!busyId()" class="btn-danger flex-1">{{ t('history.deleteConfirm') }}</button>
+          <button type="button" (click)="confirmDeleteNow()" [disabled]="!!busyId()" class="btn-danger flex-1">
+            {{ busyId() ? t('plants.deleting') : t('common.delete') }}
+          </button>
         </div>
       </app-dialog>
     </ng-container>
@@ -98,6 +115,10 @@ export class HistoryComponent {
 
   busyId = signal<string | null>(null);
   confirmDelete = signal<Plant | null>(null);
+  ratingPlant = signal<Plant | null>(null);
+  ratingSaving = signal(false);
+  /** Stable focus target: the Rate harvest link disappears once the planting is rated. */
+  pageHeading = viewChild<ElementRef<HTMLElement>>('pageHeading');
 
   style(type: PlantType) {
     return PLANT_TYPE_STYLE[type] ?? { emoji: '🌿', bg: 'bg-green-50' };
@@ -117,15 +138,39 @@ export class HistoryComponent {
   }
 
   stars(n: number): string {
-    return '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
+    const v = Math.max(0, Math.min(5, n));
+    return '★'.repeat(v) + '☆'.repeat(5 - v);
+  }
+
+  /** "Taste ★★★★☆ · Yield ★★★☆☆" with only the ratings that were given; '' when neither was. */
+  ratingLine(h: HarvestSummary, t: Translate): string {
+    const parts: string[] = [];
+    if (h.taste) parts.push(`${t('history.taste')} ${this.stars(h.taste)}`);
+    if (h.fertility) parts.push(`${t('history.yield')} ${this.stars(h.fertility)}`);
+    return parts.join(' · ');
   }
 
   restore(p: Plant) {
     this.busyId.set(p.id);
     this.plantService.setArchived(p.id, false).subscribe({
-      next: () => this.busyId.set(null),
+      next: () => { this.busyId.set(null); this.toast.success('history.restored', { name: p.name }); },
       error: err => { console.error('Failed to restore plant:', err); this.busyId.set(null); this.toast.error('common.saveFailed'); },
     });
+  }
+
+  saveRating(summary: HarvestSummaryInput | null) {
+    const p = this.ratingPlant();
+    if (!p || !summary || this.ratingSaving()) return;
+    this.ratingSaving.set(true);
+    this.plantService.setHarvestSummary(p.id, summary).subscribe({
+      next: () => { this.ratingSaving.set(false); this.ratingPlant.set(null); },
+      error: err => { console.error('Failed to save the harvest summary:', err); this.ratingSaving.set(false); this.toast.error('common.saveFailed'); },
+    });
+  }
+
+  closeRating() {
+    if (this.ratingSaving()) return;
+    this.ratingPlant.set(null);
   }
 
   cancelDelete() {

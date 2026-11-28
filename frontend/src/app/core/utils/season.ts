@@ -1,4 +1,4 @@
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import type { PlantType } from '../services/plant.service';
 
 /**
@@ -33,10 +33,10 @@ export interface SeasonInfo {
   phase: GrowthPhase;
 }
 
-/** Compute season placement for a plant given its planted date and type. */
-export function getSeasonInfo(plantedDate: Date, type: PlantType): SeasonInfo {
+/** Compute season placement for a plant given its planted date and type (`now` is for tests). */
+export function getSeasonInfo(plantedDate: Date, type: PlantType, now: Dayjs = dayjs()): SeasonInfo {
   const totalWeeks = SEASON_WEEKS[type] ?? 12;
-  const weeksElapsed = Math.max(0, dayjs().diff(dayjs(plantedDate), 'week'));
+  const weeksElapsed = Math.max(0, now.diff(dayjs(plantedDate), 'week'));
   const week = Math.min(totalWeeks + 1, weeksElapsed + 1);
   const rawProgress = weeksElapsed / totalWeeks;
   const progress = Math.min(1, rawProgress);

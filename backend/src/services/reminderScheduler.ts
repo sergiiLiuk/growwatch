@@ -17,8 +17,9 @@ let tickInFlight = false;
  * Looks for due reminders that haven't been notified in the last 24h, sends
  * push notifications, and stamps lastNotifiedAt. The Home page surfaces
  * due reminders live regardless — this scheduler exists only to drive push.
+ * Exported for tests.
  */
-async function tick() {
+export async function tick() {
     if (tickInFlight) return;
     tickInFlight = true;
     lastTickAt = Date.now();
@@ -46,9 +47,12 @@ async function tick() {
         const plantById = new Map(plants.map((p: any) => [p._id.toString(), p]));
 
         let sent = 0;
+        let notified = 0;
         for (const r of due) {
             const plant: any = plantById.get(r.plantId);
-            if (!plant) continue;
+            // Archived plantings keep their reminders untouched (restoring brings
+            // them back as they were) but send nothing while archived.
+            if (!plant || plant.archived) continue;
             const copy = ACTION_COPY[r.actionType];
             if (!copy) continue;
 
@@ -61,13 +65,14 @@ async function tick() {
                     data: { plantId: r.plantId, actionType: r.actionType, reminderId: (r as any)._id.toString() },
                 });
                 sent += result.sent;
+                notified++;
                 await PlantReminder.updateOne({ _id: (r as any)._id }, { $set: { lastNotifiedAt: now } });
             } catch (err) {
                 console.error('reminder push failed:', err);
             }
         }
 
-        console.log(`🔔 reminder tick: ${due.length} due, ${sent} push sent`);
+        console.log(`🔔 reminder tick: ${notified} of ${due.length} due notified, ${sent} push sent`);
     } finally {
         tickInFlight = false;
     }

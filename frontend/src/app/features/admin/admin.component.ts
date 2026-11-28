@@ -1,5 +1,4 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import dayjs from 'dayjs';
@@ -7,6 +6,7 @@ import { AdminService, AdminUser } from '../../core/services/admin.service';
 import { AuthService, SubscriptionTier } from '../../core/services/auth.service';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
+import { BackLinkComponent } from '../../shared/components/back-link/back-link.component';
 
 interface UserFormState {
   id?: string;
@@ -18,12 +18,13 @@ interface UserFormState {
 
 @Component({
   selector: 'app-admin',
-  imports: [FormsModule, TranslocoDirective, IconComponent, DialogComponent],
+  imports: [FormsModule, TranslocoDirective, IconComponent, DialogComponent, BackLinkComponent],
   template: `
     <div class="max-w-4xl mx-auto px-4 pb-6" *transloco="let t">
 
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 mb-3 flex items-start justify-between gap-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
         <div>
+          <app-back-link fallback="/" />
           <h1 class="text-[18px] font-medium text-gray-800">{{ t('admin.title') }}</h1>
           <p class="text-[11px] text-gw-muted mt-0.5">{{ t('admin.subtitle') }}</p>
         </div>
@@ -175,7 +176,6 @@ interface UserFormState {
 export class AdminComponent implements OnInit {
   private adminService = inject(AdminService);
   private auth = inject(AuthService);
-  private router = inject(Router);
 
   users = signal<AdminUser[]>([]);
   loading = signal(true);
@@ -193,8 +193,6 @@ export class AdminComponent implements OnInit {
   ngOnInit() {
     this.load();
   }
-
-  back() { this.router.navigate(['/']); }
 
   formatCreated(iso: string): string {
     const d = dayjs(iso);

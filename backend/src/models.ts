@@ -99,9 +99,9 @@ export interface IPlantCare {
 export type HarvestRecommendation = 'yes' | 'maybe' | 'no';
 
 export interface IHarvestSummary {
-    taste: number;       // 1-5
-    fertility: number;   // 1-5
-    recommendation: HarvestRecommendation;
+    taste?: number;       // 1-5, optional
+    fertility?: number;   // 1-5, optional
+    recommendation?: HarvestRecommendation;
     notes?: string;
     archivedAt: Date;
 }
@@ -311,7 +311,7 @@ export interface IPlantReminder extends Document {
     userId: string;
     actionType: ReminderActionType;
     intervalDays: number;
-    /** HH:mm in server local timezone. When unset, nextDueAt is "now + intervalDays" with no time anchoring. */
+    /** HH:mm in the user's time zone (UserSettings.timezone, fallback Europe/Copenhagen). Legacy rows without it use "from + intervalDays × 24 h". */
     notifyTime?: string;
     nextDueAt: Date;
     snoozedUntil?: Date;

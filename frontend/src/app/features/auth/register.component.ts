@@ -161,8 +161,8 @@ export class RegisterComponent implements AfterViewInit {
     this.loading.set(true);
     try {
       const { isNewUser } = await this.auth.loginWithGoogle(credential);
-      if (isNewUser) this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 } });
-      else this.router.navigate(['/']);
+      if (isNewUser) this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 }, replaceUrl: true });
+      else this.router.navigate(['/'], { replaceUrl: true });
     } catch (err: any) {
       const msg = String(err?.message ?? '');
       this.error.set(this.transloco.translate(msg.startsWith('auth.') ? msg : 'auth.googleFailed'));
@@ -194,7 +194,7 @@ export class RegisterComponent implements AfterViewInit {
     try {
       await this.auth.register(email, this.password);
       // A brand-new account has no plantings: start with the add flow.
-      this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 } });
+      this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 }, replaceUrl: true });
     } catch (err: any) {
       const msg = String(err?.message ?? '');
       if (msg.startsWith('auth.')) this.error.set(this.transloco.translate(msg));

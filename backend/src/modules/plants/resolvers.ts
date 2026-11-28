@@ -5,6 +5,9 @@ import { plantingUpdate, PlantingArgs } from './plantingFields';
 import { dateAsString, toIso } from '../../graphql/dates';
 import { Ctx, requireUser } from '../../graphql/context';
 import { computeNextDueAt } from '../reminders/schedule';
+import { isReminderAction, nextDueFromLastAction } from '../reminders/recompute';
+import { userTimeZone } from '../reminders/userTimeZone';
+import { HarvestSummaryInput, cleanHarvestSummary, hasHarvestSummary } from './harvestSummary';
 
 function mapPlant(doc: any) {
     return {
@@ -31,13 +34,13 @@ function mapPlant(doc: any) {
                 fertilizerType: doc.care.fertilizerType ?? null,
             }
             : null,
-        harvestSummary: doc.harvestSummary && doc.harvestSummary.taste
+        harvestSummary: hasHarvestSummary(doc.harvestSummary)
             ? {
-                taste: doc.harvestSummary.taste,
-                fertility: doc.harvestSummary.fertility,
-                recommendation: doc.harvestSummary.recommendation,
+                taste: doc.harvestSummary.taste ?? null,
+                fertility: doc.harvestSummary.fertility ?? null,
+                recommendation: doc.harvestSummary.recommendation ?? null,
                 notes: doc.harvestSummary.notes ?? null,
-                archivedAt: dateAsString(doc.harvestSummary.archivedAt ?? new Date()),
+                archivedAt: dateAsString(doc.harvestSummary.archivedAt ?? doc.archivedAt ?? new Date()),
             }
             : null,
     };
@@ -50,13 +53,6 @@ interface PlantCareInput {
     fertilizerFrequency?: string;
     fertilizerFrequencyOther?: string;
     fertilizerType?: string;
-}
-
-interface HarvestSummaryInput {
-    taste: number;
-    fertility: number;
-    recommendation: 'yes' | 'maybe' | 'no';
-    notes?: string;
 }
 
 /**
@@ -117,7 +113,8 @@ export const resolvers = {
             }
 
             const [plants, actions, reminders] = await Promise.all([
-                Plant.find({ userId }).select('name type').lean(),
+                // Archived plantings are left out of the calendar entirely.
+                Plant.find({ userId, archived: { $ne: true } }).select('name type').lean(),
                 PlantAction.find({
                     userId,
                     createdAt: { $gte: fromDate, $lte: toDate },
@@ -150,7 +147,9 @@ export const resolvers = {
             for (const r of reminders) {
                 const meta = plantMap.get(r.plantId);
                 if (!meta) continue;
-                let cursor = new Date(r.nextDueAt);
+                // A snooze that ends after the due time moves the next occurrence.
+                const dueAt = new Date(r.nextDueAt);
+                let cursor = r.snoozedUntil && new Date(r.snoozedUntil) > dueAt ? new Date(r.snoozedUntil) : dueAt;
                 const step = r.intervalDays * 86_400_000;
                 // Cap projections at 50 to avoid runaway loops on absurd ranges
                 let safety = 0;
@@ -203,27 +202,31 @@ export const resolvers = {
             if (!doc) throw new Error('Plant not found');
             return mapPlant(doc);
         },
-        archivePlantWithSummary: async (_: any, { id, summary }: { id: string; summary: HarvestSummaryInput }, ctx: Ctx) => {
+        archivePlantWithSummary: async (_: any, { id, summary }: { id: string; summary?: HarvestSummaryInput | null }, ctx: Ctx) => {
             const user = requireUser(ctx);
-            if (summary.taste < 1 || summary.taste > 5) throw new Error('Invalid taste rating');
-            if (summary.fertility < 1 || summary.fertility > 5) throw new Error('Invalid fertility rating');
-            if (!['yes', 'maybe', 'no'].includes(summary.recommendation)) throw new Error('Invalid recommendation');
+            // Validates before anything is written, so a bad rating leaves the planting active.
+            const clean = cleanHarvestSummary(summary);
+            if (!mongoose.isValidObjectId(id)) throw new Error('Plant not found');
             const now = new Date();
-            const doc = await Plant.findOneAndUpdate(
-                { _id: id, userId: user.userId },
-                {
-                    archived: true,
-                    archivedAt: now,
-                    harvestSummary: {
-                        taste: summary.taste,
-                        fertility: summary.fertility,
-                        recommendation: summary.recommendation,
-                        notes: summary.notes,
-                        archivedAt: now,
-                    },
-                },
-                { new: true }
-            );
+            const set: Record<string, unknown> = { archived: true, archivedAt: now };
+            // Without ratings no summary is written; an earlier one (from a previous archive) is kept.
+            if (clean) set.harvestSummary = { ...clean, archivedAt: now };
+            const doc = await Plant.findOneAndUpdate({ _id: id, userId: user.userId }, { $set: set }, { new: true });
+            if (!doc) throw new Error('Plant not found');
+            return mapPlant(doc);
+        },
+        setHarvestSummary: async (_: any, { id, summary }: { id: string; summary: HarvestSummaryInput }, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            const clean = cleanHarvestSummary(summary);
+            if (!mongoose.isValidObjectId(id)) throw new Error('Plant not found');
+            const current = await Plant.findOne({ _id: id, userId: user.userId }).select('archived archivedAt').lean();
+            if (!current) throw new Error('Plant not found');
+            if (!current.archived) throw new Error('Plant not archived');
+            // Rating later keeps the planting's archivedAt; an empty summary removes it.
+            const update = clean
+                ? { $set: { harvestSummary: { ...clean, archivedAt: current.archivedAt ?? new Date() } } }
+                : { $unset: { harvestSummary: '' } };
+            const doc = await Plant.findOneAndUpdate({ _id: id, userId: user.userId }, update, { new: true });
             if (!doc) throw new Error('Plant not found');
             return mapPlant(doc);
         },
@@ -275,12 +278,12 @@ export const resolvers = {
             const doc = await PlantAction.create({ plantId, userId: user.userId, type, note: note ?? undefined });
 
             // If this action matches a reminder, reset its timer. "Mark done."
-            if (type === 'water' || type === 'fertilize' || type === 'note') {
+            if (isReminderAction(type)) {
                 const reminder = await PlantReminder.findOne({
                     plantId, userId: user.userId, actionType: type, enabled: true,
                 });
                 if (reminder) {
-                    reminder.nextDueAt = computeNextDueAt(reminder.intervalDays, new Date(), reminder.notifyTime);
+                    reminder.nextDueAt = computeNextDueAt(reminder.intervalDays, new Date(), reminder.notifyTime, await userTimeZone(user.userId), 'action');
                     reminder.snoozedUntil = undefined;
                     reminder.lastNotifiedAt = undefined;
                     await reminder.save();
@@ -290,8 +293,27 @@ export const resolvers = {
         },
         removePlantAction: async (_: any, { id }: { id: string }, ctx: Ctx) => {
             const user = requireUser(ctx);
-            const result = await PlantAction.findOneAndDelete({ _id: id, userId: user.userId });
-            return result !== null;
+            if (!mongoose.isValidObjectId(id)) return false;
+            const removed = await PlantAction.findOneAndDelete({ _id: id, userId: user.userId }).lean();
+            if (!removed) return false;
+            // Deleting (or undoing) a water/fertilize/note entry rolls its reminder
+            // back: count again from the newest remaining entry of that type, or now.
+            const removedType = removed.type;
+            if (isReminderAction(removedType) && !(await PlantAction.exists({
+                plantId: removed.plantId, userId: user.userId, type: removedType, createdAt: { $gt: removed.createdAt },
+            }))) {
+                const reminder = await PlantReminder.findOne({
+                    plantId: removed.plantId, userId: user.userId, actionType: removedType, enabled: true,
+                });
+                if (reminder) {
+                    reminder.nextDueAt = await nextDueFromLastAction(reminder, await userTimeZone(user.userId));
+                    reminder.snoozedUntil = undefined;
+                    // Already due: the user is in the app, so skip a duplicate push after Undo.
+                    if (reminder.nextDueAt.getTime() <= Date.now()) reminder.lastNotifiedAt = new Date();
+                    await reminder.save();
+                }
+            }
+            return true;
         },
     },
 };

@@ -1,10 +1,11 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { WeatherService } from '../../core/services/weather.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { analyzeForecast, DailyRisk } from '../../core/utils/weather-risk';
 import { PageContainerComponent } from '../../shared/components/page-container/page-container.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { BackLinkComponent } from '../../shared/components/back-link/back-link.component';
 
 interface DayCard {
   date: string;
@@ -19,15 +20,14 @@ interface DayCard {
 
 @Component({
   selector: 'app-forecast',
-  imports: [PageContainerComponent, RouterLink, TranslocoDirective],
+  imports: [PageContainerComponent, RouterLink, TranslocoDirective, BackLinkComponent],
   template: `
     <app-page-container>
       <ng-container *transloco="let t">
 
-      <button (click)="back()"
-              class="flex items-center gap-1.5 text-[13px] text-gw-muted hover:text-gw-text transition-colors mb-6">
-        ‹ {{ t('nav.home') }}
-      </button>
+      <div class="mb-4">
+        <app-back-link fallback="/" />
+      </div>
 
       <div class="mb-6">
         <h1 class="text-[18px] font-medium text-gray-800">{{ t('forecast.title') }}</h1>
@@ -108,7 +108,6 @@ interface DayCard {
 export class ForecastComponent implements OnInit {
   weather = inject(WeatherService);
   private settings = inject(UserSettingsService);
-  private router = inject(Router);
   private transloco = inject(TranslocoService);
   private localeKey = signal(this.transloco.getActiveLang());
 
@@ -149,8 +148,6 @@ export class ForecastComponent implements OnInit {
   riskLabel(type: 'frost' | 'heat' | 'wind'): string {
     return this.transloco.translate(`forecast.badge.${type}`);
   }
-
-  back() { this.router.navigate(['/']); }
 
   ngOnInit() {
     // Always refetch: the location may have been changed in Settings since the last visit.

@@ -5,8 +5,11 @@ import type { PlantReminder, ReminderActionType } from '../services/reminder.ser
 /** Max length of a typed crop name or variety (the backend enforces the same). */
 export const PLANTING_TEXT_MAX = 40;
 
+/** Time of day for new and re-enabled reminders (the backend uses the same default). */
+export const DEFAULT_REMINDER_TIME = '08:00';
+
 /** Time of day for the first watering reminder. */
-export const FIRST_REMINDER_TIME = '08:00';
+export const FIRST_REMINDER_TIME = DEFAULT_REMINDER_TIME;
 
 // ── Reminder choice ───────────────────────────────────────────────────────────
 

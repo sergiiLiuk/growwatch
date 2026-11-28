@@ -1,11 +1,12 @@
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
-import { Component, signal, inject, computed, HostListener } from '@angular/core';
+import { Component, signal, inject, computed, HostListener, viewChild, ElementRef } from '@angular/core';
 import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { PlantService, Plant, PlantType } from '../../core/services/plant.service';
+import { PlantService, Plant, PlantType, HarvestSummaryInput } from '../../core/services/plant.service';
 import { PlantEditModalComponent } from './plant-edit-modal.component';
 import { QuickLogSheetComponent } from './quick-log-sheet.component';
+import { HarvestSummaryModalComponent } from './harvest-summary-modal.component';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.component';
@@ -16,7 +17,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
 
 @Component({
   selector: 'app-plants',
-  imports: [DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
+  imports: [DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, HarvestSummaryModalComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
@@ -26,7 +27,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
       <!-- Header: title full width; actions below it under 640px -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div class="min-w-0">
-          <h1 class="text-[18px] font-medium text-gray-800">{{ t('plants.myPlants') }}</h1>
+          <h1 #pageHeading tabindex="-1" class="text-[18px] font-medium text-gray-800 outline-none">{{ t('plants.myPlants') }}</h1>
           <p class="text-[11px] text-gw-muted mt-0.5">
             {{ plants().length === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n: plants().length }) }}
           </p>
@@ -165,27 +166,33 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
               </div>
               @if (!selectMode()) {
               <div class="flex items-center gap-2 shrink-0">
-                <button (click)="$event.stopPropagation(); toggleMenu(plant.id, $event.currentTarget)"
-                        class="w-7 h-7 flex items-center justify-center text-gw-muted hover:text-gw-text rounded-lg hover:bg-gray-50 transition-colors">
-                  <app-icon name="dots-vertical" class="w-[14px] h-[14px]" />
+                <button type="button" (click)="$event.stopPropagation(); toggleMenu(plant.id, $event.currentTarget)"
+                        [attr.aria-label]="t('plants.moreActions')" [attr.aria-expanded]="menuOpenId() === plant.id"
+                        class="w-11 h-11 -m-2 flex items-center justify-center text-gw-muted hover:text-gw-text rounded-lg hover:bg-gray-50 transition-colors">
+                  <app-icon name="dots-vertical" class="w-4 h-4" />
                 </button>
               </div>
               }
             </div>
 
-            <!-- Floating popover -->
+            <!-- Floating popover: Edit · Archive · Delete permanently (red, last) -->
             @if (menuOpenId() === plant.id) {
-              <div class="absolute right-0 top-full mt-1 z-[50] bg-white rounded-xl shadow-gw-sm w-44 py-1"
+              <div class="absolute right-0 top-full mt-1 z-[50] bg-white rounded-xl shadow-gw-sm w-52 py-1"
                    style="box-shadow: 0 2px 12px rgba(0,0,0,0.08)">
-                <button (click)="startEdit(plant)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors">
-                  <app-icon name="pencil-square" class="w-[14px] h-[14px]" />
+                <button type="button" (click)="startEdit(plant)"
+                        class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-text hover:bg-gray-50 transition-colors">
+                  <app-icon name="pencil-square" class="w-4 h-4" />
                   {{ t('plants.editPlant') }}
                 </button>
-                <button (click)="startDelete(plant)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[13px] text-gw-red-dark hover:bg-gw-red-light transition-colors">
-                  <app-icon name="trash-simple" class="w-[14px] h-[14px]" />
-                  {{ t('plants.removePlant') }}
+                <button type="button" (click)="startArchive(plant)"
+                        class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-text hover:bg-gray-50 transition-colors">
+                  <app-icon name="archive" class="w-4 h-4" />
+                  {{ t('plants.archive') }}
+                </button>
+                <button type="button" (click)="startDelete(plant)"
+                        class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-red-dark hover:bg-gw-red-light transition-colors">
+                  <app-icon name="trash-simple" class="w-4 h-4" />
+                  {{ t('plants.deletePermanently') }}
                 </button>
               </div>
             }
@@ -232,17 +239,27 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
     <!-- Edit plant modal -->
     <app-plant-edit-modal [plant]="editingPlant()" [returnFocus]="menuTrigger()" (saved)="cancelEdit()" (cancelled)="cancelEdit()" />
 
+    <!-- Archive one planting: ratings optional -->
+    <app-harvest-summary-modal [plant]="archivingPlant()" mode="archive" [saving]="harvestSaving()"
+                               [returnFocus]="menuTrigger()"
+                               (confirmed)="saveHarvest($event)" (cancelled)="closeHarvest()" />
+
     <!-- Delete confirmation -->
     <ng-container *transloco="let t">
       <app-dialog [open]="!!deletePlant()" [returnFocus]="menuTrigger()"
-                  [title]="deletePlant() ? t('plants.removeTitle', { name: deletePlant()!.name }) : ''"
-                  [subtitle]="deletePlant() ? t('plants.removeBodyPermanent', { name: deletePlant()!.name }) : ''"
+                  [title]="deletePlant() ? t('plants.deleteTitle', { name: deletePlant()!.name }) : ''"
+                  [subtitle]="t('plants.deleteBody')"
                   (closed)="cancelDelete()">
-        <div dialog-actions class="flex gap-3">
-          <button type="button" (click)="cancelDelete()" [disabled]="deleting()" class="btn-secondary flex-1">{{ t('plants.keepIt') }}</button>
-          <button type="button" (click)="doDelete()" [disabled]="deleting()" class="btn-danger flex-1">
-            {{ deleting() ? t('plants.removing') : t('common.remove') }}
+        <div dialog-actions class="flex flex-col gap-3">
+          <button type="button" (click)="archiveInstead()" [disabled]="deleting()" class="btn-secondary w-full">
+            {{ t('plants.archiveInstead') }}
           </button>
+          <div class="flex gap-3">
+            <button type="button" (click)="cancelDelete()" [disabled]="deleting()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
+            <button type="button" (click)="doDelete()" [disabled]="deleting()" class="btn-danger flex-1">
+              {{ deleting() ? t('plants.deleting') : t('common.delete') }}
+            </button>
+          </div>
         </div>
       </app-dialog>
     </ng-container>
@@ -392,18 +409,63 @@ export class PlantsComponent {
 
   doDelete() {
     const plant = this.deletePlant();
-    if (!plant) return;
+    if (!plant || this.deleting()) return;
     this.deleting.set(true);
     this.plantService.remove(plant.id)
       .subscribe({
-        next: () => { this.deleting.set(false); this.deletePlant.set(null); },
+        next: () => {
+          // The card (and its ⋮) disappears: return focus to the page heading.
+          const heading = this.pageHeading()?.nativeElement;
+          if (heading) this.menuTrigger.set(heading);
+          this.deleting.set(false);
+          this.deletePlant.set(null);
+        },
         error: err => { console.error('Failed to remove plant:', err); this.deleting.set(false); this.toast.error('common.deleteFailed'); },
       });
   }
 
-  /** Close the remove dialog; ignored while a delete is in flight. */
+  /** Close the delete dialog; ignored while a delete is in flight. */
   cancelDelete() {
     if (this.deleting()) return;
     this.deletePlant.set(null);
+  }
+
+  // Archive one planting (harvest dialog, ratings optional)
+  archivingPlant = signal<Plant | null>(null);
+  harvestSaving = signal(false);
+  private pageHeading = viewChild<ElementRef<HTMLElement>>('pageHeading');
+
+  startArchive(plant: Plant) {
+    this.archivingPlant.set(plant);
+  }
+
+  saveHarvest(summary: HarvestSummaryInput | null) {
+    const plant = this.archivingPlant();
+    if (!plant || this.harvestSaving()) return;
+    this.harvestSaving.set(true);
+    this.plantService.archiveWithSummary(plant.id, summary).subscribe({
+      next: () => {
+        // The card (and its ⋮) disappears: return focus to the page heading.
+        const heading = this.pageHeading()?.nativeElement;
+        if (heading) this.menuTrigger.set(heading);
+        this.harvestSaving.set(false);
+        this.archivingPlant.set(null);
+      },
+      error: err => { console.error('Failed to archive plant:', err); this.harvestSaving.set(false); this.toast.error('common.saveFailed'); },
+    });
+  }
+
+  closeHarvest() {
+    if (this.harvestSaving()) return;
+    this.archivingPlant.set(null);
+  }
+
+  /** "Archive instead" in the delete dialog: close it, then open the archive dialog. */
+  archiveInstead() {
+    const plant = this.deletePlant();
+    if (!plant || this.deleting()) return;
+    this.deletePlant.set(null);
+    // After the delete dialog has closed, so focus lands inside the archive sheet.
+    queueMicrotask(() => this.archivingPlant.set(plant));
   }
 }

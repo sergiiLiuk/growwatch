@@ -1,6 +1,8 @@
-import { Plant, PlantAction, PlantReminder, PushSubscription, ReminderActionType } from '../../models';
+import { Plant, PlantReminder, PushSubscription, ReminderActionType } from '../../models';
 import { Ctx, requireUser } from '../../graphql/context';
-import { computeNextDueAt } from './schedule';
+import { DEFAULT_NOTIFY_TIME, NOTIFY_TIME_PATTERN } from './schedule';
+import { nextDueFromLastAction } from './recompute';
+import { userTimeZone } from './userTimeZone';
 
 function mapReminder(doc: any) {
     // Legacy testing rows may have fractional intervalDays (sub-day intervals
@@ -39,32 +41,26 @@ export const resolvers = {
             if (!Number.isInteger(intervalDays) || intervalDays < 1 || intervalDays > 365) {
                 throw new Error('Interval must be a whole number between 1 and 365 days');
             }
-            if (notifyTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(notifyTime)) {
+            if (notifyTime && !NOTIFY_TIME_PATTERN.test(notifyTime)) {
                 throw new Error('notifyTime must be in HH:mm 24-hour format');
             }
+            // Every reminder has a time of day; 08:00 when the client sends none.
+            const time = notifyTime || DEFAULT_NOTIFY_TIME;
+            const timeZone = await userTimeZone(user.userId);
 
             const existing = await PlantReminder.findOne({ plantId, userId: user.userId, actionType });
-            const now = new Date();
-            // Re-seed nextDueAt when the interval or notify time changes, or when seeding fresh.
             let nextDueAt: Date;
-            const settingsChanged = !existing
-                || existing.intervalDays !== intervalDays
-                || (existing.notifyTime ?? null) !== (notifyTime ?? null);
-            if (existing && !settingsChanged) {
-                nextDueAt = existing.nextDueAt;
-            } else if (existing) {
-                nextDueAt = computeNextDueAt(intervalDays, now, notifyTime);
+            if (!existing || (enabled && !existing.enabled) || existing.intervalDays !== intervalDays || (existing.notifyTime ?? null) !== time) {
+                // New, switched back on, or a new interval/time: count from the last time this was done (or now).
+                nextDueAt = await nextDueFromLastAction({ plantId, userId: user.userId, actionType, intervalDays, notifyTime: time }, timeZone);
             } else {
-                const lastAction = await PlantAction.findOne({ plantId, userId: user.userId, type: actionType })
-                    .sort({ createdAt: -1 }).lean();
-                const baseTime = lastAction ? new Date(lastAction.createdAt) : now;
-                nextDueAt = computeNextDueAt(intervalDays, baseTime, notifyTime);
+                nextDueAt = existing.nextDueAt;
             }
 
             const doc = await PlantReminder.findOneAndUpdate(
                 { plantId, userId: user.userId, actionType },
                 {
-                    $set: { intervalDays, enabled, nextDueAt, notifyTime: notifyTime ?? null },
+                    $set: { intervalDays, enabled, nextDueAt, notifyTime: time },
                     $setOnInsert: { plantId, userId: user.userId, actionType },
                 },
                 { upsert: true, new: true },
@@ -86,6 +82,7 @@ export const resolvers = {
         },
         snoozeReminder: async (_: any, { id, hours }: { id: string; hours?: number }, ctx: Ctx) => {
             const user = requireUser(ctx);
+            // A snooze is relative ("24 h from now"), so it needs no time zone.
             const h = hours && hours > 0 ? Math.min(hours, 168) : 24;
             const doc = await PlantReminder.findOneAndUpdate(
                 { _id: id, userId: user.userId },
