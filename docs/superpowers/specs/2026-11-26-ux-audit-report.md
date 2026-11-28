@@ -41,6 +41,8 @@ Paths are relative to the repository root. `FE` means `frontend/src/app`.
 > Findings 6, 7, 8, 9, 10, 19, 34, 35, 36 and 41, and parts of 22, 27 and 29, were addressed by pass 3A ([design](2026-11-27-ux-pass-3a-launch-readiness-design.md), [plan](../plans/2026-11-27-ux-pass-3a-launch-readiness.md); implemented 2026-11-27, verified at phone size). The privacy policy's Railway region is still marked `[confirm before launch]`.
 
 > Findings 14, 15, 16, 20, 21, 22, 23, 37, 39 and 40 were addressed by pass 3B ([design](2026-11-28-ux-pass-3b-plant-page-daily-use-design.md), [plan](../plans/2026-11-28-ux-pass-3b-plant-page-daily-use.md); implemented 2026-11-28, verified at phone size).
+>
+> Findings 24, 44 and 45 and the rest of 25, 26, 27, 38 and 46 were addressed by pass 3C-1, behaviour and language ([design](2026-11-28-ux-pass-3c1-behaviour-language-design.md), [plan](../plans/2026-11-28-ux-pass-3c1-behaviour-language.md); implemented 2026-11-28, verified at phone size). Pass 3C-2 (visual system: findings 28–33, 42, 43) remains.
 
 | # | Finding | Evidence | Fix |
 |---|---|---|---|
