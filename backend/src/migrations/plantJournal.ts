@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Plant, PlantReminder, UserSettings } from '../models';
-import { DEFAULT_NOTIFY_TIME, NOTIFY_TIME_PATTERN, atLocalTime, resolveTimeZone } from '../modules/reminders/schedule';
+import { DEFAULT_NOTIFY_TIME, NOTIFY_TIME_PATTERN, resolveTimeZone } from '../modules/reminders/schedule';
+import { retimeOne } from '../modules/reminders/retime';
 
 export interface MigrationReport {
     archivedAtBackfilled: number;
@@ -73,7 +74,7 @@ export async function migratePlantJournal(opts: { dryRun: boolean }): Promise<Mi
         if (!valid) remindersTimeDefaulted++;
         const zone = zones.get(String(r.userId)) ?? resolveTimeZone(null);
         const current = r.nextDueAt instanceof Date ? r.nextDueAt : null;
-        const nextDueAt = current ? atLocalTime(current, notifyTime, zone) : null;
+        const nextDueAt = current ? retimeOne(current, notifyTime, zone, zone) : null;
         const set: Record<string, unknown> = {};
         if (!valid) set.notifyTime = notifyTime;
         if (nextDueAt && nextDueAt.getTime() !== current!.getTime()) set.nextDueAt = nextDueAt;

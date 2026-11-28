@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import dayjs from 'dayjs';
 import { AdminService, AdminUser } from '../../core/services/admin.service';
 import { AuthService, SubscriptionTier } from '../../core/services/auth.service';
@@ -18,7 +19,7 @@ interface UserFormState {
 
 @Component({
   selector: 'app-admin',
-  imports: [FormsModule, TranslocoDirective, IconComponent, DialogComponent, BackLinkComponent],
+  imports: [LoadingComponent, FormsModule, TranslocoDirective, IconComponent, DialogComponent, BackLinkComponent],
   template: `
     <div class="max-w-4xl mx-auto px-4 pb-6" *transloco="let t">
 
@@ -41,9 +42,7 @@ interface UserFormState {
       }
 
       @if (loading()) {
-        <div class="bg-white shadow-gw-sm rounded-xl p-6 text-center text-[13px] text-gw-muted">
-          {{ t('admin.loadingUsers') }}
-        </div>
+        <app-loading label="admin.loadingUsers" />
       } @else if (users().length === 0) {
         <div class="bg-white shadow-gw-sm rounded-xl p-6 text-center">
           <div class="text-[14px] text-gray-600">{{ t('admin.noUsersYet') }}</div>

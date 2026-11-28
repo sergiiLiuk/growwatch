@@ -22,6 +22,7 @@
     "admin": "Admin"
   },
   "history": {
+    "growAgain": "Dyrk igen næste sæson: {{ answer }}",
     "title": "Historik",
     "subtitle": "{{n}} arkiverede planter",
     "plantCount": "{{n}} planter",
@@ -33,7 +34,9 @@
     "yield": "Udbytte",
     "restore": "Gendan",
     "rateHarvest": "Vurdér høsten",
-    "restored": "{{ name }} er gendannet"
+    "restored": "{{ name }} er gendannet",
+    "subtitleOne": "1 arkiveret plante",
+    "plantCountOne": "1 plante"
   },
   "settings": {
     "title": "Indstillinger",
@@ -142,20 +145,6 @@
     "Herbs": "Krydderurter",
     "Fruit": "Frugt"
   },
-  "age": {
-    "dayOne": "1 dag",
-    "days": "{{ n }} dage",
-    "weekOne": "1 uge",
-    "weeks": "{{ n }} uger",
-    "monthOne": "1 måned",
-    "months": "{{ n }} måneder",
-    "dayOneOld": "1 dag gammel",
-    "daysOld": "{{ n }} dage gammel",
-    "weekOneOld": "1 uge gammel",
-    "weeksOld": "{{ n }} uger gammel",
-    "monthOneOld": "1 måned gammel",
-    "monthsOld": "{{ n }} måneder gammel"
-  },
   "plants": {
     "myPlants": "Mine planter",
     "searchPlaceholder": "Søg planter…",
@@ -201,7 +190,8 @@
     "archiveInstead": "Arkivér i stedet",
     "deleting": "Sletter…",
     "codeCopied": "{{ code }} er kopieret",
-    "moreActions": "Flere handlinger"
+    "moreActions": "Flere handlinger",
+    "archiveConfirmTitleOne": "Arkivér 1 plante?"
   },
   "account": {
     "demoCannotDelete": "Demo-konti kan ikke slettes.",
@@ -232,15 +222,13 @@
     "snoozedFor": "Udsat i {{ hours }}t",
     "markDone": "Markér færdig",
     "snooze": "Udsæt 1d",
-    "alertWaterTitle": "💧 Vand {{ name }}",
-    "alertWaterBody": "{{ name }} skal vandes.",
-    "alertFertilizeTitle": "🌱 Gød {{ name }}",
-    "alertFertilizeBody": "{{ name }} skal gødes.",
     "pushOff": "Notifikationer er slået fra. Påmindelser vises stadig på Hjem og i kalenderen.",
     "turnOn": "Slå til",
     "pushBlocked": "Notifikationer er blokeret. Tillad dem for GrowWatch i indstillingerne for din browser eller telefon.",
     "pushUnsupported": "Denne browser kan ikke vise notifikationer.",
-    "pushFailed": "Notifikationer kunne ikke slås til. Prøv igen."
+    "pushFailed": "Notifikationer kunne ikke slås til. Prøv igen.",
+    "dayCountOne": "1 dag",
+    "dueInDaysOne": "Om 1 dag"
   },
   "plantDetail": {
     "recommendations": "Anbefalinger",
@@ -318,7 +306,9 @@
     "close": "Luk",
     "back": "Tilbage",
     "delete": "Slet",
-    "undo": "Fortryd"
+    "undo": "Fortryd",
+    "genericError": "Noget gik galt. Prøv igen.",
+    "saved": "Gemt ✓"
   },
   "quickLog": {
     "button": "Hurtig log",
@@ -327,13 +317,14 @@
     "allSelectedHint": "Alle plantninger er valgt. Tryk for at fravælge.",
     "selectAll": "Vælg alle",
     "clear": "Ryd",
-    "logForOne": "Log {{ action }} for 1 plante",
     "logForN": "Log {{ action }} for {{ n }} planter",
     "logging": "Logger…",
     "notePlaceholder": "Hvad observerede du?",
     "noteHint": "Den samme note gemmes på hver valgt plante.",
-    "toast": "{{ verb }} logget for {{ n }} plante(r)",
-    "undo": "Fortryd"
+    "toast": "{{ verb }} logget for {{ n }} planter",
+    "undo": "Fortryd",
+    "logForNOne": "Log {{ action }} for 1 plante",
+    "toastOne": "{{ verb }} logget for 1 plante"
   },
   "auth": {
     "tooManyAttempts": "For mange forsøg. Vent 15 minutter, og prøv igen.",
@@ -380,7 +371,15 @@
     "passwordTooShort": "Adgangskoden skal være på mindst 8 tegn.",
     "passwordsDontMatch": "Adgangskoderne er ikke ens.",
     "registerFailed": "Kunne ikke oprette din konto. Prøv igen.",
-    "googleConsent": "Ved at fortsætte med Google accepterer du {{terms}} og {{privacy}}."
+    "googleConsent": "Ved at fortsætte med Google accepterer du {{terms}} og {{privacy}}.",
+    "emailTaken": "Der findes allerede en konto med den e-mail.",
+    "invalidEmail": "Skriv en gyldig e-mailadresse.",
+    "linkExpired": "Linket er udløbet. Bed om et nyt.",
+    "linkUsed": "Linket er allerede brugt.",
+    "linkInvalid": "Linket er ikke gyldigt. Bed om et nyt.",
+    "enterEmail": "Skriv din e-mail.",
+    "resetFailed": "Kunne ikke nulstille adgangskoden. Prøv igen.",
+    "resetLinkFailed": "Kunne ikke sende linket. Prøv igen."
   },
   "home": {
     "subtitle": "Sådan ser din have ud i dag.",
@@ -391,14 +390,13 @@
       "night": "Godnat"
     },
     "wind": "Vind",
-    "pressure": "Tryk",
     "updatedJustNow": "Opdateret lige nu",
     "updatedMinutesAgo": "Opdateret for {{ n }} min siden",
     "updatedHoursAgo": "Opdateret for {{ n }} t siden",
     "allCaughtUp": "Du er fri i dag",
     "allCaughtUpBody": "Ingen vanding eller gødning til i dag.",
     "needsAttention": "Kræver opmærksomhed",
-    "needsAttentionBody": "{{ n }} påmindelse(r) skal udføres i dag.",
+    "needsAttentionBody": "{{ n }} påmindelser skal udføres i dag.",
     "reminderWater": "Vand",
     "reminderFertilize": "Gød",
     "reminderNote": "Note",
@@ -409,15 +407,8 @@
     "verifyEmailResend": "Send igen",
     "verifyEmailSending": "Sender…",
     "verifyEmailResent": "Ny bekræftelses-e-mail sendt. Tjek din indbakke.",
-    "todayTitle": "Hvad skal du i dag",
-    "todayLoading": "Henter dine påmindelser…",
-    "todayClear": "Du er fri i dag",
-    "todayClearBody": "Ingen vanding eller gødning til i dag.",
-    "todayCount": "{{ n }} forfaldne",
-    "todayViewAll": "+ {{ n }} mere · se kalender",
     "morningBrief": "Morgenbrief",
     "eveningBrief": "Aftenbrief",
-    "humidity": "Fugt",
     "weatherUnavailable": "Vejr utilgængeligt",
     "loadingWeather": "Henter vejr…",
     "addPlant": "+ Tilføj",
@@ -434,7 +425,10 @@
     "nextWater": "Næste: vand {{ name }} {{ day }}.",
     "nextFertilize": "Næste: gød {{ name }} {{ day }}.",
     "nextNote": "Næste: note til {{ name }} {{ day }}.",
-    "verifyEmailHintAddress": "Bekræft din e-mail: vi har sendt et link til {{ email }}."
+    "verifyEmailHintAddress": "Bekræft din e-mail: vi har sendt et link til {{ email }}.",
+    "rainToday": "Regn i dag",
+    "tonightLow": "I nat",
+    "needsAttentionBodyOne": "1 påmindelse skal udføres i dag."
   },
   "admin": {
     "title": "Admin",
@@ -552,13 +546,15 @@
     "prevWeek": "Forrige uge",
     "nextWeek": "Næste uge",
     "filterAll": "Alle",
-    "loading": "Indlæser begivenheder…",
     "noEvents": "Ingen begivenheder",
     "noEventsThisDay": "Intet planlagt denne dag.",
     "eventCount": "{{ n }} begivenheder",
     "eventCountOne": "1 begivenhed",
     "upcomingTitle": "Kommende",
     "upcomingSubtitle": "Næste 7 dage",
+    "today": "I dag",
+    "done": "Udført",
+    "doneFor": "{{ name }}: markér som udført",
     "noUpcomingTitle": "Ingen kommende",
     "noUpcomingBody": "Intet planlagt i den næste uge.",
     "weekday": {
@@ -656,5 +652,33 @@
     "addedNext": "{{ crop }} tilføjet. Næste vanding: {{ when }}",
     "addedInApp": "{{ crop }} tilføjet. Påmindelser vises i appen.",
     "reminderFailed": "{{ crop }} tilføjet, men påmindelsen kunne ikke oprettes. Du kan oprette den på denne side."
+  },
+  "plant": {
+    "notFound": "Plantningen findes ikke længere.",
+    "notArchived": "Plantningen er ikke arkiveret.",
+    "cropNameRequired": "Skriv navnet på afgrøden."
+  },
+  "reminder": {
+    "notFound": "Påmindelsen findes ikke længere.",
+    "invalidInterval": "Vælg mellem 1 og 365 dage.",
+    "invalidTime": "Skriv tiden som TT:mm."
+  },
+  "ai": {
+    "refreshTooSoon": "Vent lidt, før du opdaterer igen."
+  },
+  "weather": {
+    "code": {
+      "clear": "Klart",
+      "mainlyClear": "Overvejende klart",
+      "partlyCloudy": "Delvis skyet",
+      "overcast": "Overskyet",
+      "fog": "Tåge",
+      "drizzle": "Støvregn",
+      "rain": "Regn",
+      "snow": "Sne",
+      "rainShowers": "Regnbyger",
+      "snowShowers": "Snebyger",
+      "thunder": "Tordenvejr"
+    }
   }
 }

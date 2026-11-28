@@ -16,6 +16,7 @@ import { BackLinkComponent } from '../../shared/components/back-link/back-link.c
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
+import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import { PlantEditModalComponent } from './plant-edit-modal.component';
 import { HarvestMode, HarvestSummaryModalComponent } from './harvest-summary-modal.component';
 import { PlantPageStore } from './plant-detail/plant-page.store';
@@ -24,6 +25,7 @@ import { PlantRemindersComponent } from './plant-detail/plant-reminders.componen
 import { CareLogComponent } from './plant-detail/care-log.component';
 import { CareNotesComponent } from './plant-detail/care-notes.component';
 import { PlantSmartTipComponent } from './plant-detail/smart-tip.component';
+import { pluralKey } from '../../core/utils/plural';
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -35,7 +37,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
  */
 @Component({
   selector: 'app-plant-detail',
-  imports: [
+  imports: [LoadingComponent, 
     TranslocoDirective, BackLinkComponent, DialogComponent, IconComponent, LoadErrorComponent,
     PlantEditModalComponent, HarvestSummaryModalComponent,
     LogCareComponent, PlantRemindersComponent, CareLogComponent, CareNotesComponent, PlantSmartTipComponent,
@@ -166,7 +168,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
         <div class="pt-3">
           <app-back-link fallback="/plants" />
           @if (plantService.plantsLoading()) {
-            <p class="text-[13px] text-gw-muted text-center py-12">{{ t('common.loading') }}</p>
+            <app-loading />
           } @else if (plantService.plantsError()) {
             <app-load-error (retry)="plantService.reload()" />
           } @else {
@@ -264,7 +266,7 @@ export class PlantDetailComponent {
   summaryFor(p: Plant, t: Translate): PlantSummary {
     const lang = this.transloco.getActiveLang();
     return buildPlantSummary(p, {
-      count: n => (n === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n })),
+      count: n => (t(pluralKey('plants.plantCount', n), { n })),
       fromSeed: t('plantDetail.summary.fromSeed'),
       fromSeedlings: t('plantDetail.summary.fromSeedlings'),
       planted: date => t('plantDetail.summary.planted', { date }),

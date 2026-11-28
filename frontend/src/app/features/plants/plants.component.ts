@@ -14,10 +14,12 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { formatPlantedDate } from '../../core/utils/planting';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
+import { LoadingComponent } from '../../shared/components/atoms/loading.component';
+import { pluralKey } from '../../core/utils/plural';
 
 @Component({
   selector: 'app-plants',
-  imports: [DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, HarvestSummaryModalComponent],
+  imports: [LoadingComponent, DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, HarvestSummaryModalComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
@@ -28,9 +30,11 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div class="min-w-0">
           <h1 #pageHeading tabindex="-1" class="text-[18px] font-medium text-gray-800 outline-none">{{ t('plants.myPlants') }}</h1>
-          <p class="text-[11px] text-gw-muted mt-0.5">
-            {{ plants().length === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n: plants().length }) }}
-          </p>
+          @if (!(plantsLoading() && plants().length === 0)) {
+            <p class="text-[11px] text-gw-muted mt-0.5">
+              {{ t(pluralKey('plants.plantCount', plants().length), { n: plants().length }) }}
+            </p>
+          }
         </div>
         <div class="flex flex-wrap items-center gap-2">
           @if (plants().length > 0) {
@@ -123,6 +127,8 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
       <!-- Empty state -->
       @if (plantsError() && plants().length === 0) {
         <app-load-error (retry)="plantService.reload()" />
+      } @else if (plantsLoading() && plants().length === 0) {
+        <app-loading />
       } @else if (!plantsLoading() && plants().length === 0) {
         <app-empty-state emoji="🌱" [title]="t('plants.noPlantsYet')"
                          [subtitle]="t('plants.noPlantsSubtitle')" />
@@ -160,7 +166,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
               <div class="flex-1 min-w-0">
                 <div class="font-medium text-[14px] text-gray-900 truncate">{{ plant.name }}</div>
                 <div class="text-[11px] text-gw-muted mt-0.5">
-                  {{ plant.count === 1 ? t('plants.plantCountOne') : t('plants.plantCount', { n: plant.count }) }}
+                  {{ t(pluralKey('plants.plantCount', plant.count), { n: plant.count }) }}
                   · <span class="whitespace-nowrap">{{ t('plants.plantedOnDate', { date: plantedLabel(plant) }) }}</span>
                 </div>
               </div>
@@ -220,7 +226,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
 
     <ng-container *transloco="let t">
       <app-dialog [open]="confirmArchiveOpen()"
-                  [title]="t('plants.archiveConfirmTitle', { n: selectedIds().size })"
+                  [title]="t(pluralKey('plants.archiveConfirmTitle', selectedIds().size), { n: selectedIds().size })"
                   [subtitle]="t('plants.archiveConfirmBody')"
                   (closed)="cancelArchive()">
         <div dialog-actions class="flex gap-3">
@@ -266,6 +272,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
   `,
 })
 export class PlantsComponent {
+  readonly pluralKey = pluralKey;
   plantService = inject(PlantService);
   private router = inject(Router);
   private toast = inject(ToastService);

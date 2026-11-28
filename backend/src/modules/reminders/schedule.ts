@@ -134,3 +134,14 @@ export function atLocalTime(date: Date, notifyTime: string, timeZone: string): D
     const local = wallClock(date, zone);
     return zonedTimeToUtc(local.year, local.month, local.day, hh, mm, zone);
 }
+
+/**
+ * `notifyTime` in `timeZone` on the local day `days` after the local day of
+ * `date`. Used to project repeated occurrences without DST drift.
+ */
+export function addLocalDays(date: Date, days: number, notifyTime: string, timeZone: string): Date {
+    const zone = resolveTimeZone(timeZone);
+    const [hh, mm] = notifyTime.split(':').map(Number);
+    const local = wallClock(date, zone);
+    return zonedTimeToUtc(local.year, local.month, local.day + days, hh, mm, zone);
+}

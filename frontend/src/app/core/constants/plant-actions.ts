@@ -19,7 +19,7 @@ export interface PlantActionMeta {
 }
 
 export const PLANT_ACTION_META: Record<PlantActionType, PlantActionMeta> = {
-  water:     { type: 'water',     emoji: '💧', labelKey: 'plantDetail.action.water',     pastTenseKey: 'plantDetail.history.watered',    activeClass: 'border-red-200 bg-red-50/60',                   iconBg: 'bg-red-50' },
+  water:     { type: 'water',     emoji: '💧', labelKey: 'plantDetail.action.water',     pastTenseKey: 'plantDetail.history.watered',    activeClass: 'border-gw-blue-light bg-gw-blue-light/60',        iconBg: 'bg-gw-blue-light' },
   fertilize: { type: 'fertilize', emoji: '🌱', labelKey: 'plantDetail.action.fertilize', pastTenseKey: 'plantDetail.history.fertilized', activeClass: 'border-gw-green-light bg-gw-green-light/30',    iconBg: 'bg-gw-green-light' },
   prune:     { type: 'prune',     emoji: '✂️', labelKey: 'plantDetail.action.prune',     pastTenseKey: 'plantDetail.history.pruned',     activeClass: 'border-pink-200 bg-pink-50/60',                 iconBg: 'bg-pink-50' },
   harvest:   { type: 'harvest',   emoji: '🍅', labelKey: 'plantDetail.action.harvest',   pastTenseKey: 'plantDetail.history.harvested',  activeClass: 'border-orange-200 bg-orange-50/60',             iconBg: 'bg-orange-50' },

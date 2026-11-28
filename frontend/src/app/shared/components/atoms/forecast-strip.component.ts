@@ -1,9 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
+import dayjs from 'dayjs';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { WeatherService } from '../../../core/services/weather.service';
 import { UserSettingsService } from '../../../core/services/user-settings.service';
 import { analyzeForecast } from '../../../core/utils/weather-risk';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-forecast-strip',
@@ -40,7 +42,11 @@ export class ForecastStripComponent {
   private weather = inject(WeatherService);
   private settings = inject(UserSettingsService);
 
+  private transloco = inject(TranslocoService);
+  private lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+
   cells = computed(() => {
+    this.lang();
     const forecast = this.weather.forecast();
     if (!forecast) return [];
     const risks = analyzeForecast(forecast, {
@@ -52,7 +58,7 @@ export class ForecastStripComponent {
       const r = risks[i];
       return {
         date: d.date,
-        dayLabel: this.dayLabel(d.date, i),
+        dayLabel: this.dayLabel(d.date),
         icon: d.conditionIcon,
         tempMax: Math.round(d.tempMax),
         tempMin: Math.round(d.tempMin),
@@ -68,8 +74,7 @@ export class ForecastStripComponent {
     return 'bg-white border-gray-200';
   }
 
-  private dayLabel(dateStr: string, index: number): string {
-    if (index === 0) return new Date(dateStr).toLocaleDateString(undefined, { weekday: 'short' });
-    return new Date(dateStr).toLocaleDateString(undefined, { weekday: 'short' });
+  private dayLabel(dateStr: string): string {
+    return dayjs(dateStr).format('ddd');
   }
 }

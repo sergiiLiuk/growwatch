@@ -33,6 +33,8 @@ export class PlantPageStore {
   readonly plantId = signal<string | null>(null);
   /** The care log, newest first. */
   readonly actions = signal<PlantAction[]>([]);
+  /** False from the start of a load until the care log has arrived (or failed). */
+  readonly actionsLoaded = signal(false);
   readonly reminders = signal<PlantReminder[]>([]);
   /** Tiles with a log request in flight; further taps on them are ignored. */
   readonly busy = signal<ReadonlySet<PlantActionType>>(new Set());
@@ -48,14 +50,16 @@ export class PlantPageStore {
     clearTimeout(this.undoTimer);
     this.plantId.set(plantId);
     this.actions.set([]);
+    this.actionsLoaded.set(false);
     this.reminders.set([]);
     this.busy.set(new Set());
     this.lastLogged.set(null);
     this.noteRequested.set(false);
     this.actionsApi.list(plantId, CARE_LOG_FETCH_LIMIT).subscribe({
-      next: list => { if (seq === this.loadSeq) this.actions.set(list); },
+      next: list => { if (seq === this.loadSeq) { this.actions.set(list); this.actionsLoaded.set(true); } },
       error: err => {
         if (seq !== this.loadSeq) return;
+        this.actionsLoaded.set(true);
         console.error('Failed to load the care log:', err);
         this.toast.error('common.loadFailedBody');
       },

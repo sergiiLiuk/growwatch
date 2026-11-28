@@ -1,7 +1,8 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { errorKey } from '../../core/utils/error-key';
 import { AuthService, GOOGLE_CLIENT_ID } from '../../core/services/auth.service';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { isGsiEnvironmentSupported, renderGsiButtonWhenReady } from './gsi-helper';
@@ -75,7 +76,7 @@ import { GoogleConsentComponent } from './google-consent.component';
         </div>
 
         @if (error()) {
-          <p role="alert" class="text-sm text-gw-red-dark mb-4 text-center">{{ error() }}</p>
+          <p role="alert" class="text-sm text-gw-red-dark mb-4 text-center">{{ t(error()) }}</p>
         }
 
         <div class="text-right -mt-4 mb-5">
@@ -101,7 +102,6 @@ import { GoogleConsentComponent } from './google-consent.component';
 export class LoginComponent implements AfterViewInit {
   private auth = inject(AuthService);
   private router = inject(Router);
-  private transloco = inject(TranslocoService);
   private host = inject(ElementRef<HTMLElement>);
   private gsiAbort = new AbortController();
 
@@ -144,9 +144,8 @@ export class LoginComponent implements AfterViewInit {
       if (isNewUser) this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 }, replaceUrl: true });
       else this.router.navigate(['/'], { replaceUrl: true });
     } catch (err: any) {
-      const msg = String(err?.message ?? '');
-      const key = msg.startsWith('auth.') ? msg : 'auth.googleFailed';
-      this.error.set(this.transloco.translate(key));
+      const key = errorKey(err, 'auth.googleFailed');
+      this.error.set(key);
     } finally {
       this.loading.set(false);
     }
@@ -160,9 +159,8 @@ export class LoginComponent implements AfterViewInit {
       await this.auth.login(this.email, this.password);
       this.router.navigate(['/'], { replaceUrl: true });
     } catch (err: any) {
-      const msg = String(err?.message ?? '');
-      const key = msg.startsWith('auth.') ? msg : 'auth.loginFailed';
-      this.error.set(this.transloco.translate(key));
+      const key = errorKey(err, 'auth.loginFailed');
+      this.error.set(key);
     } finally {
       this.loading.set(false);
     }

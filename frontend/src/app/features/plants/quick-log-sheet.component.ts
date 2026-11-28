@@ -8,6 +8,7 @@ import { Plant } from '../../core/services/plant.service';
 import { PlantActionService, PlantActionType, PlantAction } from '../../core/services/plant-action.service';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { PLANT_ACTIONS, PLANT_ACTION_META } from '../../core/constants/plant-actions';
+import { pluralKey } from '../../core/utils/plural';
 
 @Component({
   selector: 'app-quick-log-sheet',
@@ -17,7 +18,7 @@ import { PLANT_ACTIONS, PLANT_ACTION_META } from '../../core/constants/plant-act
       <app-dialog [open]="open()" variant="sheet" [title]="t('quickLog.title')" (closed)="close()">
         @if (lastLogged(); as last) {
           <div class="mb-3 flex items-center gap-3 bg-gw-green-light/40 border border-gw-green-light text-gw-green-dark rounded-xl px-3 py-2 text-[12px]">
-            <span class="flex-1">✓ {{ t('quickLog.toast', { verb: t(actionMetaFor(last.type).labelKey), n: last.actionIds.length }) }}</span>
+            <span class="flex-1">✓ {{ t(pluralKey('quickLog.toast', last.actionIds.length), { verb: t(actionMetaFor(last.type).labelKey), n: last.actionIds.length }) }}</span>
             <button type="button" (click)="undoLast()"
                     class="text-[11px] font-medium hover:underline">{{ t('quickLog.undo') }}</button>
           </div>
@@ -90,9 +91,7 @@ import { PLANT_ACTIONS, PLANT_ACTION_META } from '../../core/constants/plant-act
                     class="btn-primary w-full">
               {{ saving()
                   ? t('quickLog.logging')
-                  : (selectedCount() === 1
-                      ? t('quickLog.logForOne', { action: t(selectedActionMeta().labelKey) })
-                      : t('quickLog.logForN', { action: t(selectedActionMeta().labelKey), n: selectedCount() })) }}
+                  : t(pluralKey('quickLog.logForN', selectedCount()), { action: t(selectedActionMeta().labelKey), n: selectedCount() }) }}
             </button>
           </div>
         }
@@ -101,6 +100,7 @@ import { PLANT_ACTIONS, PLANT_ACTION_META } from '../../core/constants/plant-act
   `,
 })
 export class QuickLogSheetComponent {
+  readonly pluralKey = pluralKey;
   private actionService = inject(PlantActionService);
   private toast = inject(ToastService);
 

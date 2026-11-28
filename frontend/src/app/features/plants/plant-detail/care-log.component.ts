@@ -6,6 +6,7 @@ import { PlantAction, PlantActionType } from '../../../core/services/plant-actio
 import { CARE_LOG_PAGE, mergeCareLog } from '../../../core/utils/plant-page';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
 import { IconComponent } from '../../../shared/components/atoms/icon.component';
+import { LoadingComponent } from '../../../shared/components/atoms/loading.component';
 import { PlantPageStore } from './plant-page.store';
 
 /**
@@ -14,12 +15,14 @@ import { PlantPageStore } from './plant-page.store';
  */
 @Component({
   selector: 'app-care-log',
-  imports: [TranslocoDirective, DialogComponent, IconComponent],
+  imports: [LoadingComponent, TranslocoDirective, DialogComponent, IconComponent],
   template: `
     <section class="mb-4" aria-labelledby="care-log-heading" *transloco="let t">
       <h2 id="care-log-heading" tabindex="-1" class="outline-none text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.careLog') }}</h2>
       <div class="bg-white shadow-gw-sm rounded-xl divide-y divide-gray-100">
-        @if (view().total === 0) {
+        @if (!store.actionsLoaded()) {
+          <app-loading />
+        } @else if (view().total === 0) {
           <p class="text-[13px] text-gw-muted p-4 text-center">{{ t('plantDetail.noEntries') }}</p>
         }
         @for (a of view().entries; track a.id) {
@@ -67,7 +70,7 @@ import { PlantPageStore } from './plant-page.store';
   `,
 })
 export class CareLogComponent {
-  private store = inject(PlantPageStore);
+  readonly store = inject(PlantPageStore);
   private transloco = inject(TranslocoService);
 
   /** Archived plantings show the log without delete buttons. */

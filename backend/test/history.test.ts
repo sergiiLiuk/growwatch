@@ -126,9 +126,9 @@ describe('optional harvest summary (pass 3B)', () => {
     it('setHarvestSummary rejects an active planting and bad ids', async () => {
         const a = await createUser('a@test.dk');
         const id = await add(a, 'L1');
-        expect(firstError(await exec(RATE, { id, summary: { taste: 1 } }, a))).toBe('Plant not archived');
-        expect(firstError(await exec(RATE, { id: 'nope', summary: { taste: 1 } }, a))).toBe('Plant not found');
-        expect(firstError(await exec(ARCHIVE, { id: 'nope' }, a))).toBe('Plant not found');
+        expect(firstError(await exec(RATE, { id, summary: { taste: 1 } }, a))).toBe('plant.notArchived');
+        expect(firstError(await exec(RATE, { id: 'nope', summary: { taste: 1 } }, a))).toBe('plant.notFound');
+        expect(firstError(await exec(ARCHIVE, { id: 'nope' }, a))).toBe('plant.notFound');
     });
 
     it('setHarvestSummary is owner-scoped', async () => {
@@ -136,7 +136,7 @@ describe('optional harvest summary (pass 3B)', () => {
         const b = await createUser('b@test.dk');
         const id = await add(a, 'L1');
         await exec(ARCHIVE, { id }, a);
-        expect(firstError(await exec(RATE, { id, summary: { taste: 1 } }, b))).toBe('Plant not found');
+        expect(firstError(await exec(RATE, { id, summary: { taste: 1 } }, b))).toBe('plant.notFound');
         const res = await exec(`query { plants(includeArchived: true) { harvestSummary { taste } } }`, {}, a);
         expect(res.data.plants[0].harvestSummary).toBeNull();
     });

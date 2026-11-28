@@ -56,8 +56,7 @@ export const resolvers = {
             const last = settings?.lastManualRefreshAt;
             const COOLDOWN_MS = 5 * 60 * 1000;
             if (last && Date.now() - new Date(last).getTime() < COOLDOWN_MS) {
-                const waitSec = Math.ceil((COOLDOWN_MS - (Date.now() - new Date(last).getTime())) / 1000);
-                throw new Error(`Please wait ${waitSec}s before refreshing again`);
+                throw new Error('ai.refreshTooSoon');
             }
 
             await smartTipService.regenerateForUser(user.userId, 'manual');

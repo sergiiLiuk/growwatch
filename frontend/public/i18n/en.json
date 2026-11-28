@@ -22,6 +22,7 @@
     "admin": "Admin"
   },
   "history": {
+    "growAgain": "Grow next season: {{ answer }}",
     "title": "History",
     "subtitle": "{{n}} archived plants",
     "plantCount": "{{n}} plants",
@@ -33,7 +34,9 @@
     "yield": "Yield",
     "restore": "Restore",
     "rateHarvest": "Rate harvest",
-    "restored": "{{ name }} restored"
+    "restored": "{{ name }} restored",
+    "subtitleOne": "1 archived plant",
+    "plantCountOne": "1 plant"
   },
   "settings": {
     "title": "Settings",
@@ -142,20 +145,6 @@
     "Herbs": "Herbs",
     "Fruit": "Fruit"
   },
-  "age": {
-    "dayOne": "1 day",
-    "days": "{{ n }} days",
-    "weekOne": "1 week",
-    "weeks": "{{ n }} weeks",
-    "monthOne": "1 month",
-    "months": "{{ n }} months",
-    "dayOneOld": "1 day old",
-    "daysOld": "{{ n }} days old",
-    "weekOneOld": "1 week old",
-    "weeksOld": "{{ n }} weeks old",
-    "monthOneOld": "1 month old",
-    "monthsOld": "{{ n }} months old"
-  },
   "plants": {
     "myPlants": "My plants",
     "searchPlaceholder": "Search plants…",
@@ -201,7 +190,8 @@
     "archiveInstead": "Archive instead",
     "deleting": "Deleting…",
     "codeCopied": "{{ code }} copied",
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "archiveConfirmTitleOne": "Archive 1 plant?"
   },
   "account": {
     "demoCannotDelete": "Demo accounts can't be deleted.",
@@ -232,15 +222,13 @@
     "snoozedFor": "Snoozed for {{ hours }}h",
     "markDone": "Mark done",
     "snooze": "Snooze 1d",
-    "alertWaterTitle": "💧 Water {{ name }}",
-    "alertWaterBody": "{{ name }} is due for watering.",
-    "alertFertilizeTitle": "🌱 Fertilize {{ name }}",
-    "alertFertilizeBody": "{{ name }} is due for fertilizing.",
     "pushOff": "Notifications are off. Reminders still show on Home and in the calendar.",
     "turnOn": "Turn on",
     "pushBlocked": "Notifications are blocked. Allow them for GrowWatch in your browser or phone settings.",
     "pushUnsupported": "This browser can't show notifications.",
-    "pushFailed": "Couldn't turn on notifications. Try again."
+    "pushFailed": "Couldn't turn on notifications. Try again.",
+    "dayCountOne": "1 day",
+    "dueInDaysOne": "Due in 1 day"
   },
   "plantDetail": {
     "recommendations": "Recommendations",
@@ -318,7 +306,9 @@
     "close": "Close",
     "back": "Back",
     "delete": "Delete",
-    "undo": "Undo"
+    "undo": "Undo",
+    "genericError": "Something went wrong. Try again.",
+    "saved": "Saved ✓"
   },
   "quickLog": {
     "button": "Quick log",
@@ -327,13 +317,14 @@
     "allSelectedHint": "All plantings selected. Tap to deselect.",
     "selectAll": "Select all",
     "clear": "Clear",
-    "logForOne": "Log {{ action }} for 1 plant",
     "logForN": "Log {{ action }} for {{ n }} plants",
     "logging": "Logging…",
     "notePlaceholder": "What did you observe?",
     "noteHint": "The same note is saved to each selected plant.",
-    "toast": "{{ verb }} logged for {{ n }} plant(s)",
-    "undo": "Undo"
+    "toast": "{{ verb }} logged for {{ n }} plants",
+    "undo": "Undo",
+    "logForNOne": "Log {{ action }} for 1 plant",
+    "toastOne": "{{ verb }} logged for 1 plant"
   },
   "auth": {
     "tooManyAttempts": "Too many attempts. Please wait 15 minutes and try again.",
@@ -380,7 +371,15 @@
     "passwordTooShort": "Password must be at least 8 characters.",
     "passwordsDontMatch": "Passwords don't match.",
     "registerFailed": "Couldn't create your account. Please try again.",
-    "googleConsent": "By continuing with Google you accept the {{terms}} and {{privacy}}."
+    "googleConsent": "By continuing with Google you accept the {{terms}} and {{privacy}}.",
+    "emailTaken": "An account with that email already exists.",
+    "invalidEmail": "Enter a valid email address.",
+    "linkExpired": "This link has expired. Ask for a new one.",
+    "linkUsed": "This link has already been used.",
+    "linkInvalid": "This link isn't valid. Ask for a new one.",
+    "enterEmail": "Enter your email.",
+    "resetFailed": "Couldn't reset the password. Try again.",
+    "resetLinkFailed": "Couldn't send the reset link. Try again."
   },
   "home": {
     "subtitle": "Here's how your garden looks today.",
@@ -391,14 +390,13 @@
       "night": "Good night"
     },
     "wind": "Wind",
-    "pressure": "Pressure",
     "updatedJustNow": "Updated just now",
     "updatedMinutesAgo": "Updated {{ n }} min ago",
     "updatedHoursAgo": "Updated {{ n }} h ago",
     "allCaughtUp": "You're all caught up",
     "allCaughtUpBody": "No watering or fertilizing due today.",
     "needsAttention": "Needs attention",
-    "needsAttentionBody": "{{ n }} reminder(s) due today.",
+    "needsAttentionBody": "{{ n }} reminders due today.",
     "reminderWater": "Water",
     "reminderFertilize": "Fertilize",
     "reminderNote": "Note",
@@ -409,15 +407,8 @@
     "verifyEmailResend": "Send again",
     "verifyEmailSending": "Sending…",
     "verifyEmailResent": "New verification email sent. Check your inbox.",
-    "todayTitle": "What to do today",
-    "todayLoading": "Checking your reminders…",
-    "todayClear": "You're all caught up",
-    "todayClearBody": "No watering or fertilizing due today.",
-    "todayCount": "{{ n }} due",
-    "todayViewAll": "+ {{ n }} more · view calendar",
     "morningBrief": "Morning brief",
     "eveningBrief": "Evening brief",
-    "humidity": "Humidity",
     "weatherUnavailable": "Weather unavailable",
     "loadingWeather": "Loading weather…",
     "addPlant": "+ Add",
@@ -434,7 +425,10 @@
     "nextWater": "Next: water {{ name }} on {{ day }}.",
     "nextFertilize": "Next: fertilize {{ name }} on {{ day }}.",
     "nextNote": "Next: note for {{ name }} on {{ day }}.",
-    "verifyEmailHintAddress": "Confirm your email: we sent a link to {{ email }}."
+    "verifyEmailHintAddress": "Confirm your email: we sent a link to {{ email }}.",
+    "rainToday": "Rain today",
+    "tonightLow": "Tonight",
+    "needsAttentionBodyOne": "1 reminder due today."
   },
   "admin": {
     "title": "Admin",
@@ -552,13 +546,15 @@
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "filterAll": "All",
-    "loading": "Loading events…",
     "noEvents": "No events",
     "noEventsThisDay": "Nothing scheduled here.",
     "eventCount": "{{ n }} events",
     "eventCountOne": "1 event",
     "upcomingTitle": "Upcoming",
     "upcomingSubtitle": "Next 7 days",
+    "today": "Today",
+    "done": "Done",
+    "doneFor": "{{ name }}: mark as done",
     "noUpcomingTitle": "All clear",
     "noUpcomingBody": "Nothing scheduled in the next week.",
     "weekday": {
@@ -656,5 +652,33 @@
     "addedNext": "{{ crop }} added. Next watering: {{ when }}",
     "addedInApp": "{{ crop }} added. Reminders will show in the app.",
     "reminderFailed": "{{ crop }} added, but the reminder couldn't be set. You can set it on this page."
+  },
+  "plant": {
+    "notFound": "This planting no longer exists.",
+    "notArchived": "This planting isn't archived.",
+    "cropNameRequired": "Enter a crop name."
+  },
+  "reminder": {
+    "notFound": "This reminder no longer exists.",
+    "invalidInterval": "Choose between 1 and 365 days.",
+    "invalidTime": "Enter a time as HH:mm."
+  },
+  "ai": {
+    "refreshTooSoon": "Wait a moment before refreshing again."
+  },
+  "weather": {
+    "code": {
+      "clear": "Clear sky",
+      "mainlyClear": "Mainly clear",
+      "partlyCloudy": "Partly cloudy",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "rainShowers": "Rain showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm"
+    }
   }
 }

@@ -1,14 +1,9 @@
-import { PlantReminder, Plant } from '../models';
+import { PlantReminder, Plant, UserSettings } from '../models';
 import { sendPushToUser } from './pushSender';
+import { pushCopy, pushLocale } from './pushCopy';
 
 const NOTIFY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const REQUEST_TICK_MIN_INTERVAL_MS = 10 * 60 * 1000; // request-driven ticks debounced to 10 min
-
-const ACTION_COPY: Record<string, { titlePrefix: string; bodyVerb: string; emoji: string }> = {
-    water:     { titlePrefix: 'Time to water',     bodyVerb: 'water',                   emoji: '💧' },
-    fertilize: { titlePrefix: 'Time to fertilize', bodyVerb: 'fertilize',               emoji: '🌱' },
-    note:      { titlePrefix: 'Check-in due',      bodyVerb: 'check in on and log',     emoji: '📝' },
-};
 
 let lastTickAt = 0;
 let tickInFlight = false;
@@ -45,6 +40,9 @@ export async function tick() {
         const plantIds = Array.from(new Set(due.map(r => r.plantId)));
         const plants = await Plant.find({ _id: { $in: plantIds } }).lean();
         const plantById = new Map(plants.map((p: any) => [p._id.toString(), p]));
+        const userIds = Array.from(new Set(due.map(r => r.userId)));
+        const settingsRows = await UserSettings.find({ userId: { $in: userIds } }).select('userId locale').lean();
+        const localeByUser = new Map(settingsRows.map((s: any) => [s.userId, pushLocale(s.locale)]));
 
         let sent = 0;
         let notified = 0;
@@ -53,13 +51,13 @@ export async function tick() {
             // Archived plantings keep their reminders untouched (restoring brings
             // them back as they were) but send nothing while archived.
             if (!plant || plant.archived) continue;
-            const copy = ACTION_COPY[r.actionType];
+            const copy = pushCopy(r.actionType, plant.name, localeByUser.get(r.userId) ?? pushLocale(null));
             if (!copy) continue;
 
             try {
                 const result = await sendPushToUser(r.userId, {
-                    title: `${copy.emoji} ${copy.titlePrefix}: ${plant.name}`,
-                    body: `Time to ${copy.bodyVerb} ${plant.name}. Tap to open.`,
+                    title: copy.title,
+                    body: copy.body,
                     tag: `reminder-${r._id}`,
                     url: `/plants/${r.plantId}`,
                     data: { plantId: r.plantId, actionType: r.actionType, reminderId: (r as any)._id.toString() },

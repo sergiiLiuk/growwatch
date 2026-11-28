@@ -30,7 +30,7 @@ describe('plants', () => {
             `mutation($id: String!) { updatePlant(id: $id, name: "x", type: TOMATO, plantedDate: "2026-04-01", count: 1) { id } }`,
             { id }, b,
         );
-        expect(firstError(upd)).toBe('Plant not found');
+        expect(firstError(upd)).toBe('plant.notFound');
 
         const rm = await exec(`mutation($id: String!) { removePlant(id: $id) }`, { id }, b);
         expect(rm.data.removePlant).toBe(false);

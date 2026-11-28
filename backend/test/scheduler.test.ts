@@ -8,7 +8,7 @@ vi.mock('../src/services/pushSender', () => ({
 import { sendPushToUser } from '../src/services/pushSender';
 import { tick } from '../src/services/reminderScheduler';
 import { createUser, exec } from './helpers';
-import { PlantReminder } from '../src/models';
+import { PlantReminder, UserSettings } from '../src/models';
 
 const send = vi.mocked(sendPushToUser);
 const ADD = `mutation($name: String!) { addPlant(name: $name, type: MINT, plantedDate: "2026-04-01", count: 1) { id } }`;
@@ -35,5 +35,22 @@ describe('reminder scheduler', () => {
         expect(skipped!.enabled).toBe(true);
         expect(skipped!.lastNotifiedAt ?? null).toBeNull();
         expect(skipped!.nextDueAt.getTime()).toBe(due.getTime());
+    });
+
+    it("sends the push in the user's language", async () => {
+        const a = await createUser('a@test.dk');
+        const b = await createUser('b@test.dk');
+        await UserSettings.create({ userId: a.userId, locale: 'en' });
+        const pa = (await exec(ADD, { name: 'Mint' }, a)).data.addPlant.id;
+        const pb = (await exec(ADD, { name: 'Mynte' }, b)).data.addPlant.id;
+        const due = new Date(Date.now() - 3_600_000);
+        await PlantReminder.create([
+            { plantId: pa, userId: a.userId, actionType: 'water', intervalDays: 2, notifyTime: '08:00', nextDueAt: due, enabled: true },
+            { plantId: pb, userId: b.userId, actionType: 'water', intervalDays: 2, notifyTime: '08:00', nextDueAt: due, enabled: true },
+        ]);
+        await tick();
+        const titles = Object.fromEntries(send.mock.calls.map(([userId, p]: any) => [userId, p.title]));
+        expect(titles[a.userId]).toBe('💧 Time to water: Mint');
+        expect(titles[b.userId]).toBe('💧 Tid til at vande: Mynte');
     });
 });

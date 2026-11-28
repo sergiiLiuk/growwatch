@@ -2,6 +2,7 @@ import { Component, signal, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { errorKey } from '../../core/utils/error-key';
 import { AuthService } from '../../core/services/auth.service';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 
@@ -61,7 +62,7 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
           </div>
 
           @if (error()) {
-            <p class="text-sm text-gw-red-dark mb-4 text-center">{{ error() }}</p>
+            <p class="text-sm text-gw-red-dark mb-4 text-center">{{ t(error()) }}</p>
           }
 
           <button
@@ -96,15 +97,15 @@ export class ResetPasswordComponent implements OnInit {
     const token = this.token();
     if (!token) return;
     if (!this.password || !this.confirm) {
-      this.error.set('Please fill in both fields');
+      this.error.set('auth.fillAllFields');
       return;
     }
     if (this.password.length < 8) {
-      this.error.set('Password must be at least 8 characters');
+      this.error.set('auth.passwordTooShort');
       return;
     }
     if (this.password !== this.confirm) {
-      this.error.set('Passwords do not match');
+      this.error.set('auth.passwordsDontMatch');
       return;
     }
     this.error.set('');
@@ -113,7 +114,7 @@ export class ResetPasswordComponent implements OnInit {
       await this.auth.resetPassword(token, this.password);
       this.done.set(true);
     } catch (err: any) {
-      this.error.set(err.message || 'Could not reset password');
+      this.error.set(errorKey(err, 'auth.resetFailed'));
     } finally {
       this.loading.set(false);
     }

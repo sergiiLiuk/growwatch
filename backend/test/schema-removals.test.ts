@@ -10,6 +10,7 @@ describe('schema after sensor removal', () => {
         'sensorData', 'latestSensorData', 'hourlyData', 'hourlyDataRange',
         'myShellyDevices', 'shellyAccount', 'connectShellyAccount',
         'disconnectShellyAccount', 'renameShellyDevice', 'removeShellyDevice',
+        'disableAllReminders',
     ])('does not contain %s', (name) => {
         expect(sdl).not.toContain(name);
     });

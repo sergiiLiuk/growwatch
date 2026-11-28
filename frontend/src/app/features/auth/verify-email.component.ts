@@ -1,6 +1,7 @@
 import { Component, signal, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { errorKey } from '../../core/utils/error-key';
 import { AuthService } from '../../core/services/auth.service';
 
 type Status = 'pending' | 'success' | 'error';
@@ -28,7 +29,7 @@ type Status = 'pending' | 'success' | 'error';
         } @else {
           <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-3 text-2xl text-gw-red-dark">!</div>
           <h2 class="text-[16px] font-medium text-gray-900 mb-1">{{ t('verifyEmail.errorTitle') }}</h2>
-          <p class="text-[13px] text-gray-500 leading-relaxed mb-5">{{ errorMessage() }}</p>
+          <p class="text-[13px] text-gray-500 leading-relaxed mb-5">{{ t(errorMessage()) }}</p>
           <a routerLink="/" class="text-[13px] text-gw-green-dark font-medium hover:underline">{{ t('verifyEmail.backHome') }}</a>
         }
       </div>
@@ -46,7 +47,7 @@ export class VerifyEmailComponent implements OnInit {
     const token = this.route.snapshot.queryParamMap.get('token');
     if (!token) {
       this.status.set('error');
-      this.errorMessage.set('Missing verification token.');
+      this.errorMessage.set('auth.linkInvalid');
       return;
     }
     try {
@@ -54,7 +55,7 @@ export class VerifyEmailComponent implements OnInit {
       this.status.set('success');
     } catch (err: any) {
       this.status.set('error');
-      this.errorMessage.set(err?.message || 'Verification failed.');
+      this.errorMessage.set(errorKey(err));
     }
   }
 }

@@ -1,7 +1,8 @@
 import { Component, signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { errorKey } from '../../core/utils/error-key';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -40,7 +41,7 @@ import { AuthService } from '../../core/services/auth.service';
           </div>
 
           @if (error()) {
-            <p class="text-sm text-gw-red-dark mb-4 text-center">{{ error() }}</p>
+            <p class="text-sm text-gw-red-dark mb-4 text-center">{{ t(error()) }}</p>
           }
 
           <button
@@ -60,7 +61,6 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class ForgotPasswordComponent {
   private auth = inject(AuthService);
-  private transloco = inject(TranslocoService);
 
   email = '';
   sent = signal(false);
@@ -69,7 +69,7 @@ export class ForgotPasswordComponent {
 
   async submit() {
     if (!this.email.trim()) {
-      this.error.set('Please enter your email');
+      this.error.set('auth.enterEmail');
       return;
     }
     this.error.set('');
@@ -78,8 +78,7 @@ export class ForgotPasswordComponent {
       await this.auth.requestPasswordReset(this.email.trim());
       this.sent.set(true);
     } catch (err: any) {
-      const msg = String(err?.message ?? '');
-      this.error.set(msg.startsWith('auth.') ? this.transloco.translate(msg) : msg || 'Could not send reset link');
+      this.error.set(errorKey(err, 'auth.resetLinkFailed'));
     } finally {
       this.loading.set(false);
     }

@@ -127,7 +127,7 @@ export class UserSettingsService {
         this.eveningTipTime.set(s.eveningTipTime);
         this.timezone.set(s.timezone);
         this.location.set(s.location);
-        this.syncBrowserTimezone(s.timezone);
+        this.syncDefaults(s.timezone, s.locale);
       }
     } catch (err) {
       console.error('Failed to load user settings:', err);
@@ -137,17 +137,21 @@ export class UserSettingsService {
   }
 
   /**
-   * Keep the stored timezone in step with the browser's current zone so the
-   * backend brief scheduler fires morning/evening tips at the user's real local
-   * time. Runs on every load; persists only when it actually changed (handles
-   * first-time setup, travel, and DST shifts) without spamming the API.
+   * Keep the stored timezone in step with the browser's current zone (so the backend
+   * schedules tips at the user's real local time) and give accounts with no saved
+   * language the one the app is showing (so pushes and emails match). Saved silently
+   * in one request, and only when something actually changed.
    */
-  private syncBrowserTimezone(stored: string | null): void {
+  private syncDefaults(storedTz: string | null, storedLocale: string | null): void {
+    const patch: { timezone?: string; locale?: string } = {};
     const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (browserTz && browserTz !== stored) {
-      this.timezone.set(browserTz);
-      this.persist({ timezone: browserTz }, true);
+    if (browserTz && browserTz !== storedTz) { this.timezone.set(browserTz); patch.timezone = browserTz; }
+    if (!storedLocale) {
+      const active = this.transloco.getActiveLang();
+      this.locale.set(active);
+      patch.locale = active;
     }
+    if (Object.keys(patch).length) this.persist(patch, true);
   }
 
   setName(value: string | null) { this.name.set(value); return this.persist({ name: value }); }
@@ -244,6 +248,7 @@ export class UserSettingsService {
         this.timezone.set(s.timezone);
         this.location.set(s.location);
       }
+      if (!silent) this.toast.success('common.saved');
       return true;
     } catch (err) {
       console.error('Failed to save user settings:', err);

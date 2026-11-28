@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atLocalTime, computeNextDueAt, resolveTimeZone, zonedTimeToUtc, zoneOffsetMs } from '../src/modules/reminders/schedule';
+import { addLocalDays, atLocalTime, computeNextDueAt, resolveTimeZone, zonedTimeToUtc, zoneOffsetMs } from '../src/modules/reminders/schedule';
 
 const CPH = 'Europe/Copenhagen';
 const at = (iso: string) => new Date(iso);
@@ -107,5 +107,15 @@ describe('atLocalTime', () => {
         expect(atLocalTime(at('2026-03-30T10:00:00Z'), '08:00', CPH).toISOString()).toBe('2026-03-30T06:00:00.000Z');
         // 02:30 does not exist on 2026-03-29 in Copenhagen: moves to 03:30 CEST.
         expect(atLocalTime(at('2026-03-29T12:00:00Z'), '02:30', CPH).toISOString()).toBe('2026-03-29T01:30:00.000Z');
+    });
+});
+
+describe('addLocalDays', () => {
+    it('keeps the local time across the October DST change in Copenhagen', () => {
+        const from = new Date('2026-10-24T06:00:00Z');
+        expect(addLocalDays(from, 2, '08:00', 'Europe/Copenhagen').toISOString()).toBe('2026-10-26T07:00:00.000Z');
+    });
+    it('keeps the local time across the March DST change', () => {
+        expect(addLocalDays(new Date('2026-03-28T07:00:00Z'), 2, '08:00', 'Europe/Copenhagen').toISOString()).toBe('2026-03-30T06:00:00.000Z');
     });
 });

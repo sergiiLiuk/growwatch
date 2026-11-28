@@ -1,7 +1,8 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, signal, inject, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { errorKey } from '../../core/utils/error-key';
 import { AuthService, GOOGLE_CLIENT_ID } from '../../core/services/auth.service';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { isGsiEnvironmentSupported, renderGsiButtonWhenReady } from './gsi-helper';
@@ -101,7 +102,7 @@ import { GoogleConsentComponent } from './google-consent.component';
         </label>
 
         @if (error()) {
-          <p role="alert" class="text-sm text-gw-red-dark mb-4 text-center">{{ error() }}</p>
+          <p role="alert" class="text-sm text-gw-red-dark mb-4 text-center">{{ t(error()) }}</p>
         }
 
         <button
@@ -123,7 +124,6 @@ export class RegisterComponent implements AfterViewInit {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.gsiAbort.abort());
   }
-  private transloco = inject(TranslocoService);
 
   email = '';
   password = '';
@@ -164,8 +164,7 @@ export class RegisterComponent implements AfterViewInit {
       if (isNewUser) this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 }, replaceUrl: true });
       else this.router.navigate(['/'], { replaceUrl: true });
     } catch (err: any) {
-      const msg = String(err?.message ?? '');
-      this.error.set(this.transloco.translate(msg.startsWith('auth.') ? msg : 'auth.googleFailed'));
+      this.error.set(errorKey(err, 'auth.googleFailed'));
     } finally {
       this.loading.set(false);
     }
@@ -174,19 +173,19 @@ export class RegisterComponent implements AfterViewInit {
   async submit() {
     const email = this.email.trim();
     if (!email || !this.password || !this.confirm) {
-      this.error.set(this.transloco.translate('auth.fillAllFields'));
+      this.error.set('auth.fillAllFields');
       return;
     }
     if (!this.acceptedTerms) {
-      this.error.set(this.transloco.translate('auth.acceptTermsRequired'));
+      this.error.set('auth.acceptTermsRequired');
       return;
     }
     if (this.password.length < 8) {
-      this.error.set(this.transloco.translate('auth.passwordTooShort'));
+      this.error.set('auth.passwordTooShort');
       return;
     }
     if (this.password !== this.confirm) {
-      this.error.set(this.transloco.translate('auth.passwordsDontMatch'));
+      this.error.set('auth.passwordsDontMatch');
       return;
     }
     this.error.set('');
@@ -196,9 +195,7 @@ export class RegisterComponent implements AfterViewInit {
       // A brand-new account has no plantings: start with the add flow.
       this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 }, replaceUrl: true });
     } catch (err: any) {
-      const msg = String(err?.message ?? '');
-      if (msg.startsWith('auth.')) this.error.set(this.transloco.translate(msg));
-      else this.error.set(this.transloco.translate('auth.registerFailed'));
+      this.error.set(errorKey(err, 'auth.registerFailed'));
     } finally {
       this.loading.set(false);
     }

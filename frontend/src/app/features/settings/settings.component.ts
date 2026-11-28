@@ -4,10 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PushService, pushResultMessage } from '../../core/services/push.service';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { errorKey } from '../../core/utils/error-key';
 import { AuthService } from '../../core/services/auth.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
+import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 import { STORAGE_KEYS } from '../../core/constants/storage-keys';
 import { WeatherService } from '../../core/services/weather.service';
@@ -15,7 +17,7 @@ import { CityResult, cityLabel } from '../../core/utils/location';
 
 @Component({
   selector: 'app-settings',
-  imports: [FormsModule, RouterLink, IconComponent, LoadErrorComponent, TranslocoDirective, DialogComponent],
+  imports: [LoadingComponent, FormsModule, RouterLink, IconComponent, LoadErrorComponent, TranslocoDirective, DialogComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" *transloco="let t">
 
@@ -399,7 +401,7 @@ import { CityResult, cityLabel } from '../../core/utils/location';
         @if (accountTypeError()) {
           <app-load-error (retry)="loadAccountType()" />
         } @else if (hasPassword() === null) {
-          <p class="text-[13px] text-gray-600 py-4">{{ t('common.loading') }}</p>
+          <app-loading />
         } @else if (hasPassword() === true) {
           <p class="text-[13px] text-gray-600 leading-relaxed mb-4">{{ t('settings.deleteAccountBody') }}</p>
           <label for="delete-confirm" class="block text-[12px] font-medium text-gray-700 mb-1.5">{{ t('settings.confirmPassword') }}</label>
@@ -548,8 +550,7 @@ export class SettingsComponent implements OnInit {
     try {
       await this.auth.exportMyData();
     } catch (err: any) {
-      const msg = String(err?.message ?? '');
-      this.exportError.set(msg.startsWith('account.') ? msg : 'settings.exportFailed');
+      this.exportError.set(errorKey(err, 'settings.exportFailed'));
     } finally {
       this.exporting.set(false);
     }
@@ -599,8 +600,7 @@ export class SettingsComponent implements OnInit {
       );
       // auth.deleteAccount calls logout() which navigates to /login.
     } catch (err: any) {
-      const msg = String(err?.message ?? '');
-      const key = msg.startsWith('auth.') || msg.startsWith('account.') ? msg : 'settings.deleteAccountFailed';
+      const key = errorKey(err, 'settings.deleteAccountFailed');
       this.deleteError.set(String(this.transloco.translate(key)));
       this.deleting.set(false);
     }

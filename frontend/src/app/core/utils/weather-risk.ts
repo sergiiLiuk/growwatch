@@ -4,7 +4,7 @@ export type Severity = 'warn' | 'severe';
 export interface DailyForecast {
   date: string;
   weatherCode: number;
-  conditionLabel: string;
+  conditionKey: string;
   conditionIcon: string;
   tempMin: number;
   tempMax: number;

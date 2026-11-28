@@ -6,30 +6,29 @@ import { CityResult, StoredLocation, isLegacyFallback, resolveStoredLocation } f
 
 export interface WeatherData {
   temperature: number;
-  humidity: number;
   windSpeed: number;
-  cloudCover: number;
-  pressure: number;
+  rainToday: number | null; // mm
+  tonightLow: number | null; // °C
   weatherCode: number;
-  conditionLabel: string;
+  conditionKey: string;
   conditionIcon: string;
   city: string | null;
   sunrise: string; // ISO datetime
   sunset: string;  // ISO datetime
 }
 
-function weatherInfo(code: number): { label: string; icon: string } {
-  if (code === 0) return { label: 'Clear sky',     icon: '☀️' };
-  if (code === 1) return { label: 'Mainly clear',  icon: '🌤️' };
-  if (code === 2) return { label: 'Partly cloudy', icon: '⛅' };
-  if (code === 3) return { label: 'Overcast',      icon: '☁️' };
-  if (code <= 48) return { label: 'Foggy',         icon: '🌫️' };
-  if (code <= 55) return { label: 'Drizzle',       icon: '🌦️' };
-  if (code <= 65) return { label: 'Rain',          icon: '🌧️' };
-  if (code <= 77) return { label: 'Snow',          icon: '❄️' };
-  if (code <= 82) return { label: 'Rain showers',  icon: '🌦️' };
-  if (code <= 86) return { label: 'Snow showers',  icon: '🌨️' };
-  return { label: 'Thunderstorm', icon: '⛈️' };
+export function weatherInfo(code: number): { labelKey: string; icon: string } {
+  if (code === 0) return { labelKey: 'weather.code.clear',        icon: '☀️' };
+  if (code === 1) return { labelKey: 'weather.code.mainlyClear',  icon: '🌤️' };
+  if (code === 2) return { labelKey: 'weather.code.partlyCloudy', icon: '⛅' };
+  if (code === 3) return { labelKey: 'weather.code.overcast',     icon: '☁️' };
+  if (code <= 48) return { labelKey: 'weather.code.fog',          icon: '🌫️' };
+  if (code <= 55) return { labelKey: 'weather.code.drizzle',      icon: '🌦️' };
+  if (code <= 65) return { labelKey: 'weather.code.rain',         icon: '🌧️' };
+  if (code <= 77) return { labelKey: 'weather.code.snow',         icon: '❄️' };
+  if (code <= 82) return { labelKey: 'weather.code.rainShowers',  icon: '🌦️' };
+  if (code <= 86) return { labelKey: 'weather.code.snowShowers',  icon: '🌨️' };
+  return { labelKey: 'weather.code.thunder', icon: '⛈️' };
 }
 
 const LOCATION_KEY = STORAGE_KEYS.LOCATION;
@@ -189,21 +188,22 @@ export class WeatherService {
 
       const res = await fetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
-        `&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,cloud_cover,surface_pressure` +
-        `&daily=sunrise,sunset&wind_speed_unit=ms&timezone=auto`
+        `&current=temperature_2m,weather_code,wind_speed_10m` +
+        `&daily=sunrise,sunset,precipitation_sum,temperature_2m_min&forecast_days=2&wind_speed_unit=ms&timezone=auto`
       );
       const data = await res.json();
       const c = data.current;
-      const { label, icon } = weatherInfo(c.weather_code);
+      const { labelKey, icon } = weatherInfo(c.weather_code);
+      const lows: number[] = data.daily.temperature_2m_min ?? [];
+      const low = lows[1] ?? lows[0];
 
       this.weather.set({
         temperature: Math.round(c.temperature_2m),
-        humidity: Math.round(c.relative_humidity_2m),
         windSpeed: Math.round(c.wind_speed_10m),
-        cloudCover: c.cloud_cover,
-        pressure: Math.round(c.surface_pressure),
+        rainToday: typeof data.daily.precipitation_sum?.[0] === 'number' ? Math.round(data.daily.precipitation_sum[0] * 10) / 10 : null,
+        tonightLow: typeof low === 'number' ? Math.round(low) : null,
         weatherCode: c.weather_code,
-        conditionLabel: label,
+        conditionKey: labelKey,
         conditionIcon: icon,
         city,
         sunrise: data.daily.sunrise[0],
@@ -237,11 +237,11 @@ export class WeatherService {
       const data = await res.json();
       const days: DailyForecast[] = (data.daily?.time ?? []).map((date: string, i: number) => {
         const code = data.daily.weather_code[i];
-        const { label, icon } = weatherInfo(code);
+        const { labelKey, icon } = weatherInfo(code);
         return {
           date,
           weatherCode: code,
-          conditionLabel: label,
+          conditionKey: labelKey,
           conditionIcon: icon,
           tempMin: data.daily.temperature_2m_min[i],
           tempMax: data.daily.temperature_2m_max[i],

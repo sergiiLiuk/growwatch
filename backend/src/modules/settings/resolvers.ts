@@ -1,5 +1,7 @@
 import { UserSettings } from '../../models';
 import { Ctx, requireUser } from '../../graphql/context';
+import { retimeReminders } from '../reminders/retime';
+import { resolveTimeZone } from '../reminders/schedule';
 
 function mapSettings(settings: any) {
     return {
@@ -77,11 +79,22 @@ export const resolvers = {
             if (Object.keys($set).length) update.$set = $set;
             if (Object.keys($unset).length) update.$unset = $unset;
 
-            const settings = await UserSettings.findOneAndUpdate(
+            // new: false returns the document as it was, so the previous zone is read atomically with the write.
+            const before = await UserSettings.findOneAndUpdate(
                 { userId: user.userId },
                 update,
-                { upsert: true, new: true }
+                { upsert: true, new: false }
             ).lean();
+            const settings = await UserSettings.findOne({ userId: user.userId }).lean();
+            if ($set.timezone !== undefined || $unset.timezone !== undefined) {
+                const previousZone = resolveTimeZone(before?.timezone);
+                const nextZone = resolveTimeZone(settings?.timezone);
+                if (previousZone !== nextZone) {
+                    // Never fail a settings save because of reminders.
+                    try { await retimeReminders(user.userId, previousZone, nextZone); }
+                    catch (err) { console.error('Re-timing reminders after a zone change failed:', err); }
+                }
+            }
             return mapSettings(settings);
         },
     },

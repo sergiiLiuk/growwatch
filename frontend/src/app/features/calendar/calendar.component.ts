@@ -1,4 +1,6 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { Component, OnInit, DestroyRef, ElementRef, signal, computed, inject, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { forkJoin, Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
@@ -7,10 +9,14 @@ import { PlantEventService, PlantEvent } from '../../core/services/plant-event.s
 import { PlantService, PlantType, Plant } from '../../core/services/plant.service';
 import { PLANT_ACTION_META } from '../../core/constants/plant-actions';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
-import { IconComponent } from '../../shared/components/atoms/icon.component';
+import { PlantActionService } from '../../core/services/plant-action.service';
+import { ToastService } from '../../core/services/toast.service';
+import { canMarkDone, upcomingWindow } from '../../core/utils/calendar';
+import { pluralKey } from '../../core/utils/plural';
 import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.component';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
+import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 
 dayjs.extend(isoWeek);
 
@@ -22,14 +28,16 @@ interface DayCell {
   events: PlantEvent[];
   isToday: boolean;
   isSelected: boolean;
-  isWeekend: boolean;
 }
 
 @Component({
   selector: 'app-calendar',
-  imports: [RouterLink, IconComponent, EmptyStateComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
+  imports: [LoadingComponent, RouterLink, EmptyStateComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
+
+      <!-- Persistent live region: announces a logged action (the visible undo bar is not live itself) -->
+      <div class="sr-only" aria-live="polite" role="status">{{ liveMessage() }}</div>
 
       <!-- Sticky top: title + filters + week strip -->
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
@@ -40,13 +48,13 @@ interface DayCell {
           <h1 class="text-[20px] font-semibold text-gray-900 flex items-center gap-2">
             {{ t('calendar.title') }} <span>🌱</span>
           </h1>
-          <button (click)="resetToThisWeek()"
-                  class="mt-0.5 text-[12px] text-gray-500 hover:text-gw-green-dark transition-colors flex items-center gap-1">
-            {{ monthLabel() }}
-            <span class="text-[10px]">▼</span>
-          </button>
+          <p class="mt-0.5 text-[12px] text-gray-500">{{ monthLabel() }}</p>
         </div>
         <div class="flex items-center gap-2">
+          @if (!isCurrentWeek()) {
+            <button type="button" (click)="resetToThisWeek()"
+                    class="h-10 px-3 bg-white shadow-gw-sm rounded-xl text-[12px] font-medium text-gw-green-dark">{{ t('calendar.today') }}</button>
+          }
           <button (click)="prevWeek()"
                   class="w-10 h-10 flex items-center justify-center bg-white shadow-gw-sm rounded-xl text-gray-500 hover:border-gray-300 transition-colors"
                   [attr.aria-label]="t('calendar.prevWeek')">
@@ -99,8 +107,11 @@ interface DayCell {
                   [class.bg-white]="!cell.isSelected"
                   [class.border-[0.5px]]="!cell.isSelected"
                   [class.border-gray-200]="!cell.isSelected"
-                  [class.text-gray-700]="!cell.isSelected && !cell.isWeekend"
-                  [class.text-gw-red-dark]="!cell.isSelected && cell.isWeekend">
+                  [class.text-gray-700]="!cell.isSelected"
+                  [class.ring-2]="cell.isToday && !cell.isSelected"
+                  [class.ring-gw-green]="cell.isToday && !cell.isSelected"
+                  [attr.aria-current]="cell.isToday ? 'date' : null">
+            @if (cell.isToday) { <span class="sr-only">{{ t('calendar.today') }}</span> }
             <span class="text-[10px] uppercase tracking-wider opacity-70">{{ t('calendar.weekday.' + cell.weekdayKey) }}</span>
             <span class="text-[15px] font-semibold tabular-nums">{{ cell.day }}</span>
             <span class="flex gap-0.5 h-1.5">
@@ -116,18 +127,18 @@ interface DayCell {
       </div>
 
       <!-- Loading -->
-      @if (loading()) {
-        <p class="text-[12px] text-gw-muted text-center py-6">{{ t('calendar.loading') }}</p>
+      @if (loading() && !loadedOnce()) {
+        <app-loading />
       }
       @if (!loading() && loadError()) {
         <app-load-error (retry)="reload()" />
       }
 
       <!-- Selected day events -->
-      @if (!loading() && !loadError()) {
+      @if (loadedOnce() && !loadError()) {
         <div class="mb-3 bg-white shadow-gw-sm rounded-2xl overflow-hidden">
           <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50">
-            <span class="text-[12px] font-semibold text-gw-green-dark">{{ selectedDayLabel() }}</span>
+            <span #dayHeading tabindex="-1" class="text-[12px] font-semibold text-gw-green-dark outline-none">{{ selectedDayLabel() }}</span>
             <span class="text-[11px] text-gray-500">{{ selectedDayCountLabel() }}</span>
           </div>
           @if (selectedDayEvents().length === 0) {
@@ -135,28 +146,43 @@ interface DayCell {
           } @else {
             <div class="divide-y divide-gray-100">
               @for (e of selectedDayEvents(); track e.id) {
-                <a [routerLink]="['/plants', e.plantId]"
-                   class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
-                  <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0"
-                       [class]="getStyle(e.plantType).bg">
-                    {{ getStyle(e.plantType).emoji }}
-                  </div>
-                  <div class="w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0"
-                       [class]="actionBg(e.type)">
-                    {{ actionEmoji(e.type) }}
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <div class="text-[13px] font-semibold text-gray-900 truncate">{{ t('plantDetail.action.' + e.type) }}</div>
-                    <div class="text-[11px] text-gray-500 truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <div class="text-[11px] text-gray-500 tabular-nums">{{ formatTime(e.scheduledAt) }}</div>
-                    <span class="mt-0.5 inline-block text-[10px] px-2 py-0.5 rounded-full font-medium"
-                          [class]="statusPillClass(e.status)">
-                      {{ t('calendar.status.' + e.status) }}
+                <div class="flex items-center">
+                  <a [routerLink]="['/plants', e.plantId]"
+                     class="flex flex-1 min-w-0 items-center gap-3 pl-4 pr-3 py-3 hover:bg-gray-50 transition-colors">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0"
+                         [class]="getStyle(e.plantType).bg">
+                      {{ getStyle(e.plantType).emoji }}
+                    </div>
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0"
+                         [class]="actionBg(e.type)">
+                      {{ actionEmoji(e.type) }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-[13px] font-semibold text-gray-900 truncate">@if (e.status === 'completed') { <span aria-hidden="true">✓ </span> }{{ t('plantDetail.action.' + e.type) }}</div>
+                      <div class="text-[11px] text-gray-500 truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-[11px] text-gray-500 tabular-nums">{{ formatTime(e.scheduledAt) }}</div>
+                      <span class="mt-0.5 inline-block text-[10px] px-2 py-0.5 rounded-full font-medium"
+                            [class]="statusPillClass(e.status)">
+                        {{ t('calendar.status.' + e.status) }}
+                      </span>
+                    </div>
+                  </a>
+                  @if (isDone(e)) {
+                    <span class="mr-3 flex items-center gap-2 text-[13px] text-gw-green-dark shrink-0">
+                      <span aria-hidden="true">{{ actionEmoji(e.type) }}</span> {{ t('plantDetail.logged.' + e.type) }} <span aria-hidden="true">·</span>
+                      <button type="button" [id]="'cal-undo-' + e.id" (click)="undo()" class="min-h-11 px-2 font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
                     </span>
-                  </div>
-                </a>
+                  } @else if (canDone(e)) {
+                    <button type="button" (click)="markDone(e)" [disabled]="busy().has(e.id)"
+                            [attr.aria-busy]="busy().has(e.id)"
+                            [attr.aria-label]="t('calendar.doneFor', { name: e.plantName })"
+                            class="mr-3 min-h-11 px-3 rounded-lg bg-gw-green-light text-gw-green-dark text-[13px] font-semibold shrink-0">
+                      ✓ {{ t('calendar.done') }}
+                    </button>
+                  }
+                </div>
               }
             </div>
           }
@@ -164,13 +190,11 @@ interface DayCell {
       }
 
       <!-- Other days in this week (collapsed) -->
-      @if (!loading() && !loadError()) {
+      @if (loadedOnce() && !loadError()) {
         @for (cell of otherDays(); track cell.iso) {
           <button (click)="selectDay(cell.date)"
                   class="w-full mb-2 flex items-center justify-between px-4 py-2.5 bg-white shadow-gw-sm rounded-xl hover:border-gray-300 transition-colors">
-            <span class="text-[12px] font-medium"
-                  [class.text-gw-red-dark]="cell.isWeekend"
-                  [class.text-gray-700]="!cell.isWeekend">
+            <span class="text-[12px] font-medium text-gray-700">
               {{ formatDayLong(cell.date) }}
             </span>
             <span class="flex items-center gap-2">
@@ -185,7 +209,7 @@ interface DayCell {
       }
 
       <!-- Upcoming next 7 days -->
-      @if (!loading() && !loadError()) {
+      @if (loadedOnce() && !loadError()) {
         <div class="mt-6">
           <div class="flex items-center justify-between mb-2">
             <div class="text-[11px] text-gw-muted font-medium uppercase tracking-wide">{{ t('calendar.upcomingTitle') }}</div>
@@ -228,6 +252,11 @@ export class CalendarComponent implements OnInit {
   private eventService = inject(PlantEventService);
   private plantService = inject(PlantService);
   private transloco = inject(TranslocoService);
+  private actions = inject(PlantActionService);
+  private toast = inject(ToastService);
+
+  /** Active language; read inside computed labels so they re-render on a language change. */
+  private lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
 
   // Window: ISO Monday of the visible week
   weekStart = signal<Date>(dayjs().startOf('isoWeek').toDate());
@@ -236,6 +265,9 @@ export class CalendarComponent implements OnInit {
 
   events = signal<PlantEvent[]>([]);
   loading = signal(false);
+  /** True after the first successful load; later reloads keep the content (and keyboard focus) in place. */
+  loadedOnce = signal(false);
+  upcoming = signal<PlantEvent[]>([]);
   loadError = signal(false);
 
   /** Distinct plant types present in the user's collection. */
@@ -269,7 +301,6 @@ export class CalendarComponent implements OnInit {
         events: dayEvents,
         isToday: d.isSame(today, 'day'),
         isSelected: d.isSame(sel, 'day'),
-        isWeekend: i >= 5,
       };
     });
   });
@@ -281,48 +312,134 @@ export class CalendarComponent implements OnInit {
 
   otherDays = computed(() => this.weekCells().filter(c => !c.isSelected));
 
-  /** Next 7 days from tomorrow, only 'upcoming' status, capped to 6 items. */
+  /** Next 7 days (loaded separately from the visible week), only 'upcoming', capped to 6 items. */
   upcomingEvents = computed(() => {
-    const tomorrow = dayjs().add(1, 'day').startOf('day');
-    const limit = tomorrow.add(7, 'day');
-    return this.filteredEvents()
-      .filter(e => e.status === 'upcoming' && dayjs(e.scheduledAt) >= tomorrow && dayjs(e.scheduledAt) < limit)
+    const tf = this.typeFilter();
+    return this.upcoming()
+      .filter(e => e.status === 'upcoming' && (tf === 'all' || e.plantType === tf))
       .slice(0, 6);
   });
+
+  isCurrentWeek = computed(() => dayjs(this.weekStart()).isSame(dayjs().startOf('isoWeek'), 'day'));
 
   ngOnInit() {
     this.load();
   }
 
   /** Pull-to-refresh entry point. */
-  reload() { this.load(); }
+  reload() { this.clearUndo(); this.load(); }
+
+  private loadSub?: Subscription;
 
   private load() {
+    this.loadSub?.unsubscribe();
     this.loading.set(true);
-    // Pull current week + next 14 days so the upcoming section is covered too
     const from = dayjs(this.weekStart()).startOf('day').toDate();
-    const to = dayjs(this.weekStart()).add(21, 'day').endOf('day').toDate();
-    this.eventService.list(from, to).subscribe({
-      next: list => { this.events.set(list); this.loadError.set(false); this.loading.set(false); },
+    const to = dayjs(this.weekStart()).add(6, 'day').endOf('day').toDate();
+    const w = upcomingWindow();
+    this.loadSub = forkJoin({
+      week: this.eventService.list(from, to),
+      upcoming: this.eventService.list(w.from, w.to),
+    }).subscribe({
+      next: ({ week, upcoming }) => {
+        this.events.set(week);
+        this.upcoming.set(upcoming);
+        this.handled.set(new Set());
+        this.loadError.set(false);
+        this.loadedOnce.set(true);
+        this.loading.set(false);
+      },
       error: err => { console.error('Failed to load plant events:', err); this.loadError.set(true); this.loading.set(false); },
+    });
+  }
+
+  // ── Done / Undo ───────────────────────────────────────────────────────────
+
+  busy = signal<Set<string>>(new Set());
+  /** The just-logged reminder row and its action id, shown as "Watered · Undo" for 5 s. */
+  logged = signal<{ eventId: string; actionId: string; type: string } | null>(null);
+  /** Reminder ids logged since the last load; their rows stay stale until the reload, so no second Done. */
+  handled = signal(new Set<string>());
+  private undoTimer?: ReturnType<typeof setTimeout>;
+  private dayHeading = viewChild<ElementRef<HTMLElement>>('dayHeading');
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => { clearTimeout(this.undoTimer); this.loadSub?.unsubscribe(); });
+  }
+
+  /** Event ids are `reminder-<reminderId>-<iso>`; the reminder id has no dashes. */
+  private reminderKey(e: PlantEvent): string { return e.id.split('-')[1] ?? e.id; }
+
+  liveMessage = computed(() => {
+    this.lang();
+    const l = this.logged();
+    return l ? this.transloco.translate('plantDetail.logged.' + l.type) : '';
+  });
+
+  canDone(e: PlantEvent) { return !this.handled().has(this.reminderKey(e)) && canMarkDone(e); }
+
+  /** Hide the undo bar and stop its timer; keep keyboard focus on the page if it was on Undo. */
+  private clearUndo() {
+    clearTimeout(this.undoTimer);
+    if (!this.logged()) return;
+    const hadFocus = (document.activeElement?.id ?? '').startsWith('cal-undo-');
+    this.logged.set(null);
+    if (hadFocus) setTimeout(() => this.dayHeading()?.nativeElement.focus(), 0);
+  }
+  isDone(e: PlantEvent) { return this.logged()?.eventId === e.id; }
+
+  private setBusy(id: string, on: boolean) {
+    this.busy.update(s => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
+  }
+
+  markDone(e: PlantEvent) {
+    if (this.busy().has(e.id)) return;
+    this.setBusy(e.id, true);
+    this.actions.log(e.plantId, e.type).subscribe({
+      next: a => {
+        this.setBusy(e.id, false);
+        this.clearUndo();
+        this.handled.update(h => new Set(h).add(this.reminderKey(e)));
+        this.logged.set({ eventId: e.id, actionId: a.id, type: e.type });
+        setTimeout(() => document.getElementById('cal-undo-' + e.id)?.focus(), 0);
+        this.undoTimer = setTimeout(() => { this.clearUndo(); this.load(); }, 5000);
+      },
+      error: err => {
+        console.error('Failed to log from the calendar:', err);
+        this.setBusy(e.id, false);
+        this.toast.error('common.saveFailed');
+      },
+    });
+  }
+
+  undo() {
+    const l = this.logged();
+    if (!l) return;
+    this.clearUndo();
+    this.actions.remove(l.actionId).subscribe({
+      next: () => this.load(),
+      error: err => { console.error('Undo failed:', err); this.toast.error('common.deleteFailed'); this.load(); },
     });
   }
 
   prevWeek() {
     this.weekStart.set(dayjs(this.weekStart()).subtract(7, 'day').toDate());
     this.selectedDate.set(this.weekStart());
+    this.clearUndo();
     this.load();
   }
 
   nextWeek() {
     this.weekStart.set(dayjs(this.weekStart()).add(7, 'day').toDate());
     this.selectedDate.set(this.weekStart());
+    this.clearUndo();
     this.load();
   }
 
   resetToThisWeek() {
     this.weekStart.set(dayjs().startOf('isoWeek').toDate());
     this.selectedDate.set(dayjs().startOf('day').toDate());
+    this.clearUndo();
     this.load();
   }
 
@@ -331,8 +448,9 @@ export class CalendarComponent implements OnInit {
   // ── Labels ────────────────────────────────────────────────────────────────
 
   monthLabel = computed(() => {
-    const d = dayjs(this.weekStart());
-    return d.format('MMMM YYYY');
+    this.lang();
+    const label = dayjs(this.weekStart()).format('MMMM YYYY');
+    return label.charAt(0).toUpperCase() + label.slice(1);
   });
 
   selectedDayLabel(): string {
@@ -342,16 +460,13 @@ export class CalendarComponent implements OnInit {
 
   selectedDayCountLabel(): string {
     const n = this.selectedDayEvents().length;
-    return n === 1
-      ? this.transloco.translate('calendar.eventCountOne')
-      : this.transloco.translate('calendar.eventCount', { n });
+    return this.transloco.translate(pluralKey('calendar.eventCount', n), { n });
   }
 
   cellCountLabel(cell: DayCell): string {
     const n = cell.events.length;
     if (n === 0) return this.transloco.translate('calendar.noEvents');
-    if (n === 1) return this.transloco.translate('calendar.eventCountOne');
-    return this.transloco.translate('calendar.eventCount', { n });
+    return this.transloco.translate(pluralKey('calendar.eventCount', n), { n });
   }
 
   formatDayLong(d: Date): string { return dayjs(d).format('dddd, D MMM'); }
@@ -375,7 +490,7 @@ export class CalendarComponent implements OnInit {
   statusPillClass(status: 'completed' | 'upcoming'): string {
     return status === 'completed'
       ? 'bg-gw-green-light text-gw-green-dark'
-      : 'bg-gw-amber-light text-gw-amber-dark';
+      : 'border border-gw-amber-dark text-gw-amber-dark bg-transparent';
   }
 
   actionEmoji(type: string): string { return PLANT_ACTION_META[type as keyof typeof PLANT_ACTION_META]?.emoji ?? '•'; }

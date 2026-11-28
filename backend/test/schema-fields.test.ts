@@ -7,7 +7,7 @@ const QUERY_FIELDS = [
 ];
 const MUTATION_FIELDS = [
     'addPlant', 'adminCreateUser', 'adminDeleteUser', 'adminUpdateUser', 'archivePlantWithSummary', 'archivePlants',
-    'deleteMyAccount', 'disableAllReminders', 'logPlantAction', 'login', 'regenerateBriefing',
+    'deleteMyAccount', 'logPlantAction', 'login', 'regenerateBriefing',
     'register', 'removePlant', 'removePlantAction', 'removePlantReminder', 'requestEmailVerification',
     'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'setHarvestSummary', 'setPlantArchived',
     'setPlantMonitored', 'setPlantReminder', 'setSubscriptionTier', 'snoozeReminder',

@@ -8,6 +8,7 @@ import { PlantReminder, ReminderActionType, ReminderService } from '../../../cor
 import { ToastService } from '../../../core/services/toast.service';
 import { DEFAULT_REMINDER_TIME } from '../../../core/utils/planting';
 import { PlantPageStore } from './plant-page.store';
+import { pluralKey } from '../../../core/utils/plural';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const REMINDER_TYPES: ReminderActionType[] = ['water', 'fertilize', 'note'];
@@ -70,7 +71,7 @@ const DEFAULT_INTERVAL: Record<ReminderActionType, number> = { water: 3, fertili
                         [attr.aria-label]="t('reminders.every')"
                         class="text-[12px] shadow-gw-sm rounded-md px-2 py-1 outline-none focus:border-gw-green transition-colors">
                   @for (days of intervalOptions; track days) {
-                    <option [ngValue]="days">{{ t('reminders.dayCount', { n: days }) }}</option>
+                    <option [ngValue]="days">{{ t(pluralKey('reminders.dayCount', days), { n: days }) }}</option>
                   }
                 </select>
                 <span class="text-[11px] text-gw-muted">{{ t('reminders.atTime') }}</span>
@@ -99,6 +100,7 @@ const DEFAULT_INTERVAL: Record<ReminderActionType, number> = { water: 3, fertili
   `,
 })
 export class PlantRemindersComponent {
+  readonly pluralKey = pluralKey;
   readonly store = inject(PlantPageStore);
   readonly push = inject(PushService);
   private api = inject(ReminderService);
@@ -149,7 +151,7 @@ export class PlantRemindersComponent {
     const days = dayjs(r.nextDueAt).startOf('day').diff(dayjs().startOf('day'), 'day');
     if (days <= 0) return this.transloco.translate('reminders.dueToday');
     if (days === 1) return this.transloco.translate('reminders.dueTomorrow');
-    return this.transloco.translate('reminders.dueInDays', { n: days });
+    return this.transloco.translate(pluralKey('reminders.dueInDays', days), { n: days });
   }
 
   toggle(type: ReminderActionType) {

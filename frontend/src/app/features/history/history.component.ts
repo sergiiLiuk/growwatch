@@ -11,23 +11,29 @@ import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
+import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import { HarvestSummaryModalComponent } from '../plants/harvest-summary-modal.component';
+import { pluralKey } from '../../core/utils/plural';
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 @Component({
   selector: 'app-history',
-  imports: [RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, DialogComponent, HarvestSummaryModalComponent],
+  imports: [LoadingComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, DialogComponent, HarvestSummaryModalComponent],
   template: `
     <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 mb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
         <h1 #pageHeading tabindex="-1" class="text-[18px] font-medium text-gray-800 outline-none">{{ t('history.title') }}</h1>
-        <p class="text-[11px] text-gw-muted mt-0.5">{{ t('history.subtitle', { n: total() }) }}</p>
+        @if (!(plantService.plantsLoading() && groups().length === 0)) {
+          <p class="text-[11px] text-gw-muted mt-0.5">{{ t(pluralKey('history.subtitle', total()), { n: total() }) }}</p>
+        }
       </div>
 
       @if (plantService.plantsError() && groups().length === 0) {
         <app-load-error (retry)="plantService.reload()" />
+      } @else if (plantService.plantsLoading() && groups().length === 0) {
+        <app-loading />
       } @else if (!plantService.plantsLoading() && groups().length === 0) {
         <app-empty-state emoji="🗂️" [title]="t('history.emptyTitle')" [subtitle]="t('history.emptySubtitle')" />
       }
@@ -36,7 +42,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
         <section class="mb-6">
           <h2 class="flex items-baseline gap-2 mb-3">
             <span class="text-[16px] font-semibold text-gray-800">{{ year.year }}</span>
-            <span class="text-[11px] text-gw-muted">{{ t('history.plantCount', { n: year.count }) }}</span>
+            <span class="text-[11px] text-gw-muted">{{ t(pluralKey('history.plantCount', year.count), { n: year.count }) }}</span>
           </h2>
           @for (month of year.months; track month.month) {
             <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ monthLabel(year.year, month.month) }}</div>
@@ -59,6 +65,9 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
                         @if (plant.harvestSummary; as h) {
                           @if (ratingLine(h, t); as line) {
                             <div class="text-[11px] text-gw-green-dark mt-0.5">{{ line }}</div>
+                          }
+                          @if (h.notes) {
+                            <p class="text-[11px] text-gw-muted mt-0.5 line-clamp-2">{{ h.notes }}</p>
                           }
                         }
                       </div>
@@ -106,6 +115,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
   `,
 })
 export class HistoryComponent {
+  readonly pluralKey = pluralKey;
   plantService = inject(PlantService);
   private transloco = inject(TranslocoService);
   private toast = inject(ToastService);
@@ -147,6 +157,7 @@ export class HistoryComponent {
     const parts: string[] = [];
     if (h.taste) parts.push(`${t('history.taste')} ${this.stars(h.taste)}`);
     if (h.fertility) parts.push(`${t('history.yield')} ${this.stars(h.fertility)}`);
+    if (h.recommendation) parts.push(t('history.growAgain', { answer: t('harvest.rec.' + h.recommendation) }));
     return parts.join(' · ');
   }
 

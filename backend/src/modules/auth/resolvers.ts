@@ -82,19 +82,19 @@ export const resolvers = {
             return true;
         },
         resetPassword: async (_: any, { token, newPassword }: { token: string; newPassword: string }) => {
-            if (!token) throw new Error('Reset token is required');
+            if (!token) throw new Error('auth.linkInvalid');
             if (!newPassword || newPassword.length < 8) {
-                throw new Error('Password must be at least 8 characters');
+                throw new Error('auth.passwordTooShort');
             }
             const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
             const record = await PasswordResetToken.findOne({ tokenHash });
-            if (!record) throw new Error('Invalid or expired reset link');
-            if (record.usedAt) throw new Error('This reset link has already been used');
+            if (!record) throw new Error('auth.linkInvalid');
+            if (record.usedAt) throw new Error('auth.linkUsed');
             if (record.expiresAt.getTime() < Date.now()) {
-                throw new Error('This reset link has expired');
+                throw new Error('auth.linkExpired');
             }
             const user = await User.findById(record.userId);
-            if (!user) throw new Error('Account not found');
+            if (!user) throw new Error('auth.linkInvalid');
             user.passwordHash = await hashPassword(newPassword);
             await user.save();
             record.usedAt = new Date();
@@ -130,16 +130,16 @@ export const resolvers = {
             return true;
         },
         verifyEmail: async (_: any, { token }: { token: string }) => {
-            if (!token) throw new Error('Verification token is required');
+            if (!token) throw new Error('auth.linkInvalid');
             const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
             const record = await EmailVerificationToken.findOne({ tokenHash });
-            if (!record) throw new Error('Invalid or expired verification link');
-            if (record.usedAt) throw new Error('This verification link has already been used');
+            if (!record) throw new Error('auth.linkInvalid');
+            if (record.usedAt) throw new Error('auth.linkUsed');
             if (record.expiresAt.getTime() < Date.now()) {
-                throw new Error('This verification link has expired');
+                throw new Error('auth.linkExpired');
             }
             const user = await User.findById(record.userId);
-            if (!user) throw new Error('Account not found');
+            if (!user) throw new Error('auth.linkInvalid');
             user.emailVerified = true;
             await user.save();
             record.usedAt = new Date();
@@ -150,13 +150,13 @@ export const resolvers = {
             enforceAuthLimit('register', ctx.ip);
             const trimmedEmail = email.trim().toLowerCase();
             if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-                throw new Error('Please enter a valid email address');
+                throw new Error('auth.invalidEmail');
             }
             if (!password || password.length < 8) {
-                throw new Error('Password must be at least 8 characters');
+                throw new Error('auth.passwordTooShort');
             }
             const existing = await User.findOne({ email: trimmedEmail });
-            if (existing) throw new Error('An account with that email already exists');
+            if (existing) throw new Error('auth.emailTaken');
             const passwordHash = await hashPassword(password);
             const doc: any = await User.create({
                 email: trimmedEmail,

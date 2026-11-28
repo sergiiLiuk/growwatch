@@ -1,17 +1,19 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import dayjs from 'dayjs';
 import { RouterLink } from '@angular/router';
 import { WeatherService } from '../../core/services/weather.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { analyzeForecast, DailyRisk } from '../../core/utils/weather-risk';
 import { PageContainerComponent } from '../../shared/components/page-container/page-container.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import { BackLinkComponent } from '../../shared/components/back-link/back-link.component';
 
 interface DayCard {
   date: string;
   headline: string;
   icon: string;
-  conditionLabel: string;
+  conditionKey: string;
   tempMin: number;
   tempMax: number;
   windMax: number;
@@ -20,7 +22,7 @@ interface DayCard {
 
 @Component({
   selector: 'app-forecast',
-  imports: [PageContainerComponent, RouterLink, TranslocoDirective, BackLinkComponent],
+  imports: [LoadingComponent, PageContainerComponent, RouterLink, TranslocoDirective, BackLinkComponent],
   template: `
     <app-page-container>
       <ng-container *transloco="let t">
@@ -48,12 +50,8 @@ interface DayCard {
             {{ t('settings.location') }}
           </a>
         </div>
-      } @else if (weather.forecastLoading() && cards().length === 0) {
-        <div class="flex flex-col gap-3">
-          @for (i of [1,2,3]; track i) {
-            <div class="bg-white rounded-xl p-4 shadow-gw-sm h-32 animate-pulse"></div>
-          }
-        </div>
+      } @else if (!settings.loaded() || (weather.forecastLoading() && cards().length === 0)) {
+        <app-loading />
       } @else if (cards().length === 0) {
         <div class="bg-white rounded-xl p-6 shadow-gw-sm text-center">
           <p class="text-[13px] text-gray-500">{{ t('forecast.noData') }}</p>
@@ -66,7 +64,7 @@ interface DayCard {
               <div class="flex items-start justify-between mb-2">
                 <div>
                   <div class="text-[13px] font-medium text-gray-800">{{ card.headline }}</div>
-                  <div class="text-[11px] text-gw-muted mt-0.5">{{ card.icon }} {{ card.conditionLabel }}</div>
+                  <div class="text-[11px] text-gw-muted mt-0.5">{{ card.icon }} {{ t(card.conditionKey) }}</div>
                 </div>
                 <div class="text-right">
                   <div class="text-[14px] font-medium text-gray-800 tabular-nums">{{ card.tempMax }}°/{{ card.tempMin }}°</div>
@@ -107,7 +105,7 @@ interface DayCard {
 })
 export class ForecastComponent implements OnInit {
   weather = inject(WeatherService);
-  private settings = inject(UserSettingsService);
+  settings = inject(UserSettingsService);
   private transloco = inject(TranslocoService);
   private localeKey = signal(this.transloco.getActiveLang());
 
@@ -131,7 +129,7 @@ export class ForecastComponent implements OnInit {
       date: d.date,
       headline: this.headline(d.date, i),
       icon: d.conditionIcon,
-      conditionLabel: d.conditionLabel,
+      conditionKey: d.conditionKey,
       tempMin: Math.round(d.tempMin),
       tempMax: Math.round(d.tempMax),
       windMax: Math.round(d.windMax),
@@ -155,8 +153,7 @@ export class ForecastComponent implements OnInit {
   }
 
   private headline(dateStr: string, index: number): string {
-    const d = new Date(dateStr);
-    const dayName = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
+    const dayName = dayjs(dateStr).format('dddd D MMM');
     if (index === 0) return `${this.transloco.translate('forecast.today')} — ${dayName}`;
     if (index === 1) return `${this.transloco.translate('forecast.tomorrow')} — ${dayName}`;
     return dayName;

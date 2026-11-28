@@ -37,12 +37,12 @@ export const resolvers = {
         setPlantReminder: async (_: any, { plantId, actionType, intervalDays, enabled, notifyTime }: { plantId: string; actionType: ReminderActionType; intervalDays: number; enabled: boolean; notifyTime?: string | null }, ctx: Ctx) => {
             const user = requireUser(ctx);
             const plant = await Plant.findOne({ _id: plantId, userId: user.userId });
-            if (!plant) throw new Error('Plant not found');
+            if (!plant) throw new Error('plant.notFound');
             if (!Number.isInteger(intervalDays) || intervalDays < 1 || intervalDays > 365) {
-                throw new Error('Interval must be a whole number between 1 and 365 days');
+                throw new Error('reminder.invalidInterval');
             }
             if (notifyTime && !NOTIFY_TIME_PATTERN.test(notifyTime)) {
-                throw new Error('notifyTime must be in HH:mm 24-hour format');
+                throw new Error('reminder.invalidTime');
             }
             // Every reminder has a time of day; 08:00 when the client sends none.
             const time = notifyTime || DEFAULT_NOTIFY_TIME;
@@ -67,14 +67,6 @@ export const resolvers = {
             ).lean();
             return mapReminder(doc);
         },
-        disableAllReminders: async (_: any, __: unknown, ctx: Ctx) => {
-            const user = requireUser(ctx);
-            const result = await PlantReminder.updateMany(
-                { userId: user.userId, enabled: true },
-                { $set: { enabled: false } },
-            );
-            return result.modifiedCount ?? 0;
-        },
         removePlantReminder: async (_: any, { id }: { id: string }, ctx: Ctx) => {
             const user = requireUser(ctx);
             const result = await PlantReminder.findOneAndDelete({ _id: id, userId: user.userId });
@@ -89,7 +81,7 @@ export const resolvers = {
                 { $set: { snoozedUntil: new Date(Date.now() + h * 60 * 60 * 1000), lastNotifiedAt: null } },
                 { new: true },
             ).lean();
-            if (!doc) throw new Error('Reminder not found');
+            if (!doc) throw new Error('reminder.notFound');
             return mapReminder(doc);
         },
         subscribeToPush: async (_: any, { subscription }: { subscription: { endpoint: string; p256dh: string; auth: string } }, ctx: Ctx) => {

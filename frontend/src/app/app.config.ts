@@ -5,6 +5,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { provideTransloco } from '@jsverse/transloco';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { AuthService } from './core/services/auth.service';
+import { LanguageService } from './core/services/language.service';
 import { UserSettingsService } from './core/services/user-settings.service';
 import { HttpTranslocoLoader } from './core/transloco-loader';
 
@@ -45,6 +46,9 @@ export const appConfig: ApplicationConfig = {
       const settings = inject(UserSettingsService);
       if (!auth.isAuthenticated()) return Promise.resolve();
       return settings.loadFromBackend();
+    }),
+    provideAppInitializer(() => {
+      inject(LanguageService);
     }),
   ],
 };

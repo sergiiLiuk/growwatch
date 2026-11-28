@@ -4,7 +4,7 @@ import { PlantType } from '../../plantTypes';
 import { plantingUpdate, PlantingArgs } from './plantingFields';
 import { dateAsString, toIso } from '../../graphql/dates';
 import { Ctx, requireUser } from '../../graphql/context';
-import { computeNextDueAt } from '../reminders/schedule';
+import { addLocalDays, atLocalTime, computeNextDueAt, NOTIFY_TIME_PATTERN } from '../reminders/schedule';
 import { isReminderAction, nextDueFromLastAction } from '../reminders/recompute';
 import { userTimeZone } from '../reminders/userTimeZone';
 import { HarvestSummaryInput, cleanHarvestSummary, hasHarvestSummary } from './harvestSummary';
@@ -112,7 +112,7 @@ export const resolvers = {
                 throw new Error('Invalid date range');
             }
 
-            const [plants, actions, reminders] = await Promise.all([
+            const [plants, actions, reminders, zone] = await Promise.all([
                 // Archived plantings are left out of the calendar entirely.
                 Plant.find({ userId, archived: { $ne: true } }).select('name type').lean(),
                 PlantAction.find({
@@ -120,12 +120,14 @@ export const resolvers = {
                     createdAt: { $gte: fromDate, $lte: toDate },
                 }).sort({ createdAt: 1 }).lean(),
                 PlantReminder.find({ userId, enabled: true }).lean(),
+                userTimeZone(userId),
             ]);
 
             const plantMap = new Map<string, { name: string; type: string }>();
             for (const p of plants) plantMap.set((p as any)._id.toString(), { name: p.name, type: p.type });
 
             const events: any[] = [];
+            const now = new Date();
 
             // Past actions → "completed" events
             for (const a of actions) {
@@ -149,11 +151,18 @@ export const resolvers = {
                 if (!meta) continue;
                 // A snooze that ends after the due time moves the next occurrence.
                 const dueAt = new Date(r.nextDueAt);
-                let cursor = r.snoozedUntil && new Date(r.snoozedUntil) > dueAt ? new Date(r.snoozedUntil) : dueAt;
-                const step = r.intervalDays * 86_400_000;
+                const first = r.snoozedUntil && new Date(r.snoozedUntil) > dueAt ? new Date(r.snoozedUntil) : dueAt;
+                const timed = typeof r.notifyTime === 'string' && NOTIFY_TIME_PATTERN.test(r.notifyTime);
+                // An overdue reminder is shown once, today; it never invents past occurrences.
+                const overdue = first < now;
+                const origin = overdue ? (timed ? atLocalTime(now, r.notifyTime!, zone) : now) : first;
+                // Each later occurrence: the same local time N days on (no DST drift);
+                // legacy rows without a time step by N x 24 h.
+                const nth = (k: number) => k === 0 ? origin
+                    : timed ? addLocalDays(origin, k * r.intervalDays, r.notifyTime!, zone)
+                    : new Date(origin.getTime() + k * r.intervalDays * 86_400_000);
                 // Cap projections at 50 to avoid runaway loops on absurd ranges
-                let safety = 0;
-                while (cursor <= toDate && safety < 50) {
+                for (let k = 0, cursor = origin; cursor <= toDate && k < 50; cursor = nth(++k)) {
                     if (cursor >= fromDate) {
                         events.push({
                             id: `reminder-${(r as any)._id.toString()}-${cursor.toISOString()}`,
@@ -166,8 +175,6 @@ export const resolvers = {
                             note: null,
                         });
                     }
-                    cursor = new Date(cursor.getTime() + step);
-                    safety++;
                 }
             }
 
@@ -191,7 +198,7 @@ export const resolvers = {
             const user = requireUser(ctx);
             const { id, name, type, plantedDate, count, care } = args;
             const current = await Plant.findOne({ _id: id, userId: user.userId }).select('cropName').lean();
-            if (!current) throw new Error('Plant not found');
+            if (!current) throw new Error('plant.notFound');
             const fields = plantingUpdate(type, args, current as { cropName?: string | null });
             const set: Record<string, unknown> = { name, type, plantedDate: new Date(plantedDate), count, ...fields.set };
             if (care !== undefined) set.care = care;
@@ -199,35 +206,35 @@ export const resolvers = {
             if (Object.keys(fields.unset).length > 0) update.$unset = fields.unset;
             // The code is never touched here, so changing the crop keeps it.
             const doc = await Plant.findOneAndUpdate({ _id: id, userId: user.userId }, update, { new: true });
-            if (!doc) throw new Error('Plant not found');
+            if (!doc) throw new Error('plant.notFound');
             return mapPlant(doc);
         },
         archivePlantWithSummary: async (_: any, { id, summary }: { id: string; summary?: HarvestSummaryInput | null }, ctx: Ctx) => {
             const user = requireUser(ctx);
             // Validates before anything is written, so a bad rating leaves the planting active.
             const clean = cleanHarvestSummary(summary);
-            if (!mongoose.isValidObjectId(id)) throw new Error('Plant not found');
+            if (!mongoose.isValidObjectId(id)) throw new Error('plant.notFound');
             const now = new Date();
             const set: Record<string, unknown> = { archived: true, archivedAt: now };
             // Without ratings no summary is written; an earlier one (from a previous archive) is kept.
             if (clean) set.harvestSummary = { ...clean, archivedAt: now };
             const doc = await Plant.findOneAndUpdate({ _id: id, userId: user.userId }, { $set: set }, { new: true });
-            if (!doc) throw new Error('Plant not found');
+            if (!doc) throw new Error('plant.notFound');
             return mapPlant(doc);
         },
         setHarvestSummary: async (_: any, { id, summary }: { id: string; summary: HarvestSummaryInput }, ctx: Ctx) => {
             const user = requireUser(ctx);
             const clean = cleanHarvestSummary(summary);
-            if (!mongoose.isValidObjectId(id)) throw new Error('Plant not found');
+            if (!mongoose.isValidObjectId(id)) throw new Error('plant.notFound');
             const current = await Plant.findOne({ _id: id, userId: user.userId }).select('archived archivedAt').lean();
-            if (!current) throw new Error('Plant not found');
-            if (!current.archived) throw new Error('Plant not archived');
+            if (!current) throw new Error('plant.notFound');
+            if (!current.archived) throw new Error('plant.notArchived');
             // Rating later keeps the planting's archivedAt; an empty summary removes it.
             const update = clean
                 ? { $set: { harvestSummary: { ...clean, archivedAt: current.archivedAt ?? new Date() } } }
                 : { $unset: { harvestSummary: '' } };
             const doc = await Plant.findOneAndUpdate({ _id: id, userId: user.userId }, update, { new: true });
-            if (!doc) throw new Error('Plant not found');
+            if (!doc) throw new Error('plant.notFound');
             return mapPlant(doc);
         },
         setPlantMonitored: async (_: any, { id, monitored }: { id: string; monitored: boolean }, ctx: Ctx) => {
@@ -237,7 +244,7 @@ export const resolvers = {
                 { monitored },
                 { new: true }
             );
-            if (!doc) throw new Error('Plant not found');
+            if (!doc) throw new Error('plant.notFound');
             return mapPlant(doc);
         },
         setPlantArchived: async (_: any, { id, archived }: { id: string; archived: boolean }, ctx: Ctx) => {
@@ -247,7 +254,7 @@ export const resolvers = {
                 { archived, archivedAt: archived ? new Date() : null },
                 { new: true }
             );
-            if (!doc) throw new Error('Plant not found');
+            if (!doc) throw new Error('plant.notFound');
             return mapPlant(doc);
         },
         archivePlants: async (_: any, { ids }: { ids: string[] }, ctx: Ctx) => {
@@ -274,7 +281,7 @@ export const resolvers = {
         logPlantAction: async (_: any, { plantId, type, note }: { plantId: string; type: PlantActionType; note?: string }, ctx: Ctx) => {
             const user = requireUser(ctx);
             const plant = await Plant.findOne({ _id: plantId, userId: user.userId });
-            if (!plant) throw new Error('Plant not found');
+            if (!plant) throw new Error('plant.notFound');
             const doc = await PlantAction.create({ plantId, userId: user.userId, type, note: note ?? undefined });
 
             // If this action matches a reminder, reset its timer. "Mark done."

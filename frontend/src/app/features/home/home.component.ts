@@ -15,13 +15,15 @@ import { daysAgo } from '../../core/utils/time';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
+import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
+import { pluralKey } from '../../core/utils/plural';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
+  imports: [LoadingComponent, RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="max-w-2xl mx-auto px-4 py-6" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
 
@@ -85,7 +87,7 @@ import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
             <div class="flex-1 min-w-0">
               <div class="flex items-baseline gap-2">
                 <span class="font-display-md text-gw-text leading-none">{{ w.temperature }}°C</span>
-                <span class="font-caption text-gw-muted truncate">{{ w.conditionLabel }}</span>
+                <span class="font-caption text-gw-muted truncate">{{ t(w.conditionKey) }}</span>
               </div>
               <div class="text-[12px] text-gw-blue mt-1 flex items-center gap-1">
                 <span>📍</span><span class="truncate">{{ w.city || t('settings.yourLocation') }}</span>
@@ -98,22 +100,24 @@ import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
           <!-- Bottom row: 3 stats with a hairline above -->
           <div class="grid grid-cols-3 gap-2 pt-3 border-t border-gw-border text-center">
             <div>
-              <div class="font-h2 text-gw-text tabular-nums">{{ w.humidity }}<span class="text-[11px] text-gw-muted">%</span></div>
-              <div class="text-[10px] text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>💧</span>{{ t('home.humidity') }}</div>
+              <div class="font-h2 text-gw-text tabular-nums">{{ rainLabel(w.rainToday) }} <span class="text-[11px] text-gw-muted">mm</span></div>
+              <div class="text-[10px] text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>🌧️</span>{{ t('home.rainToday') }}</div>
+            </div>
+            <div class="border-l border-gw-border">
+              <div class="font-h2 text-gw-text tabular-nums">{{ w.tonightLow ?? '–' }}<span class="text-[11px] text-gw-muted">°C</span></div>
+              <div class="text-[10px] text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>🌙</span>{{ t('home.tonightLow') }}</div>
             </div>
             <div class="border-l border-gw-border">
               <div class="font-h2 text-gw-text tabular-nums">{{ w.windSpeed }} <span class="text-[11px] text-gw-muted">m/s</span></div>
               <div class="text-[10px] text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>🌬️</span>{{ t('home.wind') }}</div>
             </div>
-            <div class="border-l border-gw-border">
-              <div class="font-h2 text-gw-text tabular-nums">{{ w.pressure }} <span class="text-[11px] text-gw-muted">hPa</span></div>
-              <div class="text-[10px] text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>📊</span>{{ t('home.pressure') }}</div>
-            </div>
           </div>
         } @else {
-          <p class="font-body text-gw-muted text-center py-2">
-            {{ weatherService.loading() ? t('home.loadingWeather') : t('home.weatherUnavailable') }}
-          </p>
+          @if (weatherService.loading() || !userSettings.loaded()) {
+            <app-loading label="home.loadingWeather" />
+          } @else {
+            <p class="font-body text-gw-muted text-center py-2">{{ t('home.weatherUnavailable') }}</p>
+          }
         }
       </a>
 
@@ -209,7 +213,7 @@ import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
                 }
               </div>
             } @else {
-              <p class="font-body mt-1 text-gw-amber-dark">{{ t('home.needsAttentionBody', { n: dueCount() }) }}</p>
+              <p class="font-body mt-1 text-gw-amber-dark">{{ t(pluralKey('home.needsAttentionBody', dueCount()), { n: dueCount() }) }}</p>
             }
           </div>
           <span class="hidden sm:block text-5xl leading-none opacity-80 self-start">🏡</span>
@@ -262,9 +266,10 @@ import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
   `,
 })
 export class HomeComponent implements OnInit, OnDestroy {
+  readonly pluralKey = pluralKey;
   private plantService = inject(PlantService);
   weatherService = inject(WeatherService);
-  private userSettings = inject(UserSettingsService);
+  readonly userSettings = inject(UserSettingsService);
   private plantActions = inject(PlantActionService);
   private reminderService = inject(ReminderService);
   private transloco = inject(TranslocoService);
@@ -309,8 +314,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   briefing = signal<DailyBriefing | null>(null);
 
   formatBriefingTime(d: Date): string {
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return dayjs(d).format('HH:mm');
   }
+  rainLabel(mm: number | null): string {
+    this.localeKey();
+    return mm === null ? '–' : new Intl.NumberFormat(this.transloco.getActiveLang(), { maximumFractionDigits: 1 }).format(mm);
+  }
+
   private localeKey = signal(this.transloco.getActiveLang());
   private weatherTimer?: ReturnType<typeof setInterval>;
 

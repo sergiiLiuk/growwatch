@@ -1,7 +1,9 @@
 // Lists translation keys in en.json that no source file references, and keys
-// present in only one of en.json / da.json. Dynamic keys built from a prefix
-// (e.g. t('plantTypes.' + type)) are covered by DYNAMIC_PREFIXES. 'account.' and
-// 'auth.' are error codes thrown by the backend and translated on the client.
+// present in only one of en.json / da.json. Frontend (src) and backend
+// (../backend/src) sources are both scanned, so error keys thrown by the backend
+// (e.g. 'plant.notFound') count as used. Dynamic keys built from a prefix
+// (e.g. t('plantTypes.' + type)) are covered by DYNAMIC_PREFIXES, which lists only
+// prefixes really assembled at runtime.
 // Usage: node scripts/find-unused-i18n.mjs
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,10 +18,12 @@ const flatten = (obj, prefix = '') =>
     v && typeof v === 'object' && !Array.isArray(v) ? flatten(v, `${prefix}${k}.`) : [`${prefix}${k}`]);
 
 const DYNAMIC_PREFIXES = [
-  'cropPlural.', 'addPlanting.reminder.',
-  'plantTypes.', 'plantTypeGroups.', 'settings.tab.', 'plants.sortBy.', 'forecast.alert.',
-  'home.greeting.', 'legal.', 'privacy.', 'terms.', 'plantCare.', 'harvest.',
-  'forecast.badge.', 'account.', 'auth.', 'calendar.', 'season.', 'reminders.', 'plantDetail.', 'quickLog.', 'share.', 'addPlanting.seed',
+  'cropPlural.', 'plantTypes.', 'plantTypeGroups.', 'settings.tab.', 'plants.sortBy.',
+  'forecast.alert.', 'forecast.badge.',
+  'calendar.weekday.', 'calendar.status.', 'season.phase.',
+  'plantDetail.action.', 'plantDetail.logged.',
+  'harvest.rec.', 'harvest.tasteScale.', 'harvest.fertilityScale.',
+  'addPlanting.reminder.', 'addPlanting.seed', 'plantCare.amount.',
 ];
 
 const sources = [];
@@ -31,11 +35,14 @@ const walk = dir => {
   }
 };
 walk(join(root, 'src'));
+walk(join(root, '..', 'backend', 'src'));
 const code = sources.join('\n');
 
 const enKeys = flatten(en);
 const daKeys = new Set(flatten(da));
-const unused = enKeys.filter(k => !code.includes(`'${k}'`) && !code.includes(`"${k}"`) && !code.includes(`\`${k}\``)
+const isUsed = k => code.includes(`'${k}'`) || code.includes(`"${k}"`) || code.includes(`\`${k}\``);
+const unused = enKeys.filter(k => !isUsed(k)
+  && !(k.endsWith('One') && isUsed(k.slice(0, -3)))
   && !DYNAMIC_PREFIXES.some(p => k.startsWith(p)));
 const onlyEn = enKeys.filter(k => !daKeys.has(k));
 const onlyDa = [...daKeys].filter(k => !enKeys.includes(k));
