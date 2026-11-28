@@ -42,7 +42,9 @@ Paths are relative to the repository root. `FE` means `frontend/src/app`.
 
 > Findings 14, 15, 16, 20, 21, 22, 23, 37, 39 and 40 were addressed by pass 3B ([design](2026-11-28-ux-pass-3b-plant-page-daily-use-design.md), [plan](../plans/2026-11-28-ux-pass-3b-plant-page-daily-use.md); implemented 2026-11-28, verified at phone size).
 >
-> Findings 24, 44 and 45 and the rest of 25, 26, 27, 38 and 46 were addressed by pass 3C-1, behaviour and language ([design](2026-11-28-ux-pass-3c1-behaviour-language-design.md), [plan](../plans/2026-11-28-ux-pass-3c1-behaviour-language.md); implemented 2026-11-28, verified at phone size). Pass 3C-2 (visual system: findings 28–33, 42, 43) remains.
+> Findings 24, 44 and 45 and the rest of 25, 26, 27, 38 and 46 were addressed by pass 3C-1, behaviour and language ([design](2026-11-28-ux-pass-3c1-behaviour-language-design.md), [plan](../plans/2026-11-28-ux-pass-3c1-behaviour-language.md); implemented 2026-11-28, verified at phone size).
+>
+> Findings 28, 29, 30, 31, 32, 33, 42 and 43 were addressed by pass 3C-2, visual system ([design](2026-11-28-ux-pass-3c2-visual-system-design.md), [plan](../plans/2026-11-28-ux-pass-3c2-visual-system.md); implemented 2026-11-28, verified at phone size at 100% and 130% text size). All audit findings are now addressed; `node scripts/check-ui.mjs` guards the visual rules.
 
 | # | Finding | Evidence | Fix |
 |---|---|---|---|
