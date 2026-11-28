@@ -16,6 +16,7 @@ import {
   ChosenCrop, FIRST_REMINDER_TIME, PlantingForm, defaultPlantingForm, displayName, formatReminderDay, reminderIntervalFor,
 } from '../../../core/utils/planting';
 import { hasInAppHistory } from '../../../core/utils/navigation';
+import { IconButtonComponent } from '../../../shared/components/icon-button/icon-button.component';
 import { CropPickerComponent } from './crop-picker.component';
 import { PlantingDetailsComponent } from './planting-details.component';
 
@@ -25,35 +26,39 @@ import { PlantingDetailsComponent } from './planting-details.component';
  */
 @Component({
   selector: 'app-add-planting-page',
-  imports: [RouterLink, TranslocoDirective, CropPickerComponent, PlantingDetailsComponent],
+  imports: [RouterLink, TranslocoDirective, IconButtonComponent, CropPickerComponent, PlantingDetailsComponent],
   template: `
-    <div class="max-w-lg mx-auto px-4 pt-5 pb-8" *transloco="let t">
+    <div class="gw-page !pb-8" *transloco="let t">
       <!-- Hidden while the page steps out of history after saving. -->
       @if (!leaving()) {
         <div class="flex items-center gap-2 mb-3 min-h-11">
           @if (step() === 'details' || !welcome()) {
-            <button type="button" (click)="back()" [attr.aria-label]="t('addPlanting.back')"
-                    class="w-11 h-11 -ml-2 flex items-center justify-center rounded-xl text-gw-text hover:bg-gray-100">
-              <span class="text-2xl leading-none" aria-hidden="true">‹</span>
-            </button>
+            <app-icon-button label="addPlanting.back" class="-ml-2" (click)="back()">
+              <span class="text-title leading-none" aria-hidden="true">‹</span>
+            </app-icon-button>
           }
-          <p class="text-[12px] text-gw-muted">{{ t('addPlanting.stepOf', { n: step() === 'crop' ? 1 : 2 }) }}</p>
+          <p class="text-caption text-gw-muted">{{ t('addPlanting.stepOf', { n: step() === 'crop' ? 1 : 2 }) }}</p>
           @if (welcome() && step() === 'crop') {
-            <a routerLink="/" class="ml-auto min-h-11 px-2 flex items-center text-[14px] font-medium text-gw-green-dark">
+            <a routerLink="/" class="ml-auto min-h-11 px-2 flex items-center text-body font-medium text-gw-green-dark">
               {{ t('addPlanting.skip') }}
             </a>
           }
         </div>
 
+        <div aria-live="polite">
+          @if (step() === 'crop') {
+            <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
+              {{ welcome() ? t('addPlanting.welcomeTitle') : t('addPlanting.title') }}
+            </h1>
+          } @else {
+            <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
+              <span aria-hidden="true">{{ emoji() }}</span> {{ cropPlural() }}
+            </h1>
+          }
+        </div>
         @if (step() === 'crop') {
-          <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
-            {{ welcome() ? t('addPlanting.welcomeTitle') : t('addPlanting.title') }}
-          </h1>
           <app-crop-picker [planted]="planted()" (picked)="choose($event)" />
         } @else {
-          <h1 #heading tabindex="-1" class="font-h1 text-gw-text mb-4 outline-none">
-            <span aria-hidden="true">{{ emoji() }}</span> {{ cropPlural() }}
-          </h1>
           <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" (add)="save()" />
         }
       }

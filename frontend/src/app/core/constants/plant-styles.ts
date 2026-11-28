@@ -2,7 +2,7 @@ import { PlantType } from '../services/plant.service';
 
 export const PLANT_TYPE_STYLE: Record<PlantType, { emoji: string; bg: string }> = {
   TOMATO:     { emoji: '🍅', bg: 'bg-orange-50' },
-  PEPPER:     { emoji: '🌶️', bg: 'bg-red-50'    },
+  PEPPER:     { emoji: '🌶️', bg: 'bg-gw-red-light'    },
   CUCUMBER:   { emoji: '🥒', bg: 'bg-lime-50'   },
   ZUCCHINI:   { emoji: '🥬', bg: 'bg-green-50'  },
   EGGPLANT:   { emoji: '🍆', bg: 'bg-purple-50' },
@@ -19,9 +19,9 @@ export const PLANT_TYPE_STYLE: Record<PlantType, { emoji: string; bg: string }> 
   OREGANO:    { emoji: '🌿', bg: 'bg-amber-50'  },
   THYME:      { emoji: '🌿', bg: 'bg-yellow-50' },
   ROSEMARY:   { emoji: '🌿', bg: 'bg-sky-50'    },
-  STRAWBERRY: { emoji: '🍓', bg: 'bg-red-50'    },
+  STRAWBERRY: { emoji: '🍓', bg: 'bg-gw-red-light'    },
   GRAPES:     { emoji: '🍇', bg: 'bg-purple-50' },
   MELON:      { emoji: '🍈', bg: 'bg-yellow-50' },
   WATERMELON: { emoji: '🍉', bg: 'bg-pink-50'   },
-  OTHER:      { emoji: '🌱', bg: 'bg-gray-50'   },
+  OTHER:      { emoji: '🌱', bg: 'bg-gw-surface-muted'   },
 };

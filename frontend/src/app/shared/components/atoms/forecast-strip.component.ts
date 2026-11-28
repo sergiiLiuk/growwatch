@@ -12,18 +12,18 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
   imports: [RouterLink, TranslocoDirective],
   template: `
     <a routerLink="/forecast" class="block" *transloco="let t">
-      <p class="text-[10px] font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('forecast.title') }}</p>
+      <p class="text-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('forecast.title') }}</p>
       <div class="grid grid-cols-3 gap-3">
         @for (day of cells(); track day.date) {
-          <div class="rounded-2xl p-3 border-[0.5px] flex flex-col items-center text-center transition-all cursor-pointer hover:border-gray-300"
+          <div class="rounded-2xl p-3 border-[0.5px] flex flex-col items-center text-center transition-all cursor-pointer hover:border-gw-border-strong"
                [class]="cellClass(day.severity)">
-            <span class="text-[10px] font-semibold text-gw-muted uppercase tracking-wide">{{ day.dayLabel }}</span>
-            <span class="text-2xl my-1 leading-none">{{ day.icon }}</span>
-            <span class="text-[12px] font-medium text-gray-700 tabular-nums">{{ day.tempMax }}°/{{ day.tempMin }}°</span>
+            <span class="text-caption font-semibold text-gw-muted uppercase tracking-wide">{{ day.dayLabel }}</span>
+            <span class="font-display-md my-1 leading-none">{{ day.icon }}</span>
+            <span class="text-caption font-medium text-gw-text tabular-nums">{{ day.tempMax }}°/{{ day.tempMin }}°</span>
             @if (day.badges.length > 0) {
               <div class="flex gap-1 mt-1.5">
                 @for (b of day.badges; track b) {
-                  <span class="text-[14px] leading-none">{{ b }}</span>
+                  <span class="text-body leading-none">{{ b }}</span>
                 }
               </div>
             }
@@ -69,9 +69,9 @@ export class ForecastStripComponent {
   });
 
   cellClass(severity: 'warn' | 'severe' | null): string {
-    if (severity === 'severe') return 'bg-red-50 border-gw-red';
+    if (severity === 'severe') return 'bg-gw-red-light border-gw-red';
     if (severity === 'warn') return 'bg-gw-amber-light border-gw-amber';
-    return 'bg-white border-gray-200';
+    return 'bg-white border-gw-border';
   }
 
   private dayLabel(dateStr: string): string {

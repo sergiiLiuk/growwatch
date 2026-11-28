@@ -34,7 +34,7 @@ interface DayCell {
   selector: 'app-calendar',
   imports: [LoadingComponent, RouterLink, EmptyStateComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
-    <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
+    <div class="gw-page !pt-0" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
 
       <!-- Persistent live region: announces a logged action (the visible undo bar is not live itself) -->
       <div class="sr-only" aria-live="polite" role="status">{{ liveMessage() }}</div>
@@ -45,25 +45,25 @@ interface DayCell {
       <!-- Header -->
       <div class="flex items-start justify-between mb-4">
         <div>
-          <h1 class="text-[20px] font-semibold text-gray-900 flex items-center gap-2">
+          <h1 class="text-page font-semibold text-gw-text flex items-center gap-2">
             {{ t('calendar.title') }} <span>🌱</span>
           </h1>
-          <p class="mt-0.5 text-[12px] text-gray-500">{{ monthLabel() }}</p>
+          <p class="mt-0.5 text-caption text-gw-muted">{{ monthLabel() }}</p>
         </div>
         <div class="flex items-center gap-2">
           @if (!isCurrentWeek()) {
             <button type="button" (click)="resetToThisWeek()"
-                    class="h-10 px-3 bg-white shadow-gw-sm rounded-xl text-[12px] font-medium text-gw-green-dark">{{ t('calendar.today') }}</button>
+                    class="min-h-11 px-3 bg-white shadow-gw-sm rounded-xl text-caption font-medium text-gw-green-dark">{{ t('calendar.today') }}</button>
           }
-          <button (click)="prevWeek()"
-                  class="w-10 h-10 flex items-center justify-center bg-white shadow-gw-sm rounded-xl text-gray-500 hover:border-gray-300 transition-colors"
+          <button type="button" (click)="prevWeek()"
+                  class="min-w-11 min-h-11 flex items-center justify-center bg-white shadow-gw-sm rounded-xl text-gw-muted hover:text-gw-text transition-colors"
                   [attr.aria-label]="t('calendar.prevWeek')">
-            <span class="text-[14px]">‹</span>
+            <span class="text-body">‹</span>
           </button>
-          <button (click)="nextWeek()"
-                  class="w-10 h-10 flex items-center justify-center bg-white shadow-gw-sm rounded-xl text-gray-500 hover:border-gray-300 transition-colors"
+          <button type="button" (click)="nextWeek()"
+                  class="min-w-11 min-h-11 flex items-center justify-center bg-white shadow-gw-sm rounded-xl text-gw-muted hover:text-gw-text transition-colors"
                   [attr.aria-label]="t('calendar.nextWeek')">
-            <span class="text-[14px]">›</span>
+            <span class="text-body">›</span>
           </button>
         </div>
       </div>
@@ -71,25 +71,25 @@ interface DayCell {
       <!-- Type filter chips -->
       @if (availableTypes().length > 1) {
         <div class="flex gap-2 mb-3 overflow-x-auto pb-1 -mx-1 px-1" style="scrollbar-width:none">
-          <button (click)="typeFilter.set('all')"
-                  class="shrink-0 text-[12px] px-3 py-1.5 rounded-full border-[0.5px] transition-colors"
+          <button type="button" (click)="typeFilter.set('all')" [attr.aria-pressed]="typeFilter() === 'all'"
+                  class="shrink-0 min-h-11 text-caption px-3 py-1.5 rounded-full border-[0.5px] transition-colors"
                   [class.bg-gw-green]="typeFilter() === 'all'"
                   [class.text-white]="typeFilter() === 'all'"
                   [class.border-gw-green]="typeFilter() === 'all'"
                   [class.bg-white]="typeFilter() !== 'all'"
-                  [class.text-gray-600]="typeFilter() !== 'all'"
-                  [class.border-gray-200]="typeFilter() !== 'all'">
+                  [class.text-gw-muted]="typeFilter() !== 'all'"
+                  [class.border-gw-border]="typeFilter() !== 'all'">
             {{ t('calendar.filterAll') }}
           </button>
           @for (entry of availableTypes(); track entry.type) {
-            <button (click)="typeFilter.set(entry.type)"
-                    class="shrink-0 text-[12px] px-3 py-1.5 rounded-full border-[0.5px] flex items-center gap-1.5 transition-colors"
+            <button type="button" (click)="typeFilter.set(entry.type)" [attr.aria-pressed]="typeFilter() === entry.type"
+                    class="shrink-0 min-h-11 text-caption px-3 py-1.5 rounded-full border-[0.5px] flex items-center gap-1.5 transition-colors"
                     [class.bg-gw-green]="typeFilter() === entry.type"
                     [class.text-white]="typeFilter() === entry.type"
                     [class.border-gw-green]="typeFilter() === entry.type"
                     [class.bg-white]="typeFilter() !== entry.type"
-                    [class.text-gray-600]="typeFilter() !== entry.type"
-                    [class.border-gray-200]="typeFilter() !== entry.type">
+                    [class.text-gw-muted]="typeFilter() !== entry.type"
+                    [class.border-gw-border]="typeFilter() !== entry.type">
               <span>{{ getStyle(entry.type).emoji }}</span>
               <span>{{ getTypeLabel(entry.type) }}</span>
             </button>
@@ -98,22 +98,22 @@ interface DayCell {
       }
 
       <!-- Week strip -->
-      <div class="grid grid-cols-7 gap-1.5 mb-4">
+      <div class="grid grid-cols-7 gap-0.5 -mx-2 mb-4">
         @for (cell of weekCells(); track cell.iso) {
-          <button (click)="selectDay(cell.date)"
-                  class="rounded-xl py-2 flex flex-col items-center justify-center gap-1 transition-colors"
+          <button type="button" (click)="selectDay(cell.date)"
+                  class="rounded-xl min-h-11 py-2 flex flex-col items-center justify-center gap-1 transition-colors"
                   [class.bg-gw-green]="cell.isSelected"
                   [class.text-white]="cell.isSelected"
                   [class.bg-white]="!cell.isSelected"
                   [class.border-[0.5px]]="!cell.isSelected"
-                  [class.border-gray-200]="!cell.isSelected"
-                  [class.text-gray-700]="!cell.isSelected"
+                  [class.border-gw-border]="!cell.isSelected"
+                  [class.text-gw-text]="!cell.isSelected"
                   [class.ring-2]="cell.isToday && !cell.isSelected"
                   [class.ring-gw-green]="cell.isToday && !cell.isSelected"
                   [attr.aria-current]="cell.isToday ? 'date' : null">
             @if (cell.isToday) { <span class="sr-only">{{ t('calendar.today') }}</span> }
-            <span class="text-[10px] uppercase tracking-wider opacity-70">{{ t('calendar.weekday.' + cell.weekdayKey) }}</span>
-            <span class="text-[15px] font-semibold tabular-nums">{{ cell.day }}</span>
+            <span class="text-caption uppercase tracking-wider" [class.text-white]="cell.isSelected" [class.text-gw-muted]="!cell.isSelected">{{ t('calendar.weekday.' + cell.weekdayKey) }}</span>
+            <span class="text-lead font-semibold tabular-nums">{{ cell.day }}</span>
             <span class="flex gap-0.5 h-1.5">
               @for (e of dayDots(cell); track e) {
                 <span class="w-1 h-1 rounded-full" [class]="dotClass(e, cell.isSelected)"></span>
@@ -137,40 +137,40 @@ interface DayCell {
       <!-- Selected day events -->
       @if (loadedOnce() && !loadError()) {
         <div class="mb-3 bg-white shadow-gw-sm rounded-2xl overflow-hidden">
-          <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50">
-            <span #dayHeading tabindex="-1" class="text-[12px] font-semibold text-gw-green-dark outline-none">{{ selectedDayLabel() }}</span>
-            <span class="text-[11px] text-gray-500">{{ selectedDayCountLabel() }}</span>
+          <div class="flex items-center justify-between px-4 py-2.5 bg-gw-surface-muted">
+            <span #dayHeading tabindex="-1" class="text-caption font-semibold text-gw-green-dark outline-none">{{ selectedDayLabel() }}</span>
+            <span class="text-caption text-gw-muted">{{ selectedDayCountLabel() }}</span>
           </div>
           @if (selectedDayEvents().length === 0) {
-            <p class="text-[12px] text-gw-muted text-center py-6">{{ t('calendar.noEventsThisDay') }}</p>
+            <p class="text-caption text-gw-muted text-center py-6">{{ t('calendar.noEventsThisDay') }}</p>
           } @else {
-            <div class="divide-y divide-gray-100">
+            <div class="divide-y divide-gw-border">
               @for (e of selectedDayEvents(); track e.id) {
                 <div class="flex items-center">
                   <a [routerLink]="['/plants', e.plantId]"
-                     class="flex flex-1 min-w-0 items-center gap-3 pl-4 pr-3 py-3 hover:bg-gray-50 transition-colors">
-                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0"
+                     class="flex flex-1 min-w-0 items-center gap-3 pl-4 pr-3 py-3 hover:bg-gw-surface-muted transition-colors">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-title shrink-0"
                          [class]="getStyle(e.plantType).bg">
                       {{ getStyle(e.plantType).emoji }}
                     </div>
-                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0"
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-small shrink-0"
                          [class]="actionBg(e.type)">
                       {{ actionEmoji(e.type) }}
                     </div>
                     <div class="flex-1 min-w-0">
-                      <div class="text-[13px] font-semibold text-gray-900 truncate">@if (e.status === 'completed') { <span aria-hidden="true">✓ </span> }{{ t('plantDetail.action.' + e.type) }}</div>
-                      <div class="text-[11px] text-gray-500 truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
+                      <div class="text-small font-semibold text-gw-text truncate">@if (e.status === 'completed') { <span aria-hidden="true">✓ </span> }{{ t('plantDetail.action.' + e.type) }}</div>
+                      <div class="text-caption text-gw-muted truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
                     </div>
                     <div class="text-right shrink-0">
-                      <div class="text-[11px] text-gray-500 tabular-nums">{{ formatTime(e.scheduledAt) }}</div>
-                      <span class="mt-0.5 inline-block text-[10px] px-2 py-0.5 rounded-full font-medium"
+                      <div class="text-caption text-gw-muted tabular-nums">{{ formatTime(e.scheduledAt) }}</div>
+                      <span class="mt-0.5 inline-block text-caption px-2 py-0.5 rounded-full font-medium"
                             [class]="statusPillClass(e.status)">
                         {{ t('calendar.status.' + e.status) }}
                       </span>
                     </div>
                   </a>
                   @if (isDone(e)) {
-                    <span class="mr-3 flex items-center gap-2 text-[13px] text-gw-green-dark shrink-0">
+                    <span class="mr-3 flex items-center gap-2 text-small text-gw-green-dark shrink-0">
                       <span aria-hidden="true">{{ actionEmoji(e.type) }}</span> {{ t('plantDetail.logged.' + e.type) }} <span aria-hidden="true">·</span>
                       <button type="button" [id]="'cal-undo-' + e.id" (click)="undo()" class="min-h-11 px-2 font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
                     </span>
@@ -178,7 +178,7 @@ interface DayCell {
                     <button type="button" (click)="markDone(e)" [disabled]="busy().has(e.id)"
                             [attr.aria-busy]="busy().has(e.id)"
                             [attr.aria-label]="t('calendar.doneFor', { name: e.plantName })"
-                            class="mr-3 min-h-11 px-3 rounded-lg bg-gw-green-light text-gw-green-dark text-[13px] font-semibold shrink-0">
+                            class="mr-3 min-h-11 px-3 rounded-xl bg-gw-green-light text-gw-green-dark text-small font-semibold shrink-0">
                       ✓ {{ t('calendar.done') }}
                     </button>
                   }
@@ -192,17 +192,17 @@ interface DayCell {
       <!-- Other days in this week (collapsed) -->
       @if (loadedOnce() && !loadError()) {
         @for (cell of otherDays(); track cell.iso) {
-          <button (click)="selectDay(cell.date)"
-                  class="w-full mb-2 flex items-center justify-between px-4 py-2.5 bg-white shadow-gw-sm rounded-xl hover:border-gray-300 transition-colors">
-            <span class="text-[12px] font-medium text-gray-700">
+          <button type="button" (click)="selectDay(cell.date)"
+                  class="w-full mb-2 min-h-11 flex items-center justify-between px-4 py-2.5 bg-white shadow-gw-sm rounded-xl hover:bg-gw-surface-muted transition-colors">
+            <span class="text-caption font-medium text-gw-text">
               {{ formatDayLong(cell.date) }}
             </span>
             <span class="flex items-center gap-2">
-              <span class="text-[11px] px-2 py-0.5 rounded-full"
-                    [class]="cell.events.length > 0 ? 'bg-gw-green-light text-gw-green-dark' : 'bg-gray-100 text-gw-muted'">
+              <span class="text-caption px-2 py-0.5 rounded-full"
+                    [class]="cell.events.length > 0 ? 'bg-gw-green-light text-gw-green-dark' : 'bg-gw-surface-muted text-gw-muted'">
                 {{ cellCountLabel(cell) }}
               </span>
-              <span class="text-gw-muted text-[12px]">›</span>
+              <span class="text-gw-muted text-caption">›</span>
             </span>
           </button>
         }
@@ -212,33 +212,33 @@ interface DayCell {
       @if (loadedOnce() && !loadError()) {
         <div class="mt-6">
           <div class="flex items-center justify-between mb-2">
-            <div class="text-[11px] text-gw-muted font-medium uppercase tracking-wide">{{ t('calendar.upcomingTitle') }}</div>
-            <span class="text-[11px] text-gw-muted">{{ t('calendar.upcomingSubtitle') }}</span>
+            <div class="text-caption text-gw-muted font-medium uppercase tracking-wide">{{ t('calendar.upcomingTitle') }}</div>
+            <span class="text-caption text-gw-muted">{{ t('calendar.upcomingSubtitle') }}</span>
           </div>
           @if (upcomingEvents().length === 0) {
             <app-empty-state emoji="📅" [title]="t('calendar.noUpcomingTitle')" [subtitle]="t('calendar.noUpcomingBody')" />
           } @else {
-            <div class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gray-100">
+            <div class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border">
               @for (e of upcomingEvents(); track e.id) {
                 <a [routerLink]="['/plants', e.plantId]"
-                   class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+                   class="flex items-center gap-3 px-4 py-3 hover:bg-gw-surface-muted transition-colors">
                   <div class="text-center shrink-0 w-12">
-                    <div class="text-[10px] text-gw-muted uppercase">{{ formatMonthShort(e.scheduledAt) }} {{ e.scheduledAt.getDate() }}</div>
-                    <div class="text-[10px] text-gw-muted mt-0.5">{{ formatWeekdayShort(e.scheduledAt) }}</div>
+                    <div class="text-caption text-gw-muted uppercase">{{ formatMonthShort(e.scheduledAt) }} {{ e.scheduledAt.getDate() }}</div>
+                    <div class="text-caption text-gw-muted mt-0.5">{{ formatWeekdayShort(e.scheduledAt) }}</div>
                   </div>
-                  <div class="w-9 h-9 rounded-full flex items-center justify-center text-lg shrink-0"
+                  <div class="w-9 h-9 rounded-full flex items-center justify-center text-title shrink-0"
                        [class]="getStyle(e.plantType).bg">
                     {{ getStyle(e.plantType).emoji }}
                   </div>
-                  <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0"
+                  <div class="w-6 h-6 rounded-full flex items-center justify-center text-caption shrink-0"
                        [class]="actionBg(e.type)">
                     {{ actionEmoji(e.type) }}
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="text-[12px] font-semibold text-gray-900 truncate">{{ t('plantDetail.action.' + e.type) }}</div>
-                    <div class="text-[11px] text-gray-500 truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
+                    <div class="text-caption font-semibold text-gw-text truncate">{{ t('plantDetail.action.' + e.type) }}</div>
+                    <div class="text-caption text-gw-muted truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
                   </div>
-                  <div class="text-[11px] text-gray-500 tabular-nums shrink-0">{{ formatTime(e.scheduledAt) }}</div>
+                  <div class="text-caption text-gw-muted tabular-nums shrink-0">{{ formatTime(e.scheduledAt) }}</div>
                 </a>
               }
             </div>
@@ -482,7 +482,7 @@ export class CalendarComponent implements OnInit {
   }
 
   dotClass(e: PlantEvent, onSelected: boolean): string {
-    if (onSelected) return 'bg-white/70';
+    if (onSelected) return 'bg-white';
     if (e.status === 'upcoming') return 'bg-gw-amber';
     return 'bg-gw-green';
   }
@@ -494,7 +494,7 @@ export class CalendarComponent implements OnInit {
   }
 
   actionEmoji(type: string): string { return PLANT_ACTION_META[type as keyof typeof PLANT_ACTION_META]?.emoji ?? '•'; }
-  actionBg(type: string): string { return PLANT_ACTION_META[type as keyof typeof PLANT_ACTION_META]?.iconBg ?? 'bg-gray-100'; }
+  actionBg(type: string): string { return PLANT_ACTION_META[type as keyof typeof PLANT_ACTION_META]?.iconBg ?? 'bg-gw-surface-muted'; }
   getStyle(type: PlantType) { return PLANT_TYPE_STYLE[type] ?? { emoji: '🌿', bg: 'bg-green-50' }; }
   getTypeLabel(type: PlantType): string { return this.plantService.getTypeLabel(type); }
   private plantsById = computed(() => new Map<string, Plant>([...this.plantService.plants(), ...this.plantService.archivedPlants()].map(p => [p.id, p])));

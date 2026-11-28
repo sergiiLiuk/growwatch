@@ -7,7 +7,8 @@ import { PlantService, Plant, PlantType, HarvestSummary, HarvestSummaryInput } f
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { groupArchivedPlants, archiveDate } from '../../core/utils/history';
 import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.component';
-import { IconComponent } from '../../shared/components/atoms/icon.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
@@ -19,15 +20,13 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 @Component({
   selector: 'app-history',
-  imports: [LoadingComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, DialogComponent, HarvestSummaryModalComponent],
+  imports: [LoadingComponent, RouterLink, EmptyStateComponent, PageHeaderComponent, IconButtonComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, DialogComponent, HarvestSummaryModalComponent],
   template: `
-    <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
+    <div class="gw-page !pt-0" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 mb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
-        <h1 #pageHeading tabindex="-1" class="text-[18px] font-medium text-gray-800 outline-none">{{ t('history.title') }}</h1>
-        @if (!(plantService.plantsLoading() && groups().length === 0)) {
-          <p class="text-[11px] text-gw-muted mt-0.5">{{ t(pluralKey('history.subtitle', total()), { n: total() }) }}</p>
-        }
+        <app-page-header [title]="t('history.title')"
+                         [subtitle]="plantService.plantsLoading() && groups().length === 0 ? null : t(pluralKey('history.subtitle', total()), { n: total() })" />
       </div>
 
       @if (plantService.plantsError() && groups().length === 0) {
@@ -41,49 +40,47 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
       @for (year of groups(); track year.year) {
         <section class="mb-6">
           <h2 class="flex items-baseline gap-2 mb-3">
-            <span class="text-[16px] font-semibold text-gray-800">{{ year.year }}</span>
-            <span class="text-[11px] text-gw-muted">{{ t(pluralKey('history.plantCount', year.count), { n: year.count }) }}</span>
+            <span class="text-lead font-semibold text-gw-text">{{ year.year }}</span>
+            <span class="text-caption text-gw-muted">{{ t(pluralKey('history.plantCount', year.count), { n: year.count }) }}</span>
           </h2>
           @for (month of year.months; track month.month) {
-            <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ monthLabel(year.year, month.month) }}</div>
+            <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ monthLabel(year.year, month.month) }}</div>
             <div class="flex flex-col gap-2 mb-4">
               @for (plant of month.plants; track plant.id) {
-                <div class="bg-white shadow-gw-sm rounded-xl p-3">
+                <div class="bg-white shadow-gw-sm rounded-2xl p-3">
                   <div class="flex items-center gap-3">
                     <a [routerLink]="['/plants', plant.id]" class="flex items-center gap-3 flex-1 min-w-0">
-                      <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-lg" [class]="style(plant.type).bg">
+                      <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-title" [class]="style(plant.type).bg">
                         {{ style(plant.type).emoji }}
                       </div>
                       <div class="flex-1 min-w-0">
-                        <div class="text-[14px] font-medium text-gray-900 truncate">
+                        <div class="text-body font-medium text-gw-text truncate">
                           {{ plant.name }}
-                          @if (plant.code) { <span class="text-[11px] font-mono text-gw-muted ml-1">{{ plant.code }}</span> }
+                          @if (plant.code) { <span class="text-caption font-mono text-gw-muted ml-1">{{ plant.code }}</span> }
                         </div>
-                        <div class="text-[11px] text-gw-muted mt-0.5">
+                        <div class="text-caption text-gw-muted mt-0.5">
                           {{ plantService.cropLabel(plant) }} · {{ t('history.planted') }} {{ fmt(plant.plantedDate) }} · {{ t('history.archived') }} {{ fmt(archivedOn(plant)) }}
                         </div>
                         @if (plant.harvestSummary; as h) {
                           @if (ratingLine(h, t); as line) {
-                            <div class="text-[11px] text-gw-green-dark mt-0.5">{{ line }}</div>
+                            <div class="text-caption text-gw-green-dark mt-0.5">{{ line }}</div>
                           }
                           @if (h.notes) {
-                            <p class="text-[11px] text-gw-muted mt-0.5 line-clamp-2">{{ h.notes }}</p>
+                            <p class="text-caption text-gw-muted mt-0.5 line-clamp-2">{{ h.notes }}</p>
                           }
                         }
                       </div>
                     </a>
                     <button type="button" (click)="restore(plant)" [disabled]="busyId() === plant.id"
-                            class="text-[12px] font-medium text-gw-green-dark border-[0.5px] border-gw-green-light px-3 min-h-9 rounded-md hover:bg-gw-green-light/40 transition-colors disabled:opacity-40 shrink-0">
+                            class="btn-secondary px-3 shrink-0">
                       {{ t('history.restore') }}
                     </button>
-                    <button type="button" (click)="confirmDelete.set(plant)" [attr.aria-label]="t('plants.deletePermanently')"
-                            class="w-11 h-11 -mr-1 flex items-center justify-center text-gw-muted hover:text-gw-red-dark rounded-lg hover:bg-gw-red-light transition-colors shrink-0">
-                      <app-icon name="trash-simple" class="w-4 h-4" />
-                    </button>
+                    <app-icon-button icon="trash-simple" variant="danger" label="plants.deletePermanently"
+                                     class="-mr-1 shrink-0" (click)="confirmDelete.set(plant)" />
                   </div>
                   @if (!plant.harvestSummary) {
                     <button type="button" (click)="ratingPlant.set(plant)"
-                            class="mt-1 ml-[52px] min-h-11 text-[13px] font-medium text-gw-green-dark underline underline-offset-2">
+                            class="mt-1 ml-[52px] min-h-11 text-small font-medium text-gw-green-dark underline underline-offset-2">
                       {{ t('history.rateHarvest') }}
                     </button>
                   }
@@ -96,7 +93,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
     </div>
 
     <!-- Rate harvest (ratings for a planting archived without them) -->
-    <app-harvest-summary-modal [plant]="ratingPlant()" mode="rate" [saving]="ratingSaving()" [returnFocus]="pageHeading()?.nativeElement ?? null"
+    <app-harvest-summary-modal [plant]="ratingPlant()" mode="rate" [saving]="ratingSaving()" [returnFocus]="headingEl()"
                                (confirmed)="saveRating($event)" (cancelled)="closeRating()" />
 
     <ng-container *transloco="let t">
@@ -128,7 +125,8 @@ export class HistoryComponent {
   ratingPlant = signal<Plant | null>(null);
   ratingSaving = signal(false);
   /** Stable focus target: the Rate harvest link disappears once the planting is rated. */
-  pageHeading = viewChild<ElementRef<HTMLElement>>('pageHeading');
+  private pageHeader = viewChild(PageHeaderComponent, { read: ElementRef });
+  headingEl(): HTMLElement | null { return (this.pageHeader()?.nativeElement as HTMLElement | undefined)?.querySelector('h1') ?? null; }
 
   style(type: PlantType) {
     return PLANT_TYPE_STYLE[type] ?? { emoji: '🌿', bg: 'bg-green-50' };

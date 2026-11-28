@@ -1,5 +1,9 @@
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { FieldComponent } from '../../shared/components/field/field.component';
+import { InputDirective } from '../../shared/components/field/input.directive';
+import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
+import { StarRatingComponent } from './star-rating.component';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HarvestRecommendation, HarvestSummaryInput, Plant } from '../../core/services/plant.service';
@@ -18,7 +22,7 @@ export type HarvestMode = 'archive' | 'rate';
  */
 @Component({
   selector: 'app-harvest-summary-modal',
-  imports: [DialogComponent, FormsModule, TranslocoDirective],
+  imports: [DialogComponent, FormsModule, TranslocoDirective, StarRatingComponent, FieldComponent, InputDirective, IconButtonComponent],
   template: `
     <ng-container *transloco="let t">
       <app-dialog [open]="!!plant()" variant="sheet" [returnFocus]="returnFocus()"
@@ -27,67 +31,43 @@ export type HarvestMode = 'archive' | 'rate';
                   (closed)="cancel()">
         @if (plant()) {
           <div class="flex flex-col gap-5">
-            <div role="group" aria-labelledby="harvest-taste-label">
-              <span id="harvest-taste-label" class="block text-[12px] font-medium text-gw-text mb-2">{{ t('harvest.taste') }}</span>
-              <div class="flex items-center gap-2">
-                @for (n of scale; track n) {
-                  <button type="button" (click)="toggleTaste(n)" [attr.aria-pressed]="taste() === n"
-                          [attr.aria-label]="t('harvest.taste') + ' ' + n + '/5, ' + t('harvest.tasteScale.' + n)"
-                          class="flex-1 min-h-11 rounded-lg border-[0.5px] text-[15px] transition-colors"
-                          [class.border-gw-green]="taste() === n"
-                          [class.bg-gw-green-light]="taste() === n"
-                          [class.border-gray-200]="taste() !== n">
-                    {{ n <= taste() ? '★' : '☆' }}
-                  </button>
-                }
-              </div>
-              @if (taste()) { <p class="text-[12px] text-gw-muted mt-1">{{ t('harvest.tasteScale.' + taste()) }}</p> }
+            <div>
+              <span id="harvest-taste-label" class="block text-small font-medium text-gw-text mb-2">{{ t('harvest.taste') }}</span>
+              <app-star-rating labelledBy="harvest-taste-label" scaleKey="harvest.tasteScale" [(value)]="taste" />
+              @if (taste()) { <p class="text-caption text-gw-muted mt-1">{{ t('harvest.tasteScale.' + taste()) }}</p> }
             </div>
 
-            <div role="group" aria-labelledby="harvest-yield-label">
-              <span id="harvest-yield-label" class="block text-[12px] font-medium text-gw-text mb-2">{{ t('harvest.fertility') }}</span>
-              <div class="flex items-center gap-2">
-                @for (n of scale; track n) {
-                  <button type="button" (click)="toggleFertility(n)" [attr.aria-pressed]="fertility() === n"
-                          [attr.aria-label]="t('harvest.fertility') + ' ' + n + '/5, ' + t('harvest.fertilityScale.' + n)"
-                          class="flex-1 min-h-11 rounded-lg border-[0.5px] text-[15px] transition-colors"
-                          [class.border-gw-green]="fertility() === n"
-                          [class.bg-gw-green-light]="fertility() === n"
-                          [class.border-gray-200]="fertility() !== n">
-                    {{ n <= fertility() ? '★' : '☆' }}
-                  </button>
-                }
-              </div>
-              @if (fertility()) { <p class="text-[12px] text-gw-muted mt-1">{{ t('harvest.fertilityScale.' + fertility()) }}</p> }
+            <div>
+              <span id="harvest-yield-label" class="block text-small font-medium text-gw-text mb-2">{{ t('harvest.fertility') }}</span>
+              <app-star-rating labelledBy="harvest-yield-label" scaleKey="harvest.fertilityScale" [(value)]="fertility" />
+              @if (fertility()) { <p class="text-caption text-gw-muted mt-1">{{ t('harvest.fertilityScale.' + fertility()) }}</p> }
             </div>
 
             <div role="group" aria-labelledby="harvest-rec-label">
-              <span id="harvest-rec-label" class="block text-[12px] font-medium text-gw-text mb-2">{{ t('harvest.recommendation') }}</span>
+              <span id="harvest-rec-label" class="block text-small font-medium text-gw-text mb-2">{{ t('harvest.recommendation') }}</span>
               <div class="grid grid-cols-3 gap-2">
                 @for (r of recs; track r) {
                   <button type="button" (click)="toggleRecommendation(r)" [attr.aria-pressed]="recommendation() === r"
-                          class="min-h-11 rounded-lg border-[0.5px] text-[13px] font-medium transition-colors"
-                          [class.border-gw-green]="recommendation() === r"
+                          class="min-h-11 rounded-full border text-small font-medium transition-colors"
+                          [class.border-gw-green-dark]="recommendation() === r"
                           [class.bg-gw-green-light]="recommendation() === r"
                           [class.text-gw-green-dark]="recommendation() === r"
-                          [class.border-gray-200]="recommendation() !== r"
-                          [class.text-gray-600]="recommendation() !== r">
+                          [class.border-gw-border-strong]="recommendation() !== r"
+                          [class.text-gw-text]="recommendation() !== r">
                     {{ t('harvest.rec.' + r) }}
                   </button>
                 }
               </div>
             </div>
 
-            <div>
-              <label for="harvest-notes" class="block text-[12px] font-medium text-gw-text mb-2">{{ t('harvest.notes') }}</label>
-              <textarea id="harvest-notes" [ngModel]="notes()" (ngModelChange)="notes.set($event)"
-                        rows="3" [placeholder]="t('harvest.notesPlaceholder')"
-                        class="w-full shadow-gw-sm rounded-lg px-3 py-2 text-[13px] outline-none focus:border-gw-green transition-colors resize-none"></textarea>
-            </div>
+            <app-field label="harvest.notes">
+              <textarea gwInput id="harvest-notes" [ngModel]="notes()" (ngModelChange)="notes.set($event)"
+                        rows="3" [placeholder]="t('harvest.notesPlaceholder')" class="resize-none"></textarea>
+            </app-field>
 
             @if (mode() === 'archive') {
               <button type="button" (click)="archiveWithoutRating()" [disabled]="saving()"
-                      class="self-start min-h-11 text-[14px] font-medium text-gw-green-dark underline underline-offset-2 disabled:opacity-40">
+                      class="btn-text self-start">
                 {{ t('harvest.archiveWithoutRating') }}
               </button>
             }
@@ -95,9 +75,7 @@ export type HarvestMode = 'archive' | 'rate';
         }
         <div dialog-actions class="flex gap-3">
           <button type="button" (click)="cancel()" [disabled]="saving()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <button type="button" (click)="shareSummary()" [disabled]="!canShare()"
-                  [title]="t('share.share')" [attr.aria-label]="t('share.share')"
-                  class="btn-secondary px-3">📤</button>
+          <app-icon-button label="share.share" class="rounded-xl border border-gw-border-strong" [disabled]="!canShare()" (click)="shareSummary()">📤</app-icon-button>
           <button type="button" (click)="submit()" [disabled]="saving() || (mode() === 'rate' && !hasAny())" class="btn-primary flex-1">
             {{ saving() ? t('harvest.saving') : t(mode() === 'rate' ? 'common.save' : 'harvest.archive') }}
           </button>
@@ -124,7 +102,6 @@ export class HarvestSummaryModalComponent {
   recommendation = signal<Rec | null>(null);
   notes = signal('');
 
-  readonly scale = [1, 2, 3, 4, 5];
   readonly recs: Rec[] = ['yes', 'maybe', 'no'];
 
   readonly hasAny = computed(() =>
@@ -142,9 +119,7 @@ export class HarvestSummaryModalComponent {
     });
   }
 
-  /** Tapping the selected value again clears it (ratings are optional). */
-  toggleTaste(n: number) { this.taste.update(v => (v === n ? 0 : n)); }
-  toggleFertility(n: number) { this.fertility.update(v => (v === n ? 0 : n)); }
+  /** Tapping the selected recommendation again clears it (ratings are optional; stars clear themselves). */
   toggleRecommendation(r: Rec) { this.recommendation.update(v => (v === r ? null : r)); }
 
   submit() {

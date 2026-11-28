@@ -1,4 +1,5 @@
 import { Component, ElementRef, HostListener, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { MenuDirective } from '../../shared/directives/menu.directive';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { Location } from '@angular/common';
@@ -14,6 +15,7 @@ import { PlantSummary, buildPlantSummary } from '../../core/utils/plant-page';
 import { hasInAppHistory } from '../../core/utils/navigation';
 import { BackLinkComponent } from '../../shared/components/back-link/back-link.component';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
+import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 import { LoadingComponent } from '../../shared/components/atoms/loading.component';
@@ -37,55 +39,52 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
  */
 @Component({
   selector: 'app-plant-detail',
-  imports: [LoadingComponent, 
-    TranslocoDirective, BackLinkComponent, DialogComponent, IconComponent, LoadErrorComponent,
+  imports: [MenuDirective, LoadingComponent, 
+    TranslocoDirective, BackLinkComponent, DialogComponent, IconComponent, IconButtonComponent, LoadErrorComponent,
     PlantEditModalComponent, HarvestSummaryModalComponent,
     LogCareComponent, PlantRemindersComponent, CareLogComponent, CareNotesComponent, PlantSmartTipComponent,
   ],
   providers: [PlantPageStore],
   template: `
-    <div class="max-w-lg mx-auto px-4 pb-6" *transloco="let t">
+    <div class="gw-page !pt-0" *transloco="let t">
       @if (plant(); as p) {
 
         <!-- Pinned bar -->
-        <div class="sticky top-0 z-30 -mx-4 px-3 h-14 flex items-center gap-2 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-gray-100">
+        <div class="sticky top-0 z-30 -mx-4 px-3 h-14 flex items-center gap-2 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-gw-border">
           <app-back-link fallback="/plants" />
-          <span class="text-xl leading-none shrink-0" aria-hidden="true">{{ emoji(p.type) }}</span>
-          <h1 class="flex-1 min-w-0 truncate text-[16px] font-semibold text-gw-green-dark">{{ p.name }}</h1>
+          <span class="text-title leading-none shrink-0" aria-hidden="true">{{ emoji(p.type) }}</span>
+          <h1 class="flex-1 min-w-0 truncate text-lead font-semibold text-gw-green-dark">{{ p.name }}</h1>
           @if (p.code) {
             <button type="button" (click)="copyCode(p.code)" [title]="t('plants.copyCode')"
                     class="shrink-0 min-h-11 flex items-center">
-              <span class="text-[11px] font-mono font-medium tracking-wider bg-white border-[0.5px] border-gw-green-light text-gw-green-dark px-2 py-0.5 rounded-md">{{ p.code }}</span>
+              <span class="text-caption font-mono font-medium tracking-wider bg-white border-[0.5px] border-gw-green-light text-gw-green-dark px-2 py-0.5 rounded-md">{{ p.code }}</span>
             </button>
           }
           <div class="relative shrink-0">
-            <button #moreButton type="button" (click)="toggleMenu($event)"
-                    [attr.aria-label]="t('plants.moreActions')" [attr.aria-expanded]="menuOpen()"
-                    class="w-11 h-11 -mr-2 flex items-center justify-center text-gw-muted hover:text-gw-text rounded-lg hover:bg-gray-50 transition-colors">
-              <app-icon name="dots-vertical" class="w-4 h-4" />
-            </button>
+            <app-icon-button #moreButton icon="dots-vertical" label="plants.moreActions" haspopup="menu" controls="plant-page-menu"
+                             [expanded]="menuOpen()" class="-mr-2" (click)="toggleMenu($event)" />
             @if (menuOpen()) {
-              <div class="absolute right-0 top-full mt-1 z-50 bg-white rounded-xl w-52 py-1"
+              <div id="plant-page-menu" role="menu" gwMenu (gwMenuClose)="closeMenuFocusTrigger()" class="absolute right-0 top-full mt-1 z-50 bg-white rounded-xl w-52 py-1"
                    style="box-shadow: 0 2px 12px rgba(0,0,0,0.08)">
-                <button type="button" (click)="startEdit($event)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-text hover:bg-gray-50 transition-colors">
+                <button type="button" role="menuitem" (click)="startEdit($event)"
+                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
                   <app-icon name="pencil-square" class="w-4 h-4" />
                   {{ t('plants.editPlant') }}
                 </button>
-                <button type="button" (click)="sharePlant($event)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-text hover:bg-gray-50 transition-colors">
+                <button type="button" role="menuitem" (click)="sharePlant($event)"
+                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
                   <app-icon name="share" class="w-4 h-4" />
                   {{ shareToastKey() ? t(shareToastKey()!) : t('share.share') }}
                 </button>
                 @if (!p.archived) {
-                  <button type="button" (click)="startArchive($event)"
-                          class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-text hover:bg-gray-50 transition-colors">
+                  <button type="button" role="menuitem" (click)="startArchive($event)"
+                          class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
                     <app-icon name="archive" class="w-4 h-4" />
                     {{ t('plants.archive') }}
                   </button>
                 }
-                <button type="button" (click)="startDelete($event)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-red-dark hover:bg-gw-red-light transition-colors">
+                <button type="button" role="menuitem" (click)="startDelete($event)"
+                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-red-dark hover:bg-gw-red-light transition-colors">
                   <app-icon name="trash-simple" class="w-4 h-4" />
                   {{ t('plants.deletePermanently') }}
                 </button>
@@ -97,10 +96,10 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
         <!-- Summary (scrolls with the page) -->
         @let s = summaryFor(p, t);
         <div class="pt-3 mb-4">
-          <p class="text-[13px] leading-5 text-gw-text">{{ s.details }}</p>
+          <p class="text-small leading-5 text-gw-text">{{ s.details }}</p>
           <div class="mt-1.5 flex items-center gap-3">
-            <p class="text-[12px] text-gw-muted shrink-0">{{ s.season }}</p>
-            <div class="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden" aria-hidden="true">
+            <p class="text-caption text-gw-muted shrink-0">{{ s.season }}</p>
+            <div class="flex-1 h-1.5 bg-gw-surface-muted rounded-full overflow-hidden" aria-hidden="true">
               <div class="h-full bg-gw-green rounded-full transition-all" [style.width.%]="s.progress * 100"></div>
             </div>
           </div>
@@ -118,45 +117,45 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
           }
 
           <!-- Archive footer -->
-          <div class="mt-5 border-[0.5px] border-dashed border-gray-300 rounded-xl p-4 flex items-center gap-3">
-            <p class="text-[13px] text-gw-muted flex-1 leading-relaxed">{{ t('plantDetail.archive.prompt') }}</p>
-            <button type="button" (click)="openHarvest('archive', menuButton()?.nativeElement ?? null)" class="btn-secondary shrink-0">
+          <div class="mt-5 border-[0.5px] border-dashed border-gw-border-strong rounded-xl p-4 flex items-center gap-3">
+            <p class="text-small text-gw-muted flex-1 leading-relaxed">{{ t('plantDetail.archive.prompt') }}</p>
+            <button type="button" (click)="openHarvest('archive', moreEl())" class="btn-secondary shrink-0">
               {{ t('plantDetail.archive.button') }}
             </button>
           </div>
         } @else {
           @if (p.harvestSummary; as h) {
-            <div class="mb-4 bg-white shadow-gw-sm rounded-xl p-4">
-              <div class="text-[11px] text-gw-muted mb-3 font-medium uppercase tracking-wide">{{ t('harvest.summaryTitle') }}</div>
+            <div class="mb-4 bg-white shadow-gw-sm rounded-2xl p-4">
+              <div class="text-caption text-gw-muted mb-3 font-medium uppercase tracking-wide">{{ t('harvest.summaryTitle') }}</div>
               @if (h.taste || h.fertility) {
                 <div class="grid grid-cols-2 gap-3 mb-3">
                   <div>
-                    <div class="text-[11px] text-gw-muted">{{ t('harvest.taste') }}</div>
-                    <div class="text-[14px] text-gw-green-dark font-medium mt-0.5">{{ h.taste ? stars(h.taste) : '—' }}</div>
+                    <div class="text-caption text-gw-muted">{{ t('harvest.taste') }}</div>
+                    <div class="text-body text-gw-green-dark font-medium mt-0.5">{{ h.taste ? stars(h.taste) : '—' }}</div>
                   </div>
                   <div>
-                    <div class="text-[11px] text-gw-muted">{{ t('harvest.fertility') }}</div>
-                    <div class="text-[14px] text-gw-green-dark font-medium mt-0.5">{{ h.fertility ? stars(h.fertility) : '—' }}</div>
+                    <div class="text-caption text-gw-muted">{{ t('harvest.fertility') }}</div>
+                    <div class="text-body text-gw-green-dark font-medium mt-0.5">{{ h.fertility ? stars(h.fertility) : '—' }}</div>
                   </div>
                 </div>
               }
               @if (h.recommendation) {
-                <div class="text-[12px] text-gw-text">
+                <div class="text-caption text-gw-text">
                   <span class="text-gw-muted">{{ t('harvest.recommendation') }}</span>
                   <span class="ml-1 font-medium">{{ t('harvest.rec.' + h.recommendation) }}</span>
                 </div>
               }
               @if (h.notes) {
-                <p class="mt-2 text-[12px] text-gw-text whitespace-pre-line leading-relaxed">{{ h.notes }}</p>
+                <p class="mt-2 text-caption text-gw-text whitespace-pre-line leading-relaxed">{{ h.notes }}</p>
               }
             </div>
           } @else {
-            <button type="button" (click)="openHarvest('rate', menuButton()?.nativeElement ?? null)" class="btn-secondary w-full mb-4">
+            <button type="button" (click)="openHarvest('rate', moreEl())" class="btn-secondary w-full mb-4">
               {{ t('history.rateHarvest') }}
             </button>
           }
-          <div class="mb-4 border-[0.5px] border-dashed border-gray-300 rounded-xl p-4 flex items-center gap-3">
-            <p class="text-[13px] text-gw-muted flex-1 leading-relaxed">{{ t('common.archived') }}</p>
+          <div class="mb-4 border-[0.5px] border-dashed border-gw-border-strong rounded-xl p-4 flex items-center gap-3">
+            <p class="text-small text-gw-muted flex-1 leading-relaxed">{{ t('common.archived') }}</p>
             <button type="button" (click)="restore()" [disabled]="restoring()" class="btn-secondary shrink-0">
               {{ t('history.restore') }}
             </button>
@@ -172,7 +171,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
           } @else if (plantService.plantsError()) {
             <app-load-error (retry)="plantService.reload()" />
           } @else {
-            <p class="mt-4 text-[13px] text-gw-muted">{{ t('plants.plantNotFound') }}</p>
+            <p class="mt-4 text-small text-gw-muted">{{ t('plants.plantNotFound') }}</p>
           }
         </div>
       }
@@ -220,7 +219,9 @@ export class PlantDetailComponent {
 
   /** The route id; it changes when another plant's page reuses this component. */
   private readonly id = toSignal(this.route.paramMap.pipe(map(m => m.get('id'))), { initialValue: this.route.snapshot.paramMap.get('id') });
-  readonly menuButton = viewChild<ElementRef<HTMLElement>>("moreButton");
+  private readonly menuButton = viewChild('moreButton', { read: ElementRef });
+  /** The real <button> inside <app-icon-button>, for returning focus. */
+  moreEl(): HTMLElement | null { return (this.menuButton()?.nativeElement as HTMLElement | undefined)?.querySelector('button') ?? null; }
 
   readonly plant = computed(() => {
     const id = this.id();
@@ -256,9 +257,24 @@ export class PlantDetailComponent {
   @HostListener('document:click')
   closeMenu() { this.menuOpen.set(false); }
 
+  /** Escape closes the menu and returns focus to the ⋮ button. */
+  @HostListener('document:keydown.escape')
+  closeMenuOnEscape() {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    this.menuTrigger()?.focus();
+  }
+
+  /** Tab inside the menu: focus the trigger, close, and let Tab carry on from there. */
+  closeMenuFocusTrigger() {
+    this.menuTrigger()?.focus();
+    this.menuOpen.set(false);
+  }
+
   toggleMenu(e: MouseEvent) {
     e.stopPropagation();
-    if (e.currentTarget instanceof HTMLElement) this.menuTrigger.set(e.currentTarget);
+    // The click lands on <app-icon-button>; focus belongs to the real button inside.
+    if (e.currentTarget instanceof HTMLElement) this.menuTrigger.set(e.currentTarget.querySelector('button') ?? e.currentTarget);
     this.menuOpen.update(v => !v);
   }
 

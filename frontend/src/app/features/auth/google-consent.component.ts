@@ -14,7 +14,7 @@ const PRIVACY = '[[privacy]]';
   selector: 'app-google-consent',
   imports: [RouterLink, TranslocoDirective],
   template: `
-    <p class="text-[12px] leading-relaxed text-gw-muted text-center" *transloco="let t">
+    <p class="text-caption leading-relaxed text-gw-muted text-center" *transloco="let t">
       <!-- No whitespace between the parts: the sentence's own spacing is in the translation. -->
       @for (part of parts(t('auth.googleConsent', { terms: TERMS, privacy: PRIVACY })); track $index) {@if (part === TERMS) {<a routerLink="/terms" target="_blank" rel="noopener" class="text-gw-green-dark font-medium underline">{{ t('auth.consentTerms') }}</a>} @else if (part === PRIVACY) {<a routerLink="/privacy" target="_blank" rel="noopener" class="text-gw-green-dark font-medium underline">{{ t('auth.consentPrivacy') }}</a>} @else {{{ part }}}}
     </p>

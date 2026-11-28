@@ -5,9 +5,9 @@ import { Component, input } from '@angular/core';
   template: `
     <div class="text-center py-16">
       <div class="text-4xl mb-3">{{ emoji() }}</div>
-      <p class="text-[13px] text-gray-500">{{ title() }}</p>
+      <p class="text-small text-gw-muted">{{ title() }}</p>
       @if (subtitle()) {
-        <p class="text-[11px] text-gw-muted mt-1">{{ subtitle() }}</p>
+        <p class="text-caption text-gw-muted mt-1">{{ subtitle() }}</p>
       }
     </div>
   `,

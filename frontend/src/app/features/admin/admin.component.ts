@@ -6,8 +6,10 @@ import dayjs from 'dayjs';
 import { AdminService, AdminUser } from '../../core/services/admin.service';
 import { AuthService, SubscriptionTier } from '../../core/services/auth.service';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
-import { IconComponent } from '../../shared/components/atoms/icon.component';
-import { BackLinkComponent } from '../../shared/components/back-link/back-link.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
+import { FieldComponent } from '../../shared/components/field/field.component';
+import { InputDirective } from '../../shared/components/field/input.directive';
 
 interface UserFormState {
   id?: string;
@@ -19,24 +21,20 @@ interface UserFormState {
 
 @Component({
   selector: 'app-admin',
-  imports: [LoadingComponent, FormsModule, TranslocoDirective, IconComponent, DialogComponent, BackLinkComponent],
+  imports: [LoadingComponent, FormsModule, TranslocoDirective, DialogComponent, PageHeaderComponent, IconButtonComponent, FieldComponent, InputDirective],
   template: `
-    <div class="max-w-4xl mx-auto px-4 pb-6" *transloco="let t">
+    <div class="gw-page-wide !pt-0" *transloco="let t">
 
-      <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 mb-3 flex items-start justify-between gap-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
-        <div>
-          <app-back-link fallback="/" />
-          <h1 class="text-[18px] font-medium text-gray-800">{{ t('admin.title') }}</h1>
-          <p class="text-[11px] text-gw-muted mt-0.5">{{ t('admin.subtitle') }}</p>
-        </div>
-        <button (click)="openAddModal()"
-                class="text-[13px] font-medium bg-gw-green text-white px-4 py-2 rounded-lg hover:bg-gw-green-dark transition-colors shrink-0">
-          + {{ t('admin.addUser') }}
-        </button>
+      <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 mb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
+        <app-page-header [title]="t('admin.title')" [subtitle]="t('admin.subtitle')" backFallback="/">
+          <button actions type="button" (click)="openAddModal()" class="btn-primary px-4">
+            + {{ t('admin.addUser') }}
+          </button>
+        </app-page-header>
       </div>
 
       @if (errorMessage()) {
-        <div class="p-3 mb-3 rounded-xl bg-red-50 border border-red-200 text-[12px] text-red-700">
+        <div class="p-3 mb-3 rounded-xl bg-gw-red-light text-small text-gw-red-dark">
           {{ errorMessage() }}
         </div>
       }
@@ -44,18 +42,18 @@ interface UserFormState {
       @if (loading()) {
         <app-loading label="admin.loadingUsers" />
       } @else if (users().length === 0) {
-        <div class="bg-white shadow-gw-sm rounded-xl p-6 text-center">
-          <div class="text-[14px] text-gray-600">{{ t('admin.noUsersYet') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl p-6 text-center">
+          <div class="text-body text-gw-muted">{{ t('admin.noUsersYet') }}</div>
         </div>
       } @else {
 
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">
           {{ users().length }} {{ users().length === 1 ? t('admin.user') : t('admin.users') }}
         </div>
 
-        <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
+        <div class="bg-white shadow-gw-sm rounded-2xl overflow-hidden">
           <!-- Header -->
-          <div class="hidden sm:grid grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-3 border-b border-gray-100 text-[11px] font-medium uppercase tracking-wide text-gw-muted">
+          <div class="hidden sm:grid grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-3 border-b border-gw-border text-small font-medium uppercase tracking-wide text-gw-muted">
             <div>{{ t('admin.emailHeader') }}</div>
             <div>{{ t('admin.roleHeader') }}</div>
             <div class="text-right">{{ t('admin.plantsHeader') }}</div>
@@ -64,35 +62,27 @@ interface UserFormState {
           </div>
 
           @for (u of users(); track u.id) {
-            <div class="sm:grid sm:grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-4 border-b border-gray-100 last:border-b-0 flex flex-col sm:items-center">
-              <div class="text-[13px] font-medium text-gray-800 break-all flex items-center gap-2">
+            <div class="sm:grid sm:grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-4 border-b border-gw-border last:border-b-0 flex flex-col sm:items-center">
+              <div class="text-small font-medium text-gw-text break-all flex items-center gap-2">
                 {{ u.email }}
                 @if (u.role === 'superuser') {
-                  <span class="text-[10px] font-medium bg-gw-green-light text-gw-green-dark px-2 py-0.5 rounded-full">{{ t('admin.superBadge') }}</span>
+                  <span class="text-caption font-medium bg-gw-green-light text-gw-green-dark px-2 py-0.5 rounded-full">{{ t('admin.superBadge') }}</span>
                 }
                 @if (u.role === 'demo') {
-                  <span class="text-[10px] font-medium bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">{{ t('admin.demoBadge') }}</span>
+                  <span class="text-caption font-medium bg-gw-amber-light text-gw-amber-dark px-2 py-0.5 rounded-full">{{ t('admin.demoBadge') }}</span>
                 }
               </div>
-              <div class="text-[12px] text-gray-500 sm:block hidden">{{ u.role }}</div>
-              <div class="text-[12px] text-gray-700 sm:text-right">
+              <div class="text-small text-gw-muted sm:block hidden">{{ u.role }}</div>
+              <div class="text-small text-gw-text sm:text-right">
                 <span class="sm:hidden text-gw-muted">{{ t('admin.plantsHeader') }}: </span>{{ u.plantCount }}
               </div>
-              <div class="text-[11px] text-gw-muted sm:text-right">
+              <div class="text-small text-gw-muted sm:text-right">
                 <span class="sm:hidden">{{ t('admin.joined') }} </span>{{ formatCreated(u.createdAt) }}
               </div>
               <div class="flex items-center gap-1 sm:justify-end">
-                <button (click)="openEditModal(u)"
-                        [title]="t('admin.edit')"
-                        class="w-7 h-7 flex items-center justify-center text-gw-muted hover:text-gw-green-dark rounded hover:bg-gray-50 transition-colors">
-                  <app-icon name="pencil-square" class="w-3.5 h-3.5" />
-                </button>
+                <app-icon-button icon="pencil-square" label="admin.edit" (click)="openEditModal(u)" />
                 @if (u.id !== currentUserId()) {
-                  <button (click)="confirmDelete(u)"
-                          [title]="t('admin.delete')"
-                          class="w-7 h-7 flex items-center justify-center text-gw-muted hover:text-gw-red rounded hover:bg-red-50 transition-colors">
-                    <app-icon name="trash" class="w-3.5 h-3.5" />
-                  </button>
+                  <app-icon-button icon="trash" variant="danger" label="admin.delete" (click)="confirmDelete(u)" />
                 }
               </div>
             </div>
@@ -108,38 +98,28 @@ interface UserFormState {
                   [title]="form().id ? t('admin.editUser') : t('admin.addUser')"
                   (closed)="closeForm()">
         <div class="flex flex-col gap-3">
-          <label class="block">
-            <span class="text-[11px] text-gw-muted">{{ t('admin.emailHeader') }}</span>
-            <input type="email" autofocus [ngModel]="form().email" (ngModelChange)="updateForm({ email: $event })"
-                   class="w-full mt-1 text-[14px] text-gray-800 shadow-gw-sm rounded-lg px-3 py-2 outline-none focus:border-gw-green transition-colors" />
-          </label>
+          <app-field label="admin.emailHeader">
+            <input gwInput type="email" autofocus [ngModel]="form().email" (ngModelChange)="updateForm({ email: $event })" />
+          </app-field>
 
           @if (!form().id) {
-            <label class="block">
-              <span class="text-[11px] text-gw-muted">{{ t('admin.password') }}</span>
-              <input type="password" [ngModel]="form().password" (ngModelChange)="updateForm({ password: $event })"
-                     autocomplete="new-password"
-                     class="w-full mt-1 text-[14px] text-gray-800 shadow-gw-sm rounded-lg px-3 py-2 outline-none focus:border-gw-green transition-colors" />
-              <span class="text-[10px] text-gw-muted mt-0.5 block">{{ t('admin.passwordHint') }}</span>
-            </label>
+            <app-field label="admin.password" hint="admin.passwordHint">
+              <input gwInput type="password" [ngModel]="form().password" (ngModelChange)="updateForm({ password: $event })"
+                     autocomplete="new-password" />
+            </app-field>
           }
 
-          <label class="block">
-            <span class="text-[11px] text-gw-muted">{{ t('admin.roleHeader') }}</span>
-            <select [ngModel]="form().role" (ngModelChange)="onRoleChange($event)"
-                    class="w-full mt-1 text-[14px] text-gray-800 shadow-gw-sm rounded-lg px-3 py-2 outline-none focus:border-gw-green transition-colors">
+          <app-field label="admin.roleHeader" [hint]="form().role === 'demo' ? 'admin.demoAccountHint' : null">
+            <select gwInput [ngModel]="form().role" (ngModelChange)="onRoleChange($event)">
               <option value="user">user</option>
               <option value="demo">demo</option>
               <option value="superuser">superuser</option>
             </select>
-            @if (form().role === 'demo') {
-              <span class="text-[10px] text-gw-muted mt-0.5 block">{{ t('admin.demoAccountHint') }}</span>
-            }
-          </label>
+          </app-field>
         </div>
 
         @if (formError()) {
-          <div class="mt-3 p-2 rounded-md bg-red-50 border border-red-200 text-[11px] text-red-700">
+          <div class="mt-3 p-3 rounded-xl bg-gw-red-light text-small text-gw-red-dark">
             {{ formError() }}
           </div>
         }
@@ -158,7 +138,7 @@ interface UserFormState {
                   [subtitle]="t('admin.deleteConfirmBody')"
                   (closed)="cancelDelete()">
         @if (formError()) {
-          <div class="p-2 rounded-md bg-red-50 border border-red-200 text-[11px] text-red-700">
+          <div class="p-3 rounded-xl bg-gw-red-light text-small text-gw-red-dark">
             {{ formError() }}
           </div>
         }

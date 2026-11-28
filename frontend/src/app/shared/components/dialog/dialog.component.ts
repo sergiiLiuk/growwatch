@@ -1,6 +1,5 @@
 import { Component, ElementRef, OnDestroy, computed, effect, inject, input, output, untracked, viewChild } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
-import { IconComponent } from '../atoms/icon.component';
+import { IconButtonComponent } from '../icon-button/icon-button.component';
 import { ToastListComponent } from '../atoms/toast-list.component';
 import { DialogStackService } from './dialog-stack.service';
 
@@ -18,7 +17,7 @@ let nextDialogId = 0;
  */
 @Component({
   selector: 'app-dialog',
-  imports: [TranslocoPipe, IconComponent, ToastListComponent],
+  imports: [IconButtonComponent, ToastListComponent],
   // `title` is an input; drop the native attribute so the host shows no tooltip.
   host: { '[attr.title]': 'null' },
   styles: [`
@@ -84,17 +83,14 @@ let nextDialogId = 0;
         }
         <header class="flex items-start gap-2 pl-5 pr-2 pt-3">
           <div class="flex-1 min-w-0 pt-2">
-            <h2 [id]="titleId" class="text-[16px] leading-6 font-semibold text-gw-text">{{ title() }}</h2>
+            <h2 [id]="titleId" class="text-title font-semibold text-gw-text">{{ title() }}</h2>
             @if (subtitle()) {
-              <p [id]="subtitleId" class="mt-1 text-[13px] leading-5 text-gw-muted">{{ subtitle() }}</p>
+              <p [id]="subtitleId" class="mt-1 text-small text-gw-muted">{{ subtitle() }}</p>
             }
           </div>
-          <button type="button" (click)="requestClose()" [attr.aria-label]="'common.close' | transloco"
-                  class="shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-gw-muted hover:bg-gw-parchment hover:text-gw-text transition-colors">
-            <app-icon name="x" class="w-5 h-5" />
-          </button>
+          <app-icon-button class="shrink-0" icon="x" label="common.close" (click)="requestClose()" />
         </header>
-        <div class="body"><ng-content /></div>
+        <div class="body text-body"><ng-content /></div>
         <div class="footer"><ng-content select="[dialog-actions]" /></div>
       </div>
       @if (showToasts()) { <app-toast-list /> }

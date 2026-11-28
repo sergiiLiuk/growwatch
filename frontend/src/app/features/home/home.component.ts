@@ -25,12 +25,12 @@ import { pluralKey } from '../../core/utils/plural';
   selector: 'app-home',
   imports: [LoadingComponent, RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
-    <div class="max-w-2xl mx-auto px-4 py-6" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
+    <div class="gw-page" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
 
       <!-- Header -->
       <div class="flex items-start justify-between mb-5">
         <div class="flex-1 min-w-0">
-          <h1 class="font-h1 text-gw-text flex items-center gap-2">
+          <h1 class="text-page font-semibold text-gw-text flex items-center gap-2">
             @if (greetingName()) {
               {{ t(greetingKey()) }}, {{ greetingName() }}!
             } @else {
@@ -44,14 +44,14 @@ import { pluralKey } from '../../core/utils/plural';
 
       <!-- Verify-email banner -->
       @if (!emailVerified()) {
-        <div class="mb-5 rounded-xl bg-amber-50 px-3 py-2 flex items-center gap-3 shadow-gw-sm">
-          <span class="font-caption text-amber-800 flex-1 min-w-0 break-words">
+        <div class="mb-5 rounded-xl bg-gw-amber-light px-3 py-2 flex items-center gap-3 shadow-gw-sm">
+          <span class="font-caption text-gw-amber-dark flex-1 min-w-0 break-words">
             @if (resentVerification()) { {{ t('home.verifyEmailResent') }} }
             @else { {{ t('home.verifyEmailHintAddress', { email: auth.user()?.email ?? '' }) }} }
           </span>
           @if (!resentVerification()) {
-            <button (click)="resendVerification()" [disabled]="resendingVerification()"
-                    class="text-[11px] font-medium text-amber-900 hover:underline disabled:opacity-40">
+            <button type="button" (click)="resendVerification()" [disabled]="resendingVerification()"
+                    class="btn-text text-gw-amber-dark">
               {{ resendingVerification() ? t('home.verifyEmailSending') : t('home.verifyEmailResend') }}
             </button>
           }
@@ -63,15 +63,15 @@ import { pluralKey } from '../../core/utils/plural';
           <p class="font-h2 text-gw-text"><span aria-hidden="true">📍</span> {{ t('home.locationMissingTitle') }}</p>
           <p class="font-body text-gw-muted mt-1">{{ t('home.locationMissingBody') }}</p>
           @if (locationError(); as err) {
-            <p class="text-[13px] text-gw-red-dark mt-2" role="alert">{{ err === 'denied' ? t('settings.locationDenied') : t('settings.locationUnavailable') }}</p>
+            <p class="text-small text-gw-red-dark mt-2" role="alert">{{ err === 'denied' ? t('settings.locationDenied') : t('settings.locationUnavailable') }}</p>
           }
           <div class="flex flex-wrap gap-2 mt-3">
             <button type="button" (click)="useMyLocation()" [disabled]="locating()"
-                    class="min-h-11 px-4 rounded-xl bg-gw-green-dark text-white text-[14px] font-medium disabled:opacity-40">
+                    class="btn-primary">
               {{ locating() ? t('settings.locating') : t('settings.useMyLocation') }}
             </button>
             <a routerLink="/settings"
-               class="min-h-11 px-4 rounded-xl border border-gray-400 text-gw-text text-[14px] font-medium flex items-center">
+               class="btn-secondary">
               {{ t('home.chooseCity') }}
             </a>
           </div>
@@ -89,7 +89,7 @@ import { pluralKey } from '../../core/utils/plural';
                 <span class="font-display-md text-gw-text leading-none">{{ w.temperature }}°C</span>
                 <span class="font-caption text-gw-muted truncate">{{ t(w.conditionKey) }}</span>
               </div>
-              <div class="text-[12px] text-gw-blue mt-1 flex items-center gap-1">
+              <div class="text-caption text-gw-blue mt-1 flex items-center gap-1">
                 <span>📍</span><span class="truncate">{{ w.city || t('settings.yourLocation') }}</span>
               </div>
             </div>
@@ -100,16 +100,16 @@ import { pluralKey } from '../../core/utils/plural';
           <!-- Bottom row: 3 stats with a hairline above -->
           <div class="grid grid-cols-3 gap-2 pt-3 border-t border-gw-border text-center">
             <div>
-              <div class="font-h2 text-gw-text tabular-nums">{{ rainLabel(w.rainToday) }} <span class="text-[11px] text-gw-muted">mm</span></div>
-              <div class="text-[10px] text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>🌧️</span>{{ t('home.rainToday') }}</div>
+              <div class="font-h2 text-gw-text tabular-nums">{{ rainLabel(w.rainToday) }} <span class="text-caption text-gw-muted">mm</span></div>
+              <div class="text-caption text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>🌧️</span>{{ t('home.rainToday') }}</div>
             </div>
             <div class="border-l border-gw-border">
-              <div class="font-h2 text-gw-text tabular-nums">{{ w.tonightLow ?? '–' }}<span class="text-[11px] text-gw-muted">°C</span></div>
-              <div class="text-[10px] text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>🌙</span>{{ t('home.tonightLow') }}</div>
+              <div class="font-h2 text-gw-text tabular-nums">{{ w.tonightLow ?? '–' }}<span class="text-caption text-gw-muted">°C</span></div>
+              <div class="text-caption text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>🌙</span>{{ t('home.tonightLow') }}</div>
             </div>
             <div class="border-l border-gw-border">
-              <div class="font-h2 text-gw-text tabular-nums">{{ w.windSpeed }} <span class="text-[11px] text-gw-muted">m/s</span></div>
-              <div class="text-[10px] text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>🌬️</span>{{ t('home.wind') }}</div>
+              <div class="font-h2 text-gw-text tabular-nums">{{ w.windSpeed }} <span class="text-caption text-gw-muted">m/s</span></div>
+              <div class="text-caption text-gw-muted mt-0.5 flex items-center justify-center gap-1"><span>🌬️</span>{{ t('home.wind') }}</div>
             </div>
           </div>
         } @else {
@@ -122,7 +122,7 @@ import { pluralKey } from '../../core/utils/plural';
       </a>
 
       @if (weatherAgoLabel()) {
-        <p class="text-center text-[11px] text-gw-muted mb-4">{{ weatherAgoLabel() }}</p>
+        <p class="text-center text-caption text-gw-muted mb-4">{{ weatherAgoLabel() }}</p>
       } @else {
         <div class="mb-4"></div>
       }
@@ -136,7 +136,7 @@ import { pluralKey } from '../../core/utils/plural';
                class="rounded-2xl p-4 flex gap-3 shadow-gw-sm hover:shadow-gw-md transition-shadow"
                [class.bg-gw-red-light]="w.severe"
                [class.bg-gw-amber-light]="!w.severe">
-              <span class="text-xl leading-none shrink-0">⚠️</span>
+              <span class="text-title leading-none shrink-0">⚠️</span>
               <div class="flex-1 min-w-0">
                 <div class="font-h2" [class.text-gw-red-dark]="w.severe" [class.text-gw-amber-dark]="!w.severe">{{ w.title }}</div>
                 <p class="font-body mt-0.5" [class.text-gw-red-dark]="w.severe" [class.text-gw-amber-dark]="!w.severe">{{ w.message }}</p>
@@ -158,19 +158,19 @@ import { pluralKey } from '../../core/utils/plural';
             <p class="font-h2 text-gw-green-dark">{{ t('home.firstPlantingTitle') }}</p>
             <p class="font-body text-gw-muted mt-1">{{ t('home.firstPlantingBody') }}</p>
             <a routerLink="/plants/new"
-               class="inline-flex items-center min-h-11 mt-3 font-caption font-medium bg-gw-green-dark text-white px-4 rounded-xl hover:bg-gw-green transition-colors">
+               class="btn-primary mt-3">
               {{ t('home.firstPlantingButton') }}
             </a>
           </div>
         </div>
       } @else if (reminderPlant(); as rp) {
         <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4 border border-gw-green">
-          <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0 text-xl" aria-hidden="true">💧</div>
+          <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0 text-title" aria-hidden="true">💧</div>
           <div class="flex-1 min-w-0">
             <p class="font-h2 text-gw-green-dark">{{ t('home.setReminderTitle') }}</p>
             <p class="font-body text-gw-muted mt-1">{{ t('home.setReminderBody', { name: rp.name }) }}</p>
             <a [routerLink]="['/plants', rp.id]"
-               class="inline-flex items-center min-h-11 mt-3 font-caption font-medium bg-gw-green-dark text-white px-4 rounded-xl hover:bg-gw-green transition-colors">
+               class="btn-primary mt-3">
               {{ t('home.setReminderButton') }}
             </a>
           </div>
@@ -179,7 +179,7 @@ import { pluralKey } from '../../core/utils/plural';
         <div class="mb-5 rounded-2xl p-5 flex items-center gap-4 shadow-gw-sm"
              [class.bg-gw-green-light]="statusGood()"
              [class.bg-gw-amber-light]="!statusGood()">
-          <div class="w-12 h-12 rounded-full bg-white shadow-gw-sm flex items-center justify-center text-2xl shrink-0"
+          <div class="w-12 h-12 rounded-full bg-white shadow-gw-sm flex items-center justify-center font-display-md shrink-0"
                [class.text-gw-green-dark]="statusGood()"
                [class.text-gw-amber-dark]="!statusGood()">
             {{ statusGood() ? '✓' : '!' }}
@@ -191,25 +191,25 @@ import { pluralKey } from '../../core/utils/plural';
             @if (statusGood()) {
               <p class="font-body mt-1 text-gw-green-dark">{{ nextLabel() || t('home.allCaughtUpBody') }}</p>
             } @else if (dueItemsShown().length > 0) {
-              <div class="mt-2 flex flex-col gap-1.5">
+              <div class="mt-2 flex flex-col">
                 @for (item of dueItemsShown(); track item.id) {
                   <a [routerLink]="['/plants', item.plantId]"
-                     class="group flex items-center gap-2 text-gw-amber-dark hover:opacity-80 transition-opacity">
-                    <span class="text-base leading-none shrink-0">{{ item.emoji }}</span>
+                     class="group flex items-center gap-2 min-h-11 text-gw-amber-dark hover:opacity-80 transition-opacity">
+                    <span class="text-lead leading-none shrink-0">{{ item.emoji }}</span>
                     <span class="font-caption font-medium shrink-0">{{ item.actionLabel }}</span>
-                    <span class="font-caption opacity-60">·</span>
+                    <span class="font-caption opacity-60" aria-hidden="true">·</span>
                     <span class="font-caption truncate">{{ item.plantName }}</span>
                     <span class="ml-auto flex items-center gap-1.5 shrink-0">
-                      <span class="font-caption text-[11px] px-1.5 py-0.5 rounded-md"
+                      <span class="font-caption text-caption px-1.5 py-0.5 rounded-md"
                             [class.bg-gw-amber-dark]="item.overdueDays > 0"
                             [class.text-white]="item.overdueDays > 0"
-                            [class.opacity-60]="item.overdueDays === 0">{{ item.dueLabel }}</span>
-                      <span class="opacity-50 group-hover:translate-x-0.5 transition-transform">→</span>
+                            [class.border]="item.overdueDays === 0" [class.border-gw-amber-dark]="item.overdueDays === 0">{{ item.dueLabel }}</span>
+                      <span class="opacity-50 group-hover:translate-x-0.5 transition-transform" aria-hidden="true">→</span>
                     </span>
                   </a>
                 }
                 @if (dueItemsOverflow() > 0) {
-                  <span class="font-caption text-gw-amber-dark opacity-70">{{ t('home.reminderMore', { n: dueItemsOverflow() }) }}</span>
+                  <span class="font-caption text-gw-amber-dark">{{ t('home.reminderMore', { n: dueItemsOverflow() }) }}</span>
                 }
               </div>
             } @else {
@@ -243,12 +243,12 @@ import { pluralKey } from '../../core/utils/plural';
           @for (plant of plants(); track plant.id) {
             <a [routerLink]="['/plants', plant.id]"
                class="relative flex-shrink-0 w-32 bg-white shadow-gw-sm rounded-2xl p-3 flex flex-col items-center gap-2 text-center hover:shadow-gw-md transition-shadow">
-              <span class="absolute top-2 right-2 text-[10px] font-semibold text-gw-green-dark bg-gw-green-light/70 px-2 py-0.5 rounded-full leading-none">
+              <span class="absolute top-2 right-2 text-caption font-semibold text-gw-green-dark bg-gw-green-light/70 px-2 py-0.5 rounded-full leading-none">
                 {{ t('season.weekShort', { n: plantSeason(plant).week }) }}
               </span>
               <span class="text-4xl leading-none mt-2">{{ plantEmoji(plant) }}</span>
               <span class="font-h2 text-gw-text truncate w-full">{{ plant.name }}</span>
-              <span class="inline-flex items-center gap-1 text-[11px] text-gw-muted bg-gw-parchment rounded-full px-2 py-0.5">
+              <span class="inline-flex items-center gap-1 text-caption text-gw-muted bg-gw-parchment rounded-full px-2 py-0.5">
                 <span>📅</span>{{ t('home.dayN', { n: plantDays(plant) }) }}
               </span>
             </a>
@@ -256,7 +256,7 @@ import { pluralKey } from '../../core/utils/plural';
           <a routerLink="/plants/new"
              class="flex-shrink-0 w-32 bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 text-center hover:bg-gw-green-light/20 transition-colors"
              style="border: 1.5px dashed var(--color-gw-border)">
-            <span class="text-2xl text-gw-green">+</span>
+            <span class="font-display-md text-gw-green">+</span>
             <span class="font-caption text-gw-muted">{{ t('home.addPlant') }}</span>
           </a>
         </div>

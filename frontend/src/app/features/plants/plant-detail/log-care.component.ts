@@ -17,26 +17,26 @@ import { PlantPageStore } from './plant-page.store';
   imports: [TranslocoDirective, PlantNoteModalComponent],
   template: `
     <section class="mb-4" aria-labelledby="log-care-heading" *transloco="let t">
-      <h2 id="log-care-heading" class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.logAction') }}</h2>
-      <div class="bg-white shadow-gw-sm rounded-xl p-3">
+      <h2 id="log-care-heading" class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.logAction') }}</h2>
+      <div class="bg-white shadow-gw-sm rounded-2xl p-3">
         <div class="grid grid-cols-3 gap-2">
           @for (a of tiles(); track a.type) {
             <button type="button" [id]="'log-tile-' + a.type" (click)="tap(a.type)" [attr.aria-busy]="store.busy().has(a.type)"
-                    class="rounded-lg border-[0.5px] py-3 flex flex-col items-center gap-1 transition-colors"
-                    [class]="a.highlighted ? a.activeClass : 'border-gray-200 hover:border-gray-300 bg-white'">
-              <span class="text-xl leading-none" aria-hidden="true">{{ a.emoji }}</span>
-              <span class="text-[12px] font-medium text-gw-text">{{ t(a.labelKey) }}</span>
-              <span class="text-[11px] text-gw-muted">{{ a.subtitle }}</span>
+                    class="rounded-xl border-[0.5px] py-3 flex flex-col items-center gap-1 transition-colors"
+                    [class]="a.highlighted ? a.activeClass : 'border-gw-border hover:border-gw-border-strong bg-white'">
+              <span class="text-title leading-none" aria-hidden="true">{{ a.emoji }}</span>
+              <span class="text-caption font-medium text-gw-text">{{ t(a.labelKey) }}</span>
+              <span class="text-caption text-gw-muted">{{ a.subtitle }}</span>
             </button>
           }
         </div>
         <div aria-live="polite">
           @if (store.lastLogged(); as last) {
-            <div class="mt-3 flex items-center gap-2 rounded-lg bg-gw-green-light/50 pl-3 text-[13px] text-gw-green-dark">
+            <div class="mt-3 flex items-center gap-2 rounded-xl bg-gw-green-light/50 pl-3 text-small text-gw-green-dark">
               <span aria-hidden="true">{{ emoji(last.type) }}</span>
               <span>{{ t('plantDetail.logged.' + last.type) }}</span>
               <span aria-hidden="true">·</span>
-              <button type="button" id="log-undo" (click)="undo()" class="min-h-11 px-3 font-medium underline underline-offset-2">
+              <button type="button" id="log-undo" (click)="undo()" class="btn-text font-medium underline underline-offset-2">
                 {{ t('common.undo') }}
               </button>
             </div>

@@ -1,5 +1,6 @@
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { Component, signal, computed, inject, input, output, effect } from '@angular/core';
+import { CheckboxDirective, InputDirective } from '../../shared/components/field/input.directive';
 import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -12,75 +13,72 @@ import { pluralKey } from '../../core/utils/plural';
 
 @Component({
   selector: 'app-quick-log-sheet',
-  imports: [DialogComponent, FormsModule, TranslocoDirective],
+  imports: [DialogComponent, FormsModule, TranslocoDirective, InputDirective, CheckboxDirective],
   template: `
     <ng-container *transloco="let t">
       <app-dialog [open]="open()" variant="sheet" [title]="t('quickLog.title')" (closed)="close()">
         @if (lastLogged(); as last) {
-          <div class="mb-3 flex items-center gap-3 bg-gw-green-light/40 border border-gw-green-light text-gw-green-dark rounded-xl px-3 py-2 text-[12px]">
+          <div class="mb-3 flex items-center gap-3 bg-gw-green-light/40 border border-gw-green-light text-gw-green-dark rounded-xl px-3 py-2 text-caption">
             <span class="flex-1">✓ {{ t(pluralKey('quickLog.toast', last.actionIds.length), { verb: t(actionMetaFor(last.type).labelKey), n: last.actionIds.length }) }}</span>
             <button type="button" (click)="undoLast()"
-                    class="text-[11px] font-medium hover:underline">{{ t('quickLog.undo') }}</button>
+                    class="btn-text">{{ t('quickLog.undo') }}</button>
           </div>
         }
 
         @if (!selectedAction()) {
           <!-- Step 1: pick action -->
-          <p class="text-[12px] text-gray-500 mb-4">{{ t('quickLog.pickAction') }}</p>
+          <p class="text-caption text-gw-muted mb-4">{{ t('quickLog.pickAction') }}</p>
           <div class="grid grid-cols-3 gap-2">
             @for (a of actions; track a.type) {
               <button type="button" (click)="pickAction(a.type)"
-                      class="rounded-lg shadow-gw-sm hover:border-gw-green py-3 flex flex-col items-center gap-1 transition-colors">
-                <span class="text-xl leading-none">{{ a.emoji }}</span>
-                <span class="text-[11px] font-medium text-gray-700">{{ t(a.labelKey) }}</span>
+                      class="min-h-11 rounded-xl shadow-gw-sm hover:border-gw-green py-3 flex flex-col items-center gap-1 transition-colors">
+                <span class="text-title leading-none">{{ a.emoji }}</span>
+                <span class="text-caption font-medium text-gw-text">{{ t(a.labelKey) }}</span>
               </button>
             }
           </div>
         } @else {
           <!-- Step 2: select plants -->
           <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2 text-[13px] text-gray-700">
-              <span class="text-lg">{{ selectedActionMeta().emoji }}</span>
+            <div class="flex items-center gap-2 text-small text-gw-text">
+              <span class="text-title">{{ selectedActionMeta().emoji }}</span>
               <span class="font-medium">{{ t(selectedActionMeta().labelKey) }}</span>
             </div>
-            <button type="button" (click)="resetAction()"
-                    class="text-[11px] text-gw-muted hover:text-gw-text transition-colors">
+            <button type="button" (click)="resetAction()" class="btn-text">
               {{ t('common.cancel') }}
             </button>
           </div>
 
-          <p class="text-[11px] text-gw-muted mb-2">{{ t('quickLog.allSelectedHint') }}</p>
+          <p class="text-caption text-gw-muted mb-2">{{ t('quickLog.allSelectedHint') }}</p>
 
-          <div class="flex gap-2 mb-3 text-[11px]">
+          <div class="flex items-center gap-2 mb-3 text-caption">
             <button type="button" (click)="selectAll()"
-                    class="text-gw-green-dark font-medium hover:underline">{{ t('quickLog.selectAll') }}</button>
+                    class="btn-text">{{ t('quickLog.selectAll') }}</button>
             <span class="text-gw-muted">·</span>
             <button type="button" (click)="clearAll()"
-                    class="text-gray-500 hover:underline">{{ t('quickLog.clear') }}</button>
+                    class="btn-text">{{ t('quickLog.clear') }}</button>
           </div>
 
-          <div class="shadow-gw-sm rounded-xl divide-y divide-gray-100 max-h-[260px] overflow-y-auto">
+          <div class="shadow-gw-sm rounded-xl divide-y divide-gw-border max-h-64 overflow-y-auto">
             @for (p of availablePlants(); track p.id) {
-              <label class="flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-gray-50 transition-colors">
-                <input type="checkbox"
-                       [checked]="isSelected(p.id)"
-                       (change)="toggle(p.id)"
-                       class="w-4 h-4 accent-gw-green" />
-                <span class="text-base">{{ getEmoji(p.type) }}</span>
-                <span class="flex-1 text-[13px] text-gray-800 truncate">{{ p.name }}</span>
+              <label class="flex items-center gap-3 min-h-11 px-3 py-2.5 cursor-pointer hover:bg-gw-surface-muted transition-colors">
+                <input type="checkbox" gwCheckbox [checked]="isSelected(p.id)" (change)="toggle(p.id)" />
+                <span class="text-lead">{{ getEmoji(p.type) }}</span>
+                <span class="flex-1 text-small text-gw-text truncate">{{ p.name }}</span>
                 @if (p.code) {
-                  <span class="text-[10px] text-gw-muted font-mono shrink-0">{{ p.code }}</span>
+                  <span class="text-caption text-gw-muted font-mono shrink-0">{{ p.code }}</span>
                 }
               </label>
             }
           </div>
 
           @if (selectedAction() === 'note') {
-            <textarea [(ngModel)]="noteText"
+            <textarea gwInput [(ngModel)]="noteText"
+                      [attr.aria-label]="t('quickLog.notePlaceholder')"
                       [placeholder]="t('quickLog.notePlaceholder')"
                       rows="3"
-                      class="w-full mt-3 shadow-gw-sm rounded-xl px-3 py-2 text-[13px] outline-none focus:border-gw-green transition-colors resize-none"></textarea>
-            <p class="text-[10px] text-gw-muted mt-1">{{ t('quickLog.noteHint') }}</p>
+                      class="mt-3 resize-none"></textarea>
+            <p class="text-caption text-gw-muted mt-1">{{ t('quickLog.noteHint') }}</p>
           }
         }
 

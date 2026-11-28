@@ -5,7 +5,7 @@ import { PLANT_ACTION_META } from '../../../core/constants/plant-actions';
 import { PlantAction, PlantActionType } from '../../../core/services/plant-action.service';
 import { CARE_LOG_PAGE, mergeCareLog } from '../../../core/utils/plant-page';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
-import { IconComponent } from '../../../shared/components/atoms/icon.component';
+import { IconButtonComponent } from '../../../shared/components/icon-button/icon-button.component';
 import { LoadingComponent } from '../../../shared/components/atoms/loading.component';
 import { PlantPageStore } from './plant-page.store';
 
@@ -15,40 +15,37 @@ import { PlantPageStore } from './plant-page.store';
  */
 @Component({
   selector: 'app-care-log',
-  imports: [LoadingComponent, TranslocoDirective, DialogComponent, IconComponent],
+  imports: [LoadingComponent, TranslocoDirective, DialogComponent, IconButtonComponent],
   template: `
     <section class="mb-4" aria-labelledby="care-log-heading" *transloco="let t">
-      <h2 id="care-log-heading" tabindex="-1" class="outline-none text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.careLog') }}</h2>
-      <div class="bg-white shadow-gw-sm rounded-xl divide-y divide-gray-100">
+      <h2 id="care-log-heading" tabindex="-1" class="outline-none text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.careLog') }}</h2>
+      <div class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border">
         @if (!store.actionsLoaded()) {
           <app-loading />
         } @else if (view().total === 0) {
-          <p class="text-[13px] text-gw-muted p-4 text-center">{{ t('plantDetail.noEntries') }}</p>
+          <p class="text-small text-gw-muted p-4 text-center">{{ t('plantDetail.noEntries') }}</p>
         }
         @for (a of view().entries; track a.id) {
           <div class="flex items-start gap-3 p-3">
-            <div class="w-8 h-8 rounded-full flex items-center justify-center text-base shrink-0"
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-lead shrink-0"
                  [class]="iconBg(a.type)" aria-hidden="true">{{ emoji(a.type) }}</div>
             <div class="flex-1 min-w-0">
               @if (a.type === 'note') {
-                <p class="text-[13px] leading-relaxed text-gw-text whitespace-pre-line break-words">{{ a.note || t('plantDetail.history.note') }}</p>
+                <p class="text-small leading-relaxed text-gw-text whitespace-pre-line break-words">{{ a.note || t('plantDetail.history.note') }}</p>
               } @else {
-                <p class="text-[13px] font-medium text-gw-text break-words">{{ label(a) }}</p>
+                <p class="text-small font-medium text-gw-text break-words">{{ label(a) }}</p>
               }
-              <p class="text-[11px] text-gw-muted mt-0.5">{{ dateLabel(a.createdAt) }}</p>
+              <p class="text-caption text-gw-muted mt-0.5">{{ dateLabel(a.createdAt) }}</p>
             </div>
             @if (!readOnly()) {
-              <button type="button" [id]="'care-del-' + a.id" (click)="pending.set(a)"
-                      [attr.aria-label]="t('plantDetail.deleteAction') + ': ' + describe(a)" [title]="t('plantDetail.deleteAction')"
-                      class="w-11 h-11 -m-2 flex items-center justify-center text-gw-muted hover:text-gw-red-dark rounded-lg transition-colors shrink-0">
-                <app-icon name="trash" class="w-4 h-4" />
-              </button>
+              <app-icon-button [id]="'care-del-' + a.id" icon="trash" variant="danger" label="plantDetail.deleteAction" [labelParams]="{ entry: describe(a) }"
+                               class="-my-2 -mr-2 shrink-0" (click)="pending.set(a)" />
             }
           </div>
         }
         @if (view().hidden > 0) {
           <button type="button" (click)="showAll()"
-                  class="w-full min-h-11 text-[13px] font-medium text-gw-green-dark hover:bg-gray-50 rounded-b-xl transition-colors">
+                  class="w-full min-h-11 text-small font-medium text-gw-green-dark hover:bg-gw-surface-muted rounded-b-2xl transition-colors">
             {{ t('plantDetail.seeAll', { n: view().total }) }}
           </button>
         }
@@ -128,17 +125,22 @@ export class CareLogComponent {
     this.deleting.set(false);
     if (removed) {
       this.returnTarget.set(
-        (next && document.getElementById('care-del-' + next.id)) || document.getElementById('care-log-heading'),
+        (next && this.delButton(next.id)) || document.getElementById('care-log-heading'),
       );
       this.pending.set(null);
     }
+  }
+
+  /** The real <button> inside a row's <app-icon-button>. */
+  private delButton(id: string): HTMLElement | null {
+    return document.getElementById('care-del-' + id)?.querySelector('button') ?? null;
   }
 
   /** Expands the list and moves focus to the first newly shown row (the button removes itself). */
   showAll() {
     const firstNew = mergeCareLog(this.store.actions(), null).entries[CARE_LOG_PAGE];
     this.expanded.set(true);
-    if (firstNew) setTimeout(() => document.getElementById('care-del-' + firstNew.id)?.focus());
+    if (firstNew) setTimeout(() => this.delButton(firstNew.id)?.focus());
     else setTimeout(() => document.getElementById('care-log-heading')?.focus());
   }
 

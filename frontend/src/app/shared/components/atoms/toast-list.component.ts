@@ -15,7 +15,7 @@ import { ToastService } from '../../../core/services/toast.service';
          *transloco="let t">
       @for (toast of toasts.toasts(); track toast.id) {
         <div [attr.role]="toast.kind === 'error' ? 'alert' : 'status'"
-             class="pointer-events-auto w-full max-w-md rounded-xl shadow-gw-md px-4 py-3 flex items-start gap-3 text-[14px] text-white"
+             class="pointer-events-auto w-full max-w-md rounded-xl shadow-gw-md px-4 py-3 flex items-start gap-3 text-body text-white"
              [class.bg-gw-red-dark]="toast.kind === 'error'"
              [class.bg-gw-green-dark]="toast.kind === 'success'">
           <span aria-hidden="true">{{ toast.kind === 'error' ? '⚠️' : '✓' }}</span>

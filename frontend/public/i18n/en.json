@@ -191,7 +191,9 @@
     "deleting": "Deleting…",
     "codeCopied": "{{ code }} copied",
     "moreActions": "More actions",
-    "archiveConfirmTitleOne": "Archive 1 plant?"
+    "archiveConfirmTitleOne": "Archive 1 plant?",
+    "selectPlant": "Select {{ name }}",
+    "sort": "Sort"
   },
   "account": {
     "demoCannotDelete": "Demo accounts can't be deleted.",
@@ -213,6 +215,7 @@
     "every": "Every",
     "atTime": "at",
     "switchLabel": "{{ label }} reminder",
+    "intervalLabel": "{{ label }} interval",
     "timeLabel": "{{ label }} time",
     "dayCount": "{{ n }} days",
     "dueNow": "Due now",
@@ -271,7 +274,7 @@
       "save": "Save note",
       "cancel": "Cancel"
     },
-    "deleteAction": "Delete this entry",
+    "deleteAction": "Delete this entry: {{ entry }}",
     "careLog": "Care log",
     "seeAll": "See all ({{ n }})",
     "noEntries": "Nothing logged yet.",
@@ -304,11 +307,14 @@
     "loading": "Loading…",
     "dismiss": "Dismiss",
     "close": "Close",
+    "showPassword": "Show password",
     "back": "Back",
     "delete": "Delete",
     "undo": "Undo",
     "genericError": "Something went wrong. Try again.",
-    "saved": "Saved ✓"
+    "saved": "Saved ✓",
+    "fewer": "Fewer plants",
+    "more": "More plants"
   },
   "quickLog": {
     "button": "Quick log",
@@ -539,7 +545,8 @@
     "subtitleOptional": "Ratings are optional. They help you remember what worked next season.",
     "archive": "Archive",
     "archiveWithoutRating": "Archive without rating",
-    "rateTitle": "Rate {{ name }}"
+    "rateTitle": "Rate {{ name }}",
+    "starLabel": "{{ n }} of 5: {{ label }}"
   },
   "calendar": {
     "title": "Plants calendar",
@@ -631,8 +638,6 @@
     "varietyPlaceholder": "e.g. Sungold",
     "howMany": "How many plants",
     "howManyHint": "Plants of the same kind, planted together",
-    "fewer": "Fewer plants",
-    "more": "More plants",
     "plantedOn": "Planted on",
     "startedFrom": "Started from",
     "seed": "Seed",

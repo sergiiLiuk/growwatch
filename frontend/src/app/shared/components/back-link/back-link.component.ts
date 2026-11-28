@@ -14,8 +14,8 @@ import { hasInAppHistory } from '../../../core/utils/navigation';
   imports: [TranslocoPipe],
   template: `
     <button type="button" (click)="back()"
-            class="min-h-11 inline-flex items-center gap-1 px-2 -ml-2 rounded-lg text-[14px] text-gw-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-green hover:text-gw-green-dark transition-colors">
-      <span class="text-[18px] leading-none" aria-hidden="true">‹</span>{{ 'common.back' | transloco }}
+            class="min-h-11 min-w-11 inline-flex items-center gap-1 px-2 -ml-2 rounded-xl text-body text-gw-muted hover:text-gw-green-dark transition-colors">
+      <span class="text-title leading-none" aria-hidden="true">‹</span>{{ 'common.back' | transloco }}
     </button>
   `,
 })

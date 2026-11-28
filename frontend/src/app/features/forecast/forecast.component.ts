@@ -4,10 +4,9 @@ import { RouterLink } from '@angular/router';
 import { WeatherService } from '../../core/services/weather.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { analyzeForecast, DailyRisk } from '../../core/utils/weather-risk';
-import { PageContainerComponent } from '../../shared/components/page-container/page-container.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LoadingComponent } from '../../shared/components/atoms/loading.component';
-import { BackLinkComponent } from '../../shared/components/back-link/back-link.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 interface DayCard {
   date: string;
@@ -22,20 +21,16 @@ interface DayCard {
 
 @Component({
   selector: 'app-forecast',
-  imports: [LoadingComponent, PageContainerComponent, RouterLink, TranslocoDirective, BackLinkComponent],
+  imports: [LoadingComponent, RouterLink, TranslocoDirective, PageHeaderComponent],
   template: `
-    <app-page-container>
+    <div class="gw-page">
       <ng-container *transloco="let t">
 
-      <div class="mb-4">
-        <app-back-link fallback="/" />
-      </div>
+      <app-page-header [title]="t('forecast.title')" [subtitle]="t('forecast.subtitle')" backFallback="/" />
 
       <div class="mb-6">
-        <h1 class="text-[18px] font-medium text-gray-800">{{ t('forecast.title') }}</h1>
-        <p class="text-[11px] text-gw-muted mt-0.5">{{ t('forecast.subtitle') }}</p>
         @if (hasLocation()) {
-          <p class="text-[13px] text-gray-700 mt-2">
+          <p class="text-small text-gw-text">
             <span aria-hidden="true">📍</span> {{ t('forecast.locationFor', { city: cityName() || t('settings.yourLocation') }) }}
             <a routerLink="/settings" class="ml-1 underline text-gw-green-dark">{{ t('forecast.changeLocation') }}</a>
           </p>
@@ -43,50 +38,50 @@ interface DayCard {
       </div>
 
       @if (weather.locationMissing()) {
-        <div class="bg-white rounded-xl p-6 shadow-gw-sm text-center">
-          <p class="text-[14px] text-gray-700">{{ t('forecast.locationMissing') }}</p>
+        <div class="bg-white rounded-2xl p-6 shadow-gw-sm text-center">
+          <p class="text-body text-gw-text">{{ t('forecast.locationMissing') }}</p>
           <a routerLink="/settings"
-             class="inline-flex items-center min-h-11 mt-3 px-5 rounded-xl bg-gw-green-dark text-white text-[14px] font-medium">
+             class="btn-primary mt-3">
             {{ t('settings.location') }}
           </a>
         </div>
       } @else if (!settings.loaded() || (weather.forecastLoading() && cards().length === 0)) {
         <app-loading />
       } @else if (cards().length === 0) {
-        <div class="bg-white rounded-xl p-6 shadow-gw-sm text-center">
-          <p class="text-[13px] text-gray-500">{{ t('forecast.noData') }}</p>
+        <div class="bg-white rounded-2xl p-6 shadow-gw-sm text-center">
+          <p class="text-small text-gw-muted">{{ t('forecast.noData') }}</p>
         </div>
       } @else {
         <div class="flex flex-col gap-3">
           @for (card of cards(); track card.date) {
-            <div class="bg-white rounded-xl p-4 border-[0.5px]"
+            <div class="bg-white rounded-2xl p-4 border-[0.5px]"
                  [class]="cardBorder(card.risk.severity)">
               <div class="flex items-start justify-between mb-2">
                 <div>
-                  <div class="text-[13px] font-medium text-gray-800">{{ card.headline }}</div>
-                  <div class="text-[11px] text-gw-muted mt-0.5">{{ card.icon }} {{ t(card.conditionKey) }}</div>
+                  <div class="text-small font-medium text-gw-text">{{ card.headline }}</div>
+                  <div class="text-caption text-gw-muted mt-0.5">{{ card.icon }} {{ t(card.conditionKey) }}</div>
                 </div>
                 <div class="text-right">
-                  <div class="text-[14px] font-medium text-gray-800 tabular-nums">{{ card.tempMax }}°/{{ card.tempMin }}°</div>
-                  <div class="text-[11px] text-gw-muted tabular-nums">{{ t('forecast.windTo', { wind: card.windMax }) }}</div>
+                  <div class="text-body font-medium text-gw-text tabular-nums">{{ card.tempMax }}°/{{ card.tempMin }}°</div>
+                  <div class="text-caption text-gw-muted tabular-nums">{{ t('forecast.windTo', { wind: card.windMax }) }}</div>
                 </div>
               </div>
 
-              <div class="border-t border-gray-100 mt-3 pt-3">
+              <div class="border-t border-gw-border mt-3 pt-3">
                 @if (card.risk.messages.length === 0) {
-                  <div class="text-[12px] text-gw-green-dark">{{ t('forecast.noRisks') }}</div>
+                  <div class="text-caption text-gw-green-dark">{{ t('forecast.noRisks') }}</div>
                 } @else {
                   <div class="flex flex-col gap-3">
                     @for (m of card.risk.messages; track m.type) {
                       <div>
-                        <div class="text-[13px] font-medium leading-snug"
+                        <div class="text-small font-medium leading-snug"
                              [class]="m.severity === 'severe' ? 'text-gw-red-dark' : 'text-gw-amber-dark'">
                           {{ m.icon }} {{ riskLabel(m.type) }}
                         </div>
-                        <div class="text-[12px] text-gray-600 mt-1 leading-relaxed">
+                        <div class="text-caption text-gw-muted mt-1 leading-relaxed">
                           {{ t(m.bodyKey, m.bodyParams) }}
                         </div>
-                        <div class="text-[12px] text-gray-500 mt-1 leading-relaxed">
+                        <div class="text-caption text-gw-muted mt-1 leading-relaxed">
                           {{ t(m.actionKey) }}
                         </div>
                       </div>
@@ -100,7 +95,7 @@ interface DayCard {
       }
 
       </ng-container>
-    </app-page-container>
+    </div>
   `,
 })
 export class ForecastComponent implements OnInit {
@@ -140,7 +135,7 @@ export class ForecastComponent implements OnInit {
   cardBorder(severity: 'warn' | 'severe' | null): string {
     if (severity === 'severe') return 'border-gw-red';
     if (severity === 'warn') return 'border-gw-amber';
-    return 'border-gray-200';
+    return 'border-gw-border';
   }
 
   riskLabel(type: 'frost' | 'heat' | 'wind'): string {

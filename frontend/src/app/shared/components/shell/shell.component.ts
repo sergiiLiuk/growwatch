@@ -33,8 +33,10 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
         <!-- Logo -->
         <div class="flex items-center justify-center py-4 shrink-0">
           <a routerLink="/" [title]="t('nav.home')" [attr.aria-label]="t('nav.home')"
-             class="w-8 h-8 rounded-lg bg-gw-green-light flex items-center justify-center hover:bg-gw-green-light/60 transition-colors text-gw-green-dark">
-            <app-icon name="logo" class="w-4 h-4" strokeWidth="1.8" />
+             class="group w-11 h-11 rounded-xl flex items-center justify-center text-gw-green-dark">
+            <span class="w-8 h-8 rounded-xl bg-gw-green-light flex items-center justify-center group-hover:bg-gw-green-light/60 transition-colors">
+              <app-icon name="logo" class="w-4 h-4" strokeWidth="1.8" />
+            </span>
           </a>
         </div>
 
@@ -47,7 +49,7 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
                [class.bg-gw-green-light]="rla.isActive"
                [class.text-gw-green-dark]="rla.isActive"
                [class.text-gw-muted]="!rla.isActive"
-               class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gw-surface hover:text-gray-600 transition-colors">
+               class="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-gw-surface hover:text-gw-text transition-colors">
               <app-icon [name]="item.icon" class="w-[22px] h-[22px]" />
             </a>
           }
@@ -61,12 +63,12 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
                [class.bg-gw-green-light]="frla.isActive"
                [class.text-gw-green-dark]="frla.isActive"
                [class.text-gw-muted]="!frla.isActive"
-               class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gw-surface hover:text-gray-600 transition-colors">
+               class="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-gw-surface hover:text-gw-text transition-colors">
               <app-icon [name]="item.icon" class="w-[22px] h-[22px]" />
             </a>
           }
           <button type="button" (click)="logout()" [title]="t('nav.logout')" [attr.aria-label]="t('nav.logout')"
-                  class="w-10 h-10 flex items-center justify-center rounded-xl text-gw-muted hover:bg-gw-surface hover:text-red-500 transition-colors">
+                  class="w-11 h-11 flex items-center justify-center rounded-xl text-gw-muted hover:bg-gw-surface hover:text-gw-red-dark transition-colors">
             <app-icon name="logout" class="w-[22px] h-[22px]" />
           </button>
         </div>
@@ -87,12 +89,12 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
              [routerLinkActiveOptions]="{exact: item.path === '/'}"
              [class.text-gw-green-dark]="mrla.isActive"
              [class.text-gw-muted]="!mrla.isActive"
-             class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 pt-1.5 pb-2 transition-colors">
+             class="flex-1 min-w-0 min-h-11 flex flex-col items-center justify-center gap-0.5 pt-1.5 pb-2 transition-colors">
             <span class="w-12 h-8 flex items-center justify-center rounded-full transition-colors"
                   [class.bg-gw-green-light]="mrla.isActive">
               <app-icon [name]="item.icon" class="w-[22px] h-[22px]" />
             </span>
-            <span class="block max-w-full truncate px-0.5 text-[12px] leading-4" [class.font-semibold]="mrla.isActive">{{ t(item.labelKey) }}</span>
+            <span class="block max-w-full truncate px-0.5 text-caption" [class.font-semibold]="mrla.isActive">{{ t(item.labelKey) }}</span>
           </a>
         }
       </nav>

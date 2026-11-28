@@ -6,7 +6,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'app-loading',
   imports: [TranslocoDirective],
   template: `
-    <div role="status" class="flex items-center justify-center gap-2 py-8 text-[13px] text-gw-muted" *transloco="let t">
+    <div role="status" class="flex items-center justify-center gap-2 py-8 text-small text-gw-muted" *transloco="let t">
       @if (visible()) {
         <span class="w-4 h-4 rounded-full border-2 border-gw-border border-t-gw-green-dark animate-spin" aria-hidden="true"></span>
         <span>{{ t(label()) }}</span>

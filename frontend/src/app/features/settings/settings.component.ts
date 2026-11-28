@@ -8,6 +8,10 @@ import { errorKey } from '../../core/utils/error-key';
 import { AuthService } from '../../core/services/auth.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { IconComponent } from '../../shared/components/atoms/icon.component';
+import { FieldComponent } from '../../shared/components/field/field.component';
+import { InputDirective } from '../../shared/components/field/input.directive';
+import { SwitchComponent } from '../../shared/components/switch/switch.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
@@ -17,22 +21,26 @@ import { CityResult, cityLabel } from '../../core/utils/location';
 
 @Component({
   selector: 'app-settings',
-  imports: [LoadingComponent, FormsModule, RouterLink, IconComponent, LoadErrorComponent, TranslocoDirective, DialogComponent],
+  imports: [LoadingComponent, FormsModule, RouterLink, IconComponent, LoadErrorComponent, TranslocoDirective, DialogComponent, FieldComponent, InputDirective, SwitchComponent, PageHeaderComponent],
   template: `
-    <div class="max-w-lg mx-auto px-4 pb-6" *transloco="let t">
+    <div class="gw-page" *transloco="let t">
 
-      <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 mb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
-        <h1 class="text-[18px] font-medium text-gray-800">{{ t('settings.title') }}</h1>
-        <p class="text-[11px] text-gw-muted mt-0.5">{{ t('settings.subtitle') }}</p>
-        <!-- Tabs -->
-        <div class="mt-3 flex gap-1 bg-gray-100 rounded-xl p-1">
+      <app-page-header [title]="t('settings.title')" [subtitle]="t('settings.subtitle')" />
+
+      <!-- Tabs -->
+      <div class="sticky top-0 z-30 -mx-4 px-4 py-2 mb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
+        <div role="tablist" [attr.aria-label]="t('settings.title')" class="flex gap-1 bg-gw-surface-muted rounded-xl p-1">
           @for (tab of tabs; track tab) {
-            <button (click)="activeTab.set(tab)"
-                    class="flex-1 text-[12px] font-medium py-2 rounded-lg transition-colors"
+            <button type="button" role="tab" [id]="'settings-tab-' + tab"
+                    [attr.aria-selected]="activeTab() === tab"
+                    [attr.aria-controls]="activeTab() === tab ? 'settings-panel-' + tab : null"
+                    [attr.tabindex]="activeTab() === tab ? 0 : -1"
+                    (click)="activeTab.set(tab)" (keydown)="onTabKey($event)"
+                    class="flex-1 min-h-11 text-caption font-medium px-3 rounded-xl transition-colors"
                     [class.bg-white]="activeTab() === tab"
                     [class.text-gw-green-dark]="activeTab() === tab"
-                    [class.shadow-sm]="activeTab() === tab"
-                    [class.text-gray-500]="activeTab() !== tab">
+                    [class.shadow-gw-sm]="activeTab() === tab"
+                    [class.text-gw-muted]="activeTab() !== tab">
               {{ t('settings.tab.' + tab) }}
             </button>
           }
@@ -40,17 +48,18 @@ import { CityResult, cityLabel } from '../../core/utils/location';
       </div>
 
       @if (activeTab() === 'prefs') {
+      <div role="tabpanel" id="settings-panel-prefs" aria-labelledby="settings-tab-prefs">
       <!-- Language -->
       <div class="mb-5">
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.language') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.language') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl overflow-hidden">
           @for (loc of localeOptions; track loc.code; let last = $last) {
-            <button (click)="settings.setLocale(loc.code)"
-                    class="w-full flex items-center gap-3 p-4 text-left transition-colors hover:bg-gray-50"
+            <button type="button" (click)="settings.setLocale(loc.code)"
+                    class="w-full min-h-11 flex items-center gap-3 p-4 text-left transition-colors hover:bg-gw-surface-muted"
                     [class.border-b]="!last"
-                    [class.border-gray-100]="!last">
-              <span class="text-[18px] leading-none">{{ loc.flag }}</span>
-              <span class="flex-1 text-[14px] font-medium text-gray-800">{{ loc.label }}</span>
+                    [class.border-gw-border]="!last">
+              <span class="text-title leading-none">{{ loc.flag }}</span>
+              <span class="flex-1 text-body font-medium text-gw-text">{{ loc.label }}</span>
               @if (settings.effectiveLocale() === loc.code) {
                 <app-icon name="check" class="w-4 h-4 text-gw-green-dark" />
               }
@@ -61,112 +70,73 @@ import { CityResult, cityLabel } from '../../core/utils/location';
 
       <!-- Notifications -->
       <div class="mb-5">
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.notifications') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
-          <div class="flex items-center gap-3 p-4 border-b border-gray-100">
-            <div class="flex-1">
-              <div class="text-[14px] font-medium text-gray-800">{{ t('settings.smartAlerts') }}</div>
-              <div class="text-[11px] text-gw-muted mt-0.5">{{ t('settings.smartAlertsDescription') }}</div>
-            </div>
-            <button (click)="settings.setAlertsEnabled(!settings.effectiveAlertsEnabled())"
-                    class="w-10 h-6 rounded-full transition-colors relative shrink-0"
-                    [class]="settings.effectiveAlertsEnabled() ? 'bg-gw-green' : 'bg-gray-200'">
-              <div class="absolute top-1 w-4 h-4 rounded-full bg-white transition-all"
-                   [class]="settings.effectiveAlertsEnabled() ? 'left-5' : 'left-1'"></div>
-            </button>
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.notifications') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-gw-border">
+            <app-switch label="settings.smartAlerts" description="settings.smartAlertsDescription"
+                        [checked]="settings.effectiveAlertsEnabled()"
+                        (toggled)="settings.setAlertsEnabled($event)" />
           </div>
-          <div class="flex items-center gap-3 p-4">
-            <div class="flex-1">
-              <div id="push-title" class="text-[14px] font-medium text-gray-800">{{ t('settings.pushNotifications') }}</div>
-              <div class="text-[11px] text-gw-muted mt-0.5">
-                @if (push.isSupported()) {
-                  {{ t('settings.pushNotificationsDescription') }}
-                } @else {
-                  {{ t('settings.pushNotSupported') }}
-                }
-              </div>
-            </div>
-            <button (click)="togglePush()" role="switch" [attr.aria-checked]="push.enabled()"
-                    aria-labelledby="push-title" aria-describedby="push-message"
-                    [disabled]="!push.isSupported() || pushBusy()"
-                    class="w-10 h-6 rounded-full transition-colors relative shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
-                    [class]="push.enabled() ? 'bg-gw-green' : 'bg-gray-200'">
-              <div class="absolute top-1 w-4 h-4 rounded-full bg-white transition-all"
-                   [class]="push.enabled() ? 'left-5' : 'left-1'"></div>
-            </button>
+          <div class="p-4">
+            <app-switch label="settings.pushNotifications"
+                        [description]="push.isSupported() ? 'settings.pushNotificationsDescription' : 'settings.pushNotSupported'"
+                        [checked]="push.enabled()"
+                        [disabled]="!push.isSupported()" [busy]="pushBusy()"
+                        (toggled)="togglePush()" />
           </div>
           <div id="push-message" aria-live="polite">
             @if (pushMessage(); as message) {
-              <p class="px-4 pb-4 -mt-1 text-[12px] leading-5 text-gw-red-dark">{{ t(message) }}</p>
+              <p class="px-4 pb-4 -mt-1 text-small text-gw-red-dark">{{ t(message) }}</p>
             }
           </div>
         </div>
       </div>
 
-      }
-
-      @if (activeTab() === 'account') {
-      <!-- Display name -->
-      <div class="mb-5">
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.profile') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl p-4">
-          <label class="block text-[12px] font-medium text-gray-700 mb-1.5">{{ t('settings.displayName') }}</label>
-          <input type="text" maxlength="40"
-                 [ngModel]="nameDraft()" (ngModelChange)="onNameInput($event)" (blur)="saveName()"
-                 [placeholder]="t('settings.displayNamePlaceholder')"
-                 class="w-full border-[0.5px] border-gw-border rounded-lg px-3 py-2 text-[13px] outline-none focus:border-gw-green transition-colors" />
-          <p class="text-[11px] text-gw-muted mt-1.5">{{ t('settings.displayNameHint') }}</p>
-        </div>
-      </div>
-
-      }
-
-      @if (activeTab() === 'prefs') {
       <!-- Garden location -->
       <div class="mb-5">
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.location') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl p-4 flex flex-col gap-3">
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.location') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl p-4 flex flex-col gap-3">
           <div>
-            <div class="text-[14px] font-medium text-gray-800">
+            <div class="text-body font-medium text-gw-text">
               <span aria-hidden="true">📍</span> {{ settings.location() ? (settings.location()?.city || t('settings.yourLocation')) : t('settings.locationNotSet') }}
             </div>
-            <div class="text-[12px] text-gray-600 mt-0.5">{{ t('settings.locationHint') }}</div>
+            <div class="text-small text-gw-muted mt-0.5">{{ t('settings.locationHint') }}</div>
           </div>
 
-          <button type="button" (click)="useMyLocation()" [disabled]="locating()"
-                  class="min-h-11 px-4 rounded-xl bg-gw-green-dark text-white text-[14px] font-medium disabled:opacity-40">
+          <button type="button" (click)="useMyLocation()" [disabled]="locating()" class="btn-primary">
             {{ locating() ? t('settings.locating') : t('settings.useMyLocation') }}
           </button>
           @if (locationError(); as err) {
-            <p class="text-[13px] text-gw-red-dark" role="alert">{{ err === 'denied' ? t('settings.locationDenied') : t('settings.locationUnavailable') }}</p>
+            <p class="text-small text-gw-red-dark" role="alert">{{ err === 'denied' ? t('settings.locationDenied') : t('settings.locationUnavailable') }}</p>
           }
 
-          <form class="flex gap-2" (ngSubmit)="searchCity()">
-            <label for="city-search" class="sr-only">{{ t('settings.citySearchPlaceholder') }}</label>
-            <input id="city-search" type="text" name="city" [(ngModel)]="cityQuery"
-                   [placeholder]="t('settings.citySearchPlaceholder')"
-                   autocomplete="off"
-                   class="flex-1 min-h-11 px-3 rounded-lg border border-gray-400 text-[14px] outline-none focus:border-gw-green-dark focus:ring-2 focus:ring-gw-green-light" />
-            <button type="submit" [disabled]="citySearching() || cityQuery.trim().length < 2"
-                    class="min-h-11 px-4 rounded-lg border border-gray-400 text-[14px] font-medium text-gray-800 disabled:opacity-40">
+          <form class="flex gap-2 items-end" (ngSubmit)="searchCity()">
+            <div class="flex-1 min-w-0">
+              <app-field label="settings.citySearchPlaceholder">
+                <input id="city-search" gwInput type="text" name="city" [(ngModel)]="cityQuery"
+                       [placeholder]="t('settings.citySearchPlaceholder')"
+                       autocomplete="off" />
+              </app-field>
+            </div>
+            <button type="submit" [disabled]="citySearching() || cityQuery.trim().length < 2" class="btn-secondary">
               {{ t('settings.citySearch') }}
             </button>
           </form>
 
           <div aria-live="polite">
           @if (cityResults().length > 0) {
-            <ul class="flex flex-col divide-y divide-gray-100 rounded-lg border border-gray-200">
+            <ul class="flex flex-col divide-y divide-gw-border rounded-xl border border-gw-border overflow-hidden">
               @for (c of cityResults(); track c.lat + ',' + c.lng) {
                 <li>
                   <button type="button" (click)="pickCity(c)"
-                          class="w-full min-h-11 px-3 py-2 text-left text-[14px] text-gray-800 hover:bg-gray-50">
+                          class="w-full min-h-11 px-3 py-2 text-left text-body text-gw-text hover:bg-gw-surface-muted">
                     {{ cityLabel(c) }}
                   </button>
                 </li>
               }
             </ul>
           } @else if (citySearched() && !citySearching()) {
-            <p class="text-[13px] text-gray-600">{{ t('settings.cityNoResults') }}</p>
+            <p class="text-small text-gw-muted">{{ t('settings.cityNoResults') }}</p>
           }
           </div>
         </div>
@@ -174,58 +144,45 @@ import { CityResult, cityLabel } from '../../core/utils/location';
 
       <!-- Weather warnings -->
       <div class="mb-5">
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.weatherWarnings') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl p-4 flex flex-col gap-3">
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.weatherWarnings') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl p-4 flex flex-col gap-3">
 
           <div class="flex items-center gap-3">
-            <span class="text-[13px] text-gray-600 flex-1">🥶 {{ t('settings.frostThreshold') }}</span>
-            <div class="relative">
-              <select [ngModel]="settings.effectiveFrostThreshold()" (ngModelChange)="onFrostChange($event)"
-                      class="appearance-none w-20 text-center text-[14px] font-medium text-gw-green-dark bg-white border-[0.5px] border-gw-green-light rounded-lg pl-2 pr-6 py-1.5 outline-none focus:border-gw-green transition-colors cursor-pointer">
-                @for (f of frostOptions; track f) {
-                  <option [ngValue]="f">{{ f }}°C</option>
-                }
-              </select>
-              <app-icon name="chevron-down" strokeWidth="2"
-                        class="w-3 h-3 text-gw-green-dark/60 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+            <label for="frost-threshold" class="text-small text-gw-text flex-1"><span aria-hidden="true">🥶</span> {{ t('settings.frostThreshold') }}</label>
+            <select id="frost-threshold" gwInput="inline" class="w-24"
+                    [ngModel]="settings.effectiveFrostThreshold()" (ngModelChange)="onFrostChange($event)">
+              @for (f of frostOptions; track f) {
+                <option [ngValue]="f">{{ f }}°C</option>
+              }
+            </select>
           </div>
 
           <div class="flex items-center gap-3">
-            <span class="text-[13px] text-gray-600 flex-1">🥵 {{ t('settings.heatThreshold') }}</span>
-            <div class="relative">
-              <select [ngModel]="settings.effectiveHeatThreshold()" (ngModelChange)="onHeatChange($event)"
-                      class="appearance-none w-20 text-center text-[14px] font-medium text-gw-green-dark bg-white border-[0.5px] border-gw-green-light rounded-lg pl-2 pr-6 py-1.5 outline-none focus:border-gw-green transition-colors cursor-pointer">
-                @for (h of heatOptions; track h) {
-                  <option [ngValue]="h">{{ h }}°C</option>
-                }
-              </select>
-              <app-icon name="chevron-down" strokeWidth="2"
-                        class="w-3 h-3 text-gw-green-dark/60 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+            <label for="heat-threshold" class="text-small text-gw-text flex-1"><span aria-hidden="true">🥵</span> {{ t('settings.heatThreshold') }}</label>
+            <select id="heat-threshold" gwInput="inline" class="w-24"
+                    [ngModel]="settings.effectiveHeatThreshold()" (ngModelChange)="onHeatChange($event)">
+              @for (h of heatOptions; track h) {
+                <option [ngValue]="h">{{ h }}°C</option>
+              }
+            </select>
           </div>
 
           <div class="flex items-center gap-3">
-            <span class="text-[13px] text-gray-600 flex-1">💨 {{ t('settings.windThreshold') }}</span>
-            <div class="relative">
-              <select [ngModel]="settings.effectiveWindThreshold()" (ngModelChange)="onWindChange($event)"
-                      class="appearance-none w-24 text-center text-[14px] font-medium text-gw-green-dark bg-white border-[0.5px] border-gw-green-light rounded-lg pl-2 pr-6 py-1.5 outline-none focus:border-gw-green transition-colors cursor-pointer">
-                @for (w of windOptions; track w) {
-                  <option [ngValue]="w">{{ w }} m/s</option>
-                }
-              </select>
-              <app-icon name="chevron-down" strokeWidth="2"
-                        class="w-3 h-3 text-gw-green-dark/60 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+            <label for="wind-threshold" class="text-small text-gw-text flex-1"><span aria-hidden="true">💨</span> {{ t('settings.windThreshold') }}</label>
+            <select id="wind-threshold" gwInput="inline" class="w-28"
+                    [ngModel]="settings.effectiveWindThreshold()" (ngModelChange)="onWindChange($event)">
+              @for (w of windOptions; track w) {
+                <option [ngValue]="w">{{ w }} m/s</option>
+              }
+            </select>
           </div>
 
         </div>
         <div class="flex items-center justify-between mt-2 px-1">
-          <p class="text-[11px] text-gw-muted leading-relaxed flex-1">
+          <p class="text-caption text-gw-muted flex-1">
             {{ t('settings.weatherWarningsHint') }}
           </p>
-          <button (click)="resetWeatherThresholds()"
-                  class="text-[11px] text-gw-green-dark hover:underline ml-3 shrink-0">
+          <button type="button" (click)="resetWeatherThresholds()" class="btn-text ml-3 shrink-0">
             {{ t('settings.resetTo') }}
           </button>
         </div>
@@ -234,145 +191,140 @@ import { CityResult, cityLabel } from '../../core/utils/location';
       <!-- Smart tips -->
       @if (auth.isSuperuser()) {
       <div class="mb-5">
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.smartTips') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
-          <div class="flex items-center gap-3 p-4 border-b border-gray-100">
-            <div class="text-[13px] text-gray-500 flex-1">{{ t('settings.smartTipsEnabled') }}</div>
-            <input type="checkbox" [checked]="settings.effectiveSmartTipsEnabled()"
-                   (change)="onSmartTipsEnabledChange(!settings.effectiveSmartTipsEnabled())"
-                   class="w-5 h-5 accent-gw-green cursor-pointer" />
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.smartTips') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-gw-border">
+            <app-switch label="settings.smartTipsEnabled"
+                        [checked]="settings.effectiveSmartTipsEnabled()"
+                        (toggled)="onSmartTipsEnabledChange($event)" />
           </div>
-          <div class="flex items-center gap-3 p-4 border-b border-gray-100">
-            <div class="text-[13px] text-gray-500 flex-1">🌅 {{ t('settings.morningTipTime') }}</div>
-            <input type="time" [ngModel]="settings.effectiveMorningTipTime()"
+          <div class="flex items-center gap-3 p-4 border-b border-gw-border">
+            <label for="morning-tip-time" class="text-small text-gw-muted flex-1"><span aria-hidden="true">🌅</span> {{ t('settings.morningTipTime') }}</label>
+            <input id="morning-tip-time" gwInput="inline" type="time" [ngModel]="settings.effectiveMorningTipTime()"
                    (ngModelChange)="onMorningTipTimeChange($event)"
-                   [disabled]="!settings.effectiveSmartTipsEnabled()"
-                   class="text-[13px] text-gray-800 shadow-gw-sm rounded-lg px-2 py-1 outline-none focus:border-gw-green transition-colors disabled:opacity-40" />
+                   [disabled]="!settings.effectiveSmartTipsEnabled()" />
           </div>
           <div class="flex items-center gap-3 p-4">
-            <div class="text-[13px] text-gray-500 flex-1">🌇 {{ t('settings.eveningTipTime') }}</div>
-            <input type="time" [ngModel]="settings.effectiveEveningTipTime()"
+            <label for="evening-tip-time" class="text-small text-gw-muted flex-1"><span aria-hidden="true">🌇</span> {{ t('settings.eveningTipTime') }}</label>
+            <input id="evening-tip-time" gwInput="inline" type="time" [ngModel]="settings.effectiveEveningTipTime()"
                    (ngModelChange)="onEveningTipTimeChange($event)"
-                   [disabled]="!settings.effectiveSmartTipsEnabled()"
-                   class="text-[13px] text-gray-800 shadow-gw-sm rounded-lg px-2 py-1 outline-none focus:border-gw-green transition-colors disabled:opacity-40" />
+                   [disabled]="!settings.effectiveSmartTipsEnabled()" />
           </div>
         </div>
-        <p class="text-[11px] text-gw-muted leading-relaxed mt-2 px-1">{{ t('settings.smartTipsHint') }}</p>
+        <p class="text-caption text-gw-muted mt-2 px-1">{{ t('settings.smartTipsHint') }}</p>
       </div>
       }
 
-      }
-
-      @if (activeTab() === 'account') {
-      <!-- About -->
-      <div>
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.about') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
-          <div class="flex items-center gap-3 p-4 border-b border-gray-100">
-            <div class="text-[13px] text-gray-500 flex-1">{{ t('settings.app') }}</div>
-            <div class="text-[13px] text-gray-800">GrowWatch</div>
-          </div>
-          <div class="flex items-center gap-3 p-4">
-            <div class="text-[13px] text-gray-500 flex-1">{{ t('settings.version') }}</div>
-            <div class="text-[13px] text-gray-800">0.1.0</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Help & legal -->
-      <div class="mt-5">
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.helpLegal') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
-          <a routerLink="/privacy"
-             class="flex items-center gap-3 p-4 min-h-11 border-b border-gray-100 hover:bg-gray-50 transition-colors">
-            <span class="flex-1 text-[14px] text-gray-800">{{ t('settings.privacyPolicy') }}</span>
-            <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted" />
-          </a>
-          <a routerLink="/terms"
-             class="flex items-center gap-3 p-4 min-h-11 border-b border-gray-100 hover:bg-gray-50 transition-colors">
-            <span class="flex-1 text-[14px] text-gray-800">{{ t('settings.terms') }}</span>
-            <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted" />
-          </a>
-          <a href="mailto:sergiiliuk@gmail.com"
-             class="flex items-center gap-3 p-4 min-h-11 hover:bg-gray-50 transition-colors">
-            <span class="flex-1 text-[14px] text-gray-800">{{ t('settings.contact') }}</span>
-            <span class="text-[13px] text-gw-muted min-w-0 truncate">sergiiliuk&#64;gmail.com</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Account -->
-      <div class="mt-5 lg:hidden">
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.account') }}</div>
-        <button (click)="logout()"
-                class="w-full bg-white shadow-gw-sm rounded-xl p-4 flex items-center gap-3 hover:border-red-200 transition-colors">
-          <div class="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center shrink-0">
-            <app-icon name="logout" class="w-4 h-4 text-gw-red-dark" />
-          </div>
-          <div class="flex-1 text-left">
-            <div class="text-[14px] font-medium text-gw-red-dark">{{ t('nav.logout') }}</div>
-            <div class="text-[11px] text-gw-muted mt-0.5">{{ userEmail() }}</div>
-          </div>
-        </button>
-      </div>
-
-
-      }
-
-      @if (activeTab() === 'prefs') {
       @if (auth.isSuperuser()) {
       <!-- Debug info (superusers only) -->
       <div class="mt-5">
-        <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.debug') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-xl overflow-hidden">
-          <div class="flex items-center gap-3 p-4" [class.border-b]="showDebug" [class.border-gray-100]="showDebug">
-            <div class="text-[14px] font-medium text-gray-800 flex-1">{{ t('settings.debug') }}</div>
-            <button (click)="toggleDebug()"
-                    class="w-10 h-6 rounded-full transition-colors relative shrink-0"
-                    [class]="showDebug ? 'bg-gw-green' : 'bg-gray-200'">
-              <div class="absolute top-1 w-4 h-4 rounded-full bg-white transition-all"
-                   [class]="showDebug ? 'left-5' : 'left-1'"></div>
-            </button>
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.debug') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl overflow-hidden">
+          <div class="p-4" [class.border-b]="showDebug" [class.border-gw-border]="showDebug">
+            <app-switch label="settings.debug" [checked]="showDebug" (toggled)="toggleDebug()" />
           </div>
           @if (showDebug) {
-            <div class="font-mono text-[11px]">
-              <div class="flex items-start gap-3 p-3 border-b border-gray-100">
+            <div class="font-mono text-caption">
+              <div class="flex items-center gap-3 p-3 border-b border-gw-border">
                 <span class="text-gw-muted w-16 shrink-0">{{ t('settings.userId') }}</span>
-                <span class="text-gray-700 break-all flex-1">{{ userId() || '—' }}</span>
-                <button (click)="copy(userId())" class="text-gw-green-dark hover:underline shrink-0">{{ t('settings.copy') }}</button>
+                <span class="text-gw-text break-all flex-1">{{ userId() || '—' }}</span>
+                <button type="button" (click)="copy(userId())" class="btn-text shrink-0">{{ t('settings.copy') }}</button>
               </div>
-              <div class="flex items-start gap-3 p-3 border-b border-gray-100">
+              <div class="flex items-start gap-3 p-3 border-b border-gw-border">
                 <span class="text-gw-muted w-16 shrink-0">{{ t('settings.email') }}</span>
-                <span class="text-gray-700 break-all flex-1">{{ userEmail() || '—' }}</span>
+                <span class="text-gw-text break-all flex-1">{{ userEmail() || '—' }}</span>
               </div>
               <div class="flex items-start gap-3 p-3">
                 <span class="text-gw-muted w-16 shrink-0">{{ t('settings.role') }}</span>
-                <span class="text-gray-700 break-all flex-1">{{ userRole() || '—' }}</span>
+                <span class="text-gw-text break-all flex-1">{{ userRole() || '—' }}</span>
               </div>
             </div>
           }
         </div>
       </div>
       }
-
+      </div>
       }
 
       @if (activeTab() === 'account') {
+      <div role="tabpanel" id="settings-panel-account" aria-labelledby="settings-tab-account">
+      <!-- Display name -->
+      <div class="mb-5">
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.profile') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl p-4">
+          <app-field label="settings.displayName" hint="settings.displayNameHint">
+            <input gwInput type="text" maxlength="40"
+                   [ngModel]="nameDraft()" (ngModelChange)="onNameInput($event)" (blur)="saveName()"
+                   [placeholder]="t('settings.displayNamePlaceholder')" />
+          </app-field>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div>
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.about') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl overflow-hidden">
+          <div class="flex items-center gap-3 p-4 border-b border-gw-border">
+            <div class="text-small text-gw-muted flex-1">{{ t('settings.app') }}</div>
+            <div class="text-small text-gw-text">GrowWatch</div>
+          </div>
+          <div class="flex items-center gap-3 p-4">
+            <div class="text-small text-gw-muted flex-1">{{ t('settings.version') }}</div>
+            <div class="text-small text-gw-text">0.1.0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Help & legal -->
+      <div class="mt-5">
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.helpLegal') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl overflow-hidden">
+          <a routerLink="/privacy"
+             class="flex items-center gap-3 p-4 min-h-11 border-b border-gw-border hover:bg-gw-surface-muted transition-colors">
+            <span class="flex-1 text-body text-gw-text">{{ t('settings.privacyPolicy') }}</span>
+            <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted" />
+          </a>
+          <a routerLink="/terms"
+             class="flex items-center gap-3 p-4 min-h-11 border-b border-gw-border hover:bg-gw-surface-muted transition-colors">
+            <span class="flex-1 text-body text-gw-text">{{ t('settings.terms') }}</span>
+            <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted" />
+          </a>
+          <a href="mailto:sergiiliuk@gmail.com"
+             class="flex items-center gap-3 p-4 min-h-11 hover:bg-gw-surface-muted transition-colors">
+            <span class="flex-1 text-body text-gw-text">{{ t('settings.contact') }}</span>
+            <span class="text-small text-gw-muted min-w-0 truncate">sergiiliuk&#64;gmail.com</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Account -->
+      <div class="mt-5 lg:hidden">
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.account') }}</div>
+        <button type="button" (click)="logout()"
+                class="w-full min-h-11 bg-white shadow-gw-sm rounded-2xl p-4 flex items-center gap-3 hover:bg-gw-surface-muted transition-colors">
+          <div class="w-8 h-8 rounded-full bg-gw-red-light flex items-center justify-center shrink-0">
+            <app-icon name="logout" class="w-4 h-4 text-gw-red-dark" />
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-body font-medium text-gw-red-dark">{{ t('nav.logout') }}</div>
+            <div class="text-caption text-gw-muted mt-0.5">{{ userEmail() }}</div>
+          </div>
+        </button>
+      </div>
+
       <!-- Privacy — data export (GDPR Art. 20). Hidden for demo accounts. -->
       @if (!auth.isDemo()) {
         <div class="mt-6">
-          <div class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.privacy') }}</div>
+          <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.privacy') }}</div>
           <div class="bg-white shadow-gw-sm rounded-2xl p-4 flex items-start gap-3">
             <div class="flex-1">
-              <div class="text-[13px] font-medium text-gray-800">{{ t('settings.exportData') }}</div>
-              <p class="text-[12px] text-gray-500 mt-0.5 leading-relaxed">{{ t('settings.exportDataDescription') }}</p>
+              <div class="text-small font-medium text-gw-text">{{ t('settings.exportData') }}</div>
+              <p class="text-small text-gw-muted mt-0.5">{{ t('settings.exportDataDescription') }}</p>
               @if (exportError()) {
-                <p class="text-[12px] text-gw-red-dark mt-1.5">{{ t(exportError()!) }}</p>
+                <p class="text-small text-gw-red-dark mt-1.5" role="alert">{{ t(exportError()!) }}</p>
               }
             </div>
-            <button type="button" (click)="downloadExport()"
-                    [disabled]="exporting()"
-                    class="shrink-0 text-[12px] font-medium text-gw-green-dark border-[0.5px] border-gw-green-light px-3 py-1.5 rounded-md hover:bg-gw-green-light/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            <button type="button" (click)="downloadExport()" [disabled]="exporting()" class="btn-secondary shrink-0">
               {{ exporting() ? t('settings.exporting') : t('settings.download') }}
             </button>
           </div>
@@ -382,19 +334,20 @@ import { CityResult, cityLabel } from '../../core/utils/location';
       <!-- Danger zone — permanent account deletion. Hidden for demo accounts. -->
       @if (!auth.isDemo()) {
         <div class="mt-6">
-          <div class="text-[11px] text-gw-red-dark mb-2 font-medium uppercase tracking-wide">{{ t('settings.dangerZone') }}</div>
-          <div class="bg-white border-[0.5px] border-red-200 rounded-2xl p-4 flex items-start gap-3">
+          <div class="text-caption text-gw-red-dark mb-2 font-medium uppercase tracking-wide">{{ t('settings.dangerZone') }}</div>
+          <div class="bg-white border border-gw-red-light rounded-2xl p-4 flex items-start gap-3">
             <div class="flex-1">
-              <div class="text-[13px] font-medium text-gray-800">{{ t('settings.deleteAccount') }}</div>
-              <p class="text-[12px] text-gray-500 mt-0.5 leading-relaxed">{{ t('settings.deleteAccountDescription') }}</p>
+              <div class="text-small font-medium text-gw-text">{{ t('settings.deleteAccount') }}</div>
+              <p class="text-small text-gw-muted mt-0.5">{{ t('settings.deleteAccountDescription') }}</p>
             </div>
             <button type="button" (click)="openDeleteAccount()"
-                    class="shrink-0 text-[12px] font-medium text-gw-red-dark border-[0.5px] border-red-200 px-3 py-1.5 rounded-md hover:bg-red-50 transition-colors">
+                    class="btn-secondary text-gw-red-dark border-gw-red-dark shrink-0">
               {{ t('settings.deleteAccount') }}
             </button>
           </div>
         </div>
       }
+      </div>
       }
 
       <app-dialog [open]="deleteAccountOpen()" [title]="t('settings.deleteAccountTitle')" (closed)="cancelDeleteAccount()">
@@ -403,23 +356,23 @@ import { CityResult, cityLabel } from '../../core/utils/location';
         } @else if (hasPassword() === null) {
           <app-loading />
         } @else if (hasPassword() === true) {
-          <p class="text-[13px] text-gray-600 leading-relaxed mb-4">{{ t('settings.deleteAccountBody') }}</p>
-          <label for="delete-confirm" class="block text-[12px] font-medium text-gray-700 mb-1.5">{{ t('settings.confirmPassword') }}</label>
-          <input id="delete-confirm" #deleteInput autofocus type="password"
-                 [(ngModel)]="deleteConfirm"
-                 autocomplete="current-password"
-                 class="w-full px-3 py-2 rounded-lg border border-gray-400 text-[14px] outline-none focus:border-gw-red-dark focus:ring-2 focus:ring-red-200 transition-colors mb-1" />
+          <p class="text-body text-gw-muted mb-4">{{ t('settings.deleteAccountBody') }}</p>
+          <app-field label="settings.confirmPassword">
+            <input id="delete-confirm" gwInput #deleteInput autofocus type="password"
+                   [(ngModel)]="deleteConfirm"
+                   autocomplete="current-password" />
+          </app-field>
         } @else {
-          <p class="text-[13px] text-gray-600 leading-relaxed mb-4">{{ t('settings.deleteAccountBodyNoPassword') }}</p>
-          <label for="delete-confirm" class="block text-[12px] font-medium text-gray-700 mb-1.5">{{ t('settings.confirmEmail') }}</label>
-          <input id="delete-confirm" #deleteInput autofocus type="email" inputmode="email"
-                 [(ngModel)]="deleteConfirm"
-                 [placeholder]="auth.user()?.email ?? ''"
-                 autocomplete="off" autocapitalize="off"
-                 class="w-full px-3 py-2 rounded-lg border border-gray-400 text-[14px] outline-none focus:border-gw-red-dark focus:ring-2 focus:ring-red-200 transition-colors mb-1" />
+          <p class="text-body text-gw-muted mb-4">{{ t('settings.deleteAccountBodyNoPassword') }}</p>
+          <app-field label="settings.confirmEmail">
+            <input id="delete-confirm" gwInput #deleteInput autofocus type="email" inputmode="email"
+                   [(ngModel)]="deleteConfirm"
+                   [placeholder]="auth.user()?.email ?? ''"
+                   autocomplete="off" autocapitalize="off" />
+          </app-field>
         }
         @if (deleteError()) {
-          <p class="text-[12px] text-gw-red-dark mt-2">{{ deleteError() }}</p>
+          <p class="text-small text-gw-red-dark mt-2" role="alert">{{ deleteError() }}</p>
         }
         <div dialog-actions class="flex gap-3">
           <button type="button" (click)="cancelDeleteAccount()" [disabled]="deleting()" class="btn-secondary flex-1">
@@ -523,6 +476,18 @@ export class SettingsComponent implements OnInit {
   // Top-level tab — splits app preferences from account settings
   readonly tabs = ['prefs', 'account'] as const;
   activeTab = signal<'prefs' | 'account'>('prefs');
+
+  /** Left/Right arrows move focus and selection between tabs. */
+  onTabKey(e: KeyboardEvent) {
+    const i = this.tabs.indexOf(this.activeTab());
+    let n: number;
+    if (e.key === 'ArrowRight') n = (i + 1) % this.tabs.length;
+    else if (e.key === 'ArrowLeft') n = (i - 1 + this.tabs.length) % this.tabs.length;
+    else return;
+    e.preventDefault();
+    this.activeTab.set(this.tabs[n]);
+    document.getElementById('settings-tab-' + this.tabs[n])?.focus();
+  }
 
   // Display name editor — drafted locally then persisted on blur so we don't
   // hit the backend on every keystroke.

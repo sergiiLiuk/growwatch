@@ -7,6 +7,8 @@ import { PushResult, PushService, pushResultMessage } from '../../../core/servic
 import { PlantReminder, ReminderActionType, ReminderService } from '../../../core/services/reminder.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { DEFAULT_REMINDER_TIME } from '../../../core/utils/planting';
+import { SwitchComponent } from '../../../shared/components/switch/switch.component';
+import { InputDirective } from '../../../shared/components/field/input.directive';
 import { PlantPageStore } from './plant-page.store';
 import { pluralKey } from '../../../core/utils/plural';
 
@@ -23,14 +25,14 @@ const DEFAULT_INTERVAL: Record<ReminderActionType, number> = { water: 3, fertili
  */
 @Component({
   selector: 'app-plant-reminders',
-  imports: [FormsModule, TranslocoDirective],
+  imports: [FormsModule, TranslocoDirective, SwitchComponent, InputDirective],
   template: `
     <section class="mb-4" aria-labelledby="reminders-heading" *transloco="let t">
-      <h2 id="reminders-heading" class="text-[11px] text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('reminders.title') }}</h2>
+      <h2 id="reminders-heading" class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('reminders.title') }}</h2>
 
       @if (showPushStatus()) {
         <div class="mb-2 rounded-xl bg-gw-green-light/40 px-3 py-2 flex items-center gap-3">
-          <p class="flex-1 text-[13px] leading-5 text-gw-green-dark"><span aria-hidden="true">🔔</span> {{ t('reminders.pushOff') }}</p>
+          <p class="flex-1 text-small leading-5 text-gw-green-dark"><span aria-hidden="true">🔔</span> {{ t('reminders.pushOff') }}</p>
           @if (push.isSupported()) {
             <button type="button" (click)="turnOnPush()" [disabled]="pushBusy()" class="btn-secondary px-3 shrink-0">
               {{ t('reminders.turnOn') }}
@@ -40,54 +42,45 @@ const DEFAULT_INTERVAL: Record<ReminderActionType, number> = { water: 3, fertili
       }
       <div aria-live="polite">
         @if (pushMessage(); as message) {
-          <p class="mb-2 px-1 text-[12px] leading-5" [class.text-gw-red-dark]="!isUnsupported()" [class.text-gw-muted]="isUnsupported()">{{ t(message) }}</p>
+          <p class="mb-2 px-1 text-caption leading-5" [class.text-gw-red-dark]="!isUnsupported()" [class.text-gw-muted]="isUnsupported()">{{ t(message) }}</p>
         }
       </div>
 
-      <div class="bg-white shadow-gw-sm rounded-xl divide-y divide-gray-100">
+      <div class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border">
         @for (row of rows(); track row.type + ':' + revision()) {
           <div [id]="'reminder-row-' + row.type" tabindex="-1" class="p-3 flex flex-col gap-2 outline-none" [class.bg-gw-amber-light]="isDue(row.reminder)">
             <div class="flex items-center gap-3">
-              <span class="text-lg leading-none" aria-hidden="true">{{ row.emoji }}</span>
+              <span class="text-title leading-none" aria-hidden="true">{{ row.emoji }}</span>
               <div class="flex-1 min-w-0">
-                <div class="text-[13px] font-medium text-gw-text">{{ t(row.labelKey) }}</div>
-                <div class="text-[11px]"
+                <app-switch label="reminders.switchLabel" [labelParams]="{ label: t(row.labelKey) }" [describedBy]="'reminder-due-' + row.type" [checked]="pendingEnabled()[row.type] ?? row.reminder?.enabled ?? false" [busy]="pendingEnabled()[row.type] !== undefined" (toggled)="toggle(row.type)" />
+                <div class="text-caption" [id]="'reminder-due-' + row.type"
                      [class.text-gw-red-dark]="isDue(row.reminder)"
                      [class.text-gw-muted]="!isDue(row.reminder)">
                   {{ dueLabel(row.reminder) }}
                 </div>
               </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" role="switch" class="sr-only peer" [attr.aria-label]="t('reminders.switchLabel', { label: t(row.labelKey) })"
-                       [checked]="row.reminder?.enabled ?? false"
-                       (change)="toggle(row.type)" />
-                <div class="w-9 h-5 bg-gray-200 peer-checked:bg-gw-green peer-focus-visible:ring-2 peer-focus-visible:ring-gw-green peer-focus-visible:ring-offset-2 rounded-full transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-4"></div>
-              </label>
             </div>
             @if (row.reminder?.enabled) {
               <div class="flex items-center flex-wrap gap-2 pl-8">
-                <span class="text-[11px] text-gw-muted">{{ t('reminders.every') }}</span>
-                <select [ngModel]="row.reminder!.intervalDays" (ngModelChange)="changeInterval(row.type, $event)"
-                        [attr.aria-label]="t('reminders.every')"
-                        class="text-[12px] shadow-gw-sm rounded-md px-2 py-1 outline-none focus:border-gw-green transition-colors">
+                <label [for]="'reminder-interval-' + row.type" class="text-caption text-gw-muted">{{ t('reminders.every') }}</label>
+                <select gwInput="inline" [id]="'reminder-interval-' + row.type"
+                        [attr.aria-label]="t('reminders.intervalLabel', { label: t(row.labelKey) })"
+                        [ngModel]="row.reminder!.intervalDays" (ngModelChange)="changeInterval(row.type, $event)">
                   @for (days of intervalOptions; track days) {
                     <option [ngValue]="days">{{ t(pluralKey('reminders.dayCount', days), { n: days }) }}</option>
                   }
                 </select>
-                <span class="text-[11px] text-gw-muted">{{ t('reminders.atTime') }}</span>
+                <label [for]="'reminder-time-' + row.type" class="text-caption text-gw-muted">{{ t('reminders.atTime') }}</label>
                 <!-- Always has a value: an emptied field snaps back to the saved time. -->
-                <input type="time" required
+                <input type="time" required gwInput="inline" [id]="'reminder-time-' + row.type"
                        [value]="row.reminder!.notifyTime ?? defaultTime"
                        (change)="changeTime(row.type, $any($event.target))"
-                       [attr.aria-label]="t('reminders.timeLabel', { label: t(row.labelKey) })"
-                       class="text-[12px] shadow-gw-sm rounded-md px-2 py-1 outline-none focus:border-gw-green transition-colors" />
+                       [attr.aria-label]="t('reminders.timeLabel', { label: t(row.labelKey) })" />
                 @if (isDue(row.reminder)) {
-                  <button type="button" (click)="markDone(row.type)"
-                          class="ml-auto text-[12px] font-medium bg-gw-green-dark text-white px-3 min-h-9 rounded-md hover:bg-gw-green transition-colors">
+                  <button type="button" (click)="markDone(row.type)" class="btn-primary ml-auto px-3">
                     {{ t('reminders.markDone') }}
                   </button>
-                  <button type="button" (click)="snooze(row.reminder!.id, row.type)"
-                          class="text-[12px] font-medium text-gw-text shadow-gw-sm px-3 min-h-9 rounded-md hover:bg-gray-50 transition-colors">
+                  <button type="button" (click)="snooze(row.reminder!.id, row.type)" class="btn-secondary px-3">
                     {{ t('reminders.snooze') }}
                   </button>
                 }
@@ -110,6 +103,8 @@ export class PlantRemindersComponent {
   readonly defaultTime = DEFAULT_REMINDER_TIME;
   readonly intervalOptions = [1, 2, 3, 5, 7, 14, 30];
   readonly pushBusy = signal(false);
+  /** Switch position while its save is in flight (shown at once; cleared when the save returns). */
+  readonly pendingEnabled = signal<Partial<Record<ReminderActionType, boolean>>>({});
   /** Bumped after a failed save: rows are tracked by it, so they rebuild from state and drop the unsaved browser value. */
   readonly revision = signal(0);
   readonly isUnsupported = () => !this.push.isSupported();
@@ -162,6 +157,7 @@ export class PlantRemindersComponent {
     const permission = enabled && !this.pushBusy() && this.push.isSupported() && this.push.known() && !this.push.enabled()
       ? this.push.subscribe()
       : null;
+    this.pendingEnabled.update(p => ({ ...p, [type]: enabled }));
     this.save(type, existing?.intervalDays ?? DEFAULT_INTERVAL[type], enabled, existing?.notifyTime ?? DEFAULT_REMINDER_TIME);
     if (permission) void this.showPushResult(permission);
   }
@@ -221,12 +217,20 @@ export class PlantRemindersComponent {
     return this.store.reminders().find(r => r.actionType === type);
   }
 
+  private clearPending(type: ReminderActionType) {
+    this.pendingEnabled.update(p => { const { [type]: _gone, ...rest } = p; return rest; });
+  }
+
   private save(type: ReminderActionType, intervalDays: number, enabled: boolean, notifyTime: string) {
     const plantId = this.store.plantId();
     if (!plantId) return;
     this.api.set(plantId, type, intervalDays, enabled, notifyTime).subscribe({
-      next: updated => this.store.reminders.update(list => [...list.filter(r => r.actionType !== type), updated]),
+      next: updated => {
+        this.store.reminders.update(list => [...list.filter(r => r.actionType !== type), updated]);
+        this.clearPending(type);
+      },
       error: err => {
+        this.clearPending(type);
         console.error('reminder save failed:', err);
         this.toast.error('common.saveFailed');
         // Rebuild the rows from state (the browser would otherwise keep the unsaved checkbox, interval or time), then pull fresh state.

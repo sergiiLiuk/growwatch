@@ -1,5 +1,8 @@
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { Component, input, output, effect, signal, computed, inject } from '@angular/core';
+import { FieldComponent } from '../../shared/components/field/field.component';
+import { InputDirective } from '../../shared/components/field/input.directive';
+import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import dayjs from 'dayjs';
@@ -9,7 +12,7 @@ import { PLANTING_TEXT_MAX, displayName } from '../../core/utils/planting';
 
 @Component({
   selector: 'app-plant-edit-modal',
-  imports: [DialogComponent, FormsModule, TranslocoDirective],
+  imports: [DialogComponent, FormsModule, TranslocoDirective, FieldComponent, InputDirective, IconButtonComponent],
   template: `
     <ng-container *transloco="let t">
       <app-dialog [open]="!!plant()" variant="sheet" [returnFocus]="returnFocus()"
@@ -18,10 +21,8 @@ import { PLANTING_TEXT_MAX, displayName } from '../../core/utils/planting';
                   (closed)="cancel()">
         @if (plant()) {
           <div class="flex flex-col gap-4">
-            <div>
-              <label for="edit-crop" class="block text-[12px] text-gray-500 mb-1.5">{{ t('plants.crop') }}</label>
-              <select id="edit-crop" autofocus [ngModel]="type()" (ngModelChange)="setType($event)"
-                      class="w-full shadow-gw-sm rounded-xl px-3.5 py-2.5 text-[13px] outline-none focus:border-gw-green transition-colors bg-white">
+            <app-field label="plants.crop">
+              <select gwInput id="edit-crop" autofocus [ngModel]="type()" (ngModelChange)="setType($event)">
                 @for (group of typeGroups; track group.name) {
                   <optgroup [label]="t('plantTypeGroups.' + group.name)">
                     @for (opt of group.options; track opt.value) {
@@ -31,58 +32,49 @@ import { PLANTING_TEXT_MAX, displayName } from '../../core/utils/planting';
                 }
                 <option value="OTHER">{{ t('plantTypes.OTHER') }}</option>
               </select>
-            </div>
+            </app-field>
             @if (type() === 'OTHER') {
-              <div>
-                <label for="edit-crop-name" class="block text-[12px] text-gray-500 mb-1.5">{{ t('plants.cropName') }}</label>
-                <input id="edit-crop-name" type="text" [maxlength]="maxText" [attr.aria-describedby]="cropName().trim() ? null : 'edit-crop-name-hint'"
-                       [ngModel]="cropName()" (ngModelChange)="setCropName($event)"
-                       class="w-full shadow-gw-sm rounded-xl px-3.5 py-2.5 text-[13px] outline-none focus:border-gw-green transition-colors" />
-                @if (!cropName().trim()) {
-                  <p id="edit-crop-name-hint" class="text-[12px] text-gray-500 mt-1">{{ t('addPlanting.otherHint') }}</p>
-                }
-              </div>
+              <app-field label="plants.cropName" [hint]="cropName().trim() ? null : 'addPlanting.otherHint'">
+                <input gwInput id="edit-crop-name" type="text" [maxlength]="maxText"
+                       [ngModel]="cropName()" (ngModelChange)="setCropName($event)" />
+              </app-field>
             }
+            <app-field label="plants.variety">
+              <input gwInput id="edit-variety" type="text" [maxlength]="maxText" [placeholder]="t('addPlanting.varietyPlaceholder')"
+                     [ngModel]="variety()" (ngModelChange)="setVariety($event)" />
+            </app-field>
             <div>
-              <label for="edit-variety" class="block text-[12px] text-gray-500 mb-1.5">{{ t('plants.variety') }}</label>
-              <input id="edit-variety" type="text" [maxlength]="maxText" [placeholder]="t('addPlanting.varietyPlaceholder')"
-                     [ngModel]="variety()" (ngModelChange)="setVariety($event)"
-                     class="w-full shadow-gw-sm rounded-xl px-3.5 py-2.5 text-[13px] outline-none focus:border-gw-green transition-colors" />
-            </div>
-            <div>
-              <span id="edit-started-label" class="block text-[12px] text-gray-500 mb-1.5">{{ t('addPlanting.startedFrom') }}</span>
+              <span id="edit-started-label" class="block text-small font-medium text-gw-text mb-1.5">{{ t('addPlanting.startedFrom') }}</span>
               <div class="flex gap-2" role="group" aria-labelledby="edit-started-label">
                 @for (option of startOptions; track option) {
                   <button type="button" (click)="toggleStartedFrom(option)" [attr.aria-pressed]="startedFrom() === option"
-                          class="min-h-11 px-4 rounded-full border text-[14px] transition-colors"
+                          class="min-h-11 px-4 rounded-full border text-body transition-colors"
                           [class.border-gw-green-dark]="startedFrom() === option"
                           [class.bg-gw-green-light]="startedFrom() === option"
                           [class.text-gw-green-dark]="startedFrom() === option"
-                          [class.border-gray-400]="startedFrom() !== option"
+                          [class.border-gw-border-strong]="startedFrom() !== option"
                           [class.text-gw-text]="startedFrom() !== option">
                     {{ t('addPlanting.' + option) }}
                   </button>
                 }
               </div>
             </div>
+            <app-field label="plants.plantName">
+              <input gwInput id="edit-name" type="text" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+            </app-field>
+            <app-field label="plants.plantingDate">
+              <input gwInput id="edit-date" type="date" [ngModel]="date()" (ngModelChange)="date.set($event ?? '')" />
+            </app-field>
             <div>
-              <label for="edit-name" class="block text-[12px] text-gray-500 mb-1.5">{{ t('plants.plantName') }}</label>
-              <input id="edit-name" type="text" [ngModel]="name()" (ngModelChange)="name.set($event)"
-                     class="w-full shadow-gw-sm rounded-xl px-3.5 py-2.5 text-[13px] outline-none focus:border-gw-green transition-colors" />
-            </div>
-            <div>
-              <label for="edit-date" class="block text-[12px] text-gray-500 mb-1.5">{{ t('plants.plantingDate') }}</label>
-              <input id="edit-date" type="date" [ngModel]="date()" (ngModelChange)="date.set($event ?? '')"
-                     class="w-full shadow-gw-sm rounded-xl px-3.5 py-2.5 text-[13px] outline-none focus:border-gw-green transition-colors" />
-            </div>
-            <div>
-              <span class="block text-[12px] text-gray-500 mb-1.5">{{ t('plants.howMany') }}</span>
+              <span class="block text-small font-medium text-gw-text mb-1.5">{{ t('plants.howMany') }}</span>
               <div class="flex items-center gap-3">
-                <button type="button" (click)="count.update(n => n > 1 ? n - 1 : 1)" [attr.aria-label]="t('addPlanting.fewer')"
-                        class="w-10 h-10 rounded-xl shadow-gw-sm text-gray-600 text-lg hover:bg-gray-50 transition-colors flex items-center justify-center">−</button>
-                <span class="flex-1 text-center text-[15px] font-medium text-gray-800">{{ count() }}</span>
-                <button type="button" (click)="count.update(n => n + 1)" [attr.aria-label]="t('addPlanting.more')"
-                        class="w-10 h-10 rounded-xl shadow-gw-sm text-gray-600 text-lg hover:bg-gray-50 transition-colors flex items-center justify-center">+</button>
+                <app-icon-button label="common.fewer" [ariaDisabled]="count() <= 1" (click)="count.update(n => n > 1 ? n - 1 : 1)">
+                  <span class="text-title leading-none" aria-hidden="true">−</span>
+                </app-icon-button>
+                <output class="flex-1 text-center text-lead font-medium text-gw-text" aria-live="polite">{{ count() }}</output>
+                <app-icon-button label="common.more" (click)="count.update(n => n + 1)">
+                  <span class="text-title leading-none" aria-hidden="true">+</span>
+                </app-icon-button>
               </div>
             </div>
           </div>

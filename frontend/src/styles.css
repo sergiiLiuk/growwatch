@@ -34,6 +34,18 @@
   --color-gw-surface: #ffffff;            /* Card / surface white */
   --color-gw-border: #e2e8f0;             /* Hairline borders */
 
+  /* ── Neutral additions (pass 3C-2) ────────────────────────────────────── */
+  --color-gw-border-strong: #7c8b9e;      /* Inputs, unselected chips, outline buttons (>=3:1 on white, parchment and surface-muted) */
+  --color-gw-surface-muted: #f1f5f9;      /* Muted backgrounds (replaces gray-50/100/200) */
+
+  /* ── Type scale in rem (pass 3C-2): follows the phone's text size ─────── */
+  --text-caption: 0.75rem;   --text-caption--line-height: 1rem;
+  --text-small: 0.875rem;    --text-small--line-height: 1.25rem;
+  --text-body: 0.9375rem;    --text-body--line-height: 1.375rem;
+  --text-lead: 1rem;         --text-lead--line-height: 1.5rem;
+  --text-title: 1.125rem;    --text-title--line-height: 1.625rem;
+  --text-page: 1.5rem;       --text-page--line-height: 2rem;
+
   /* ── Text scale (Neutral) ─────────────────────────────────────────────── */
   --color-gw-text: #0f172a;               /* Text Primary */
   --color-gw-muted: #475569;              /* Text Secondary */
@@ -56,27 +68,27 @@ body {
   font-feature-settings: 'cv11', 'ss01', 'ss03'; /* slashed-zero + alt 1, cleaner numerals */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f7faf8;
-  color: #0f172a;
+  background: var(--color-gw-parchment);
+  color: var(--color-gw-text);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
    Typography utilities (style-guide named sizes)
-   Display Large — hero, big numbers · 32/40 semibold
-   Display Medium — section highlights · 24/32 semibold
-   Heading 1 — screen titles · 20/28 semibold
-   Heading 2 — card titles · 16/24 semibold
-   Body Large — primary text · 16/24 regular
-   Body — secondary text · 14/20 regular
-   Caption — labels, hints · 12/16 regular
+   Display Large — hero, big numbers · 2rem/2.5rem semibold
+   Display Medium — section highlights · 1.5rem/2rem semibold
+   Heading 1 — screen titles · 1.125rem/1.625rem semibold
+   Heading 2 — card titles · 1rem/1.5rem semibold
+   Body Large — primary text · 1rem/1.5rem regular
+   Body — secondary text · 0.9375rem/1.375rem regular
+   Caption — labels, hints · 0.75rem/1rem regular
    ────────────────────────────────────────────────────────────────────────── */
-.font-display-lg { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.01em; }
-.font-display-md { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.005em; }
-.font-h1         { font-size: 20px; line-height: 28px; font-weight: 600; }
-.font-h2         { font-size: 16px; line-height: 24px; font-weight: 600; }
-.font-body-lg    { font-size: 16px; line-height: 24px; font-weight: 400; }
-.font-body       { font-size: 14px; line-height: 20px; font-weight: 400; }
-.font-caption    { font-size: 12px; line-height: 16px; font-weight: 400; }
+.font-display-lg { font-size: 2rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.01em; }
+.font-display-md { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.005em; }
+.font-h1         { font-size: 1.125rem; line-height: 1.625rem; font-weight: 600; }
+.font-h2         { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.font-body-lg    { font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
+.font-body       { font-size: 0.9375rem; line-height: 1.375rem; font-weight: 400; }
+.font-caption    { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
 
 /* Tabular numerics for sensor values + times */
 .tabular-nums {
@@ -112,36 +124,34 @@ body {
    puts utilities after components.
    ────────────────────────────────────────────────────────────────────────── */
 @layer components {
-  .btn-primary,
-  .btn-secondary,
-  .btn-danger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0 1.25rem;
-    border: 1px solid transparent;
-    border-radius: 0.75rem;
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 500;
-    text-align: center;
-    cursor: pointer;
-    transition: background-color 150ms, border-color 150ms, color 150ms;
+  .btn-primary, .btn-secondary, .btn-danger, .btn-text {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 2.75rem; border: 1px solid transparent; border-radius: 0.75rem;
+    font-size: 0.9375rem; line-height: 1.375rem; font-weight: 500; text-align: center;
+    cursor: pointer; transition: background-color 150ms, border-color 150ms, color 150ms;
   }
+  .btn-primary, .btn-secondary, .btn-danger { padding: 0 1.25rem; }
   .btn-primary { background-color: var(--color-gw-green-dark); color: #ffffff; }
   .btn-primary:hover:not(:disabled) { background-color: #185530; }
-  .btn-secondary { background-color: #ffffff; color: var(--color-gw-text); border-color: #cbd5e1; }
-  .btn-secondary:hover:not(:disabled) { background-color: #f8fafc; }
+  .btn-secondary { background-color: #ffffff; color: var(--color-gw-text); border-color: var(--color-gw-border-strong); }
+  .btn-secondary:hover:not(:disabled) { background-color: var(--color-gw-surface-muted); }
   .btn-danger { background-color: var(--color-gw-red-dark); color: #ffffff; }
   .btn-danger:hover:not(:disabled) { background-color: #991b1b; }
-  .btn-primary:disabled,
-  .btn-secondary:disabled,
-  .btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
-  .btn-primary:focus-visible,
-  .btn-secondary:focus-visible,
-  .btn-danger:focus-visible { outline: 2px solid var(--color-gw-green); outline-offset: 2px; }
+  .btn-text { padding: 0 0.5rem; background: transparent; color: var(--color-gw-green-dark); }
+  .btn-text:hover:not(:disabled), .btn-text:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
+  .btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled, .btn-text:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .gw-page { max-width: 32rem; margin-inline: auto; padding: 1.25rem 1rem 1.5rem; }
+  .gw-page-wide { max-width: 48rem; margin-inline: auto; padding: 1.25rem 1rem 1.5rem; }
+  .gw-auth-page { max-width: 24rem; margin-inline: auto; padding: 2.5rem 1.25rem; }
+}
+
+/* One focus ring for every control (pass 3C-2). */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-gw-green-dark);
+    outline-offset: 2px;
+  }
 }
 
 /* Lock page scroll behind an open modal dialog. */

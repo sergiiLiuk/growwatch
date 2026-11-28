@@ -191,7 +191,9 @@
     "deleting": "Sletter…",
     "codeCopied": "{{ code }} er kopieret",
     "moreActions": "Flere handlinger",
-    "archiveConfirmTitleOne": "Arkivér 1 plante?"
+    "archiveConfirmTitleOne": "Arkivér 1 plante?",
+    "selectPlant": "Vælg {{ name }}",
+    "sort": "Sorter"
   },
   "account": {
     "demoCannotDelete": "Demo-konti kan ikke slettes.",
@@ -213,6 +215,7 @@
     "every": "Hver",
     "atTime": "kl.",
     "switchLabel": "Påmindelse: {{ label }}",
+    "intervalLabel": "Interval: {{ label }}",
     "timeLabel": "Tidspunkt for {{ label }}",
     "dayCount": "{{ n }} dage",
     "dueNow": "Skal gøres nu",
@@ -271,7 +274,7 @@
       "save": "Gem note",
       "cancel": "Annullér"
     },
-    "deleteAction": "Slet registreringen",
+    "deleteAction": "Slet registreringen: {{ entry }}",
     "careLog": "Plejelog",
     "seeAll": "Se alle ({{ n }})",
     "noEntries": "Intet registreret endnu.",
@@ -304,11 +307,14 @@
     "loading": "Indlæser…",
     "dismiss": "Luk",
     "close": "Luk",
+    "showPassword": "Vis adgangskode",
     "back": "Tilbage",
     "delete": "Slet",
     "undo": "Fortryd",
     "genericError": "Noget gik galt. Prøv igen.",
-    "saved": "Gemt ✓"
+    "saved": "Gemt ✓",
+    "fewer": "Færre planter",
+    "more": "Flere planter"
   },
   "quickLog": {
     "button": "Hurtig log",
@@ -539,7 +545,8 @@
     "subtitleOptional": "Vurderinger er valgfrie. De hjælper dig med at huske til næste sæson, hvad der virkede.",
     "archive": "Arkivér",
     "archiveWithoutRating": "Arkivér uden vurdering",
-    "rateTitle": "Vurdér {{ name }}"
+    "rateTitle": "Vurdér {{ name }}",
+    "starLabel": "{{ n }} af 5: {{ label }}"
   },
   "calendar": {
     "title": "Plantekalender",
@@ -631,8 +638,6 @@
     "varietyPlaceholder": "f.eks. Sungold",
     "howMany": "Hvor mange planter",
     "howManyHint": "Planter af samme slags, plantet sammen",
-    "fewer": "Færre planter",
-    "more": "Flere planter",
     "plantedOn": "Plantet den",
     "startedFrom": "Startet fra",
     "seed": "Frø",

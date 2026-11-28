@@ -2,8 +2,12 @@ import { DialogComponent } from '../../shared/components/dialog/dialog.component
 import { Component, signal, inject, computed, HostListener, viewChild, ElementRef } from '@angular/core';
 import { ToastService } from '../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { PlantService, Plant, PlantType, HarvestSummaryInput } from '../../core/services/plant.service';
+import { MenuDirective } from '../../shared/directives/menu.directive';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
+import { CheckboxDirective, InputDirective } from '../../shared/components/field/input.directive';
 import { PlantEditModalComponent } from './plant-edit-modal.component';
 import { QuickLogSheetComponent } from './quick-log-sheet.component';
 import { HarvestSummaryModalComponent } from './harvest-summary-modal.component';
@@ -19,36 +23,29 @@ import { pluralKey } from '../../core/utils/plural';
 
 @Component({
   selector: 'app-plants',
-  imports: [LoadingComponent, DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, HarvestSummaryModalComponent],
+  imports: [MenuDirective, PageHeaderComponent, IconButtonComponent, InputDirective, CheckboxDirective, LoadingComponent, DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, HarvestSummaryModalComponent],
   template: `
-    <div class="max-w-lg mx-auto px-4 pb-6" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
+    <div class="gw-page !pt-0" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
 
       <!-- Sticky top: title + actions + search + type filter -->
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
 
-      <!-- Header: title full width; actions below it under 640px -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <div class="min-w-0">
-          <h1 #pageHeading tabindex="-1" class="text-[18px] font-medium text-gray-800 outline-none">{{ t('plants.myPlants') }}</h1>
-          @if (!(plantsLoading() && plants().length === 0)) {
-            <p class="text-[11px] text-gw-muted mt-0.5">
-              {{ t(pluralKey('plants.plantCount', plants().length), { n: plants().length }) }}
-            </p>
-          }
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          @if (plants().length > 0) {
-            <button type="button" (click)="toggleSelectMode()" class="btn-secondary whitespace-nowrap">
-              {{ selectMode() ? t('common.cancel') : t('plants.select') }}
-            </button>
-            <button type="button" (click)="quickLogOpen.set(true)" class="btn-secondary whitespace-nowrap">
-              {{ t('quickLog.button') }}
-            </button>
-          }
-          <a routerLink="/plants/new" class="btn-primary whitespace-nowrap">
-            {{ t('plants.addPlantingButton') }}
-          </a>
-        </div>
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+      <app-page-header class="sm:flex-1 min-w-0" [title]="t('plants.myPlants')"
+                       [subtitle]="plantsLoading() && plants().length === 0 ? null : t(pluralKey('plants.plantCount', plants().length), { n: plants().length })" />
+      <div class="flex flex-wrap items-center gap-2 mb-4 sm:shrink-0 sm:justify-end">
+        @if (plants().length > 0) {
+          <button type="button" (click)="toggleSelectMode()" class="btn-secondary whitespace-nowrap">
+            {{ selectMode() ? t('common.cancel') : t('plants.select') }}
+          </button>
+          <button type="button" (click)="quickLogOpen.set(true)" class="btn-secondary whitespace-nowrap">
+            {{ t('quickLog.button') }}
+          </button>
+        }
+        <a routerLink="/plants/new" class="btn-primary whitespace-nowrap">
+          {{ t('plants.addPlantingButton') }}
+        </a>
+      </div>
       </div>
 
       <!-- Search + sort -->
@@ -58,28 +55,22 @@ import { pluralKey } from '../../core/utils/plural';
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gw-muted">
               <app-icon name="search" class="w-4 h-4" />
             </span>
-            <input type="text" [ngModel]="search()" (ngModelChange)="search.set($event)"
+            <input #searchInput gwInput type="text" [ngModel]="search()" (ngModelChange)="search.set($event)"
+                   [attr.aria-label]="t('plants.searchPlaceholder')"
                    [placeholder]="t('plants.searchPlaceholder')"
-                   class="w-full pl-10 pr-9 py-2.5 bg-white shadow-gw-sm rounded-xl text-[13px] outline-none focus:border-gw-green transition-colors" />
+                   class="pl-10 pr-11" />
             @if (search()) {
-              <button type="button" (click)="search.set('')"
-                      [attr.aria-label]="t('plants.clearSearch')"
-                      class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-gw-muted hover:text-gw-text rounded-full hover:bg-gray-100 transition-colors">
-                <app-icon name="x" class="w-3.5 h-3.5" />
-              </button>
+              <app-icon-button icon="x" label="plants.clearSearch" class="absolute right-0 top-1/2 -translate-y-1/2" (click)="clearSearch()" />
             }
           </div>
-          <button (click)="sortMenuOpen.set(!sortMenuOpen()); $event.stopPropagation()"
-                  class="w-10 h-10 flex items-center justify-center bg-white shadow-gw-sm rounded-xl text-gray-500 hover:border-gray-300 transition-colors shrink-0">
-            <app-icon name="sliders" class="w-4 h-4" />
-          </button>
+          <app-icon-button #sortBtn icon="sliders" label="plants.sort" haspopup="menu" controls="plants-sort-menu" [expanded]="sortMenuOpen()" class="shrink-0"
+                           (click)="menuOpenId.set(null); sortMenuOpen.set(!sortMenuOpen()); $event.stopPropagation()" />
           @if (sortMenuOpen()) {
-            <div class="absolute right-0 top-12 z-50 bg-white rounded-xl shadow-gw-sm w-44 py-1"
-                 style="box-shadow: 0 2px 12px rgba(0,0,0,0.08)"
-                 (click)="$event.stopPropagation()">
+            <div id="plants-sort-menu" role="menu" gwMenu (gwMenuClose)="closeSortMenu()" class="absolute right-0 top-12 z-50 bg-white rounded-xl shadow-gw-sm w-44 py-1"
+                 style="box-shadow: 0 2px 12px rgba(0,0,0,0.08)">
               @for (opt of sortOptions; track opt.value) {
-                <button (click)="setSort(opt.value)"
-                        class="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors">
+                <button type="button" role="menuitemradio" [attr.aria-checked]="sort() === opt.value" (click)="setSort(opt.value)"
+                        class="w-full min-h-11 flex items-center justify-between gap-3 px-4 py-2.5 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
                   <span>{{ t('plants.sortBy.' + opt.value) }}</span>
                   @if (sort() === opt.value) {
                     <span class="text-gw-green-dark">✓</span>
@@ -94,28 +85,28 @@ import { pluralKey } from '../../core/utils/plural';
       <!-- Type filter chips — only types the user actually owns -->
       @if (availableTypes().length > 1) {
         <div class="flex gap-2 mb-3 overflow-x-auto pb-1 -mx-1 px-1" style="scrollbar-width:none">
-          <button (click)="typeFilter.set('all')"
-                  class="shrink-0 text-[12px] px-3 py-1.5 rounded-full border-[0.5px] transition-colors"
+          <button type="button" (click)="typeFilter.set('all')" [attr.aria-pressed]="typeFilter() === 'all'"
+                  class="shrink-0 min-h-11 text-caption px-4 rounded-full border transition-colors"
                   [class.bg-gw-green]="typeFilter() === 'all'"
                   [class.text-white]="typeFilter() === 'all'"
                   [class.border-gw-green]="typeFilter() === 'all'"
                   [class.bg-white]="typeFilter() !== 'all'"
-                  [class.text-gray-600]="typeFilter() !== 'all'"
-                  [class.border-gray-200]="typeFilter() !== 'all'">
+                  [class.text-gw-muted]="typeFilter() !== 'all'"
+                  [class.border-gw-border-strong]="typeFilter() !== 'all'">
             {{ t('plants.filterAll') }} · {{ plants().length }}
           </button>
           @for (entry of availableTypes(); track entry.type) {
-            <button (click)="typeFilter.set(entry.type)"
-                    class="shrink-0 text-[12px] px-3 py-1.5 rounded-full border-[0.5px] flex items-center gap-1.5 transition-colors"
+            <button type="button" (click)="typeFilter.set(entry.type)" [attr.aria-pressed]="typeFilter() === entry.type"
+                    class="shrink-0 min-h-11 text-caption px-4 rounded-full border flex items-center gap-1.5 transition-colors"
                     [class.bg-gw-green]="typeFilter() === entry.type"
                     [class.text-white]="typeFilter() === entry.type"
                     [class.border-gw-green]="typeFilter() === entry.type"
                     [class.bg-white]="typeFilter() !== entry.type"
-                    [class.text-gray-600]="typeFilter() !== entry.type"
-                    [class.border-gray-200]="typeFilter() !== entry.type">
+                    [class.text-gw-muted]="typeFilter() !== entry.type"
+                    [class.border-gw-border-strong]="typeFilter() !== entry.type">
               <span>{{ getStyle(entry.type).emoji }}</span>
               <span>{{ getTypeLabel(entry.type) }}</span>
-              <span class="opacity-60">{{ entry.count }}</span>
+              <span>{{ entry.count }}</span>
             </button>
           }
         </div>
@@ -134,69 +125,65 @@ import { pluralKey } from '../../core/utils/plural';
                          [subtitle]="t('plants.noPlantsSubtitle')" />
         <div class="flex justify-center -mt-8">
           <a routerLink="/plants/new"
-             class="min-h-11 px-5 rounded-xl bg-gw-green-dark text-white text-[14px] font-medium flex items-center">
+             class="btn-primary">
             {{ t('plants.addFirstPlanting') }}
           </a>
         </div>
       }
 
       @if (plants().length > 0 && visiblePlants().length === 0) {
-        <p class="text-[12px] text-gw-muted text-center py-6">{{ t('plants.noMatches') }}</p>
+        <p class="text-caption text-gw-muted text-center py-6">{{ t('plants.noMatches') }}</p>
       }
 
       <!-- Plant list -->
       <div class="flex flex-col gap-2">
         @for (plant of visiblePlants(); track plant.id) {
           <div class="relative">
-            <!-- Card -->
-            <div class="bg-white shadow-gw-sm rounded-xl p-4 flex items-center gap-3 cursor-pointer hover:border-gray-300 transition-colors"
-                 (click)="navigateTo(plant.id)">
+            <!-- Card: the body is a link; select checkbox and the menu button are siblings, never nested -->
+            <div class="bg-white shadow-gw-sm rounded-2xl flex items-center">
               @if (selectMode()) {
-                <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0"
-                      [class.bg-gw-green]="selectedIds().has(plant.id)"
-                      [class.border-gw-green]="selectedIds().has(plant.id)"
-                      [class.border-gray-300]="!selectedIds().has(plant.id)">
-                  @if (selectedIds().has(plant.id)) { <app-icon name="check" class="w-3.5 h-3.5 text-white" /> }
-                </span>
+                <label class="min-w-11 min-h-11 pl-2 flex items-center justify-center shrink-0 cursor-pointer">
+                  <input type="checkbox" gwCheckbox [checked]="selectedIds().has(plant.id)" (change)="toggleSelected(plant.id)"
+                         [attr.aria-label]="t('plants.selectPlant', { name: plant.name })" />
+                </label>
               }
-              <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-xl"
-                   [class]="getStyle(plant.type).bg">
-                {{ getStyle(plant.type).emoji }}
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="font-medium text-[14px] text-gray-900 truncate">{{ plant.name }}</div>
-                <div class="text-[11px] text-gw-muted mt-0.5">
-                  {{ t(pluralKey('plants.plantCount', plant.count), { n: plant.count }) }}
-                  · <span class="whitespace-nowrap">{{ t('plants.plantedOnDate', { date: plantedLabel(plant) }) }}</span>
+              <a [routerLink]="selectMode() ? null : ['/plants', plant.id]" (click)="onCardClick($event, plant.id)"
+                 class="flex-1 min-w-0 min-h-11 flex items-center gap-3 p-4 rounded-2xl hover:bg-gw-surface-muted transition-colors">
+                <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-title"
+                     [class]="getStyle(plant.type).bg">
+                  {{ getStyle(plant.type).emoji }}
                 </div>
-              </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-medium text-body text-gw-text truncate">{{ plant.name }}</div>
+                  <div class="text-caption text-gw-muted mt-0.5">
+                    {{ t(pluralKey('plants.plantCount', plant.count), { n: plant.count }) }}
+                    · <span class="whitespace-nowrap">{{ t('plants.plantedOnDate', { date: plantedLabel(plant) }) }}</span>
+                  </div>
+                </div>
+              </a>
               @if (!selectMode()) {
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" (click)="$event.stopPropagation(); toggleMenu(plant.id, $event.currentTarget)"
-                        [attr.aria-label]="t('plants.moreActions')" [attr.aria-expanded]="menuOpenId() === plant.id"
-                        class="w-11 h-11 -m-2 flex items-center justify-center text-gw-muted hover:text-gw-text rounded-lg hover:bg-gray-50 transition-colors">
-                  <app-icon name="dots-vertical" class="w-4 h-4" />
-                </button>
-              </div>
+                <app-icon-button icon="dots-vertical" label="plants.moreActions" haspopup="menu" [controls]="'plant-menu-' + plant.id"
+                                 [expanded]="menuOpenId() === plant.id" class="shrink-0 mr-1"
+                                 (click)="$event.stopPropagation(); toggleMenu(plant.id, $event.currentTarget)" />
               }
             </div>
 
             <!-- Floating popover: Edit · Archive · Delete permanently (red, last) -->
             @if (menuOpenId() === plant.id) {
-              <div class="absolute right-0 top-full mt-1 z-[50] bg-white rounded-xl shadow-gw-sm w-52 py-1"
+              <div [id]="'plant-menu-' + plant.id" role="menu" gwMenu (gwMenuClose)="closeCardMenu()" class="absolute right-0 top-full mt-1 z-[50] bg-white rounded-xl shadow-gw-sm w-52 py-1"
                    style="box-shadow: 0 2px 12px rgba(0,0,0,0.08)">
-                <button type="button" (click)="startEdit(plant)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-text hover:bg-gray-50 transition-colors">
+                <button type="button" role="menuitem" (click)="startEdit(plant)"
+                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
                   <app-icon name="pencil-square" class="w-4 h-4" />
                   {{ t('plants.editPlant') }}
                 </button>
-                <button type="button" (click)="startArchive(plant)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-text hover:bg-gray-50 transition-colors">
+                <button type="button" role="menuitem" (click)="startArchive(plant)"
+                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
                   <app-icon name="archive" class="w-4 h-4" />
                   {{ t('plants.archive') }}
                 </button>
-                <button type="button" (click)="startDelete(plant)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-[14px] text-gw-red-dark hover:bg-gw-red-light transition-colors">
+                <button type="button" role="menuitem" (click)="startDelete(plant)"
+                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-red-dark hover:bg-gw-red-light transition-colors">
                   <app-icon name="trash-simple" class="w-4 h-4" />
                   {{ t('plants.deletePermanently') }}
                 </button>
@@ -209,7 +196,7 @@ import { pluralKey } from '../../core/utils/plural';
       <!-- Add another — bottom CTA -->
       @if (plants().length > 0) {
         <a routerLink="/plants/new"
-           class="block w-full mt-3 py-4 text-center text-[13px] text-gray-500 hover:text-gray-700 border-t border-dashed border-gray-200 transition-colors">
+           class="block w-full mt-3 py-4 min-h-11 text-center text-small text-gw-muted hover:text-gw-text border-t border-dashed border-gw-border transition-colors">
           {{ t('plants.addAnotherPlanting') }}
         </a>
       }
@@ -218,7 +205,7 @@ import { pluralKey } from '../../core/utils/plural';
     @if (selectMode()) {
       <div class="fixed inset-x-0 bottom-20 lg:bottom-6 z-[55] flex justify-center px-4" *transloco="let t">
         <button (click)="confirmArchiveOpen.set(true)" [disabled]="selectedIds().size === 0"
-                class="bg-gw-green text-white text-[13px] font-medium px-6 py-3 rounded-xl shadow-gw-md hover:bg-gw-green-dark disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                class="btn-primary shadow-gw-md">
           {{ t('plants.archiveSelected', { n: selectedIds().size }) }}
         </button>
       </div>
@@ -274,7 +261,6 @@ import { pluralKey } from '../../core/utils/plural';
 export class PlantsComponent {
   readonly pluralKey = pluralKey;
   plantService = inject(PlantService);
-  private router = inject(Router);
   private toast = inject(ToastService);
   private transloco = inject(TranslocoService);
   plants = this.plantService.plants;
@@ -380,14 +366,49 @@ export class PlantsComponent {
     this.sortMenuOpen.set(false);
   }
 
+  private searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+
+  clearSearch() {
+    this.search.set('');
+    this.searchInput()?.nativeElement.focus();
+  }
+
+  /** Tab inside a menu: put focus on its trigger, close, and let Tab carry on from there. */
+  closeCardMenu() {
+    this.menuTrigger()?.focus();
+    this.menuOpenId.set(null);
+  }
+
+  closeSortMenu() {
+    this.sortBtn()?.focus();
+    this.sortMenuOpen.set(false);
+  }
+
+  /** Escape closes an open menu and returns focus to the button that opened it. */
+  @HostListener('document:keydown.escape')
+  closeMenusOnEscape() {
+    if (this.menuOpenId()) {
+      this.menuOpenId.set(null);
+      this.menuTrigger()?.focus();
+    }
+    if (this.sortMenuOpen()) {
+      this.sortMenuOpen.set(false);
+      this.sortBtn()?.focus();
+    }
+  }
+
   toggleMenu(plantId: string, trigger?: EventTarget | null) {
-    if (trigger instanceof HTMLElement) this.menuTrigger.set(trigger);
+    // The click lands on <app-icon-button>; focus belongs to the real button inside.
+    if (trigger instanceof HTMLElement) this.menuTrigger.set(trigger.querySelector('button') ?? trigger);
+    this.sortMenuOpen.set(false);
     this.menuOpenId.update(id => id === plantId ? null : plantId);
   }
 
-  navigateTo(id: string) {
-    if (this.selectMode()) { this.toggleSelected(id); return; }
-    this.router.navigate(['/plants', id]);
+  /** In select mode a tap on the card toggles its checkbox instead of opening the plant. */
+  onCardClick(event: Event, id: string) {
+    if (!this.selectMode()) return;
+    event.preventDefault();
+    this.toggleSelected(id);
   }
 
   getStyle(type: PlantType) {
@@ -422,7 +443,7 @@ export class PlantsComponent {
       .subscribe({
         next: () => {
           // The card (and its ⋮) disappears: return focus to the page heading.
-          const heading = this.pageHeading()?.nativeElement;
+          const heading = this.headingEl();
           if (heading) this.menuTrigger.set(heading);
           this.deleting.set(false);
           this.deletePlant.set(null);
@@ -440,7 +461,10 @@ export class PlantsComponent {
   // Archive one planting (harvest dialog, ratings optional)
   archivingPlant = signal<Plant | null>(null);
   harvestSaving = signal(false);
-  private pageHeading = viewChild<ElementRef<HTMLElement>>('pageHeading');
+  private pageHeader = viewChild(PageHeaderComponent, { read: ElementRef });
+  private sortBtn = viewChild<IconButtonComponent>('sortBtn');
+  /** The page heading; dialogs take an element to return focus to. */
+  private headingEl = () => this.pageHeader()?.nativeElement.querySelector('h1') as HTMLElement | null;
 
   startArchive(plant: Plant) {
     this.archivingPlant.set(plant);
@@ -453,7 +477,7 @@ export class PlantsComponent {
     this.plantService.archiveWithSummary(plant.id, summary).subscribe({
       next: () => {
         // The card (and its ⋮) disappears: return focus to the page heading.
-        const heading = this.pageHeading()?.nativeElement;
+        const heading = this.headingEl();
         if (heading) this.menuTrigger.set(heading);
         this.harvestSaving.set(false);
         this.archivingPlant.set(null);
