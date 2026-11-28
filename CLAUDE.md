@@ -27,6 +27,7 @@ npm start                            # ng serve, dev server at localhost:4200
 npm run build                        # Production build
 npm test                             # vitest
 node scripts/find-unused-i18n.mjs    # Report unused translation keys and en/da key mismatches
+node scripts/check-ui.mjs            # UI guard: fixed px sizes, raw colours, faded text, unnamed icon buttons (must be 0)
 ```
 HTTP goes through the `/api` proxy in dev (see `proxy.conf.json`). Production URLs are generated at build time by `scripts/set-env.js` from the `BACKEND_URL` env var. The Apollo client lives in [frontend/src/app/core/services/graphql-client.service.ts](frontend/src/app/core/services/graphql-client.service.ts) (HTTP link only).
 
@@ -70,6 +71,7 @@ Angular 21 standalone components, no NgModules. Tailwind CSS v4. Transloco for i
 - Components use `inject()` + `signal()`/`computed()`. Services return `Observable`s (wrapping Apollo promises) that components subscribe to and store in signals.
 - Use `dayjs` (not native `Date`) for date work.
 - **i18n**: always update both `public/i18n/en.json` and `public/i18n/da.json` with identical key sets. After changes run `node scripts/find-unused-i18n.mjs`; it must report 0 unused / 0 only-in-en / 0 only-in-da. Keys built dynamically need their prefix in `DYNAMIC_PREFIXES` in that script.
+- **Visual system** (pass 3C-2): use the rem type tokens (`text-caption/small/body/lead/title/page`), the `gw-*` colour tokens and `btn-primary/secondary/danger/text`; build forms and controls from `shared/components/{field,switch,icon-button,page-header}` and the `gwMenu` directive. Every control is at least 44×44. `node scripts/check-ui.mjs` must report 0 problems.
 - Persist per-user state in MongoDB; use `localStorage` only when the DB isn't feasible.
 
 **`localStorage` keys** (see [frontend/src/app/core/constants/storage-keys.ts](frontend/src/app/core/constants/storage-keys.ts)): `growwatch-token`, `growwatch-tier`, `growwatch-role`, `growwatch-location`, `growwatch-settings`, `growwatch-show-debug`, `growwatch-has-signed-in` (device flag: set after any sign-in, never cleared; the auth guard sends signed-out visitors to `/login` when set, else `/register`).
