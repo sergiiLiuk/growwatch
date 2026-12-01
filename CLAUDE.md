@@ -19,15 +19,19 @@ npm test          # vitest run
 ```
 Requires MongoDB. Connection URI defaults to `mongodb://localhost:27017/smart-greenhouse` or `MONGODB_URI` (via `.env`, loaded with dotenv).
 
-One-off scripts (run with `npx ts-node scripts/<name>.ts`): `create-superuser`, `migrate-plant-journal`, `clear-db`, `reattribute-plants`. In Railway, run the compiled migration with `node dist/cli/migratePlantJournal.js [--dry-run]` (via `railway ssh`).
+One-off scripts (run with `npx ts-node scripts/<name>.ts`): `create-superuser`, `migrate-plant-journal`, `clear-db`, `reattribute-plants`. Against staging or production, run the compiled `node dist/cli/migratePlantJournal.js [--dry-run]` as in [docs/operations.md](docs/operations.md) section 4 (production MongoDB has no public address).
 
-Backups and restore, hosting regions, monitoring: see [docs/operations.md](docs/operations.md).
+## Environments and releases
+
+- A push to `master` deploys production (Railway `production` + Vercel www.growwatch.app). Work on a branch; merge to `master` only after the owner approves the release on staging.
+- Staging: Railway environment `staging` (backend tracks the branch under test) + Vercel previews of any branch. Its database is a copy of production with real users' emails and push subscriptions, so staging runs without `VAPID_*`, `RESEND_API_KEY` and `ANTHROPIC_API_KEY`.
+- Staging, backups and restore, migrations, hosting regions: [docs/operations.md](docs/operations.md).
 
 ### Frontend (`cd frontend`)
 ```
 npm start                            # ng serve, dev server at localhost:4200
 npm run build                        # Production build
-npm test                             # vitest
+npm test                             # vitest via the Angular builder (run from PowerShell; plain `npx vitest` lacks the Angular setup and fails)
 node scripts/find-unused-i18n.mjs    # Report unused translation keys and en/da key mismatches
 node scripts/check-ui.mjs            # UI guard: fixed px sizes, raw colours, faded text, unnamed icon buttons (must be 0)
 ```
