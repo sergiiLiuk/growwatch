@@ -72,15 +72,17 @@ Staging is a Railway environment forked from production, so you can test the bra
 
 What exists:
 - Railway environment `staging` (project -> Environments -> New Environment -> fork `production`).
-- Its `growwatch` service deploys branch `refactor/plant-journal` (service -> Settings -> Source -> Branch). It has its own `JWT_SECRET`, `FRONTEND_URL` and `CORS_ORIGINS`.
+- Its `growwatch` service deploys branch `refactor/plant-journal` (service -> Settings -> Source -> Branch) at `https://growwatch-staging.up.railway.app`. It has its own `JWT_SECRET`, `CRON_SECRET`, `PROXY_SECRET`, `FRONTEND_URL` and `CORS_ORIGINS`.
+- Staging has **no** `VAPID_*`, `RESEND_API_KEY` or `ANTHROPIC_API_KEY`. Its data is a copy of production (real emails and push subscriptions), and the schedulers run inside the backend, so with those keys staging would notify real users. Never add them to staging.
 - Its `MongoDB` is a separate database, seeded from a production backup.
-- Its `backup` service must not run nightly: clear its Cron Schedule (service -> Settings -> Cron Schedule) after seeding, or delete the service. Running it manually still works.
-- Vercel Preview builds of the branch use `BACKEND_URL` = the staging backend.
+- Its `backup` service has no Cron Schedule and `MODE=disabled` (the job exits at once). It shares the production R2 bucket, so a staging backup would become the "latest" file. Change `MODE` only for a reseed.
+- Vercel Preview builds of the branch use branch-scoped `BACKEND_URL` and `PROXY_SECRET` (Preview, branch `refactor/plant-journal`) pointing at the staging backend. The site is `https://growwatch-git-refactor-plant-journal-growwatch-s-projects.vercel.app` (behind Vercel login). Vercel reads variables at build time: redeploy the preview after changing them.
 
 Reseed staging from the latest backup:
 1. Staging -> `backup` service -> Variables: `MODE=restore`, `RESTORE_KEY=latest` (or a file name such as `2026-12-01T0230Z.archive.gz.enc`), `TARGET_URI` = `${{MongoDB.MONGO_URL}}/test?authSource=admin`. The job refuses unless the database name in `TARGET_URI` is `test`. Staging restores need no confirmation variable.
 2. Run it once. The logs end with `Restore OK: <file>`.
-3. Remove `MODE`, `RESTORE_KEY` and `TARGET_URI`.
+3. Set `MODE=disabled` with "skip deploys" first, then remove `RESTORE_KEY` and `TARGET_URI` (removing a variable redeploys the job).
+4. Re-run the migration (section 4) on staging.
 
 ## 4. Migration (plant journal)
 
@@ -89,6 +91,8 @@ Always on staging first, and in production right after a manual backup (section 
 1. `railway ssh --environment <env> --service growwatch`
 2. `node dist/cli/migratePlantJournal.js --dry-run` and read the counts. A dry run writes nothing.
 3. `node dist/cli/migratePlantJournal.js` to apply. It is safe to run twice.
+
+`railway ssh` needs an SSH key added to your Railway account. Without one, run it from your computer instead: `cd backend && npm run build`, then `MONGODB_URI="<MongoDB MONGO_PUBLIC_URL of that environment>/test?authSource=admin" node dist/cli/migratePlantJournal.js --dry-run`. The script prints the target host (credentials hidden); check it before applying. This needs the MongoDB public TCP proxy, so do it before section 2, step 9.
 
 ## 5. Restore
 
