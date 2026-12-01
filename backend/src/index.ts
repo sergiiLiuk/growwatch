@@ -166,6 +166,10 @@ async function startServer() {
 
     const apolloServer = new ApolloServer({
         schema,
+        // The web app never sends persisted queries; with them on and no bounded
+        // cache, anyone could fill server memory by registering queries.
+        persistedQueries: false,
+        cache: 'bounded',
         plugins: [monitoringPlugin()],
         context: ({ req }: { req: Request }) => {
             const authHeader = req.headers.authorization;
