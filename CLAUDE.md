@@ -19,7 +19,7 @@ npm test          # vitest run
 ```
 Requires MongoDB. Connection URI defaults to `mongodb://localhost:27017/smart-greenhouse` or `MONGODB_URI` (via `.env`, loaded with dotenv).
 
-One-off scripts (run with `npx ts-node scripts/<name>.ts`): `create-superuser`, `migrate-plant-journal`, `clear-db`, `reattribute-plants`, `backup-verify` (used by the backup workflow).
+One-off scripts (run with `npx ts-node scripts/<name>.ts`): `create-superuser`, `migrate-plant-journal`, `clear-db`, `reattribute-plants`. In Railway, run the compiled migration with `node dist/cli/migratePlantJournal.js [--dry-run]` (via `railway ssh`).
 
 Backups and restore, hosting regions, monitoring: see [docs/operations.md](docs/operations.md).
 
@@ -35,7 +35,7 @@ HTTP goes through the `/api` proxy in dev (see `proxy.conf.json`). Production UR
 
 ## Environment variables (backend)
 
-- `MONGODB_URI` - MongoDB connection string
+- `MONGODB_URI` - MongoDB connection string (production: Railway `MongoDB` service, database `test`)
 - `JWT_SECRET` - signing secret; **required in production** (boot fails without it)
 - `CORS_ORIGINS` - comma-separated browser origins allowed to call the API directly (native app and localhost always allowed)
 - `PROXY_SECRET` - shared with the Vercel proxy (same value on both sides) so the rate limiter trusts the forwarded real client IP; without it, Vercel traffic is keyed on the proxy's IP
@@ -59,7 +59,8 @@ See [backend/.env.example](backend/.env.example).
 - `backend/src/security/{rateLimit,cors,clientIp}.ts` - rate limiting, CORS policy, real-client-IP resolution (uses `PROXY_SECRET`)
 - `backend/src/services/*` - weather fetch, reminder scheduler, push and email senders, Claude provider, smart tips
 - `backend/src/models.ts` - Mongoose schemas; `backend/src/plantTypes.ts` - plant type table; `backend/src/auth.ts` - JWT/password helpers
-- `backend/src/migrations/plantJournal.ts` - data migration run by `scripts/migrate-plant-journal.ts`
+- `backend/src/migrations/plantJournal.ts` - data migration run by `scripts/migrate-plant-journal.ts` (dev) or `src/cli/migratePlantJournal.ts` (compiled, for Railway)
+- `ops/backup/` - Railway cron backup job (dump, encrypt, test-restore, upload to R2, Healthchecks ping); also restores. See [docs/operations.md](docs/operations.md)
 
 `subscriptionTier` remains on the user document (and in `setSubscriptionTier`) for a possible future AI tier, but the UI does not use tiers. Superuser role gates the AI features.
 

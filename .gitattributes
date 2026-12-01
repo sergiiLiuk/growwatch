@@ -1,0 +1,2 @@
+ops/backup/*.sh text eol=lf
+ops/backup/Dockerfile text eol=lf

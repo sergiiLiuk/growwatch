@@ -416,15 +416,16 @@ export class HomeComponent implements OnInit, OnDestroy {
   private allReminders = signal<PlantReminder[] | null>(null);
 
   private dueRemindersToday = computed(() => {
-    const endOfToday = dayjs().endOf('day');
+    // Needs attention only once the reminder's time has passed (a 23:00 reminder is not due at 10:00).
+    const now = dayjs(this.now());
     // Archived plants keep their reminders; only count those of active plants.
     const active = new Set(this.plants().map(p => p.id));
     return (this.allReminders() ?? []).filter(r => {
       if (!active.has(r.plantId)) return false;
       if (!r.enabled) return false;
       const snoozedUntil = r.snoozedUntil ? dayjs(r.snoozedUntil) : null;
-      if (snoozedUntil && snoozedUntil.isAfter(endOfToday)) return false;
-      return dayjs(r.nextDueAt).isBefore(endOfToday);
+      if (snoozedUntil && snoozedUntil.isAfter(now)) return false;
+      return !dayjs(r.nextDueAt).isAfter(now);
     });
   });
 
@@ -440,7 +441,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       note: this.transloco.translate('home.reminderNote'),
     };
     const actionEmoji: Record<ReminderActionType, string> = { water: '💧', fertilize: '🌱', note: '📝' };
-    const startOfToday = dayjs().startOf('day');
+    const startOfToday = dayjs(this.now()).startOf('day');
     return this.dueRemindersToday()
       .map(r => {
         const plant = byId.get(r.plantId);
@@ -492,6 +493,14 @@ export class HomeComponent implements OnInit, OnDestroy {
     const s = this.step();
     if (s.kind !== 'caughtUp' || !s.next) return '';
     const keys = { water: 'home.nextWater', fertilize: 'home.nextFertilize', note: 'home.nextNote' } as const;
+    const now = dayjs(this.now());
+    if (dayjs(s.next.dueAt).isSame(now, 'day')) {
+      const todayKeys = { water: 'home.nextWaterToday', fertilize: 'home.nextFertilizeToday', note: 'home.nextNoteToday' } as const;
+      return this.transloco.translate(todayKeys[s.next.actionType], {
+        name: s.next.plantName,
+        time: dayjs(s.next.dueAt).format('HH:mm'),
+      });
+    }
     return this.transloco.translate(keys[s.next.actionType], {
       name: s.next.plantName,
       day: formatReminderDay(s.next.dueAt, this.transloco.getActiveLang()),

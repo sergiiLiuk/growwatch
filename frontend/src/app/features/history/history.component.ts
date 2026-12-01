@@ -54,7 +54,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
                         {{ style(plant.type).emoji }}
                       </div>
                       <div class="flex-1 min-w-0">
-                        <div class="text-body font-medium text-gw-text truncate">
+                        <div class="text-body font-medium text-gw-text line-clamp-2 break-words">
                           {{ plant.name }}
                           @if (plant.code) { <span class="text-caption font-mono text-gw-muted ml-1">{{ plant.code }}</span> }
                         </div>

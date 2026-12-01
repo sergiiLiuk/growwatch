@@ -76,7 +76,7 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
       </aside>
 
       <!-- Main content -->
-      <main class="flex-1 overflow-y-auto pb-20 lg:pb-0">
+      <main class="flex-1 overflow-y-auto lg:pb-0" [class.pb-20]="mobileItems().length <= 5" [class.pb-24]="mobileItems().length > 5">
         <router-outlet />
       </main>
       <app-toasts />
@@ -94,7 +94,15 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
                   [class.bg-gw-green-light]="mrla.isActive">
               <app-icon [name]="item.icon" class="w-[22px] h-[22px]" />
             </span>
-            <span class="block max-w-full truncate px-0.5 text-caption" [class.font-semibold]="mrla.isActive">{{ t(item.labelKey) }}</span>
+            <span class="max-w-full px-0.5 text-caption"
+                  [class.block]="mobileItems().length <= 5"
+                  [class.truncate]="mobileItems().length <= 5"
+                  [class.line-clamp-2]="mobileItems().length > 5"
+                  [class.wrap-anywhere]="mobileItems().length > 5"
+                  [class.hyphens-auto]="mobileItems().length > 5"
+                  [class.leading-tight]="mobileItems().length > 5"
+                  [class.text-center]="mobileItems().length > 5"
+                  [class.font-semibold]="mrla.isActive">{{ t(item.labelKey) }}</span>
           </a>
         }
       </nav>

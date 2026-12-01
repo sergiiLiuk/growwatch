@@ -146,7 +146,7 @@ interface DayCell {
           } @else {
             <div class="divide-y divide-gw-border">
               @for (e of selectedDayEvents(); track e.id) {
-                <div class="flex items-center">
+                <div class="flex flex-wrap items-center" [attr.data-testid]="'cal-row-' + e.id">
                   <a [routerLink]="['/plants', e.plantId]"
                      class="flex flex-1 min-w-0 items-center gap-3 pl-4 pr-3 py-3 hover:bg-gw-surface-muted transition-colors">
                     <div class="w-10 h-10 rounded-full flex items-center justify-center text-title shrink-0"
@@ -158,19 +158,19 @@ interface DayCell {
                       {{ actionEmoji(e.type) }}
                     </div>
                     <div class="flex-1 min-w-0">
-                      <div class="text-small font-semibold text-gw-text truncate">@if (e.status === 'completed') { <span aria-hidden="true">✓ </span> }{{ t('plantDetail.action.' + e.type) }}</div>
+                      <div class="text-small font-semibold text-gw-text truncate">@if (statusOf(e) === 'completed') { <span aria-hidden="true">✓ </span> }{{ t('plantDetail.action.' + e.type) }}</div>
                       <div class="text-caption text-gw-muted truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
                     </div>
                     <div class="text-right shrink-0">
                       <div class="text-caption text-gw-muted tabular-nums">{{ formatTime(e.scheduledAt) }}</div>
                       <span class="mt-0.5 inline-block text-caption px-2 py-0.5 rounded-full font-medium"
-                            [class]="statusPillClass(e.status)">
-                        {{ t('calendar.status.' + e.status) }}
+                            [class]="statusPillClass(statusOf(e))">
+                        {{ t('calendar.status.' + statusOf(e)) }}
                       </span>
                     </div>
                   </a>
                   @if (isDone(e)) {
-                    <span class="mr-3 flex items-center gap-2 text-small text-gw-green-dark shrink-0">
+                    <span class="basis-full flex flex-wrap items-center gap-x-2 px-4 pb-2 text-small text-gw-green-dark" data-testid="cal-undo-bar">
                       <span aria-hidden="true">{{ actionEmoji(e.type) }}</span> {{ t('plantDetail.logged.' + e.type) }} <span aria-hidden="true">·</span>
                       <button type="button" [id]="'cal-undo-' + e.id" (click)="undo()" class="min-h-11 px-2 font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
                     </span>
@@ -387,6 +387,8 @@ export class CalendarComponent implements OnInit {
     if (hadFocus) setTimeout(() => this.dayHeading()?.nativeElement.focus(), 0);
   }
   isDone(e: PlantEvent) { return this.logged()?.eventId === e.id; }
+  /** Status shown on the row: the just-logged reminder reads as completed until the reload. */
+  statusOf(e: PlantEvent) { return this.isDone(e) ? 'completed' : e.status; }
 
   private setBusy(id: string, on: boolean) {
     this.busy.update(s => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
@@ -449,7 +451,7 @@ export class CalendarComponent implements OnInit {
 
   monthLabel = computed(() => {
     this.lang();
-    const label = dayjs(this.weekStart()).format('MMMM YYYY');
+    const label = dayjs(this.selectedDate()).format('MMMM YYYY');
     return label.charAt(0).toUpperCase() + label.slice(1);
   });
 
