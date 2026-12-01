@@ -11,9 +11,20 @@ export interface AdminUser {
   subscriptionTier: SubscriptionTier;
   createdAt: string;
   plantCount: number;
+  lastActiveAt: string | null;
 }
 
-const USER_FIELDS = `id email role subscriptionTier createdAt plantCount`;
+export interface FunnelStage { count: number; of: number; pending: number; target: number; }
+export interface Funnel {
+  start: string;
+  signups: number;
+  activation: FunnelStage;
+  retention: FunnelStage;
+  proInterest: FunnelStage;
+  topFeatures: { feature: string | null; count: number }[];
+}
+
+const USER_FIELDS = `id email role subscriptionTier createdAt plantCount lastActiveAt`;
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -29,6 +40,32 @@ export class AdminService {
         query: gql`query AllUsers { allUsers { ${USER_FIELDS} } }`,
         fetchPolicy: 'network-only',
       }).then(result => result.data?.allUsers ?? [])
+    );
+  }
+
+  funnel(): Observable<Funnel> {
+    return defer(() =>
+      this.apolloClient.query<{ adminFunnel: Funnel }>({
+        query: gql`query AdminFunnel {
+          adminFunnel {
+            start signups
+            activation { count of pending target }
+            retention { count of pending target }
+            proInterest { count of pending target }
+            topFeatures { feature count }
+          }
+        }`,
+        fetchPolicy: 'network-only',
+      }).then(r => r.data!.adminFunnel)
+    );
+  }
+
+  /** Resolves to 'sent' or 'stub'; rejects with the provider error. */
+  sendTestEmail(): Observable<'sent' | 'stub'> {
+    return defer(() =>
+      this.apolloClient.mutate<{ sendTestEmail: string }>({
+        mutation: gql`mutation SendTestEmail { sendTestEmail }`,
+      }).then(r => (r.data!.sendTestEmail === 'stub' ? 'stub' : 'sent'))
     );
   }
 

@@ -7,6 +7,7 @@ import { STORAGE_KEYS } from '../constants/storage-keys';
 const TOKEN_KEY = STORAGE_KEYS.TOKEN;
 const TIER_KEY = STORAGE_KEYS.TIER;
 const ROLE_KEY = STORAGE_KEYS.ROLE;
+const FEATURES_KEY = STORAGE_KEYS.FEATURES;
 
 export type SubscriptionTier = 'free' | 'plus' | 'pro';
 export type UserRole = 'user' | 'superuser' | 'demo';
@@ -35,10 +36,24 @@ export class AuthService {
   private transloco = inject(TranslocoService);
   private _user = signal<User | null>(null);
 
+  private _features = signal<string[]>([]);
+
   readonly user = this._user.asReadonly();
+  readonly features = this._features.asReadonly();
   readonly isAuthenticated = computed(() => this._user() !== null);
   readonly isSuperuser = computed(() => this._user()?.role === 'superuser');
   readonly isDemo = computed(() => this._user()?.role === 'demo');
+
+  /** Whether the signed-in account's plan includes a feature (reads the signal, so templates stay reactive). */
+  hasFeature(feature: string): boolean {
+    return this._features().includes(feature);
+  }
+
+  private setFeatures(features: unknown): void {
+    const list = Array.isArray(features) ? features.filter((f): f is string => typeof f === 'string') : [];
+    this._features.set(list);
+    try { localStorage.setItem(FEATURES_KEY, JSON.stringify(list)); } catch { /* storage unavailable */ }
+  }
 
   constructor() {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -48,6 +63,8 @@ export class AuthService {
         if (payload.exp * 1000 > Date.now()) {
           // A restored session means this device has signed in before.
           markSignedInOnDevice();
+          // Startup hint only; refreshMe() below replaces it with the server's answer.
+          this._features.set(readStoredFeatures());
           const tier = (localStorage.getItem(TIER_KEY) as SubscriptionTier | null) ?? 'free';
           // JWT role doesn't include 'demo' yet (legacy tokens), so trust ROLE_KEY when present.
           const storedRole = (localStorage.getItem(ROLE_KEY) as UserRole | null);
@@ -66,13 +83,15 @@ export class AuthService {
           localStorage.removeItem(TOKEN_KEY);
           localStorage.removeItem(TIER_KEY);
           localStorage.removeItem(ROLE_KEY);
+          localStorage.removeItem(FEATURES_KEY);
           localStorage.removeItem(STORAGE_KEYS.LOCATION);
         }
       } catch {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(TIER_KEY);
         localStorage.removeItem(ROLE_KEY);
-          localStorage.removeItem(STORAGE_KEYS.LOCATION);
+        localStorage.removeItem(FEATURES_KEY);
+        localStorage.removeItem(STORAGE_KEYS.LOCATION);
       }
     }
   }
@@ -80,7 +99,7 @@ export class AuthService {
   async login(email: string, password: string): Promise<void> {
     await this.authMutation(
       `mutation Login($email: String!, $password: String!) {
-        login(email: $email, password: $password) { token email role userId subscriptionTier emailVerified }
+        login(email: $email, password: $password) { token email role userId subscriptionTier emailVerified features }
       }`,
       { email, password },
       'login',
@@ -90,7 +109,7 @@ export class AuthService {
   async register(email: string, password: string): Promise<void> {
     await this.authMutation(
       `mutation Register($email: String!, $password: String!, $locale: String) {
-        register(email: $email, password: $password, locale: $locale) { token email role userId subscriptionTier emailVerified }
+        register(email: $email, password: $password, locale: $locale) { token email role userId subscriptionTier emailVerified features }
       }`,
       // The verification email goes out in the language the user signed up in.
       { email, password, locale: this.transloco.getActiveLang() },
@@ -112,13 +131,14 @@ export class AuthService {
     const json = await res.json();
     if (!res.ok || json.error) throw new Error(json.error ?? 'Google sign-in failed');
 
-    const { token, email: userEmail, role, userId, subscriptionTier, emailVerified, isNewUser } = json;
+    const { token, email: userEmail, role, userId, subscriptionTier, emailVerified, isNewUser, features } = json;
     const tier: SubscriptionTier = subscriptionTier ?? 'free';
     const userRole: UserRole = (role as UserRole) ?? 'user';
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(TIER_KEY, tier);
     localStorage.setItem(ROLE_KEY, userRole);
     markSignedInOnDevice();
+    this.setFeatures(features);
     this._user.set({ email: userEmail, role: userRole, userId, subscriptionTier: tier, emailVerified: !!emailVerified });
     return { isNewUser: !!isNewUser };
   }
@@ -240,13 +260,14 @@ export class AuthService {
     const json = await res.json();
     if (json.errors?.length) throw new Error(json.errors[0].message);
 
-    const { token, email: userEmail, role, userId, subscriptionTier, emailVerified } = json.data[field];
+    const { token, email: userEmail, role, userId, subscriptionTier, emailVerified, features } = json.data[field];
     const tier: SubscriptionTier = subscriptionTier ?? 'free';
     const userRole: UserRole = (role as UserRole) ?? 'user';
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(TIER_KEY, tier);
     localStorage.setItem(ROLE_KEY, userRole);
     markSignedInOnDevice();
+    this.setFeatures(features);
     this._user.set({ email: userEmail, role: userRole, userId, subscriptionTier: tier, emailVerified: !!emailVerified });
   }
 
@@ -258,16 +279,17 @@ export class AuthService {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          query: `query Me { me { email role userId subscriptionTier emailVerified } }`,
+          query: `query Me { me { email role userId subscriptionTier emailVerified features } }`,
         }),
       });
       const json = await res.json();
       const m = json.data?.me;
-      if (!m) return;
+      if (!m) { this.setFeatures([]); return; }
       const tier: SubscriptionTier = m.subscriptionTier ?? 'free';
       const userRole: UserRole = (m.role as UserRole) ?? 'user';
       localStorage.setItem(TIER_KEY, tier);
       localStorage.setItem(ROLE_KEY, userRole);
+      this.setFeatures(m.features);
       this._user.set({ email: m.email, role: userRole, userId: m.userId, subscriptionTier: tier, emailVerified: !!m.emailVerified });
     } catch {
       // non-fatal
@@ -278,7 +300,9 @@ export class AuthService {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TIER_KEY);
     localStorage.removeItem(ROLE_KEY);
-          localStorage.removeItem(STORAGE_KEYS.LOCATION);
+    localStorage.removeItem(FEATURES_KEY);
+    localStorage.removeItem(STORAGE_KEYS.LOCATION);
+    this._features.set([]);
     this._user.set(null);
     this.router.navigate(['/login']);
   }
@@ -302,5 +326,15 @@ function markSignedInOnDevice(): void {
     localStorage.setItem(STORAGE_KEYS.HAS_SIGNED_IN, '1');
   } catch {
     // Storage unavailable (private mode): first launch shows Create account again.
+  }
+}
+
+function readStoredFeatures(): string[] {
+  try {
+    const raw = localStorage.getItem(FEATURES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((f): f is string => typeof f === 'string') : [];
+  } catch {
+    return [];
   }
 }

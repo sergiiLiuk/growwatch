@@ -1,7 +1,9 @@
-import { Plant, User } from '../../models';
+import { Plant, User, UserSettings } from '../../models';
 import { hashPassword } from '../../auth';
 import { Ctx, requireSuperuser } from '../../graphql/context';
 import { cascadeDeleteUser } from '../account/resolvers';
+import { computeFunnel } from './funnel';
+import { sendTestEmail } from '../../services/emailSender';
 
 export const resolvers = {
     Query: {
@@ -19,11 +21,26 @@ export const resolvers = {
                 subscriptionTier: u.subscriptionTier ?? 'free',
                 createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : String(u.createdAt ?? ''),
                 plantCount: plantsByUser.get(u._id.toString()) ?? 0,
+                lastActiveAt: u.lastActiveAt instanceof Date ? u.lastActiveAt.toISOString() : null,
             }));
+        },
+        adminFunnel: async (_: any, __: any, ctx: Ctx) => {
+            requireSuperuser(ctx);
+            const raw = process.env.FUNNEL_START;
+            const parsed = raw ? new Date(raw) : undefined;
+            const start = parsed && !isNaN(parsed.getTime()) ? parsed : undefined;
+            return computeFunnel(new Date(), start);
         },
     },
 
     Mutation: {
+        sendTestEmail: async (_: any, __: any, ctx: Ctx) => {
+            const authUser = requireSuperuser(ctx);
+            const user = await User.findById(authUser.userId).select('email').lean();
+            if (!user) throw new Error('Unauthorized');
+            const settings = await UserSettings.findOne({ userId: authUser.userId }).select('locale').lean();
+            return sendTestEmail(user.email, settings?.locale === 'en' ? 'en' : 'da');
+        },
         setSubscriptionTier: async (_: any, { userId, tier }: { userId: string; tier: string }, ctx: Ctx) => {
             requireSuperuser(ctx);
             if (!['free', 'plus', 'pro'].includes(tier)) throw new Error('Invalid tier');

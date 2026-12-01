@@ -24,6 +24,7 @@ const DYNAMIC_PREFIXES = [
   'plantDetail.action.', 'plantDetail.logged.',
   'harvest.rec.', 'harvest.tasteScale.', 'harvest.fertilityScale.',
   'addPlanting.reminder.', 'addPlanting.seed', 'plantCare.amount.',
+  'pro.feature.', 'pro.featureBody.',
 ];
 
 const sources = [];

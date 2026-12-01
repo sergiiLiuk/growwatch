@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, signal, computed, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed, inject, effect, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { PlantService, Plant } from '../../core/services/plant.service';
@@ -220,8 +220,8 @@ import { pluralKey } from '../../core/utils/plural';
         </div>
       }
 
-      <!-- AI brief — superuser only -->
-      @if (auth.isSuperuser() && briefing(); as b) {
+      <!-- AI brief — accounts whose plan includes the ai feature -->
+      @if (auth.hasFeature('ai') && briefing(); as b) {
         <div class="mb-5 rounded-2xl bg-gw-green-light p-4 shadow-gw-sm">
           <div class="flex items-center justify-between mb-1.5">
             <div class="flex items-center gap-2">
@@ -266,6 +266,20 @@ import { pluralKey } from '../../core/utils/plural';
   `,
 })
 export class HomeComponent implements OnInit, OnDestroy {
+  private briefingRequested = false;
+
+  constructor() {
+    // Fetch the AI briefing once, as soon as the plan includes the ai feature (the server may confirm it after first paint).
+    effect(() => {
+      if (!this.auth.hasFeature('ai')) return;
+      untracked(() => {
+        if (this.briefingRequested) return;
+        this.briefingRequested = true;
+        this.plantActions.getDailyBriefing().subscribe({ next: b => this.briefing.set(b), error: () => {} });
+      });
+    });
+  }
+
   readonly pluralKey = pluralKey;
   private plantService = inject(PlantService);
   weatherService = inject(WeatherService);
@@ -490,7 +504,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.transloco.langChanges$.subscribe(l => this.localeKey.set(l));
     this.fetchWeatherAndMarkTime();
     this.weatherService.fetchForecast();
-    if (this.auth.isSuperuser()) this.plantActions.getDailyBriefing().subscribe(b => this.briefing.set(b));
     this.plantActions.listAll(200).subscribe(list => this.streakDays.set(calculateStreak(list.map(a => a.createdAt))));
     this.loadReminders();
     this.weatherTimer = setInterval(() => {

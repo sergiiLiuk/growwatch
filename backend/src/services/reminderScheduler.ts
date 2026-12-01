@@ -1,6 +1,7 @@
 import { PlantReminder, Plant, UserSettings } from '../models';
 import { sendPushToUser } from './pushSender';
 import { pushCopy, pushLocale } from './pushCopy';
+import { weatherPushTick } from './weatherPush';
 
 const NOTIFY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const REQUEST_TICK_MIN_INTERVAL_MS = 10 * 60 * 1000; // request-driven ticks debounced to 10 min
@@ -14,66 +15,76 @@ let tickInFlight = false;
  * due reminders live regardless — this scheduler exists only to drive push.
  * Exported for tests.
  */
-export async function tick() {
+export async function tick(weather: () => Promise<void> = () => weatherPushTick()) {
     if (tickInFlight) return;
     tickInFlight = true;
     lastTickAt = Date.now();
     try {
-        const now = new Date();
-        const cooldownCutoff = new Date(now.getTime() - NOTIFY_COOLDOWN_MS);
-
-        const due = await PlantReminder.find({
-            enabled: true,
-            nextDueAt: { $lte: now },
-            $and: [
-                { $or: [{ snoozedUntil: { $exists: false } }, { snoozedUntil: null }, { snoozedUntil: { $lte: now } }] },
-                { $or: [{ lastNotifiedAt: { $exists: false } }, { lastNotifiedAt: null }, { lastNotifiedAt: { $lte: cooldownCutoff } }] },
-            ],
-        }).lean();
-
-        if (due.length === 0) {
-            console.log('🔔 reminder tick: 0 due');
-            return;
+        try {
+            await sendDueReminders();
+        } catch (err) {
+            console.error('reminder tick error:', err);
         }
-
-        // Batch by user so we look up plant names once per plant
-        const plantIds = Array.from(new Set(due.map(r => r.plantId)));
-        const plants = await Plant.find({ _id: { $in: plantIds } }).lean();
-        const plantById = new Map(plants.map((p: any) => [p._id.toString(), p]));
-        const userIds = Array.from(new Set(due.map(r => r.userId)));
-        const settingsRows = await UserSettings.find({ userId: { $in: userIds } }).select('userId locale').lean();
-        const localeByUser = new Map(settingsRows.map((s: any) => [s.userId, pushLocale(s.locale)]));
-
-        let sent = 0;
-        let notified = 0;
-        for (const r of due) {
-            const plant: any = plantById.get(r.plantId);
-            // Archived plantings keep their reminders untouched (restoring brings
-            // them back as they were) but send nothing while archived.
-            if (!plant || plant.archived) continue;
-            const copy = pushCopy(r.actionType, plant.name, localeByUser.get(r.userId) ?? pushLocale(null));
-            if (!copy) continue;
-
-            try {
-                const result = await sendPushToUser(r.userId, {
-                    title: copy.title,
-                    body: copy.body,
-                    tag: `reminder-${r._id}`,
-                    url: `/plants/${r.plantId}`,
-                    data: { plantId: r.plantId, actionType: r.actionType, reminderId: (r as any)._id.toString() },
-                });
-                sent += result.sent;
-                notified++;
-                await PlantReminder.updateOne({ _id: (r as any)._id }, { $set: { lastNotifiedAt: now } });
-            } catch (err) {
-                console.error('reminder push failed:', err);
-            }
-        }
-
-        console.log(`🔔 reminder tick: ${notified} of ${due.length} due notified, ${sent} push sent`);
+        // Evening-before weather push; runs even when no reminders were due.
+        await weather().catch(err => console.error('weather push tick error:', err));
     } finally {
         tickInFlight = false;
     }
+}
+
+async function sendDueReminders() {
+    const now = new Date();
+    const cooldownCutoff = new Date(now.getTime() - NOTIFY_COOLDOWN_MS);
+
+    const due = await PlantReminder.find({
+        enabled: true,
+        nextDueAt: { $lte: now },
+        $and: [
+            { $or: [{ snoozedUntil: { $exists: false } }, { snoozedUntil: null }, { snoozedUntil: { $lte: now } }] },
+            { $or: [{ lastNotifiedAt: { $exists: false } }, { lastNotifiedAt: null }, { lastNotifiedAt: { $lte: cooldownCutoff } }] },
+        ],
+    }).lean();
+
+    if (due.length === 0) {
+        console.log('🔔 reminder tick: 0 due');
+        return;
+    }
+
+    // Batch by user so we look up plant names once per plant
+    const plantIds = Array.from(new Set(due.map(r => r.plantId)));
+    const plants = await Plant.find({ _id: { $in: plantIds } }).lean();
+    const plantById = new Map(plants.map((p: any) => [p._id.toString(), p]));
+    const userIds = Array.from(new Set(due.map(r => r.userId)));
+    const settingsRows = await UserSettings.find({ userId: { $in: userIds } }).select('userId locale').lean();
+    const localeByUser = new Map(settingsRows.map((s: any) => [s.userId, pushLocale(s.locale)]));
+
+    let sent = 0;
+    let notified = 0;
+    for (const r of due) {
+        const plant: any = plantById.get(r.plantId);
+        // Archived plantings keep their reminders untouched (restoring brings
+        // them back as they were) but send nothing while archived.
+        if (!plant || plant.archived) continue;
+        const copy = pushCopy(r.actionType, plant.name, localeByUser.get(r.userId) ?? pushLocale(null));
+        if (!copy) continue;
+
+        try {
+            const result = await sendPushToUser(r.userId, {
+                title: copy.title,
+                body: copy.body,
+                tag: `reminder-${r._id}`,
+                url: `/plants/${r.plantId}`,
+                data: { plantId: r.plantId, actionType: r.actionType, reminderId: (r as any)._id.toString() },
+            });
+            sent += result.sent;
+            notified++;
+            await PlantReminder.updateOne({ _id: (r as any)._id }, { $set: { lastNotifiedAt: now } });
+        } catch (err) {
+            console.error('reminder push failed:', err);
+        }
+    }
+
+    console.log(`🔔 reminder tick: ${notified} of ${due.length} due notified, ${sent} push sent`);
 }
 
 /**

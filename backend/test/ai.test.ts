@@ -25,9 +25,9 @@ describe('AI features', () => {
 
     it('rejects regular users', async () => {
         const u = await createUser('u@test.dk');
-        expect(firstError(await exec(`query { dailyBriefing { id } }`, {}, u))).toBe('Forbidden: superuser only');
-        expect(firstError(await exec(`query { smartTip(plantId: "x") { id } }`, {}, u))).toBe('Forbidden: superuser only');
-        expect(firstError(await exec(`mutation { regenerateBriefing { id } }`, {}, u))).toBe('Forbidden: superuser only');
+        expect(firstError(await exec(`query { dailyBriefing { id } }`, {}, u))).toBe('auth.featureNotIncluded');
+        expect(firstError(await exec(`query { smartTip(plantId: "x") { id } }`, {}, u))).toBe('auth.featureNotIncluded');
+        expect(firstError(await exec(`mutation { regenerateBriefing { id } }`, {}, u))).toBe('auth.featureNotIncluded');
     });
 
     it('builds a sensor-free context with care plan and due reminders for superusers', async () => {

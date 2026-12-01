@@ -22,3 +22,13 @@ describe('pushCopy', () => {
         expect(pushLocale('fr')).toBe('da');
     });
 });
+
+import { weatherPushCopy } from '../src/services/pushCopy';
+describe('weatherPushCopy', () => {
+    it('writes the weather push in both languages', () => {
+        expect(weatherPushCopy('frost', 0.6, 'en')).toEqual({ title: '❄️ Frost tonight: down to 1°C', body: 'Cover or bring in cold-sensitive plants. Tap for the forecast.' });
+        expect(weatherPushCopy('heat', 31.4, 'en')).toEqual({ title: '🔥 Hot tomorrow: up to 31°C', body: 'Water early and give young plants shade. Tap for the forecast.' });
+        expect(weatherPushCopy('frost', -2.4, 'da')).toEqual({ title: '❄️ Frost i nat: ned til -2°C', body: 'Dæk kuldefølsomme planter til, eller tag dem ind. Tryk for prognosen.' });
+        expect(weatherPushCopy('heat', 33, 'da')).toEqual({ title: '🔥 Varmt i morgen: op til 33°C', body: 'Vand tidligt, og giv unge planter skygge. Tryk for prognosen.' });
+    });
+});

@@ -52,3 +52,61 @@ describe('AuthService device sign-in flag', () => {
     expect(store.has(STORAGE_KEYS.TOKEN)).toBe(false);
   });
 });
+
+describe('AuthService features', () => {
+  let store: Map<string, string>;
+
+  beforeEach(() => {
+    store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+      clear: () => store.clear(),
+    });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      json: async () => ({
+        data: { login: { token: 't', email: 'a@b.dk', role: 'user', userId: 'u1', subscriptionTier: 'pro', emailVerified: true, features: ['ai'] } },
+      }),
+    }));
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Router, useValue: { navigate: vi.fn() } },
+        { provide: TranslocoService, useValue: { getActiveLang: () => 'en' } },
+      ],
+    });
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('has no features before sign-in', () => {
+    expect(TestBed.inject(AuthService).hasFeature('ai')).toBe(false);
+  });
+
+  it('takes features from the login response and stores them', async () => {
+    const auth = TestBed.inject(AuthService);
+    await auth.login('a@b.dk', 'pw');
+    expect(auth.hasFeature('ai')).toBe(true);
+    expect(auth.hasFeature('photos')).toBe(false);
+    expect(JSON.parse(store.get(STORAGE_KEYS.FEATURES)!)).toEqual(['ai']);
+  });
+
+  it('clears features on logout', async () => {
+    const auth = TestBed.inject(AuthService);
+    await auth.login('a@b.dk', 'pw');
+    auth.logout();
+    expect(auth.hasFeature('ai')).toBe(false);
+    expect(store.has(STORAGE_KEYS.FEATURES)).toBe(false);
+  });
+
+  it('seeds features from storage only when a valid session is restored', () => {
+    store.set(STORAGE_KEYS.TOKEN, `x.${btoa(JSON.stringify({ userId: 'u1', email: 'a@b.dk', role: 'user', exp: Math.floor(Date.now() / 1000) + 3600 }))}.y`);
+    store.set(STORAGE_KEYS.FEATURES, JSON.stringify(['ai']));
+    expect(TestBed.inject(AuthService).hasFeature('ai')).toBe(true);
+  });
+
+  it('ignores stored features without a session', () => {
+    store.set(STORAGE_KEYS.FEATURES, JSON.stringify(['ai']));
+    expect(TestBed.inject(AuthService).hasFeature('ai')).toBe(false);
+  });
+});

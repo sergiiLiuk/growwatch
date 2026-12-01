@@ -43,6 +43,7 @@ HTTP goes through the `/api` proxy in dev (see `proxy.conf.json`). Production UR
 - `FRONTEND_URL` - used to build absolute links in emails
 - `CRON_SECRET` - protects `GET /api/cron/tick`
 - `GOOGLE_CLIENT_ID` - enables Google sign-in
+- `FUNNEL_START` - ISO date; start of the launch funnel on Admin (defaults to the first counted account)
 
 See [backend/.env.example](backend/.env.example).
 
@@ -74,4 +75,4 @@ Angular 21 standalone components, no NgModules. Tailwind CSS v4. Transloco for i
 - **Visual system** (pass 3C-2): use the rem type tokens (`text-caption/small/body/lead/title/page`), the `gw-*` colour tokens and `btn-primary/secondary/danger/text`; build forms and controls from `shared/components/{field,switch,icon-button,page-header}` and the `gwMenu` directive. Every control is at least 44×44. `node scripts/check-ui.mjs` must report 0 problems.
 - Persist per-user state in MongoDB; use `localStorage` only when the DB isn't feasible.
 
-**`localStorage` keys** (see [frontend/src/app/core/constants/storage-keys.ts](frontend/src/app/core/constants/storage-keys.ts)): `growwatch-token`, `growwatch-tier`, `growwatch-role`, `growwatch-location`, `growwatch-settings`, `growwatch-show-debug`, `growwatch-has-signed-in` (device flag: set after any sign-in, never cleared; the auth guard sends signed-out visitors to `/login` when set, else `/register`).
+**`localStorage` keys** (see [frontend/src/app/core/constants/storage-keys.ts](frontend/src/app/core/constants/storage-keys.ts)): `growwatch-token`, `growwatch-tier`, `growwatch-role`, `growwatch-location`, `growwatch-settings`, `growwatch-features` (JSON array of plan features, a startup hint; the server is the source of truth), `growwatch-show-debug`, `growwatch-has-signed-in` (device flag: set after any sign-in, never cleared; the auth guard sends signed-out visitors to `/login` when set, else `/register`).

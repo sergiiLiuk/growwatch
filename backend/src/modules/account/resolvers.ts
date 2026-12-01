@@ -1,4 +1,4 @@
-import { Plant, User, UserSettings, PlantAction, DailyBriefing, PlantReminder, PushSubscription, PasswordResetToken, EmailVerificationToken, SmartTip, AiUsage } from '../../models';
+import { Plant, User, UserSettings, PlantAction, DailyBriefing, PlantReminder, PushSubscription, PasswordResetToken, EmailVerificationToken, SmartTip, AiUsage, WaitlistEntry } from '../../models';
 import { verifyPassword } from '../../auth';
 import { Ctx, requireUser } from '../../graphql/context';
 import { enforceAuthLimit } from '../../security/rateLimit';
@@ -21,6 +21,7 @@ export async function cascadeDeleteUser(userId: string): Promise<void> {
         SmartTip.deleteMany({ userId }),
         AiUsage.deleteMany({ userId }),
         UserSettings.deleteMany({ userId }),
+        WaitlistEntry.deleteMany({ userId }),
     ]);
     await User.deleteOne({ _id: userId });
 }
@@ -31,7 +32,7 @@ export async function cascadeDeleteUser(userId: string): Promise<void> {
  * internal AI billing rows — none qualify as the user's own personal data.
  */
 export async function exportUserData(userId: string): Promise<Record<string, unknown>> {
-    const [user, settings, plants, plantActions, reminders, dailyBriefings, smartTips] = await Promise.all([
+    const [user, settings, plants, plantActions, reminders, dailyBriefings, smartTips, waitlist] = await Promise.all([
         User.findById(userId).select('-passwordHash -__v').lean(),
         UserSettings.findOne({ userId }).select('-__v').lean(),
         Plant.find({ userId }).select('-__v').lean(),
@@ -39,6 +40,7 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
         PlantReminder.find({ userId }).select('-__v').lean(),
         DailyBriefing.find({ userId }).select('-__v').lean(),
         SmartTip.find({ userId }).select('-__v').lean(),
+        WaitlistEntry.findOne({ userId }).select('-__v -_id -userId').lean(),
     ]);
     return {
         exportedAt: new Date().toISOString(),
@@ -50,6 +52,7 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
         reminders,
         dailyBriefings,
         smartTips,
+        waitlist,
     };
 }
 

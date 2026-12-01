@@ -16,6 +16,8 @@ export interface IUser extends Document {
     role: UserRole;
     subscriptionTier: SubscriptionTier;
     emailVerified: boolean;
+    /** Last time the user used the app; written at most once per 24 h (see lastActive.ts). */
+    lastActiveAt?: Date;
 }
 
 const userSchema = new Schema<IUser>(
@@ -33,6 +35,7 @@ const userSchema = new Schema<IUser>(
         role: { type: String, required: true, enum: ['superuser', 'user', 'demo'], default: 'user' },
         subscriptionTier: { type: String, required: true, enum: ['free', 'plus', 'pro'], default: 'free' },
         emailVerified: { type: Boolean, required: true, default: false },
+        lastActiveAt: { type: Date },
     },
     { timestamps: true }
 );
@@ -236,6 +239,8 @@ export interface IUserSettings extends Document {
     location?: { lat: number; lng: number; city?: string };
     lastSmartTipRun?: { morning?: Date; evening?: Date };
     lastManualRefreshAt?: Date;
+    /** Local calendar day (YYYY-MM-DD) of the last evening-before weather check (see services/weatherPush.ts). */
+    lastWeatherPushOn?: string;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -263,6 +268,7 @@ const userSettingsSchema = new Schema<IUserSettings>(
             evening: { type: Date },
         },
         lastManualRefreshAt: { type: Date },
+        lastWeatherPushOn: { type: String },
     },
     { timestamps: true }
 );
@@ -391,3 +397,24 @@ const dailyBriefingSchema = new Schema<IDailyBriefing>(
 );
 
 export const DailyBriefing = mongoose.model<IDailyBriefing>('DailyBriefing', dailyBriefingSchema);
+
+// ─── Pro waitlist ───────────────────────────────────────────────────────────
+export type ProFeatureKey = 'ai' | 'seasons' | 'photos' | 'report';
+
+export interface IWaitlistEntry extends Document {
+    userId: string;
+    joinedAt: Date;
+    consentAt: Date;
+    topFeature: ProFeatureKey | null;
+    locale?: string;
+}
+
+const waitlistEntrySchema = new Schema<IWaitlistEntry>({
+    userId: { type: String, required: true, unique: true },
+    joinedAt: { type: Date, required: true },
+    consentAt: { type: Date, required: true },
+    topFeature: { type: String, enum: ['ai', 'seasons', 'photos', 'report', null], default: null },
+    locale: { type: String },
+});
+
+export const WaitlistEntry = mongoose.model<IWaitlistEntry>('WaitlistEntry', waitlistEntrySchema);

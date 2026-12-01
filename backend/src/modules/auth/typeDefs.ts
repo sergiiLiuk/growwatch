@@ -8,6 +8,7 @@ export const typeDefs = gql`
     userId: String!
     subscriptionTier: String!
     emailVerified: Boolean!
+    features: [String!]!
   }
 
   type Query {

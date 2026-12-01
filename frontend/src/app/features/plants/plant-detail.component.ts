@@ -110,7 +110,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
           <app-plant-reminders />
           <app-care-log />
           <app-care-notes [plant]="p" />
-          @if (auth.isSuperuser()) {
+          @if (auth.hasFeature('ai')) {
             @for (id of [p.id]; track id) {
               <app-plant-smart-tip [plant]="p" />
             }

@@ -16,8 +16,13 @@ import { OAuth2Client } from 'google-auth-library';
 import { authLimiter } from './security/rateLimit';
 import { allowedOrigins } from './security/cors';
 import { clientIp } from './security/clientIp';
+import { featuresFor } from './plans';
+import { touchLastActive } from './lastActive';
 
 const PORT = Number(process.env.PORT) || 4000;
+
+// In-process throttle for last-activity writes (userId -> last attempt in ms); the DB filter still enforces 24 h.
+const lastTouched = new Map<string, number>();
 
 async function startServer() {
     await connectDB();
@@ -133,6 +138,7 @@ async function startServer() {
             }
 
             const token = signToken({ userId: user._id.toString(), email: user.email, role: user.role });
+            await touchLastActive(user._id.toString()).catch(err => console.error('touchLastActive failed:', err));
             res.json({
                 token,
                 email: user.email,
@@ -140,6 +146,7 @@ async function startServer() {
                 userId: user._id.toString(),
                 subscriptionTier: user.subscriptionTier ?? 'free',
                 emailVerified: user.emailVerified ?? true,
+                features: featuresFor(user),
                 isNewUser,
             });
         } catch (err: any) {
@@ -162,6 +169,11 @@ async function startServer() {
                 // pushes flowing on hosts that sleep the dyno between requests.
                 // Internally debounced to once per 10 min; effectively free.
                 maybeTickFromRequest();
+                const nowMs = Date.now();
+                if (nowMs - (lastTouched.get(user.userId) ?? 0) >= 60 * 60 * 1000) {
+                    lastTouched.set(user.userId, nowMs);
+                    touchLastActive(user.userId).catch(err => console.error('touchLastActive failed:', err));
+                }
                 return { user, ip: clientIp(req) };
             } catch {
                 return { user: null, ip: clientIp(req) };

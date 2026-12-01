@@ -1,15 +1,16 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import dayjs from 'dayjs';
-import { AdminService, AdminUser } from '../../core/services/admin.service';
+import { AdminService, AdminUser, Funnel } from '../../core/services/admin.service';
 import { AuthService, SubscriptionTier } from '../../core/services/auth.service';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
 import { FieldComponent } from '../../shared/components/field/field.component';
 import { InputDirective } from '../../shared/components/field/input.directive';
+import { FunnelCardComponent } from './funnel-card.component';
 
 interface UserFormState {
   id?: string;
@@ -21,7 +22,7 @@ interface UserFormState {
 
 @Component({
   selector: 'app-admin',
-  imports: [LoadingComponent, FormsModule, TranslocoDirective, DialogComponent, PageHeaderComponent, IconButtonComponent, FieldComponent, InputDirective],
+  imports: [LoadingComponent, FormsModule, TranslocoDirective, DialogComponent, PageHeaderComponent, IconButtonComponent, FieldComponent, InputDirective, FunnelCardComponent],
   template: `
     <div class="gw-page-wide !pt-0" *transloco="let t">
 
@@ -38,6 +39,15 @@ interface UserFormState {
           {{ errorMessage() }}
         </div>
       }
+
+      @if (funnel(); as f) {
+        <app-funnel-card [funnel]="f" />
+      }
+
+      <div class="mb-4">
+        <button type="button" class="btn-secondary" [disabled]="testEmailBusy()" (click)="sendTestEmail()">{{ t('admin.testEmail.button') }}</button>
+        <p role="status" class="mt-2 text-small" [class.text-gw-text]="!testEmailFailed()" [class.text-gw-red-dark]="testEmailFailed()">{{ testEmailMessage() }}</p>
+      </div>
 
       @if (loading()) {
         <app-loading label="admin.loadingUsers" />
@@ -58,11 +68,12 @@ interface UserFormState {
             <div>{{ t('admin.roleHeader') }}</div>
             <div class="text-right">{{ t('admin.plantsHeader') }}</div>
             <div class="text-right">{{ t('admin.createdHeader') }}</div>
+            <div class="text-right">{{ t('admin.lastActive') }}</div>
             <div class="text-right">{{ t('admin.actionsHeader') }}</div>
           </div>
 
           @for (u of users(); track u.id) {
-            <div class="sm:grid sm:grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-4 border-b border-gw-border last:border-b-0 flex flex-col sm:items-center">
+            <div class="sm:grid sm:grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.9fr_0.7fr] gap-3 p-4 border-b border-gw-border last:border-b-0 flex flex-col sm:items-center">
               <div class="text-small font-medium text-gw-text break-all flex items-center gap-2">
                 {{ u.email }}
                 @if (u.role === 'superuser') {
@@ -78,6 +89,9 @@ interface UserFormState {
               </div>
               <div class="text-small text-gw-muted sm:text-right">
                 <span class="sm:hidden">{{ t('admin.joined') }} </span>{{ formatCreated(u.createdAt) }}
+              </div>
+              <div class="text-small text-gw-muted sm:text-right">
+                <span class="sm:hidden">{{ t('admin.lastActive') }}: </span>{{ formatCreated(u.lastActiveAt) }}
               </div>
               <div class="flex items-center gap-1 sm:justify-end">
                 <app-icon-button icon="pencil-square" label="admin.edit" (click)="openEditModal(u)" />
@@ -155,6 +169,7 @@ interface UserFormState {
 export class AdminComponent implements OnInit {
   private adminService = inject(AdminService);
   private auth = inject(AuthService);
+  private transloco = inject(TranslocoService);
 
   users = signal<AdminUser[]>([]);
   loading = signal(true);
@@ -167,13 +182,44 @@ export class AdminComponent implements OnInit {
 
   deletingUser = signal<AdminUser | null>(null);
 
+  funnel = signal<Funnel | null>(null);
+  testEmailBusy = signal(false);
+  testEmailMessage = signal('');
+  testEmailFailed = signal(false);
+
   currentUserId = () => this.auth.user()?.userId ?? null;
 
   ngOnInit() {
     this.load();
+    this.adminService.funnel().subscribe({
+      next: f => this.funnel.set(f),
+      error: () => { /* the users list still works without the funnel */ },
+    });
   }
 
-  formatCreated(iso: string): string {
+  sendTestEmail() {
+    this.testEmailBusy.set(true);
+    this.testEmailFailed.set(false);
+    this.testEmailMessage.set('');
+    this.adminService.sendTestEmail().subscribe({
+      next: result => {
+        this.testEmailBusy.set(false);
+        this.testEmailMessage.set(this.transloco.translate(
+          result === 'stub' ? 'admin.testEmail.stub' : 'admin.testEmail.sent',
+          { email: this.auth.user()?.email ?? '' },
+        ));
+      },
+      error: err => {
+        this.testEmailBusy.set(false);
+        this.testEmailFailed.set(true);
+        const message = String(err?.message ?? '').replace(/^Sending failed:\s*/, '');
+        this.testEmailMessage.set(this.transloco.translate('admin.testEmail.failed', { message }));
+      },
+    });
+  }
+
+  formatCreated(iso: string | null): string {
+    if (!iso) return '—';
     const d = dayjs(iso);
     return d.isValid() ? d.format('D MMM YYYY') : '—';
   }

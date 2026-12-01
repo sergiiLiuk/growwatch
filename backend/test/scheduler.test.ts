@@ -27,7 +27,7 @@ describe('reminder scheduler', () => {
             { plantId: archived, userId: a.userId, actionType: 'water', intervalDays: 2, notifyTime: '08:00', nextDueAt: due, enabled: true },
         ]);
 
-        await tick();
+        await tick(async () => {});
 
         expect(send).toHaveBeenCalledTimes(1);
         expect(send.mock.calls[0][1].url).toBe(`/plants/${active}`);
@@ -48,9 +48,17 @@ describe('reminder scheduler', () => {
             { plantId: pa, userId: a.userId, actionType: 'water', intervalDays: 2, notifyTime: '08:00', nextDueAt: due, enabled: true },
             { plantId: pb, userId: b.userId, actionType: 'water', intervalDays: 2, notifyTime: '08:00', nextDueAt: due, enabled: true },
         ]);
-        await tick();
+        await tick(async () => {});
         const titles = Object.fromEntries(send.mock.calls.map(([userId, p]: any) => [userId, p.title]));
         expect(titles[a.userId]).toBe('💧 Time to water: Mint');
         expect(titles[b.userId]).toBe('💧 Tid til at vande: Mynte');
+    });
+
+    it('still sends reminders when the weather tick throws', async () => {
+        const a = await createUser('a@test.dk');
+        const pa = (await exec(ADD, { name: 'Mint' }, a)).data.addPlant.id;
+        await PlantReminder.create({ plantId: pa, userId: a.userId, actionType: 'water', intervalDays: 2, notifyTime: '08:00', nextDueAt: new Date(Date.now() - 3_600_000), enabled: true });
+        await expect(tick(async () => { throw new Error('x'); })).resolves.toBeUndefined();
+        expect(send).toHaveBeenCalledTimes(1);
     });
 });

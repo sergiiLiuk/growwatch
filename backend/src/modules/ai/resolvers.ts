@@ -1,7 +1,8 @@
 import { UserSettings, DailyBriefing, SmartTip } from '../../models';
 import { SmartTipService, StubLlmProvider, LlmProvider } from '../../services/smartTip';
 import { toIso } from '../../graphql/dates';
-import { Ctx, requireSuperuser } from '../../graphql/context';
+import { Ctx } from '../../graphql/context';
+import { requireFeature } from '../../plans';
 
 function mapSmartTip(doc: any) {
     return {
@@ -36,13 +37,13 @@ function mapBriefing(doc: any) {
 export const resolvers = {
     Query: {
         smartTip: async (_: any, { plantId }: { plantId: string }, ctx: Ctx) => {
-            const user = requireSuperuser(ctx);
+            const user = await requireFeature(ctx, 'ai');
             // Read-only: latest stored tip for this plant. Generation is driven by the briefing scheduler.
             const doc = await SmartTip.findOne({ plantId, userId: user.userId }).lean();
             return doc ? mapSmartTip(doc) : null;
         },
         dailyBriefing: async (_: any, __: any, ctx: Ctx) => {
-            const user = requireSuperuser(ctx);
+            const user = await requireFeature(ctx, 'ai');
             const doc = await DailyBriefing.findOne({ userId: user.userId }).lean();
             return doc ? mapBriefing(doc) : null;
         },
@@ -50,7 +51,7 @@ export const resolvers = {
 
     Mutation: {
         regenerateBriefing: async (_: any, __: any, ctx: Ctx) => {
-            const user = requireSuperuser(ctx);
+            const user = await requireFeature(ctx, 'ai');
 
             const settings = await UserSettings.findOne({ userId: user.userId }).lean();
             const last = settings?.lastManualRefreshAt;

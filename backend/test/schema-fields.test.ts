@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { buildSchema } from '../src/graphql/schema';
 
 const QUERY_FIELDS = [
-    'allUsers', 'dailyBriefing', 'exportMyData', 'me', 'myAccountHasPassword', 'myUserSettings', 'plantActions',
+    'adminFunnel', 'allUsers', 'dailyBriefing', 'exportMyData', 'me', 'myAccountHasPassword', 'myUserSettings', 'myWaitlist', 'plantActions',
     'plantEvents', 'plantReminders', 'plants', 'smartTip', 'vapidPublicKey',
 ];
 const MUTATION_FIELDS = [
     'addPlant', 'adminCreateUser', 'adminDeleteUser', 'adminUpdateUser', 'archivePlantWithSummary', 'archivePlants',
-    'deleteMyAccount', 'logPlantAction', 'login', 'regenerateBriefing',
+    'deleteMyAccount', 'joinWaitlist', 'leaveWaitlist', 'logPlantAction', 'login', 'regenerateBriefing',
     'register', 'removePlant', 'removePlantAction', 'removePlantReminder', 'requestEmailVerification',
-    'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'setHarvestSummary', 'setPlantArchived',
+    'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendTestEmail', 'setHarvestSummary', 'setPlantArchived',
     'setPlantMonitored', 'setPlantReminder', 'setSubscriptionTier', 'snoozeReminder',
     'subscribeToPush', 'unsubscribeFromPush', 'updatePlant', 'updateUserSettings', 'verifyEmail',
 ];

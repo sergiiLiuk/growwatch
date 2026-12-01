@@ -5,6 +5,8 @@ import { sendPasswordResetEmail, sendEmailVerificationEmail } from '../../servic
 import type { EmailLocale } from '../../services/emailSender';
 import { Ctx, requireUser } from '../../graphql/context';
 import { enforceAuthLimit } from '../../security/rateLimit';
+import { featuresFor } from '../../plans';
+import { touchLastActive } from '../../lastActive';
 
 /**
  * Invalidate any prior unused verification tokens, mint a new one (24h expiry),
@@ -38,6 +40,7 @@ export const resolvers = {
                 userId: authUser.userId,
                 subscriptionTier: user.subscriptionTier ?? 'free',
                 emailVerified: user.emailVerified ?? false,
+                features: featuresFor(user),
             };
         },
     },
@@ -56,7 +59,8 @@ export const resolvers = {
             }
             const userId = user._id.toString();
             const token = signToken({ userId, email: user.email, role: user.role });
-            return { token, email: user.email, role: user.role, userId, subscriptionTier: user.subscriptionTier ?? 'free', emailVerified: user.emailVerified ?? false };
+            await touchLastActive(userId).catch(err => console.error('touchLastActive failed:', err));
+            return { token, email: user.email, role: user.role, userId, subscriptionTier: user.subscriptionTier ?? 'free', emailVerified: user.emailVerified ?? false, features: featuresFor(user) };
         },
         requestPasswordReset: async (_: any, { email }: { email: string }, ctx: Ctx) => {
             enforceAuthLimit('reset', ctx.ip);
@@ -173,7 +177,8 @@ export const resolvers = {
                 console.error('verification email on register failed:', err)
             );
             const token = signToken({ userId, email: doc.email, role: doc.role });
-            return { token, email: doc.email, role: doc.role, userId, subscriptionTier: doc.subscriptionTier ?? 'free', emailVerified: false };
+            await touchLastActive(userId).catch(err => console.error('touchLastActive failed:', err));
+            return { token, email: doc.email, role: doc.role, userId, subscriptionTier: doc.subscriptionTier ?? 'free', emailVerified: false, features: featuresFor(doc) };
         },
     },
 };

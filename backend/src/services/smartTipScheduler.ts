@@ -1,5 +1,6 @@
 import { UserSettings } from '../models';
 import { getSmartTipService } from '../modules/ai/resolvers';
+import { hasFeature } from '../plans';
 
 const DEFAULT_MORNING = '07:00';
 const DEFAULT_EVENING = '20:00';
@@ -39,11 +40,11 @@ async function tick() {
     const candidates = await UserSettings.find({ smartTipsEnabled: { $ne: false } }).lean();
     if (candidates.length === 0) return;
 
-    // AI features are superuser-only until the AI tier exists.
+    // AI features are plan-gated: only users whose plan includes 'ai' (pro tier or superuser).
     const { User } = await import('../models');
     const userIds = candidates.map(c => c.userId);
-    const allowed = await User.find({ _id: { $in: userIds }, role: 'superuser' }).select('_id').lean();
-    const allowedIds = new Set(allowed.map((u: any) => u._id.toString()));
+    const users = await User.find({ _id: { $in: userIds } }).select('role subscriptionTier').lean();
+    const allowedIds = new Set(users.filter((u: any) => hasFeature(u, 'ai')).map((u: any) => u._id.toString()));
 
     for (const s of candidates) {
         if (!allowedIds.has(s.userId)) continue;

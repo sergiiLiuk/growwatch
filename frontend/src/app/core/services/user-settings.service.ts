@@ -17,6 +17,7 @@ export class UserSettingsService {
   private toast = inject(ToastService);
   private apolloClient: ApolloClient;
 
+  // Keep in step with backend/src/weatherDefaults.ts (used by the evening weather push).
   readonly DEFAULT_FROST_THRESHOLD = 2;
   readonly DEFAULT_HEAT_THRESHOLD = 32;
   readonly DEFAULT_WIND_THRESHOLD = 14;  // m/s — roughly former 50 km/h

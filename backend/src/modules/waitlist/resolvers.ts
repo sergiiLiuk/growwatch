@@ -1,0 +1,43 @@
+import { UserSettings, WaitlistEntry } from '../../models';
+import { Ctx, requireUser } from '../../graphql/context';
+import { toIso } from '../../graphql/dates';
+
+function mapEntry(doc: any) {
+    return { joinedAt: toIso(doc.joinedAt), topFeature: doc.topFeature ?? null };
+}
+
+export const resolvers = {
+    Query: {
+        myWaitlist: async (_: any, __: any, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            const doc = await WaitlistEntry.findOne({ userId: user.userId }).lean();
+            return doc ? mapEntry(doc) : null;
+        },
+    },
+    Mutation: {
+        joinWaitlist: async (_: any, { topFeature }: { topFeature?: string | null }, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            const now = new Date();
+            const settings = await UserSettings.findOne({ userId: user.userId }).select('locale').lean();
+            const filter = { userId: user.userId };
+            const doc = await WaitlistEntry.findOneAndUpdate(
+                filter,
+                {
+                    $set: { topFeature: topFeature ?? null, consentAt: now, locale: settings?.locale },
+                    $setOnInsert: { joinedAt: now },
+                },
+                { upsert: true, returnDocument: 'after', lean: true },
+            ).catch(async (err: any) => {
+                // Concurrent first-time joins can race on the unique index; the other write won.
+                if (err?.code === 11000) return WaitlistEntry.findOne(filter).lean();
+                throw err;
+            });
+            return mapEntry(doc);
+        },
+        leaveWaitlist: async (_: any, __: any, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            await WaitlistEntry.deleteMany({ userId: user.userId });
+            return true;
+        },
+    },
+};

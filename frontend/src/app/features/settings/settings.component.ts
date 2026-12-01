@@ -17,11 +17,12 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 import { STORAGE_KEYS } from '../../core/constants/storage-keys';
 import { WeatherService } from '../../core/services/weather.service';
+import { ProCardComponent } from './pro-card.component';
 import { CityResult, cityLabel } from '../../core/utils/location';
 
 @Component({
   selector: 'app-settings',
-  imports: [LoadingComponent, FormsModule, RouterLink, IconComponent, LoadErrorComponent, TranslocoDirective, DialogComponent, FieldComponent, InputDirective, SwitchComponent, PageHeaderComponent],
+  imports: [LoadingComponent, FormsModule, RouterLink, IconComponent, LoadErrorComponent, TranslocoDirective, DialogComponent, FieldComponent, InputDirective, SwitchComponent, PageHeaderComponent, ProCardComponent],
   template: `
     <div class="gw-page" *transloco="let t">
 
@@ -189,7 +190,7 @@ import { CityResult, cityLabel } from '../../core/utils/location';
       </div>
 
       <!-- Smart tips -->
-      @if (auth.isSuperuser()) {
+      @if (auth.hasFeature('ai')) {
       <div class="mb-5">
         <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.smartTips') }}</div>
         <div class="bg-white shadow-gw-sm rounded-2xl overflow-hidden">
@@ -243,6 +244,8 @@ import { CityResult, cityLabel } from '../../core/utils/location';
         </div>
       </div>
       }
+
+      <app-pro-card />
       </div>
       }
 
