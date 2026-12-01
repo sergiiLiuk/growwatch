@@ -1,6 +1,6 @@
 import { Plant, PlantReminder, PushSubscription, ReminderActionType } from '../../models';
 import { Ctx, requireUser } from '../../graphql/context';
-import { DEFAULT_NOTIFY_TIME, NOTIFY_TIME_PATTERN } from './schedule';
+import { computeNextDueAt, DEFAULT_NOTIFY_TIME, NOTIFY_TIME_PATTERN, startOnToUtc } from './schedule';
 import { nextDueFromLastAction } from './recompute';
 import { userTimeZone } from './userTimeZone';
 
@@ -18,6 +18,7 @@ function mapReminder(doc: any) {
         nextDueAt: doc.nextDueAt instanceof Date ? doc.nextDueAt.toISOString() : String(doc.nextDueAt),
         snoozedUntil: doc.snoozedUntil instanceof Date ? doc.snoozedUntil.toISOString() : (doc.snoozedUntil ?? null),
         enabled: doc.enabled,
+        once: doc.once === true,
     };
 }
 
@@ -34,7 +35,14 @@ export const resolvers = {
     },
 
     Mutation: {
-        setPlantReminder: async (_: any, { plantId, actionType, intervalDays, enabled, notifyTime }: { plantId: string; actionType: ReminderActionType; intervalDays: number; enabled: boolean; notifyTime?: string | null }, ctx: Ctx) => {
+        setPlantReminder: async (
+            _: any,
+            { plantId, actionType, intervalDays, enabled, notifyTime, once, startOn }: {
+                plantId: string; actionType: ReminderActionType; intervalDays: number; enabled: boolean;
+                notifyTime?: string | null; once?: boolean | null; startOn?: string | null;
+            },
+            ctx: Ctx,
+        ) => {
             const user = requireUser(ctx);
             const plant = await Plant.findOne({ _id: plantId, userId: user.userId });
             if (!plant) throw new Error('plant.notFound');
@@ -48,19 +56,33 @@ export const resolvers = {
             const time = notifyTime || DEFAULT_NOTIFY_TIME;
             const timeZone = await userTimeZone(user.userId);
 
+            // A chosen start day wins; validated before anything is written.
+            const startAt = startOn ? startOnToUtc(startOn, time, timeZone) : null;
+
             const existing = await PlantReminder.findOne({ plantId, userId: user.userId, actionType });
-            let nextDueAt: Date;
-            if (!existing || (enabled && !existing.enabled) || existing.intervalDays !== intervalDays || (existing.notifyTime ?? null) !== time) {
-                // New, switched back on, or a new interval/time: count from the last time this was done (or now).
-                nextDueAt = await nextDueFromLastAction({ plantId, userId: user.userId, actionType, intervalDays, notifyTime: time }, timeZone);
-            } else {
-                nextDueAt = existing.nextDueAt;
+            const isOnce = once ?? existing?.once ?? false;
+            const $set: Record<string, unknown> = { intervalDays, enabled, notifyTime: time, once: isOnce };
+            const $unset: Record<string, ''> = {};
+            if (startAt) {
+                $set.nextDueAt = startAt;
+                $unset.snoozedUntil = '';
+                $unset.lastNotifiedAt = '';
+            } else if (!existing || (enabled && !existing.enabled) || existing.intervalDays !== intervalDays
+                || (existing.notifyTime ?? null) !== time || (existing.once ?? false) !== isOnce) {
+                // New, switched back on, or a new repeat/time: count from the last time this was done (or now).
+                // A one-time reminder without a start day is simply the next time of day.
+                $set.nextDueAt = isOnce
+                    ? computeNextDueAt(1, new Date(), time, timeZone, 'now')
+                    : await nextDueFromLastAction({ plantId, userId: user.userId, actionType, intervalDays, notifyTime: time }, timeZone);
             }
+            // Turning a reminder on (or re-scheduling it) starts fresh: no longer "done".
+            if (enabled) $unset.doneByActionId = '';
 
             const doc = await PlantReminder.findOneAndUpdate(
                 { plantId, userId: user.userId, actionType },
                 {
-                    $set: { intervalDays, enabled, nextDueAt, notifyTime: time },
+                    $set,
+                    ...(Object.keys($unset).length ? { $unset } : {}),
                     $setOnInsert: { plantId, userId: user.userId, actionType },
                 },
                 { upsert: true, new: true },

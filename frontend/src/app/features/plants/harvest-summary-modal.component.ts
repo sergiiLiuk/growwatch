@@ -1,13 +1,11 @@
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 import { FieldComponent } from '../../shared/components/field/field.component';
 import { InputDirective } from '../../shared/components/field/input.directive';
-import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
 import { StarRatingComponent } from './star-rating.component';
 import { FormsModule } from '@angular/forms';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { HarvestRecommendation, HarvestSummaryInput, Plant } from '../../core/services/plant.service';
-import { ShareService } from '../../core/services/share.service';
 
 type Rec = HarvestRecommendation;
 
@@ -22,7 +20,7 @@ export type HarvestMode = 'archive' | 'rate';
  */
 @Component({
   selector: 'app-harvest-summary-modal',
-  imports: [DialogComponent, FormsModule, TranslocoDirective, StarRatingComponent, FieldComponent, InputDirective, IconButtonComponent],
+  imports: [DialogComponent, FormsModule, TranslocoDirective, StarRatingComponent, FieldComponent, InputDirective],
   template: `
     <ng-container *transloco="let t">
       <app-dialog [open]="!!plant()" variant="sheet" [returnFocus]="returnFocus()"
@@ -75,7 +73,6 @@ export type HarvestMode = 'archive' | 'rate';
         }
         <div dialog-actions class="flex gap-3">
           <button type="button" (click)="cancel()" [disabled]="saving()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <app-icon-button label="share.share" class="rounded-xl border border-gw-border-strong" [disabled]="!canShare()" (click)="shareSummary()">📤</app-icon-button>
           <button type="button" (click)="submit()" [disabled]="saving() || (mode() === 'rate' && !hasAny())" class="btn-primary flex-1">
             {{ saving() ? t('harvest.saving') : t(mode() === 'rate' ? 'common.save' : 'harvest.archive') }}
           </button>
@@ -85,8 +82,6 @@ export type HarvestMode = 'archive' | 'rate';
   `,
 })
 export class HarvestSummaryModalComponent {
-  private shareService = inject(ShareService);
-  private transloco = inject(TranslocoService);
 
   plant = input<Plant | null>(null);
   saving = input<boolean>(false);
@@ -106,8 +101,6 @@ export class HarvestSummaryModalComponent {
 
   readonly hasAny = computed(() =>
     this.taste() > 0 || this.fertility() > 0 || this.recommendation() !== null || this.notes().trim().length > 0);
-  /** The share text needs all three ratings. */
-  readonly canShare = computed(() => this.taste() > 0 && this.fertility() > 0 && this.recommendation() !== null);
 
   constructor() {
     // Start empty whenever the dialog opens: after a save, and for another planting.
@@ -136,23 +129,6 @@ export class HarvestSummaryModalComponent {
   cancel() {
     if (this.saving()) return;
     this.cancelled.emit();
-  }
-
-  async shareSummary() {
-    const p = this.plant();
-    if (!p || !this.canShare()) return;
-    const rec = this.recommendation();
-    const recLabel = rec ? this.transloco.translate(`harvest.rec.${rec}`) : '';
-    const text = this.transloco.translate('share.harvestText', {
-      name: p.name,
-      taste: this.taste(),
-      fertility: this.fertility(),
-      rec: recLabel,
-    });
-    await this.shareService.share({
-      title: this.transloco.translate('share.harvestTitle', { name: p.name }),
-      text,
-    });
   }
 
   private summary(): HarvestSummaryInput | null {

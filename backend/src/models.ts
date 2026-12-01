@@ -326,6 +326,10 @@ export interface IPlantReminder extends Document {
     snoozedUntil?: Date;
     lastNotifiedAt?: Date;
     enabled: boolean;
+    /** One-time reminder: fires on nextDueAt only and switches itself off when that care is logged on or after its day. intervalDays is kept for switching back to repeating. */
+    once?: boolean;
+    /** The care entry that completed a one-time reminder; deleting that entry switches the reminder back on. */
+    doneByActionId?: string;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -341,6 +345,8 @@ const plantReminderSchema = new Schema<IPlantReminder>(
         snoozedUntil: { type: Date },
         lastNotifiedAt: { type: Date },
         enabled: { type: Boolean, required: true, default: true },
+        once: { type: Boolean, default: false },
+        doneByActionId: { type: String },
     },
     { timestamps: true }
 );

@@ -126,7 +126,7 @@ import { CityResult, cityLabel } from '../../core/utils/location';
 
           <form class="flex gap-2 items-end" (ngSubmit)="searchCity()">
             <div class="flex-1 min-w-0">
-              <app-field label="settings.citySearchPlaceholder">
+              <app-field label="settings.cityLabel">
                 <input id="city-search" gwInput type="text" name="city" [(ngModel)]="cityQuery"
                        [placeholder]="t('settings.citySearchPlaceholder')"
                        autocomplete="off" />
@@ -301,18 +301,12 @@ import { CityResult, cityLabel } from '../../core/utils/location';
         </div>
       </div>
 
-      <!-- Account -->
-      <div class="mt-5 lg:hidden">
-        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.account') }}</div>
-        <button type="button" (click)="logout()"
-                class="w-full min-h-11 bg-white shadow-gw-sm rounded-2xl p-4 flex items-center gap-3 hover:bg-gw-surface-muted transition-colors">
-          <div class="w-8 h-8 rounded-full bg-gw-red-light flex items-center justify-center shrink-0">
-            <app-icon name="logout" class="w-4 h-4 text-gw-red-dark" />
-          </div>
-          <div class="flex-1 text-left">
-            <div class="text-body font-medium text-gw-red-dark">{{ t('nav.logout') }}</div>
-            <div class="text-caption text-gw-muted mt-0.5">{{ userEmail() }}</div>
-          </div>
+      <!-- Log out (phone; the desktop sidebar has its own): one quiet row. -->
+      <div class="mt-5 lg:hidden flex items-center gap-3">
+        <p class="flex-1 min-w-0 text-small text-gw-muted truncate">{{ t('settings.signedInAs', { email: userEmail() }) }}</p>
+        <button type="button" (click)="logout()" class="btn-text shrink-0 inline-flex items-center gap-2 text-gw-red-dark">
+          <app-icon name="logout" class="w-4 h-4" />
+          {{ t('nav.logout') }}
         </button>
       </div>
 

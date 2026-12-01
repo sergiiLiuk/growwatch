@@ -4,7 +4,7 @@ import { PlantType } from '../../plantTypes';
 import { plantingUpdate, PlantingArgs } from './plantingFields';
 import { dateAsString, toIso } from '../../graphql/dates';
 import { Ctx, requireUser } from '../../graphql/context';
-import { addLocalDays, atLocalTime, computeNextDueAt, NOTIFY_TIME_PATTERN } from '../reminders/schedule';
+import { addLocalDays, atLocalTime, computeNextDueAt, localDayNumber, NOTIFY_TIME_PATTERN } from '../reminders/schedule';
 import { isReminderAction, nextDueFromLastAction } from '../reminders/recompute';
 import { userTimeZone } from '../reminders/userTimeZone';
 import { HarvestSummaryInput, cleanHarvestSummary, hasHarvestSummary } from './harvestSummary';
@@ -162,7 +162,7 @@ export const resolvers = {
                     : timed ? addLocalDays(origin, k * r.intervalDays, r.notifyTime!, zone)
                     : new Date(origin.getTime() + k * r.intervalDays * 86_400_000);
                 // Cap projections at 50 to avoid runaway loops on absurd ranges
-                for (let k = 0, cursor = origin; cursor <= toDate && k < 50; cursor = nth(++k)) {
+                for (let k = 0, cursor = origin; cursor <= toDate && k < (r.once ? 1 : 50); cursor = nth(++k)) {
                     if (cursor >= fromDate) {
                         events.push({
                             id: `reminder-${(r as any)._id.toString()}-${cursor.toISOString()}`,
@@ -289,7 +289,18 @@ export const resolvers = {
                 const reminder = await PlantReminder.findOne({
                     plantId, userId: user.userId, actionType: type, enabled: true,
                 });
-                if (reminder) {
+                if (reminder?.once) {
+                    // A one-time reminder is done when this care is logged on or after its day;
+                    // logged earlier, it stays for its day. Undo (removePlantAction) switches it back on.
+                    const zone = await userTimeZone(user.userId);
+                    if (localDayNumber(new Date(), zone) >= localDayNumber(reminder.nextDueAt, zone)) {
+                        reminder.enabled = false;
+                        reminder.doneByActionId = doc._id.toString();
+                        reminder.snoozedUntil = undefined;
+                        reminder.lastNotifiedAt = undefined;
+                        await reminder.save();
+                    }
+                } else if (reminder) {
                     reminder.nextDueAt = computeNextDueAt(reminder.intervalDays, new Date(), reminder.notifyTime, await userTimeZone(user.userId), 'action');
                     reminder.snoozedUntil = undefined;
                     reminder.lastNotifiedAt = undefined;
@@ -306,11 +317,17 @@ export const resolvers = {
             // Deleting (or undoing) a water/fertilize/note entry rolls its reminder
             // back: count again from the newest remaining entry of that type, or now.
             const removedType = removed.type;
+            // A one-time reminder this entry completed comes back on, still on its day.
+            const reopened = await PlantReminder.findOneAndUpdate(
+                { userId: user.userId, doneByActionId: removed._id.toString() },
+                { $set: { enabled: true, lastNotifiedAt: new Date() }, $unset: { doneByActionId: '' } },
+            );
+            if (reopened) return true;
             if (isReminderAction(removedType) && !(await PlantAction.exists({
                 plantId: removed.plantId, userId: user.userId, type: removedType, createdAt: { $gt: removed.createdAt },
             }))) {
                 const reminder = await PlantReminder.findOne({
-                    plantId: removed.plantId, userId: user.userId, actionType: removedType, enabled: true,
+                    plantId: removed.plantId, userId: user.userId, actionType: removedType, enabled: true, once: { $ne: true },
                 });
                 if (reminder) {
                     reminder.nextDueAt = await nextDueFromLastAction(reminder, await userTimeZone(user.userId));

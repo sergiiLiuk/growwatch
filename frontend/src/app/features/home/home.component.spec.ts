@@ -25,7 +25,7 @@ const en = {
 
 const plant = { id: 'p1', name: 'Tomatoes', type: 'TOMATO', plantedDate: new Date('2026-11-01'), createdAt: null } as unknown as Plant;
 const reminder = (nextDueAt: Date): PlantReminder => ({
-  id: 'r1', plantId: 'p1', actionType: 'water', intervalDays: 3, notifyTime: null, nextDueAt, snoozedUntil: null, enabled: true,
+  id: 'r1', plantId: 'p1', actionType: 'water', intervalDays: 3, notifyTime: null, nextDueAt, snoozedUntil: null, enabled: true, once: false,
 });
 
 describe('HomeComponent needs attention', () => {

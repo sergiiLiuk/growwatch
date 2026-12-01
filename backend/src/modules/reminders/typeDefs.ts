@@ -16,6 +16,8 @@ export const typeDefs = gql`
     nextDueAt: String!
     snoozedUntil: String
     enabled: Boolean!
+    "One-time reminder: fires once, then switches off when that care is logged."
+    once: Boolean!
   }
 
   input PushSubscriptionInput {
@@ -30,7 +32,12 @@ export const typeDefs = gql`
   }
 
   type Mutation {
-    setPlantReminder(plantId: String!, actionType: ReminderActionType!, intervalDays: Int!, enabled: Boolean!, notifyTime: String): PlantReminder!
+    """
+    once: a one-time reminder (intervalDays is kept for switching back). Omitted leaves it as it was.
+    startOn: YYYY-MM-DD in the user's time zone, today or later; the next reminder is that day at notifyTime.
+    Omitted: counted from the last matching care entry, or from now.
+    """
+    setPlantReminder(plantId: String!, actionType: ReminderActionType!, intervalDays: Int!, enabled: Boolean!, notifyTime: String, once: Boolean, startOn: String): PlantReminder!
     removePlantReminder(id: String!): Boolean!
     snoozeReminder(id: String!, hours: Int): PlantReminder!
     subscribeToPush(subscription: PushSubscriptionInput!): Boolean!

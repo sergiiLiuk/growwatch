@@ -91,7 +91,6 @@
     "app": "App",
     "version": "Version",
     "language": "Sprog",
-    "account": "Konto",
     "debug": "Fejlfinding",
     "userId": "bruger-ID",
     "email": "e-mail",
@@ -107,13 +106,15 @@
     "locationDenied": "Adgang til placering blev blokeret. Søg efter din by i stedet.",
     "locationUnavailable": "Kunne ikke finde din placering. Søg efter din by i stedet.",
     "yourLocation": "Din placering",
-    "citySearchPlaceholder": "Søg efter en by",
+    "citySearchPlaceholder": "f.eks. Aarhus",
     "citySearch": "Søg",
     "cityNoResults": "Ingen steder fundet.",
     "helpLegal": "Hjælp og vilkår",
     "privacyPolicy": "Privatlivspolitik",
     "terms": "Vilkår",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "cityLabel": "By",
+    "signedInAs": "Logget ind som {{ email }}"
   },
   "plantTypes": {
     "TOMATO": "Tomat",
@@ -213,12 +214,9 @@
   "reminders": {
     "title": "Påmindelser",
     "off": "Slået fra",
-    "every": "Hver",
     "atTime": "kl.",
     "switchLabel": "Påmindelse: {{ label }}",
-    "intervalLabel": "Interval: {{ label }}",
     "timeLabel": "Tidspunkt for {{ label }}",
-    "dayCount": "{{ n }} dage",
     "dueNow": "Skal gøres nu",
     "dueToday": "Skal gøres i dag",
     "dueTomorrow": "Skal gøres i morgen",
@@ -231,8 +229,14 @@
     "pushBlocked": "Notifikationer er blokeret. Tillad dem for GrowWatch i indstillingerne for din browser eller telefon.",
     "pushUnsupported": "Denne browser kan ikke vise notifikationer.",
     "pushFailed": "Notifikationer kunne ikke slås til. Prøv igen.",
-    "dayCountOne": "1 dag",
-    "dueInDaysOne": "Om 1 dag"
+    "dueInDaysOne": "Om 1 dag",
+    "next": "Næste",
+    "repeat": "Gentag",
+    "once": "Én gang",
+    "everyDays": "Hver {{ n }}. dag",
+    "everyDaysOne": "Hver dag",
+    "startLabel": "{{ label }}: næste påmindelsesdag",
+    "repeatLabel": "{{ label }}: gentagelse"
   },
   "plantDetail": {
     "recommendations": "Anbefalinger",
@@ -609,11 +613,6 @@
       "upcoming": "Kommende"
     }
   },
-  "share": {
-    "share": "Del",
-    "harvestTitle": "{{ name }} — høstopsamling",
-    "harvestText": "{{ name }}: smag {{ taste }}/5, udbytte {{ fertility }}/5. Dyrk næste sæson? {{ rec }}."
-  },
   "season": {
     "weekShort": "Uge {{ n }}",
     "phase": {
@@ -692,7 +691,8 @@
   "reminder": {
     "notFound": "Påmindelsen findes ikke længere.",
     "invalidInterval": "Vælg mellem 1 og 365 dage.",
-    "invalidTime": "Skriv tiden som TT:mm."
+    "invalidTime": "Skriv tiden som TT:mm.",
+    "invalidStart": "Vælg i dag eller en senere dag."
   },
   "ai": {
     "refreshTooSoon": "Vent lidt, før du opdaterer igen."

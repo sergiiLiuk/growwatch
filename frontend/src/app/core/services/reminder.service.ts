@@ -14,6 +14,16 @@ export interface PlantReminder {
   nextDueAt: Date;
   snoozedUntil: Date | null;
   enabled: boolean;
+  /** One-time: fires on nextDueAt, then switches off when that care is logged. */
+  once: boolean;
+}
+
+/** Optional extras for ReminderService.set. */
+export interface ReminderSetOptions {
+  /** One-time reminder; omitted keeps what the reminder had. */
+  once?: boolean;
+  /** YYYY-MM-DD (local), today or later: the next reminder is that day at its time. */
+  startOn?: string;
 }
 
 interface RawReminder {
@@ -25,6 +35,7 @@ interface RawReminder {
   nextDueAt: string;
   snoozedUntil: string | null;
   enabled: boolean;
+  once: boolean;
 }
 
 function mapReminder(r: RawReminder): PlantReminder {
@@ -35,7 +46,7 @@ function mapReminder(r: RawReminder): PlantReminder {
   };
 }
 
-const REMINDER_FIELDS = `id plantId actionType intervalDays notifyTime nextDueAt snoozedUntil enabled`;
+const REMINDER_FIELDS = `id plantId actionType intervalDays notifyTime nextDueAt snoozedUntil enabled once`;
 
 const REMINDERS_QUERY = gql`
   query PlantReminders($plantId: String) {
@@ -44,8 +55,8 @@ const REMINDERS_QUERY = gql`
 `;
 
 const SET_REMINDER = gql`
-  mutation SetPlantReminder($plantId: String!, $actionType: ReminderActionType!, $intervalDays: Int!, $enabled: Boolean!, $notifyTime: String) {
-    setPlantReminder(plantId: $plantId, actionType: $actionType, intervalDays: $intervalDays, enabled: $enabled, notifyTime: $notifyTime) { ${REMINDER_FIELDS} }
+  mutation SetPlantReminder($plantId: String!, $actionType: ReminderActionType!, $intervalDays: Int!, $enabled: Boolean!, $notifyTime: String, $once: Boolean, $startOn: String) {
+    setPlantReminder(plantId: $plantId, actionType: $actionType, intervalDays: $intervalDays, enabled: $enabled, notifyTime: $notifyTime, once: $once, startOn: $startOn) { ${REMINDER_FIELDS} }
   }
 `;
 
@@ -73,11 +84,11 @@ export class ReminderService {
     );
   }
 
-  set(plantId: string, actionType: ReminderActionType, intervalDays: number, enabled: boolean, notifyTime?: string | null): Observable<PlantReminder> {
+  set(plantId: string, actionType: ReminderActionType, intervalDays: number, enabled: boolean, notifyTime?: string | null, options: ReminderSetOptions = {}): Observable<PlantReminder> {
     return defer(() =>
       this.client.mutate<{ setPlantReminder: RawReminder }>({
         mutation: SET_REMINDER,
-        variables: { plantId, actionType, intervalDays, enabled, notifyTime: notifyTime ?? null },
+        variables: { plantId, actionType, intervalDays, enabled, notifyTime: notifyTime ?? null, once: options.once ?? null, startOn: options.startOn ?? null },
       }).then(r => mapReminder(r.data!.setPlantReminder))
     );
   }

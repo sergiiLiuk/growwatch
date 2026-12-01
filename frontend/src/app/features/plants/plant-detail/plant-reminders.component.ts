@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { PLANT_ACTION_META } from '../../../core/constants/plant-actions';
 import { PushResult, PushService, pushResultMessage } from '../../../core/services/push.service';
-import { PlantReminder, ReminderActionType, ReminderService } from '../../../core/services/reminder.service';
+import { PlantReminder, ReminderActionType, ReminderService, ReminderSetOptions } from '../../../core/services/reminder.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { DEFAULT_REMINDER_TIME } from '../../../core/utils/planting';
 import { SwitchComponent } from '../../../shared/components/switch/switch.component';
@@ -61,21 +61,31 @@ const DEFAULT_INTERVAL: Record<ReminderActionType, number> = { water: 3, fertili
               </div>
             </div>
             @if (row.reminder?.enabled) {
+              <!-- Next [date] at [time]: the date sets when it starts (or moves the next one). -->
               <div class="flex items-center flex-wrap gap-2 pl-8">
-                <label [for]="'reminder-interval-' + row.type" class="text-caption text-gw-muted">{{ t('reminders.every') }}</label>
-                <select gwInput="inline" [id]="'reminder-interval-' + row.type"
-                        [attr.aria-label]="t('reminders.intervalLabel', { label: t(row.labelKey) })"
-                        [ngModel]="row.reminder!.intervalDays" (ngModelChange)="changeInterval(row.type, $event)">
-                  @for (days of intervalOptions; track days) {
-                    <option [ngValue]="days">{{ t(pluralKey('reminders.dayCount', days), { n: days }) }}</option>
-                  }
-                </select>
+                <label [for]="'reminder-start-' + row.type" class="text-caption text-gw-muted">{{ t('reminders.next') }}</label>
+                <!-- Always has a value: an emptied or past date snaps back. -->
+                <input type="date" required gwInput="inline" [id]="'reminder-start-' + row.type"
+                       [min]="today()" [value]="startValue(row.reminder!)"
+                       (change)="changeStart(row.type, $any($event.target))"
+                       [attr.aria-label]="t('reminders.startLabel', { label: t(row.labelKey) })" />
                 <label [for]="'reminder-time-' + row.type" class="text-caption text-gw-muted">{{ t('reminders.atTime') }}</label>
                 <!-- Always has a value: an emptied field snaps back to the saved time. -->
                 <input type="time" required gwInput="inline" [id]="'reminder-time-' + row.type"
                        [value]="row.reminder!.notifyTime ?? defaultTime"
                        (change)="changeTime(row.type, $any($event.target))"
                        [attr.aria-label]="t('reminders.timeLabel', { label: t(row.labelKey) })" />
+              </div>
+              <div class="flex items-center flex-wrap gap-2 pl-8">
+                <label [for]="'reminder-repeat-' + row.type" class="text-caption text-gw-muted">{{ t('reminders.repeat') }}</label>
+                <select gwInput="inline" [id]="'reminder-repeat-' + row.type"
+                        [attr.aria-label]="t('reminders.repeatLabel', { label: t(row.labelKey) })"
+                        [ngModel]="row.reminder!.once ? ONCE : row.reminder!.intervalDays" (ngModelChange)="changeRepeat(row.type, $event)">
+                  <option [ngValue]="ONCE">{{ t('reminders.once') }}</option>
+                  @for (days of intervalOptions; track days) {
+                    <option [ngValue]="days">{{ t(pluralKey('reminders.everyDays', days), { n: days }) }}</option>
+                  }
+                </select>
                 @if (isDue(row.reminder)) {
                   <button type="button" (click)="markDone(row.type)" class="btn-primary ml-auto px-3">
                     {{ t('reminders.markDone') }}
@@ -102,6 +112,10 @@ export class PlantRemindersComponent {
 
   readonly defaultTime = DEFAULT_REMINDER_TIME;
   readonly intervalOptions = [1, 2, 3, 5, 7, 14, 30];
+  /** The "Once" choice in the Repeat list. */
+  readonly ONCE = 0;
+  /** Today's date (YYYY-MM-DD): the earliest start day. Read on each check so it is right after midnight. */
+  readonly today = () => dayjs().format('YYYY-MM-DD');
   readonly pushBusy = signal(false);
   /** Switch position while its save is in flight (shown at once; cleared when the save returns). */
   readonly pendingEnabled = signal<Partial<Record<ReminderActionType, boolean>>>({});
@@ -162,9 +176,35 @@ export class PlantRemindersComponent {
     if (permission) void this.showPushResult(permission);
   }
 
-  changeInterval(type: ReminderActionType, days: number) {
+  /** The date shown in "Next": the next reminder's day, or today while it is overdue. */
+  startValue(r: PlantReminder): string {
+    const next = dayjs(r.nextDueAt).format('YYYY-MM-DD');
+    const today = this.today();
+    return next < today ? today : next;
+  }
+
+  /** Repeat: "Once" makes it a one-time reminder; a number repeats every N days. */
+  changeRepeat(type: ReminderActionType, value: number) {
     const existing = this.find(type);
-    this.save(type, days, true, existing?.notifyTime ?? DEFAULT_REMINDER_TIME);
+    const time = existing?.notifyTime ?? DEFAULT_REMINDER_TIME;
+    if (value === this.ONCE) {
+      this.save(type, existing?.intervalDays ?? DEFAULT_INTERVAL[type], true, time, { once: true });
+    } else {
+      this.save(type, value, true, time, { once: false });
+    }
+  }
+
+  /** Next: start (or move) the reminder to the chosen day, at its time. */
+  changeStart(type: ReminderActionType, input: HTMLInputElement) {
+    const existing = this.find(type);
+    if (!existing) return;
+    const shown = this.startValue(existing);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.value) || input.value < this.today()) {
+      input.value = shown;
+      return;
+    }
+    if (input.value === shown) return;
+    this.save(type, existing.intervalDays, true, existing.notifyTime ?? DEFAULT_REMINDER_TIME, { startOn: input.value });
   }
 
   changeTime(type: ReminderActionType, input: HTMLInputElement) {
@@ -221,10 +261,10 @@ export class PlantRemindersComponent {
     this.pendingEnabled.update(p => { const { [type]: _gone, ...rest } = p; return rest; });
   }
 
-  private save(type: ReminderActionType, intervalDays: number, enabled: boolean, notifyTime: string) {
+  private save(type: ReminderActionType, intervalDays: number, enabled: boolean, notifyTime: string, options: ReminderSetOptions = {}) {
     const plantId = this.store.plantId();
     if (!plantId) return;
-    this.api.set(plantId, type, intervalDays, enabled, notifyTime).subscribe({
+    this.api.set(plantId, type, intervalDays, enabled, notifyTime, options).subscribe({
       next: updated => {
         this.store.reminders.update(list => [...list.filter(r => r.actionType !== type), updated]);
         this.clearPending(type);

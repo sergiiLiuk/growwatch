@@ -91,7 +91,6 @@
     "app": "App",
     "version": "Version",
     "language": "Language",
-    "account": "Account",
     "debug": "Debug",
     "userId": "user ID",
     "email": "email",
@@ -107,13 +106,15 @@
     "locationDenied": "Location access was blocked. Search for your town instead.",
     "locationUnavailable": "Couldn't find your location. Search for your town instead.",
     "yourLocation": "Your location",
-    "citySearchPlaceholder": "Search for a town or city",
+    "citySearchPlaceholder": "e.g. Aarhus",
     "citySearch": "Search",
     "cityNoResults": "No places found.",
     "helpLegal": "Help & legal",
     "privacyPolicy": "Privacy policy",
     "terms": "Terms",
-    "contact": "Contact"
+    "contact": "Contact",
+    "cityLabel": "Town or city",
+    "signedInAs": "Signed in as {{ email }}"
   },
   "plantTypes": {
     "TOMATO": "Tomato",
@@ -213,12 +214,9 @@
   "reminders": {
     "title": "Reminders",
     "off": "Off",
-    "every": "Every",
     "atTime": "at",
     "switchLabel": "{{ label }} reminder",
-    "intervalLabel": "{{ label }} interval",
     "timeLabel": "{{ label }} time",
-    "dayCount": "{{ n }} days",
     "dueNow": "Due now",
     "dueToday": "Due today",
     "dueTomorrow": "Due tomorrow",
@@ -231,8 +229,14 @@
     "pushBlocked": "Notifications are blocked. Allow them for GrowWatch in your browser or phone settings.",
     "pushUnsupported": "This browser can't show notifications.",
     "pushFailed": "Couldn't turn on notifications. Try again.",
-    "dayCountOne": "1 day",
-    "dueInDaysOne": "Due in 1 day"
+    "dueInDaysOne": "Due in 1 day",
+    "next": "Next",
+    "repeat": "Repeat",
+    "once": "Once",
+    "everyDays": "Every {{ n }} days",
+    "everyDaysOne": "Every day",
+    "startLabel": "{{ label }}: next reminder day",
+    "repeatLabel": "{{ label }}: repeat"
   },
   "plantDetail": {
     "recommendations": "Recommendations",
@@ -609,11 +613,6 @@
       "upcoming": "Upcoming"
     }
   },
-  "share": {
-    "share": "Share",
-    "harvestTitle": "{{ name }} — harvest summary",
-    "harvestText": "{{ name }}: taste {{ taste }}/5, yield {{ fertility }}/5. Grow next season? {{ rec }}."
-  },
   "season": {
     "weekShort": "Wk {{ n }}",
     "phase": {
@@ -692,7 +691,8 @@
   "reminder": {
     "notFound": "This reminder no longer exists.",
     "invalidInterval": "Choose between 1 and 365 days.",
-    "invalidTime": "Enter a time as HH:mm."
+    "invalidTime": "Enter a time as HH:mm.",
+    "invalidStart": "Choose today or a later day."
   },
   "ai": {
     "refreshTooSoon": "Wait a moment before refreshing again."

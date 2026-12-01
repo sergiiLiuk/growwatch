@@ -135,6 +135,31 @@ export function atLocalTime(date: Date, notifyTime: string, timeZone: string): D
     return zonedTimeToUtc(local.year, local.month, local.day, hh, mm, zone);
 }
 
+/** The local calendar day of `date` in `timeZone` as a sortable number (20261201). */
+export function localDayNumber(date: Date, timeZone: string): number {
+    const w = wallClock(date, resolveTimeZone(timeZone));
+    return w.year * 10000 + w.month * 100 + w.day;
+}
+
+/**
+ * A reminder's start: `notifyTime` in `timeZone` on the local day `startOn`
+ * (YYYY-MM-DD). Throws `reminder.invalidStart` for a malformed or impossible
+ * date, or a day before today in that zone.
+ */
+export function startOnToUtc(startOn: string, notifyTime: string, timeZone: string, now: Date = new Date()): Date {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startOn);
+    if (!m) throw new Error('reminder.invalidStart');
+    const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const check = new Date(Date.UTC(year, month - 1, day));
+    if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+        throw new Error('reminder.invalidStart');
+    }
+    const zone = resolveTimeZone(timeZone);
+    if (year * 10000 + month * 100 + day < localDayNumber(now, zone)) throw new Error('reminder.invalidStart');
+    const [hh, mm] = notifyTime.split(':').map(Number);
+    return zonedTimeToUtc(year, month, day, hh, mm, zone);
+}
+
 /**
  * `notifyTime` in `timeZone` on the local day `days` after the local day of
  * `date`. Used to project repeated occurrences without DST drift.

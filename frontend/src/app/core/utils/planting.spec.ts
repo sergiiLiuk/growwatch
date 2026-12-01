@@ -18,7 +18,7 @@ function plant(id: string, extra: Partial<Plant> = {}): Plant {
 function reminder(id: string, plantId: string, extra: Partial<PlantReminder> = {}): PlantReminder {
   return {
     id, plantId, actionType: 'water', intervalDays: 2, notifyTime: '08:00',
-    nextDueAt: new Date('2026-11-30T08:00:00'), snoozedUntil: null, enabled: true, ...extra,
+    nextDueAt: new Date('2026-11-30T08:00:00'), snoozedUntil: null, enabled: true, once: false, ...extra,
   };
 }
 
