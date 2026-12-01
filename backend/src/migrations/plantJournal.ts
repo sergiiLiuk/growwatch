@@ -15,7 +15,9 @@ export interface MigrationReport {
     remindersRecomputed: number;
 }
 
-const SENSOR_COLLECTIONS = ['hourlysensordatas', 'shellydevices', 'shellyaccounts', 'devices'];
+// The Shelly models set explicit collection names with an underscore; the
+// underscore-free names are kept in case an older deploy created them.
+const SENSOR_COLLECTIONS = ['hourlysensordatas', 'shelly_devices', 'shelly_accounts', 'shellydevices', 'shellyaccounts', 'devices'];
 const REMOVED_SETTINGS_FIELDS = ['tempMin', 'tempMax', 'humidityMin', 'humidityMax', 'digestTime', 'digestEnabled'];
 
 export async function migratePlantJournal(opts: { dryRun: boolean }): Promise<MigrationReport> {

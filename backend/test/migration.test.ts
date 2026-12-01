@@ -20,6 +20,9 @@ async function seed() {
         { userId: 'real', location: { lat: 56.15, lng: 10.2, city: 'Aarhus' } },
     ]);
     await mongoose.connection.db!.collection('hourlysensordatas').insertOne({ x: 1 });
+    // Shelly collections used explicit names with an underscore.
+    await mongoose.connection.db!.collection('shelly_devices').insertOne({ x: 1 });
+    await mongoose.connection.db!.collection('shelly_accounts').insertOne({ x: 1 });
     return { summaryAt, updatedAt, existingAt };
 }
 
@@ -27,7 +30,7 @@ describe('migratePlantJournal', () => {
     it('dry run reports without changing anything', async () => {
         await seed();
         const report = await migratePlantJournal({ dryRun: true });
-        expect(report).toEqual({ archivedAtBackfilled: 2, plantFieldsUnset: 3, settingsFieldsUnset: 1, legacyLocationsCleared: 1, droppedCollections: ['hourlysensordatas'], remindersTimeDefaulted: 0, remindersRecomputed: 0 });
+        expect(report).toEqual({ archivedAtBackfilled: 2, plantFieldsUnset: 3, settingsFieldsUnset: 1, legacyLocationsCleared: 1, droppedCollections: ['hourlysensordatas', 'shelly_devices', 'shelly_accounts'], remindersTimeDefaulted: 0, remindersRecomputed: 0 });
         expect(await UserSettings.collection.countDocuments({ 'location.lat': 55.68 })).toBe(1);
         expect(await Plant.collection.countDocuments({ dailyLightHours: { $exists: true } })).toBe(3);
     });
@@ -53,6 +56,8 @@ describe('migratePlantJournal', () => {
 
         const names = (await mongoose.connection.db!.listCollections().toArray()).map(c => c.name);
         expect(names).not.toContain('hourlysensordatas');
+        expect(names).not.toContain('shelly_devices');
+        expect(names).not.toContain('shelly_accounts');
 
         const second = await migratePlantJournal({ dryRun: false });
         expect(second).toEqual({ archivedAtBackfilled: 0, plantFieldsUnset: 0, settingsFieldsUnset: 0, legacyLocationsCleared: 0, droppedCollections: [], remindersTimeDefaulted: 0, remindersRecomputed: 0 });
