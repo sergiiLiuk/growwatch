@@ -2,5 +2,6 @@
 export const environment = {
   production: true,
   backendHttpUrl: '/api/graphql',
-  googleClientId: ''
+  googleClientId: '',
+  sentryDsn: ''
 };

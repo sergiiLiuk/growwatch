@@ -1,3 +1,4 @@
+import { reportError } from '../monitoring';
 import { PlantReminder, Plant, UserSettings } from '../models';
 import { sendPushToUser } from './pushSender';
 import { pushCopy, pushLocale } from './pushCopy';
@@ -24,9 +25,10 @@ export async function tick(weather: () => Promise<void> = () => weatherPushTick(
             await sendDueReminders();
         } catch (err) {
             console.error('reminder tick error:', err);
+            reportError(err, { source: 'reminderTick' });
         }
         // Evening-before weather push; runs even when no reminders were due.
-        await weather().catch(err => console.error('weather push tick error:', err));
+        await weather().catch(err => { console.error('weather push tick error:', err); reportError(err, { source: 'weatherPushTick' }); });
     } finally {
         tickInFlight = false;
     }
@@ -81,6 +83,7 @@ async function sendDueReminders() {
             await PlantReminder.updateOne({ _id: (r as any)._id }, { $set: { lastNotifiedAt: now } });
         } catch (err) {
             console.error('reminder push failed:', err);
+            reportError(err, { source: 'reminderPush' });
         }
     }
 
@@ -96,7 +99,7 @@ async function sendDueReminders() {
 export function maybeTickFromRequest() {
     if (Date.now() - lastTickAt < REQUEST_TICK_MIN_INTERVAL_MS) return;
     // Fire in the background — never block the request.
-    tick().catch(err => console.error('request-driven reminder tick error:', err));
+    tick().catch(err => { console.error('request-driven reminder tick error:', err); reportError(err, { source: 'reminderTick' }); });
 }
 
 export function startReminderScheduler() {
@@ -105,9 +108,9 @@ export function startReminderScheduler() {
     const now = new Date();
     const msUntilNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
     setTimeout(() => {
-        tick().catch(err => console.error('reminder tick error:', err));
+        tick().catch(err => { console.error('reminder tick error:', err); reportError(err, { source: 'reminderTick' }); });
         setInterval(() => {
-            tick().catch(err => console.error('reminder tick error:', err));
+            tick().catch(err => { console.error('reminder tick error:', err); reportError(err, { source: 'reminderTick' }); });
         }, 60 * 60 * 1000);
     }, Math.max(0, msUntilNextMinute));
     console.log('⏰ Reminder scheduler started');

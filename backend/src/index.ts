@@ -18,6 +18,10 @@ import { allowedOrigins } from './security/cors';
 import { clientIp } from './security/clientIp';
 import { featuresFor } from './plans';
 import { touchLastActive } from './lastActive';
+import mongoose from 'mongoose';
+import * as Sentry from '@sentry/node';
+import { healthStatus } from './health';
+import { initMonitoring, monitoringPlugin, reportError, monitoringEnabled } from './monitoring';
 
 const PORT = Number(process.env.PORT) || 4000;
 
@@ -25,6 +29,7 @@ const PORT = Number(process.env.PORT) || 4000;
 const lastTouched = new Map<string, number>();
 
 async function startServer() {
+    initMonitoring();
     await connectDB();
 
     // ─── Smart tips: choose provider + start scheduler ─────────────────────
@@ -54,7 +59,8 @@ async function startServer() {
 
     // ─── Health check ─────────────────────────────────────────────────────────
     app.get('/health', (_req: Request, res: Response) => {
-        res.json({ status: 'ok', timestamp: new Date().toISOString() });
+        const { code, body } = healthStatus(mongoose.connection.readyState);
+        res.status(code).json(body);
     });
 
     // ─── External cron ping ──────────────────────────────────────────────────
@@ -160,6 +166,7 @@ async function startServer() {
 
     const apolloServer = new ApolloServer({
         schema,
+        plugins: [monitoringPlugin()],
         context: ({ req }: { req: Request }) => {
             const authHeader = req.headers.authorization;
             if (!authHeader?.startsWith('Bearer ')) return { user: null, ip: clientIp(req) };
@@ -183,6 +190,8 @@ async function startServer() {
     await apolloServer.start();
     apolloServer.applyMiddleware({ app: app as any, path: '/graphql', cors: { origin: allowedOrigins(), credentials: true } });
 
+    if (monitoringEnabled()) Sentry.setupExpressErrorHandler(app);
+
     // ─── Start ────────────────────────────────────────────────────────────────
     httpServer.listen(PORT, '0.0.0.0', () => {
         console.log(`🚀 Server running on port ${PORT}`);
@@ -191,7 +200,9 @@ async function startServer() {
     });
 }
 
-startServer().catch((err) => {
+startServer().catch(async (err) => {
     console.error('❌ Failed to start server:', err);
+    reportError(err, { source: 'startup' });
+    if (monitoringEnabled()) await Sentry.flush(2000);
     process.exit(1);
 });

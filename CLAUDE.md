@@ -19,7 +19,9 @@ npm test          # vitest run
 ```
 Requires MongoDB. Connection URI defaults to `mongodb://localhost:27017/smart-greenhouse` or `MONGODB_URI` (via `.env`, loaded with dotenv).
 
-One-off scripts (run with `npx ts-node scripts/<name>.ts`): `create-superuser`, `migrate-plant-journal`, `clear-db`, `reattribute-plants`.
+One-off scripts (run with `npx ts-node scripts/<name>.ts`): `create-superuser`, `migrate-plant-journal`, `clear-db`, `reattribute-plants`, `backup-verify` (used by the backup workflow).
+
+Backups and restore, hosting regions, monitoring: see [docs/operations.md](docs/operations.md).
 
 ### Frontend (`cd frontend`)
 ```
@@ -44,6 +46,7 @@ HTTP goes through the `/api` proxy in dev (see `proxy.conf.json`). Production UR
 - `CRON_SECRET` - protects `GET /api/cron/tick`
 - `GOOGLE_CLIENT_ID` - enables Google sign-in
 - `FUNNEL_START` - ISO date; start of the launch funnel on Admin (defaults to the first counted account)
+- `SENTRY_DSN` - Sentry error reports (EU region); off when unset. The frontend reads its own `SENTRY_DSN` at build time (Vercel)
 
 See [backend/.env.example](backend/.env.example).
 

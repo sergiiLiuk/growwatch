@@ -1,3 +1,4 @@
+import { reportError } from '../monitoring';
 import { UserSettings } from '../models';
 import { getSmartTipService } from '../modules/ai/resolvers';
 import { hasFeature } from '../plans';
@@ -75,6 +76,7 @@ async function tick() {
             console.log(`✨ Smart tip briefing generated for ${s.userId} (${cycle})`);
         } catch (err) {
             console.error(`Smart tip briefing failed for ${s.userId} (${cycle}):`, err);
+            reportError(err, { source: 'smartTip', userId: s.userId, cycle });
         }
     }
 }
@@ -84,9 +86,9 @@ export function startSmartTipScheduler() {
     const now = new Date();
     const msUntilNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
     setTimeout(() => {
-        tick().catch(err => console.error('smart tip tick error:', err));
+        tick().catch(err => { console.error('smart tip tick error:', err); reportError(err, { source: 'smartTipTick' }); });
         setInterval(() => {
-            tick().catch(err => console.error('smart tip tick error:', err));
+            tick().catch(err => { console.error('smart tip tick error:', err); reportError(err, { source: 'smartTipTick' }); });
         }, 60 * 1000);
     }, Math.max(0, msUntilNextMinute));
     console.log('⏰ Smart tip scheduler started');

@@ -1,3 +1,4 @@
+import { reportError } from '../monitoring';
 import { PushSubscription, UserSettings } from '../models';
 import { sendPushToUser } from './pushSender';
 import { pushLocale, weatherPushCopy } from './pushCopy';
@@ -67,6 +68,7 @@ export async function weatherPushTick(now: Date = new Date(), fetchForecast: For
                     await sendPushToUser(s.userId, { ...copy, tag: `weather-${today}`, url: '/forecast', data: { kind: frost ? 'frost' : 'heat' } });
                 } catch (err) {
                     console.error('weather push failed:', err);
+                    reportError(err, { source: 'weatherPush' });
                 }
             }
             await UserSettings.updateOne({ _id: (s as any)._id }, { $set: { lastWeatherPushOn: today } });
