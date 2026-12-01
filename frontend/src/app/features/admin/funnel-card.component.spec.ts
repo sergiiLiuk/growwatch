@@ -10,6 +10,7 @@ const en = {
       title: 'Launch funnel', since: 'since {{ date }}', signups: 'Sign-ups', activation: 'Activation',
       retention: 'Retention', proInterest: 'Interest', target: 'target {{ n }}', pending: '{{ n }} still too new',
       pendingOne: '1 still too new', met: 'target met', mostWanted: 'Most wanted', noAnswer: 'No answer',
+      noWaitlist: 'No one on the waitlist yet',
     },
   },
   pro: { feature: { ai: 'AI advice', seasons: 'Seasons', photos: 'Photos', report: 'Report' } },
@@ -77,5 +78,9 @@ describe('FunnelCardComponent', () => {
     const text = render(base).textContent!;
     expect(text).toContain('Photos');
     expect(text).toContain('No answer');
+  });
+
+  it('says so when nobody is on the waitlist', () => {
+    expect(render({ ...base, topFeatures: [] }).textContent).toContain('No one on the waitlist yet');
   });
 });

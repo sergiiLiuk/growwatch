@@ -63,14 +63,18 @@ function stageRow(labelKey: string, s: FunnelStage): FunnelRow {
       </ul>
 
       <div class="mt-4 text-caption text-gw-muted font-medium uppercase tracking-wide">{{ t('admin.funnel.mostWanted') }}</div>
-      <ul class="mt-1 flex flex-col">
-        @for (f of features(); track f.key) {
-          <li class="flex items-baseline gap-3 py-1 text-small">
-            <span class="flex-1 text-gw-text">{{ t(f.labelKey) }}</span>
-            <span class="text-gw-text font-medium">{{ f.count }}</span>
-          </li>
-        }
-      </ul>
+      @if (features().length) {
+        <ul class="mt-1 flex flex-col">
+          @for (f of features(); track f.key) {
+            <li class="flex items-baseline gap-3 py-1 text-small">
+              <span class="flex-1 text-gw-text">{{ t(f.labelKey) }}</span>
+              <span class="text-gw-text font-medium">{{ f.count }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="mt-1 py-1 text-small text-gw-muted">{{ t('admin.funnel.noWaitlist') }}</p>
+      }
     </section>
   `,
 })
