@@ -241,6 +241,8 @@ export interface IUserSettings extends Document {
     lastManualRefreshAt?: Date;
     /** Local calendar day (YYYY-MM-DD) of the last evening-before weather check (see services/weatherPush.ts). */
     lastWeatherPushOn?: string;
+    /** Home hides the "Set a watering reminder" card until this time ("Not now"). */
+    reminderNudgeSnoozedUntil?: Date;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -269,6 +271,7 @@ const userSettingsSchema = new Schema<IUserSettings>(
         },
         lastManualRefreshAt: { type: Date },
         lastWeatherPushOn: { type: String },
+        reminderNudgeSnoozedUntil: { type: Date },
     },
     { timestamps: true }
 );
@@ -406,14 +409,19 @@ export interface IWaitlistEntry extends Document {
     joinedAt: Date;
     consentAt: Date;
     topFeature: ProFeatureKey | null;
+    /** Free-text "what would you most like in Pro", at most WISH_MAX_LENGTH characters. */
+    wish?: string | null;
     locale?: string;
 }
+
+export const WISH_MAX_LENGTH = 500;
 
 const waitlistEntrySchema = new Schema<IWaitlistEntry>({
     userId: { type: String, required: true, unique: true },
     joinedAt: { type: Date, required: true },
     consentAt: { type: Date, required: true },
     topFeature: { type: String, enum: ['ai', 'seasons', 'photos', 'report', null], default: null },
+    wish: { type: String, maxlength: WISH_MAX_LENGTH, default: null },
     locale: { type: String },
 });
 

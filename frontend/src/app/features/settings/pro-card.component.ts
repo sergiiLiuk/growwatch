@@ -3,13 +3,14 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '../../core/services/auth.service';
 import { errorKey } from '../../core/utils/error-key';
 import { ToastService } from '../../core/services/toast.service';
-import { PRO_FEATURES, ProFeature, WaitlistEntry, WaitlistService } from '../../core/services/waitlist.service';
-import { CheckboxDirective } from '../../shared/components/field/input.directive';
+import { PRO_FEATURES, ProFeature, WISH_MAX_LENGTH, WaitlistEntry, WaitlistService } from '../../core/services/waitlist.service';
+import { FieldComponent } from '../../shared/components/field/field.component';
+import { CheckboxDirective, InputDirective } from '../../shared/components/field/input.directive';
 
-/** "GrowWatch Pro is coming": what Pro adds, and the waitlist (consent, optional favourite feature). */
+/** "GrowWatch Pro is coming": what Pro adds, and the waitlist (consent, optional favourite feature, optional wish). */
 @Component({
   selector: 'app-pro-card',
-  imports: [TranslocoDirective, CheckboxDirective],
+  imports: [TranslocoDirective, CheckboxDirective, FieldComponent, InputDirective],
   template: `
     <div class="mt-5" *transloco="let t">
       <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('pro.title') }}</div>
@@ -27,11 +28,14 @@ import { CheckboxDirective } from '../../shared/components/field/input.directive
             }
           </ul>
 
-          @if (entry()) {
+          @if (entry(); as e) {
             <div class="flex items-center gap-3">
               <p class="flex-1 text-small font-medium text-gw-green-dark"><span aria-hidden="true">✓ </span>{{ t('pro.joined') }}</p>
               <button #leaveBtn type="button" class="btn-text shrink-0" [disabled]="busy()" (click)="leave()">{{ t('pro.leave') }}</button>
             </div>
+            @if (e.wish) {
+              <p class="text-caption text-gw-muted mt-1 break-words">{{ t('pro.yourWish') }} {{ e.wish }}</p>
+            }
           } @else if (!formOpen()) {
             <button #notifyBtn type="button" class="btn-primary" (click)="openForm()">{{ t('pro.notifyMe') }}</button>
           } @else {
@@ -57,6 +61,11 @@ import { CheckboxDirective } from '../../shared/components/field/input.directive
                 }
               </fieldset>
 
+              <app-field label="pro.wish" hint="pro.wishHint">
+                <textarea gwInput rows="3" class="resize-none" [attr.maxlength]="wishMax"
+                          [value]="wish()" (input)="onWish($event)" [placeholder]="t('pro.wishPlaceholder')"></textarea>
+              </app-field>
+
               <button type="button" class="btn-primary" [disabled]="!consent() || busy()" (click)="join()">{{ t('pro.join') }}</button>
             </div>
           }
@@ -77,6 +86,9 @@ export class ProCardComponent {
   readonly formOpen = signal(false);
   readonly consent = signal(false);
   readonly topFeature = signal<ProFeature | null>(null);
+  /** Free text: what the user would most like in Pro. */
+  readonly wish = signal('');
+  protected readonly wishMax = WISH_MAX_LENGTH;
   readonly busy = signal(false);
   /** Announced through the always-present live region. */
   readonly statusKey = signal('');
@@ -109,10 +121,14 @@ export class ProCardComponent {
     this.consent.set((event.target as HTMLInputElement).checked);
   }
 
+  onWish(event: Event): void {
+    this.wish.set((event.target as HTMLTextAreaElement).value);
+  }
+
   join(): void {
     if (!this.consent() || this.busy()) return;
     this.busy.set(true);
-    this.waitlist.join(this.topFeature()).subscribe({
+    this.waitlist.join(this.topFeature(), this.wish().trim() || null).subscribe({
       next: e => {
         this.entry.set(e);
         this.busy.set(false);
@@ -132,6 +148,7 @@ export class ProCardComponent {
         this.formOpen.set(false);
         this.consent.set(false);
         this.topFeature.set(null);
+        this.wish.set('');
         this.busy.set(false);
         this.toast.success('pro.left');
         this.statusKey.set('pro.left');

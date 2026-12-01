@@ -78,7 +78,7 @@ describe('ProCardComponent', () => {
     f.detectChanges();
     btn(f, 'Join')!.click();
     f.detectChanges();
-    expect(waitlist.join).toHaveBeenCalledWith('photos');
+    expect(waitlist.join).toHaveBeenCalledWith('photos', null);
     expect(root(f).textContent).toContain('On the list');
     expect(btn(f, 'Leave')).toBeTruthy();
     expect(root(f).querySelector('[role=status]')!.textContent).toContain('On the list');
@@ -94,7 +94,21 @@ describe('ProCardComponent', () => {
     root(f).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
     f.detectChanges();
     btn(f, 'Join')!.click();
-    expect(waitlist.join).toHaveBeenCalledWith(null);
+    expect(waitlist.join).toHaveBeenCalledWith(null, null);
+  });
+
+  it('sends the typed wish, trimmed', async () => {
+    const f = await render();
+    btn(f, 'Notify me')!.click();
+    f.detectChanges();
+    root(f).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+    const box = root(f).querySelector<HTMLTextAreaElement>('textarea')!;
+    expect(box.maxLength).toBe(500);
+    box.value = '  Season report as PDF  ';
+    box.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    btn(f, 'Join')!.click();
+    expect(waitlist.join).toHaveBeenCalledWith(null, 'Season report as PDF');
   });
 
   it('moves focus: consent box, then Leave, then Notify me', async () => {

@@ -18,8 +18,14 @@ function mapSettings(settings: any) {
         location: settings?.location
             ? { lat: settings.location.lat, lng: settings.location.lng, city: settings.location.city ?? null }
             : null,
+        reminderNudgeSnoozedUntil: settings?.reminderNudgeSnoozedUntil
+            ? new Date(settings.reminderNudgeSnoozedUntil).toISOString()
+            : null,
     };
 }
+
+/** How long "Not now" hides the Home set-a-reminder card. */
+const REMINDER_NUDGE_SNOOZE_MS = 14 * 86_400_000;
 
 export const resolvers = {
     Query: {
@@ -95,6 +101,19 @@ export const resolvers = {
                     catch (err) { console.error('Re-timing reminders after a zone change failed:', err); }
                 }
             }
+            return mapSettings(settings);
+        },
+
+        snoozeReminderNudge: async (_: any, __: any, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            const settings = await UserSettings.findOneAndUpdate(
+                { userId: user.userId },
+                {
+                    $set: { reminderNudgeSnoozedUntil: new Date(Date.now() + REMINDER_NUDGE_SNOOZE_MS) },
+                    $setOnInsert: { userId: user.userId },
+                },
+                { upsert: true, new: true },
+            ).lean();
             return mapSettings(settings);
         },
     },

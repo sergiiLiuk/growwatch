@@ -106,6 +106,9 @@ export interface HomeStepInput {
   reminders: PlantReminder[] | null;
   /** Reminders due today or overdue. */
   dueCount: number;
+  /** "Not now" on the set-a-reminder card hides it until this time. */
+  nudgeSnoozedUntil?: Date | null;
+  now?: Date;
 }
 
 /** Which status card Home shows. Never claims "all caught up" before both lists have loaded. */
@@ -119,6 +122,8 @@ export function homeNextStep(input: HomeStepInput): HomeStep {
   const byId = new Map(plants.map(p => [p.id, p]));
   const active = reminders.filter(r => r.enabled && byId.has(r.plantId));
   if (active.length === 0) {
+    const now = input.now ?? new Date();
+    if (input.nudgeSnoozedUntil && input.nudgeSnoozedUntil.getTime() > now.getTime()) return { kind: 'hidden' };
     const newest = [...plants].sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))[0];
     return { kind: 'noReminders', plant: newest };
   }

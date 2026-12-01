@@ -10,7 +10,7 @@ const en = {
       title: 'Launch funnel', since: 'since {{ date }}', signups: 'Sign-ups', activation: 'Activation',
       retention: 'Retention', proInterest: 'Interest', target: 'target {{ n }}', pending: '{{ n }} still too new',
       pendingOne: '1 still too new', met: 'target met', mostWanted: 'Most wanted', noAnswer: 'No answer',
-      noWaitlist: 'No one on the waitlist yet',
+      noWaitlist: 'No one on the waitlist yet', wishes: 'Wishes for Pro', noWishes: 'No wishes yet',
     },
   },
   pro: { feature: { ai: 'AI advice', seasons: 'Seasons', photos: 'Photos', report: 'Report' } },
@@ -23,6 +23,7 @@ const base: Funnel = {
   retention: { count: 0, of: 0, pending: 1, target: 0.25 },
   proInterest: { count: 0, of: 0, pending: 0, target: 0.2 },
   topFeatures: [{ feature: 'photos', count: 4 }, { feature: null, count: 1 }],
+  wishes: [],
 };
 
 describe('FunnelCardComponent', () => {
@@ -82,5 +83,14 @@ describe('FunnelCardComponent', () => {
 
   it('says so when nobody is on the waitlist', () => {
     expect(render({ ...base, topFeatures: [] }).textContent).toContain('No one on the waitlist yet');
+  });
+
+  it('lists wishes with their date and language, or says there are none', () => {
+    expect(render(base).textContent).toContain('No wishes yet');
+    const text = render({ ...base, wishes: [{ text: 'Frost alerts per bed', joinedAt: '2026-11-20T10:00:00.000Z', locale: 'da' }] }).textContent!;
+    expect(text).toContain('Frost alerts per bed');
+    expect(text).toContain('20 Nov 2026');
+    expect(text).toContain('da');
+    expect(text).not.toContain('No wishes yet');
   });
 });

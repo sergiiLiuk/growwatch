@@ -71,6 +71,23 @@ describe('waitlist', () => {
         expect(data.waitlist.topFeature).toBe('report');
     });
 
+    it('stores a trimmed wish, and clears it when re-joined without one', async () => {
+        const u = await createUser('a@test.dk');
+        const W = `mutation($f: ProFeature, $w: String) { joinWaitlist(topFeature: $f, wish: $w) { wish } }`;
+        const res = await exec(W, { f: 'ai', w: '  Frost alerts per bed  ' }, u);
+        expect(res.errors).toBeUndefined();
+        expect(res.data.joinWaitlist.wish).toBe('Frost alerts per bed');
+        expect((await exec(`query { myWaitlist { wish } }`, {}, u)).data.myWaitlist.wish).toBe('Frost alerts per bed');
+        expect((await exec(W, { f: 'ai', w: '   ' }, u)).data.joinWaitlist.wish).toBeNull();
+    });
+
+    it('rejects a wish longer than 500 characters', async () => {
+        const u = await createUser('a@test.dk');
+        const W = `mutation($w: String) { joinWaitlist(wish: $w) { wish } }`;
+        expect(firstError(await exec(W, { w: 'x'.repeat(501) }, u))).toBe('pro.wishTooLong');
+        expect(await WaitlistEntry.countDocuments({ userId: u.userId })).toBe(0);
+    });
+
     it('requires sign-in', async () => {
         expect(firstError(await exec(JOIN, { f: 'ai' }, null))).toBe('Unauthorized');
         expect(firstError(await exec(MINE, {}, null))).toBe('Unauthorized');

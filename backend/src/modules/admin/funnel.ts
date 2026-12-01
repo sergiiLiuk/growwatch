@@ -10,6 +10,8 @@ export interface Funnel {
     retention: Stage;
     proInterest: Stage;
     topFeatures: { feature: string | null; count: number }[];
+    /** Non-empty waitlist wishes, newest first. Not limited to counted accounts. */
+    wishes: { text: string; joinedAt: string; locale: string | null }[];
 }
 
 /**
@@ -31,7 +33,7 @@ export async function computeFunnel(now: Date, start?: Date): Promise<Funnel> {
     const [plants, actions, waitlist] = await Promise.all([
         Plant.find({ userId: { $in: ids } }).select('userId createdAt').lean() as unknown as Promise<{ userId: string; createdAt: Date }[]>,
         PlantAction.find({ userId: { $in: ids } }).select('userId createdAt').lean() as unknown as Promise<{ userId: string; createdAt: Date }[]>,
-        WaitlistEntry.find({}).select('userId topFeature').lean(),
+        WaitlistEntry.find({}).select('userId topFeature wish joinedAt locale').lean(),
     ]);
     const plantTimes = group(plants);
     const actionTimes = group(actions);
@@ -59,6 +61,11 @@ export async function computeFunnel(now: Date, start?: Date): Promise<Funnel> {
     for (const w of waitlist) byFeature.set(w.topFeature ?? null, (byFeature.get(w.topFeature ?? null) ?? 0) + 1);
     const topFeatures = [...byFeature].map(([feature, count]) => ({ feature, count })).sort((a, b) => b.count - a.count);
 
+    const wishes = waitlist
+        .filter(w => w.wish)
+        .sort((a, b) => new Date(b.joinedAt).getTime() - new Date(a.joinedAt).getTime())
+        .map(w => ({ text: w.wish!, joinedAt: new Date(w.joinedAt).toISOString(), locale: w.locale ?? null }));
+
     return {
         start: effectiveStart.toISOString(),
         signups: ids.length,
@@ -66,6 +73,7 @@ export async function computeFunnel(now: Date, start?: Date): Promise<Funnel> {
         retention: { count: retained.length, of: matureForRetention.length, pending: activatedAll.size - matureForRetention.length, target: 0.25 },
         proInterest: { count: interested.length, of: retained.length, pending: 0, target: 0.2 },
         topFeatures,
+        wishes,
     };
 }
 

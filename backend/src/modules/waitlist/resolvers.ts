@@ -1,9 +1,16 @@
-import { UserSettings, WaitlistEntry } from '../../models';
+import { UserSettings, WaitlistEntry, WISH_MAX_LENGTH } from '../../models';
 import { Ctx, requireUser } from '../../graphql/context';
 import { toIso } from '../../graphql/dates';
 
 function mapEntry(doc: any) {
-    return { joinedAt: toIso(doc.joinedAt), topFeature: doc.topFeature ?? null };
+    return { joinedAt: toIso(doc.joinedAt), topFeature: doc.topFeature ?? null, wish: doc.wish ?? null };
+}
+
+/** Trimmed wish, or null when blank. Throws the translation key when too long. */
+function cleanWish(raw: string | null | undefined): string | null {
+    const wish = (raw ?? '').trim();
+    if (wish.length > WISH_MAX_LENGTH) throw new Error('pro.wishTooLong');
+    return wish || null;
 }
 
 export const resolvers = {
@@ -15,15 +22,16 @@ export const resolvers = {
         },
     },
     Mutation: {
-        joinWaitlist: async (_: any, { topFeature }: { topFeature?: string | null }, ctx: Ctx) => {
+        joinWaitlist: async (_: any, { topFeature, wish: rawWish }: { topFeature?: string | null; wish?: string | null }, ctx: Ctx) => {
             const user = requireUser(ctx);
+            const wish = cleanWish(rawWish);
             const now = new Date();
             const settings = await UserSettings.findOne({ userId: user.userId }).select('locale').lean();
             const filter = { userId: user.userId };
             const doc = await WaitlistEntry.findOneAndUpdate(
                 filter,
                 {
-                    $set: { topFeature: topFeature ?? null, consentAt: now, locale: settings?.locale },
+                    $set: { topFeature: topFeature ?? null, wish, consentAt: now, locale: settings?.locale },
                     $setOnInsert: { joinedAt: now },
                 },
                 { upsert: true, returnDocument: 'after', lean: true },

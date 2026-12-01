@@ -75,6 +75,20 @@ function stageRow(labelKey: string, s: FunnelStage): FunnelRow {
       } @else {
         <p class="mt-1 py-1 text-small text-gw-muted">{{ t('admin.funnel.noWaitlist') }}</p>
       }
+
+      <div class="mt-4 text-caption text-gw-muted font-medium uppercase tracking-wide">{{ t('admin.funnel.wishes') }}</div>
+      @if (wishes().length) {
+        <ul class="mt-1 flex flex-col">
+          @for (w of wishes(); track $index) {
+            <li class="py-2 border-b border-gw-border last:border-b-0">
+              <p class="text-small text-gw-text whitespace-pre-line break-words">{{ w.text }}</p>
+              <p class="text-caption text-gw-muted">{{ w.date }}@if (w.locale) { · {{ w.locale }}}</p>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="mt-1 py-1 text-small text-gw-muted">{{ t('admin.funnel.noWishes') }}</p>
+      }
     </section>
   `,
 })
@@ -106,5 +120,9 @@ export class FunnelCardComponent {
       labelKey: t.feature ? `pro.feature.${t.feature}` : 'admin.funnel.noAnswer',
       count: t.count,
     })),
+  );
+
+  readonly wishes = computed(() =>
+    (this.funnel().wishes ?? []).map(w => ({ text: w.text, locale: w.locale, date: dayjs(w.joinedAt).format('D MMM YYYY') })),
   );
 }

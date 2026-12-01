@@ -54,7 +54,7 @@ describe('HomeComponent needs attention', () => {
           fetchWeather: vi.fn(), fetchForecast: vi.fn(),
         } },
         { provide: UserSettingsService, useValue: {
-          loaded: signal(true), name: signal(''), effectiveAlertsEnabled: signal(false),
+          loaded: signal(true), name: signal(''), effectiveAlertsEnabled: signal(false), reminderNudgeSnoozedUntil: signal(null),
         } },
         { provide: PlantActionService, useValue: { listAll: () => of([]), getDailyBriefing: () => of(null) } },
         { provide: AuthService, useValue: { user: signal({ emailVerified: true }), hasFeature: () => false } },

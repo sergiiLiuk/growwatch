@@ -6,6 +6,8 @@ export const typeDefs = gql`
   type WaitlistEntry {
     joinedAt: String!
     topFeature: ProFeature
+    "Free text: what the user would most like in Pro. Null when none."
+    wish: String
   }
 
   type Query {
@@ -13,7 +15,8 @@ export const typeDefs = gql`
   }
 
   type Mutation {
-    joinWaitlist(topFeature: ProFeature): WaitlistEntry!
+    "Joins or updates the entry. A blank wish clears it; more than 500 characters fails with pro.wishTooLong."
+    joinWaitlist(topFeature: ProFeature, wish: String): WaitlistEntry!
     leaveWaitlist: Boolean!
   }
 `;

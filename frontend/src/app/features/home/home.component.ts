@@ -169,10 +169,14 @@ import { pluralKey } from '../../core/utils/plural';
           <div class="flex-1 min-w-0">
             <p class="font-h2 text-gw-green-dark">{{ t('home.setReminderTitle') }}</p>
             <p class="font-body text-gw-muted mt-1">{{ t('home.setReminderBody', { name: rp.name }) }}</p>
-            <a [routerLink]="['/plants', rp.id]"
-               class="btn-primary mt-3">
-              {{ t('home.setReminderButton') }}
-            </a>
+            <div class="flex flex-wrap items-center gap-2 mt-3">
+              <a [routerLink]="['/plants', rp.id]" class="btn-primary">
+                {{ t('home.setReminderButton') }}
+              </a>
+              <button type="button" class="btn-text" (click)="userSettings.snoozeReminderNudge()">
+                {{ t('home.setReminderLater') }}
+              </button>
+            </div>
           </div>
         </div>
       } @else if (step().kind === 'caughtUp' || step().kind === 'attention') {
@@ -476,6 +480,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     plantsError: this.plantsError(),
     reminders: this.allReminders(),
     dueCount: this.dueCount(),
+    nudgeSnoozedUntil: this.userSettings.reminderNudgeSnoozedUntil(),
+    now: new Date(this.now()),
   }));
 
   statusGood = computed(() => this.step().kind === 'caughtUp');

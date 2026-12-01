@@ -40,6 +40,8 @@ export class UserSettingsService {
   /** True once the first settings load has finished (successfully or not). */
   loaded = signal(false);
   location = signal<{ lat: number; lng: number; city?: string | null } | null>(null);
+  /** Home hides the set-a-reminder card until this time ("Not now"). */
+  reminderNudgeSnoozedUntil = signal<Date | null>(null);
 
   effectiveFrostThreshold = computed(() => this.frostThreshold() ?? this.DEFAULT_FROST_THRESHOLD);
   effectiveHeatThreshold = computed(() => this.heatThreshold() ?? this.DEFAULT_HEAT_THRESHOLD);
@@ -72,6 +74,7 @@ export class UserSettingsService {
         this.eveningTipTime.set(null);
         this.timezone.set(null);
         this.location.set(null);
+        this.reminderNudgeSnoozedUntil.set(null);
         this.alertsEnabled.set(null);
         this.locale.set(null);
       }
@@ -101,6 +104,7 @@ export class UserSettingsService {
           eveningTipTime: string | null;
           timezone: string | null;
           location: { lat: number; lng: number; city: string | null } | null;
+          reminderNudgeSnoozedUntil: string | null;
         };
       }>({
         query: gql`
@@ -110,6 +114,7 @@ export class UserSettingsService {
               alertsEnabled locale
               smartTipsEnabled morningTipTime eveningTipTime timezone
               location { lat lng city }
+              reminderNudgeSnoozedUntil
             }
           }
         `,
@@ -128,6 +133,7 @@ export class UserSettingsService {
         this.eveningTipTime.set(s.eveningTipTime);
         this.timezone.set(s.timezone);
         this.location.set(s.location);
+        this.reminderNudgeSnoozedUntil.set(s.reminderNudgeSnoozedUntil ? new Date(s.reminderNudgeSnoozedUntil) : null);
         this.syncDefaults(s.timezone, s.locale);
       }
     } catch (err) {
@@ -169,6 +175,25 @@ export class UserSettingsService {
   setWindThreshold(value: number | null) { this.windThreshold.set(value); return this.persist({ windThreshold: value }); }
   setAlertsEnabled(value: boolean | null) { this.alertsEnabled.set(value); return this.persist({ alertsEnabled: value }); }
   setLocale(value: string | null) { this.locale.set(value); return this.persist({ locale: value }); }
+
+  /** "Not now" on Home's set-a-reminder card: hidden for 14 days (the server sets the date). Quiet: no Saved toast. */
+  async snoozeReminderNudge(): Promise<boolean> {
+    // Hide at once; the server's answer replaces this guess.
+    this.reminderNudgeSnoozedUntil.set(new Date(Date.now() + 14 * 86_400_000));
+    try {
+      const result = await this.apolloClient.mutate<{ snoozeReminderNudge: { reminderNudgeSnoozedUntil: string | null } }>({
+        mutation: gql`mutation SnoozeReminderNudge { snoozeReminderNudge { reminderNudgeSnoozedUntil } }`,
+      });
+      const until = result.data?.snoozeReminderNudge.reminderNudgeSnoozedUntil;
+      this.reminderNudgeSnoozedUntil.set(until ? new Date(until) : null);
+      return true;
+    } catch (err) {
+      console.error('Failed to snooze the reminder card:', err);
+      this.reminderNudgeSnoozedUntil.set(null);
+      this.toast.error('common.saveFailed');
+      return false;
+    }
+  }
 
   async resetWeatherThresholds(): Promise<boolean> {
     this.frostThreshold.set(null);

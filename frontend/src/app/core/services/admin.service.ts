@@ -22,6 +22,8 @@ export interface Funnel {
   retention: FunnelStage;
   proInterest: FunnelStage;
   topFeatures: { feature: string | null; count: number }[];
+  /** Waitlist wishes, newest first. */
+  wishes: { text: string; joinedAt: string; locale: string | null }[];
 }
 
 const USER_FIELDS = `id email role subscriptionTier createdAt plantCount lastActiveAt`;
@@ -53,6 +55,7 @@ export class AdminService {
             retention { count of pending target }
             proInterest { count of pending target }
             topFeatures { feature count }
+            wishes { text joinedAt locale }
           }
         }`,
         fetchPolicy: 'network-only',

@@ -7,7 +7,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../core/services/auth.service';
 import { HarvestSummaryInput, Plant, PlantService, PlantType } from '../../core/services/plant.service';
-import { ShareService } from '../../core/services/share.service';
 import { ToastService } from '../../core/services/toast.service';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { formatPlantedDate } from '../../core/utils/planting';
@@ -70,11 +69,6 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
                         class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
                   <app-icon name="pencil-square" class="w-4 h-4" />
                   {{ t('plants.editPlant') }}
-                </button>
-                <button type="button" role="menuitem" (click)="sharePlant($event)"
-                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
-                  <app-icon name="share" class="w-4 h-4" />
-                  {{ shareToastKey() ? t(shareToastKey()!) : t('share.share') }}
                 </button>
                 @if (!p.archived) {
                   <button type="button" role="menuitem" (click)="startArchive($event)"
@@ -160,7 +154,16 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
               {{ t('history.restore') }}
             </button>
           </div>
-          <app-care-log [readOnly]="true" />
+          <!-- A finished planting's log is its record; folded away so the summary leads. -->
+          <details class="group mb-4">
+            <summary class="min-h-11 flex items-center gap-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-small font-medium text-gw-green-dark">
+              <app-icon name="chevron-right" class="w-4 h-4 transition-transform group-open:rotate-90" />
+              {{ careLogCount() === null ? t('plantDetail.careLog') : t('plantDetail.careLogCount', { n: careLogCount() }) }}
+            </summary>
+            <div class="mt-2">
+              <app-care-log [readOnly]="true" />
+            </div>
+          </details>
         }
 
       } @else {
@@ -211,7 +214,6 @@ export class PlantDetailComponent {
   private router = inject(Router);
   private location = inject(Location);
   private transloco = inject(TranslocoService);
-  private share = inject(ShareService);
   private toast = inject(ToastService);
   private store = inject(PlantPageStore);
   plantService = inject(PlantService);
@@ -234,8 +236,8 @@ export class PlantDetailComponent {
   /** The ⋮ button that opened the menu; dialogs opened from it return focus here. */
   menuTrigger = signal<HTMLElement | null>(null);
   editingPlant = signal<Plant | null>(null);
-  /** Share state: "Shared / Copied / Failed" inline in the menu for a moment. */
-  shareToastKey = signal<string | null>(null);
+  /** Entries in this planting's care log; null until the log has loaded. */
+  readonly careLogCount = computed(() => this.store.actionsLoaded() ? this.store.actions().length : null);
 
   // Harvest dialog: archive (ratings optional) or rate later.
   harvestPlant = signal<Plant | null>(null);
@@ -315,25 +317,6 @@ export class PlantDetailComponent {
     if (!p) return;
     this.menuOpen.set(false);
     this.editingPlant.set(p);
-  }
-
-  async sharePlant(e: Event) {
-    e.stopPropagation();
-    const p = this.plant();
-    if (!p) return;
-    const url = typeof window !== 'undefined' ? `${window.location.origin}/plants/${p.id}` : '';
-    const outcome = await this.share.share({
-      title: this.transloco.translate('share.plantTitle', { name: p.name }),
-      text: this.transloco.translate('share.plantText', { name: p.name, type: this.plantService.cropLabel(p) }),
-      url,
-    });
-    this.shareToastKey.set(
-      outcome === 'shared' ? 'share.shared'
-      : outcome === 'copied' ? 'share.copied'
-      : outcome === 'cancelled' ? null
-      : 'share.failed'
-    );
-    if (this.shareToastKey()) setTimeout(() => this.shareToastKey.set(null), 2200);
   }
 
   // ── Archive / rate ────────────────────────────────────────────────────────

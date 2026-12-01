@@ -114,6 +114,13 @@ describe('homeNextStep', () => {
     const step = homeNextStep({ ...base, plants, reminders: [disabled, orphan] });
     expect(step).toEqual({ kind: 'noReminders', plant: plants[1] });
   });
+  it('hides the reminder card while "Not now" is in effect, and brings it back after', () => {
+    const plants = [plant('a')];
+    const now = new Date('2026-12-01T12:00:00Z');
+    const snoozed = { ...base, plants, now, nudgeSnoozedUntil: new Date('2026-12-15T12:00:00Z') };
+    expect(homeNextStep(snoozed).kind).toBe('hidden');
+    expect(homeNextStep({ ...snoozed, now: new Date('2026-12-16T12:00:00Z') }).kind).toBe('noReminders');
+  });
   it('needs attention when something is due', () => {
     const step = homeNextStep({ ...base, plants: [plant('a')], reminders: [reminder('r', 'a')], dueCount: 1 });
     expect(step.kind).toBe('attention');

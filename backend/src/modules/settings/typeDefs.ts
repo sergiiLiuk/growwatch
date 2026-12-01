@@ -25,6 +25,8 @@ export const typeDefs = gql`
     eveningTipTime: String
     timezone: String
     location: UserLocation
+    "Home hides the set-a-reminder card until this time (ISO). Null when not snoozed."
+    reminderNudgeSnoozedUntil: String
   }
 
   type Query {
@@ -45,5 +47,7 @@ export const typeDefs = gql`
       timezone: String
       location: UserLocationInput
     ): UserSettings!
+    "Not now on the Home set-a-reminder card: hides it for 14 days."
+    snoozeReminderNudge: UserSettings!
   }
 `;

@@ -10,7 +10,7 @@ const MUTATION_FIELDS = [
     'deleteMyAccount', 'joinWaitlist', 'leaveWaitlist', 'logPlantAction', 'login', 'regenerateBriefing',
     'register', 'removePlant', 'removePlantAction', 'removePlantReminder', 'requestEmailVerification',
     'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendTestEmail', 'setHarvestSummary', 'setPlantArchived',
-    'setPlantMonitored', 'setPlantReminder', 'setSubscriptionTier', 'snoozeReminder',
+    'setPlantMonitored', 'setPlantReminder', 'setSubscriptionTier', 'snoozeReminder', 'snoozeReminderNudge',
     'subscribeToPush', 'unsubscribeFromPush', 'updatePlant', 'updateUserSettings', 'verifyEmail',
 ];
 

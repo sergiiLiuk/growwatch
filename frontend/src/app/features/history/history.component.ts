@@ -71,10 +71,8 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
                         }
                       </div>
                     </a>
-                    <button type="button" (click)="restore(plant)" [disabled]="busyId() === plant.id"
-                            class="btn-secondary px-3 shrink-0">
-                      {{ t('history.restore') }}
-                    </button>
+                    <app-icon-button icon="refresh" label="history.restorePlant" [labelParams]="{ name: plant.name }"
+                                     class="shrink-0" [disabled]="busyId() === plant.id" (click)="restore(plant)" />
                     <app-icon-button icon="trash-simple" variant="danger" label="plants.deletePermanently"
                                      class="-mr-1 shrink-0" (click)="confirmDelete.set(plant)" />
                   </div>

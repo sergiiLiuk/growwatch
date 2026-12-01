@@ -12,7 +12,7 @@ import { IconComponent, IconName } from '../atoms/icon.component';
   host: { class: 'inline-flex', '[class.pointer-events-none]': 'disabled()' },
   template: `
     <button #btn type="button" *transloco="let t"
-            [attr.aria-label]="t(label(), labelParams() ?? {})" [attr.aria-expanded]="expanded()" [attr.aria-haspopup]="haspopup()"
+            [attr.aria-label]="t(label(), labelParams() ?? {})" [attr.title]="t(label(), labelParams() ?? {})" [attr.aria-expanded]="expanded()" [attr.aria-haspopup]="haspopup()"
             [attr.aria-pressed]="pressed()" [attr.aria-controls]="controls()" [attr.aria-disabled]="ariaDisabled() || null" [disabled]="disabled()"
             [class]="classes()">
       @if (icon(); as name) { <app-icon [name]="name" class="w-5 h-5" /> } @else { <ng-content /> }

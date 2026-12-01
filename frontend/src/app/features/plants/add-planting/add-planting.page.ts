@@ -29,8 +29,17 @@ import { PlantingDetailsComponent } from './planting-details.component';
   imports: [RouterLink, TranslocoDirective, IconButtonComponent, CropPickerComponent, PlantingDetailsComponent],
   template: `
     <div class="gw-page !pb-8" *transloco="let t">
-      <!-- Hidden while the page steps out of history after saving. -->
-      @if (!leaving()) {
+      @if (showIntro()) {
+        <!-- First screen after sign-up: who we are, then straight to the first plant. -->
+        <div class="min-h-[70vh] flex flex-col items-center justify-center text-center px-2">
+          <div class="text-page leading-none mb-4" aria-hidden="true">🌱</div>
+          <h1 #introHeading tabindex="-1" class="font-h1 text-gw-text outline-none">{{ t('welcome.title') }}</h1>
+          <p class="text-body text-gw-muted mt-3 max-w-sm">{{ t('welcome.body') }}</p>
+          <button type="button" class="btn-primary mt-6 w-full max-w-xs" (click)="startFirstPlant()">{{ t('welcome.start') }}</button>
+          <a routerLink="/" class="mt-2 min-h-11 px-2 flex items-center text-body font-medium text-gw-green-dark">{{ t('addPlanting.skip') }}</a>
+        </div>
+      } @else if (!leaving()) {
+        <!-- Hidden while the page steps out of history after saving. -->
         <div class="flex items-center gap-2 mb-3 min-h-11">
           @if (step() === 'details' || !welcome()) {
             <app-icon-button label="addPlanting.back" class="-ml-2" (click)="back()">
@@ -79,6 +88,10 @@ export class AddPlantingPage {
   private heading = viewChild<ElementRef<HTMLElement>>('heading');
 
   welcome = computed(() => this.params().get('welcome') === '1');
+  /** The welcome screen shows first after sign-up, until "Add my first plant". */
+  private introDone = signal(false);
+  showIntro = computed(() => this.welcome() && this.step() === 'crop' && !this.introDone());
+  private introHeading = viewChild<ElementRef<HTMLElement>>('introHeading');
   crop = signal<ChosenCrop | null>(null);
   step = computed<'crop' | 'details'>(() => (this.params().get('step') === '2' && this.crop() ? 'details' : 'crop'));
   form = signal<PlantingForm>(defaultPlantingForm());
@@ -115,8 +128,14 @@ export class AddPlantingPage {
     // Move focus to the new heading when the step changes, so screen readers announce it.
     effect(() => {
       this.step();
-      setTimeout(() => this.heading()?.nativeElement.focus());
+      this.showIntro();
+      setTimeout(() => (this.showIntro() ? this.introHeading() : this.heading())?.nativeElement.focus());
     });
+  }
+
+  /** "Add my first plant" on the welcome screen: show the crop picker. */
+  startFirstPlant() {
+    this.introDone.set(true);
   }
 
   choose(crop: ChosenCrop) {

@@ -31,6 +31,14 @@ export const typeDefs = gql`
     retention: Stage!
     proInterest: Stage!
     topFeatures: [FeatureCount!]!
+    "Waitlist wishes, newest first."
+    wishes: [Wish!]!
+  }
+
+  type Wish {
+    text: String!
+    joinedAt: String!
+    locale: String
   }
 
   type Query {

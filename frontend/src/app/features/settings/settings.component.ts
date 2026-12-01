@@ -18,6 +18,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
 import { STORAGE_KEYS } from '../../core/constants/storage-keys';
 import { WeatherService } from '../../core/services/weather.service';
 import { ProCardComponent } from './pro-card.component';
+import { environment } from '../../../environments/environment';
 import { CityResult, cityLabel } from '../../core/utils/location';
 
 @Component({
@@ -50,6 +51,18 @@ import { CityResult, cityLabel } from '../../core/utils/location';
 
       @if (activeTab() === 'prefs') {
       <div role="tabpanel" id="settings-panel-prefs" aria-labelledby="settings-tab-prefs">
+      <!-- Display name: personalisation (the Home greeting), so it sits with the preferences. -->
+      <div class="mb-5">
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.profile') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl p-4">
+          <app-field label="settings.displayName" hint="settings.displayNameHint">
+            <input gwInput type="text" maxlength="40"
+                   [ngModel]="nameDraft()" (ngModelChange)="onNameInput($event)" (blur)="saveName()"
+                   [placeholder]="t('settings.displayNamePlaceholder')" />
+          </app-field>
+        </div>
+      </div>
+
       <!-- Language -->
       <div class="mb-5">
         <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.language') }}</div>
@@ -251,18 +264,6 @@ import { CityResult, cityLabel } from '../../core/utils/location';
 
       @if (activeTab() === 'account') {
       <div role="tabpanel" id="settings-panel-account" aria-labelledby="settings-tab-account">
-      <!-- Display name -->
-      <div class="mb-5">
-        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.profile') }}</div>
-        <div class="bg-white shadow-gw-sm rounded-2xl p-4">
-          <app-field label="settings.displayName" hint="settings.displayNameHint">
-            <input gwInput type="text" maxlength="40"
-                   [ngModel]="nameDraft()" (ngModelChange)="onNameInput($event)" (blur)="saveName()"
-                   [placeholder]="t('settings.displayNamePlaceholder')" />
-          </app-field>
-        </div>
-      </div>
-
       <!-- About -->
       <div>
         <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.about') }}</div>
@@ -273,7 +274,7 @@ import { CityResult, cityLabel } from '../../core/utils/location';
           </div>
           <div class="flex items-center gap-3 p-4">
             <div class="text-small text-gw-muted flex-1">{{ t('settings.version') }}</div>
-            <div class="text-small text-gw-text">0.1.0</div>
+            <div class="text-small text-gw-text">{{ appVersion }}</div>
           </div>
         </div>
       </div>
@@ -418,6 +419,8 @@ export class SettingsComponent implements OnInit {
   settings = inject(UserSettingsService);
   push = inject(PushService);
   private toast = inject(ToastService);
+  /** "1.0.0 (0ae727f)" in production builds; set by scripts/set-env.js. */
+  protected readonly appVersion = environment.appVersion;
   private weather = inject(WeatherService);
 
   // Garden location

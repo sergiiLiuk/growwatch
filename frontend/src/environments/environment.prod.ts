@@ -3,5 +3,6 @@ export const environment = {
   production: true,
   backendHttpUrl: '/api/graphql',
   googleClientId: '',
-  sentryDsn: ''
+  sentryDsn: '',
+  appVersion: '1.0.0'
 };

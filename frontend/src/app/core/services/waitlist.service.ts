@@ -9,11 +9,17 @@ export const PRO_FEATURES: ProFeature[] = ['ai', 'seasons', 'photos', 'report'];
 export interface WaitlistEntry {
   joinedAt: string;
   topFeature: ProFeature | null;
+  wish: string | null;
 }
 
-const MY_WAITLIST = gql`query MyWaitlist { myWaitlist { joinedAt topFeature } }`;
+/** Longest wish the backend accepts. */
+export const WISH_MAX_LENGTH = 500;
+
+const MY_WAITLIST = gql`query MyWaitlist { myWaitlist { joinedAt topFeature wish } }`;
 const JOIN_WAITLIST = gql`
-  mutation JoinWaitlist($topFeature: ProFeature) { joinWaitlist(topFeature: $topFeature) { joinedAt topFeature } }
+  mutation JoinWaitlist($topFeature: ProFeature, $wish: String) {
+    joinWaitlist(topFeature: $topFeature, wish: $wish) { joinedAt topFeature wish }
+  }
 `;
 const LEAVE_WAITLIST = gql`mutation LeaveWaitlist { leaveWaitlist }`;
 
@@ -29,9 +35,9 @@ export class WaitlistService {
     );
   }
 
-  join(topFeature: ProFeature | null): Observable<WaitlistEntry> {
+  join(topFeature: ProFeature | null, wish: string | null = null): Observable<WaitlistEntry> {
     return defer(() =>
-      this.client.mutate<{ joinWaitlist: WaitlistEntry }>({ mutation: JOIN_WAITLIST, variables: { topFeature } })
+      this.client.mutate<{ joinWaitlist: WaitlistEntry }>({ mutation: JOIN_WAITLIST, variables: { topFeature, wish } })
         .then(r => r.data!.joinWaitlist)
     );
   }

@@ -36,6 +36,18 @@ describe('computeFunnel', () => {
         expect(f.retention).toEqual({ count: 1, of: 1, pending: 1, target: 0.25 });
         expect(f.proInterest).toEqual({ count: 1, of: 1, pending: 0, target: 0.2 });
         expect(f.topFeatures).toEqual([{ feature: 'photos', count: 1 }]);
+        expect(f.wishes).toEqual([]);
+    });
+
+    it('lists waitlist wishes, newest first, skipping empty ones', async () => {
+        await WaitlistEntry.create({ userId: 'u1', joinedAt: daysAgo(5), consentAt: daysAgo(5), wish: 'Older wish', locale: 'da' });
+        await WaitlistEntry.create({ userId: 'u2', joinedAt: daysAgo(1), consentAt: daysAgo(1), wish: 'Newer wish', locale: 'en' });
+        await WaitlistEntry.create({ userId: 'u3', joinedAt: daysAgo(2), consentAt: daysAgo(2) });
+        const f = await computeFunnel(NOW);
+        expect(f.wishes).toEqual([
+            { text: 'Newer wish', joinedAt: daysAgo(1).toISOString(), locale: 'en' },
+            { text: 'Older wish', joinedAt: daysAgo(5).toISOString(), locale: 'da' },
+        ]);
     });
 
     it('starts at FUNNEL_START when given', async () => {
