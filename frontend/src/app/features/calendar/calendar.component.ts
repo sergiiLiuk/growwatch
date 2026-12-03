@@ -189,25 +189,6 @@ interface DayCell {
         </div>
       }
 
-      <!-- Other days in this week (collapsed) -->
-      @if (loadedOnce() && !loadError()) {
-        @for (cell of otherDays(); track cell.iso) {
-          <button type="button" (click)="selectDay(cell.date)"
-                  class="w-full mb-2 min-h-11 flex items-center justify-between px-4 py-2.5 bg-white shadow-gw-sm rounded-xl hover:bg-gw-surface-muted transition-colors">
-            <span class="text-caption font-medium text-gw-text">
-              {{ formatDayLong(cell.date) }}
-            </span>
-            <span class="flex items-center gap-2">
-              <span class="text-caption px-2 py-0.5 rounded-full"
-                    [class]="cell.events.length > 0 ? 'bg-gw-green-light text-gw-green-dark' : 'bg-gw-surface-muted text-gw-muted'">
-                {{ cellCountLabel(cell) }}
-              </span>
-              <span class="text-gw-muted text-caption">›</span>
-            </span>
-          </button>
-        }
-      }
-
       <!-- Upcoming next 7 days -->
       @if (loadedOnce() && !loadError()) {
         <div class="mt-6">
@@ -309,8 +290,6 @@ export class CalendarComponent implements OnInit {
     const iso = dayjs(this.selectedDate()).format('YYYY-MM-DD');
     return this.filteredEvents().filter(e => dayjs(e.scheduledAt).format('YYYY-MM-DD') === iso);
   });
-
-  otherDays = computed(() => this.weekCells().filter(c => !c.isSelected));
 
   /** Next 7 days (loaded separately from the visible week), only 'upcoming', capped to 6 items. */
   upcomingEvents = computed(() => {
@@ -465,13 +444,6 @@ export class CalendarComponent implements OnInit {
     return this.transloco.translate(pluralKey('calendar.eventCount', n), { n });
   }
 
-  cellCountLabel(cell: DayCell): string {
-    const n = cell.events.length;
-    if (n === 0) return this.transloco.translate('calendar.noEvents');
-    return this.transloco.translate(pluralKey('calendar.eventCount', n), { n });
-  }
-
-  formatDayLong(d: Date): string { return dayjs(d).format('dddd, D MMM'); }
   formatTime(d: Date): string { return dayjs(d).format('HH:mm'); }
   formatMonthShort(d: Date): string { return dayjs(d).format('MMM'); }
   formatWeekdayShort(d: Date): string { return dayjs(d).format('ddd'); }

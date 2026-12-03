@@ -588,7 +588,6 @@
     "prevWeek": "Forrige uge",
     "nextWeek": "Næste uge",
     "filterAll": "Alle",
-    "noEvents": "Ingen begivenheder",
     "noEventsThisDay": "Intet planlagt denne dag.",
     "eventCount": "{{ n }} begivenheder",
     "eventCountOne": "1 begivenhed",

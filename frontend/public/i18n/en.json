@@ -588,7 +588,6 @@
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "filterAll": "All",
-    "noEvents": "No events",
     "noEventsThisDay": "Nothing scheduled here.",
     "eventCount": "{{ n }} events",
     "eventCountOne": "1 event",
