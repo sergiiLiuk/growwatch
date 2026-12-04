@@ -5,6 +5,7 @@ import { PlantService, Plant } from '../../core/services/plant.service';
 import { getSeasonInfo } from '../../core/utils/season';
 import { calculateStreak } from '../../core/utils/streak';
 import { WeatherService } from '../../core/services/weather.service';
+import { GreenhouseJob, GreenhouseJobService, JOB_EMOJI } from '../../core/services/greenhouse-job.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { PlantActionService, DailyBriefing } from '../../core/services/plant-action.service';
 import { ReminderService, PlantReminder, ReminderActionType } from '../../core/services/reminder.service';
@@ -68,6 +69,39 @@ import { pluralKey } from '../../core/utils/plural';
             </button>
           }
         </div>
+      }
+
+      <!-- Greenhouse jobs for today, from the outdoor forecast -->
+      @if (jobRows().length > 0) {
+        <section class="mb-5" aria-labelledby="home-jobs-heading" data-testid="home-jobs">
+          <h2 id="home-jobs-heading" tabindex="-1" class="outline-none font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('jobs.heading') }}</h2>
+          <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
+            @for (row of jobRows(); track row.key) {
+              <li class="flex items-center" [attr.data-testid]="'home-job-' + row.job.job">
+                @if (jobDone()?.key === row.key) {
+                  <div class="flex-1 flex flex-wrap items-center gap-x-2 px-4 py-3 min-h-16 text-small text-gw-green-dark bg-gw-green-light/50">
+                    <span aria-hidden="true">✓</span> {{ t('jobs.done') }}
+                    <span aria-hidden="true">·</span>
+                    <button type="button" id="job-undo" (click)="undoJob()" class="btn-text font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
+                  </div>
+                } @else {
+                  <a routerLink="/forecast" class="flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 min-h-16 hover:bg-gw-surface-muted transition-colors">
+                    <span class="w-10 h-10 rounded-full bg-gw-blue-light flex items-center justify-center text-title leading-none shrink-0" aria-hidden="true">{{ row.emoji }}</span>
+                    <span class="flex-1 min-w-0">
+                      <span class="block text-body font-medium text-gw-text">{{ row.title }}</span>
+                      <span class="block text-small text-gw-muted">{{ row.detail }}</span>
+                    </span>
+                  </a>
+                  <button type="button" (click)="markJobDone(row)" [disabled]="jobBusy()"
+                          [attr.aria-label]="t('calendar.doneFor', { name: row.title })"
+                          class="mr-2 w-11 h-11 rounded-full flex items-center justify-center text-gw-green-dark hover:bg-gw-green-light transition-colors shrink-0">
+                    <app-icon name="check" class="w-5 h-5" />
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </section>
       }
 
       <!-- Status: first planting / first reminder / caught up / needs attention -->
@@ -304,8 +338,63 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly feedback = inject(FeedbackService);
   auth = inject(AuthService);
 
+  // ── Greenhouse jobs ───────────────────────────────────────────────────────
+
+  readonly jobService = inject(GreenhouseJobService);
+  jobBusy = signal(false);
+  /** The job just marked done; it shows "Done · Undo" for UNDO_MS. */
+  jobDone = signal<{ key: string; job: GreenhouseJob } | null>(null);
+  private jobUndoTimer?: ReturnType<typeof setTimeout>;
+
+  jobRows = computed(() => {
+    this.localeKey();
+    const done = this.jobDone();
+    const jobs = this.jobService.jobs();
+    const list = done && !jobs.some(j => `${j.job}-${j.day}` === done.key) ? [...jobs, done.job] : jobs;
+    return list.map(j => ({
+      key: `${j.job}-${j.day}`,
+      job: j,
+      emoji: JOB_EMOJI[j.job],
+      title: this.transloco.translate('jobs.' + j.job + '.title'),
+      detail: this.transloco.translate('jobs.' + j.job + '.detail', { n: Math.round(j.value) }),
+    }));
+  });
+
+  async markJobDone(row: { key: string; job: GreenhouseJob }) {
+    if (this.jobBusy()) return;
+    this.jobBusy.set(true);
+    try {
+      await this.jobService.markDone(row.job);
+      clearTimeout(this.jobUndoTimer);
+      this.jobDone.set({ key: row.key, job: row.job });
+      this.jobService.jobs.update(list => list.filter(j => `${j.job}-${j.day}` !== row.key));
+      setTimeout(() => document.getElementById('job-undo')?.focus(), 0);
+      this.jobUndoTimer = setTimeout(() => this.jobDone.set(null), UNDO_MS);
+    } catch (err) {
+      console.error('Failed to mark job done:', err);
+      this.toast.error('common.saveFailed', undefined, reportFor('markJobDone', err));
+    } finally {
+      this.jobBusy.set(false);
+    }
+  }
+
+  async undoJob() {
+    const d = this.jobDone();
+    if (!d) return;
+    clearTimeout(this.jobUndoTimer);
+    this.jobDone.set(null);
+    try {
+      await this.jobService.undo(d.job);
+    } catch (err) {
+      console.error('Failed to undo job:', err);
+      this.toast.error('common.saveFailed');
+    }
+    this.jobService.load();
+  }
+
   /** Re-fetch plants, streak, weather and reminders. Wired to pull-to-refresh. */
   reload() {
+    this.jobService.load();
     this.plantService.reload();
     this.plantActions.listAll(200).subscribe(list => this.streakDays.set(calculateStreak(list.map(a => a.createdAt))));
     this.fetchWeatherAndMarkTime();
@@ -648,9 +737,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.weatherService.fetchForecast();
     this.plantActions.listAll(200).subscribe(list => this.streakDays.set(calculateStreak(list.map(a => a.createdAt))));
     this.loadReminders();
+    this.jobService.load();
     this.weatherTimer = setInterval(() => {
       this.fetchWeatherAndMarkTime();
       this.weatherService.fetchForecast();
+      this.jobService.load();
     }, 30 * 60 * 1000);
     // Tick once a minute so the "updated N min ago" + greeting recompute over time
     this.nowTimer = setInterval(() => this.now.set(Date.now()), 60_000);
@@ -683,5 +774,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (this.weatherTimer) clearInterval(this.weatherTimer);
     if (this.nowTimer) clearInterval(this.nowTimer);
     clearTimeout(this.undoTimer);
+    clearTimeout(this.jobUndoTimer);
   }
 }

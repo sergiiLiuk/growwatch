@@ -38,3 +38,28 @@ export function weatherPushCopy(kind: 'frost' | 'heat', value: number, locale: P
     } as const;
     return copy[locale][kind];
 }
+
+/**
+ * Evening-before greenhouse job push (tomorrow's top job when there is no
+ * frost or heat warning). `value` is °C, or m/s for windSecure.
+ */
+export function jobPushCopy(job: string, value: number, locale: PushLocale): { title: string; body: string } {
+    const n = Math.round(value);
+    const copy: Record<PushLocale, Record<string, { title: string; body: string }>> = {
+        en: {
+            closeUp: { title: `❄️ Frost tomorrow night: down to ${n}°C`, body: 'Close the greenhouse in the evening and cover tender plants. Tap for today\'s jobs.' },
+            windSecure: { title: `💨 Windy tomorrow: up to ${n} m/s`, body: 'Keep the door and vents closed, and check that panes and covers are secure.' },
+            shadeWater: { title: `🔥 Hot tomorrow: up to ${n}°C`, body: 'Water early and shade the greenhouse.' },
+            ventClose: { title: `🌙 Cold night after a warm day: down to ${n}°C`, body: 'Open up in the day, and close the vents and door before evening.' },
+            ventOpen: { title: `🌤️ Sunny tomorrow: up to ${n}°C`, body: 'Open the vents or the door in the morning so the greenhouse does not overheat.' },
+        },
+        da: {
+            closeUp: { title: `❄️ Frost i morgen nat: ned til ${n}°C`, body: 'Luk drivhuset om aftenen, og dæk sarte planter til. Tryk for dagens opgaver.' },
+            windSecure: { title: `💨 Blæsende i morgen: op til ${n} m/s`, body: 'Hold dør og luger lukket, og tjek at ruder og afdækning sidder fast.' },
+            shadeWater: { title: `🔥 Varmt i morgen: op til ${n}°C`, body: 'Vand tidligt, og skyg for drivhuset.' },
+            ventClose: { title: `🌙 Kold nat efter en varm dag: ned til ${n}°C`, body: 'Luft ud i løbet af dagen, og luk luger og dør inden aften.' },
+            ventOpen: { title: `🌤️ Sol i morgen: op til ${n}°C`, body: 'Åbn luger eller døren om morgenen, så drivhuset ikke bliver for varmt.' },
+        },
+    };
+    return copy[locale][job] ?? copy[locale].ventOpen;
+}

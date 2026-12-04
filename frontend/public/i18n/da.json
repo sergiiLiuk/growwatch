@@ -933,6 +933,31 @@
   "place": {
     "nameRequired": "Skriv et navn.",
     "notFound": "Dette bed eller drivhus findes ikke længere.",
-    "tooMany": "Du har nået grænsen for bede eller drivhuse."
+    "tooMany": "Du har nået grænsen for bede eller drivhuse.",
+    "invalidJob": "Denne opgave kendes ikke."
+  },
+  "jobs": {
+    "heading": "Drivhuset i dag",
+    "done": "Klaret",
+    "closeUp": {
+      "title": "Luk drivhuset i aften, og dæk sarte planter til",
+      "detail": "Frost i nat, ned til {{ n }}°C"
+    },
+    "windSecure": {
+      "title": "Hold døren lukket, og tjek ruderne",
+      "detail": "Vind op til {{ n }} m/s i dag"
+    },
+    "shadeWater": {
+      "title": "Vand tidligt, og giv skygge",
+      "detail": "Op til {{ n }}°C udenfor i dag"
+    },
+    "ventClose": {
+      "title": "Luk lugerne inden aften",
+      "detail": "Kold nat på vej, ned til {{ n }}°C"
+    },
+    "ventOpen": {
+      "title": "Åbn luger eller dør i formiddag",
+      "detail": "Sol, op til {{ n }}°C udenfor"
+    }
   }
 }

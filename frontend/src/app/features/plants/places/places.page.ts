@@ -76,9 +76,9 @@ type Removal = { kind: 'bed'; item: Bed } | { kind: 'greenhouse'; item: Greenhou
               <div class="flex-1">
                 <label [for]="'new-bed-' + g.id" class="block text-small font-medium text-gw-text mb-1.5">{{ t('places.newBed') }}</label>
                 <input gwInput [id]="'new-bed-' + g.id" name="newBed" type="text" autocomplete="off" [maxlength]="maxName"
-                       [placeholder]="t('places.bedPlaceholder')" [ngModel]="newBed()[g.id] ?? ''" (ngModelChange)="setNewBed(g.id, $event)" />
+                       [placeholder]="t('places.bedPlaceholder')" [ngModel]="newBedText(g.id)" (ngModelChange)="setNewBed(g.id, $event)" />
               </div>
-              <button type="submit" class="btn-secondary shrink-0" [disabled]="!(newBed()[g.id] ?? '').trim() || busy()">{{ t('places.add') }}</button>
+              <button type="submit" class="btn-secondary shrink-0" [disabled]="!newBedText(g.id).trim() || busy()">{{ t('places.add') }}</button>
             </form>
           </section>
         } @empty {
@@ -153,6 +153,10 @@ export class PlacesPage {
 
   countIn(bedId: string): number {
     return this.counts().get(bedId) ?? 0;
+  }
+
+  newBedText(greenhouseId: string): string {
+    return this.newBed()[greenhouseId] ?? '';
   }
 
   setNewBed(greenhouseId: string, value: string) {

@@ -933,6 +933,31 @@
   "place": {
     "nameRequired": "Enter a name.",
     "notFound": "This bed or greenhouse no longer exists.",
-    "tooMany": "You have reached the limit for beds or greenhouses."
+    "tooMany": "You have reached the limit for beds or greenhouses.",
+    "invalidJob": "This job is not known."
+  },
+  "jobs": {
+    "heading": "Greenhouse today",
+    "done": "Done",
+    "closeUp": {
+      "title": "Close up tonight and cover tender plants",
+      "detail": "Frost tonight, down to {{ n }}°C"
+    },
+    "windSecure": {
+      "title": "Keep the door shut and check the panes",
+      "detail": "Wind up to {{ n }} m/s today"
+    },
+    "shadeWater": {
+      "title": "Water early and give shade",
+      "detail": "Up to {{ n }}°C outside today"
+    },
+    "ventClose": {
+      "title": "Close the vents before evening",
+      "detail": "Cold night ahead, down to {{ n }}°C"
+    },
+    "ventOpen": {
+      "title": "Open the vents or door this morning",
+      "detail": "Sunny, up to {{ n }}°C outside"
+    }
   }
 }

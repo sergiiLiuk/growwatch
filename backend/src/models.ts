@@ -307,6 +307,8 @@ export interface IUserSettings extends Document {
     feedbackStripHiddenUntil?: Date;
     /** Set once the Home "GrowWatch is new" card was answered; it never shows again. */
     feedbackAskedAt?: Date;
+    /** Greenhouse jobs marked done on Home, kept for 7 days (see services/greenhouseJobs.ts). */
+    jobsDone?: { job: string; day: string }[];
     createdAt: Date;
     updatedAt: Date;
 }
@@ -338,6 +340,7 @@ const userSettingsSchema = new Schema<IUserSettings>(
         reminderNudgeSnoozedUntil: { type: Date },
         feedbackStripHiddenUntil: { type: Date },
         feedbackAskedAt: { type: Date },
+        jobsDone: { type: [{ _id: false, job: { type: String }, day: { type: String } }], default: undefined },
     },
     { timestamps: true }
 );

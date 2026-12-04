@@ -39,10 +39,12 @@ import { errorKey } from '../../core/utils/error-key';
       <app-page-header [title]="t('plants.myPlants')"
                        [subtitle]="plantsLoading() && plants().length === 0 ? null : t(pluralKey('plants.plantCount', plants().length), { n: plants().length })">
         @if (plants().length > 0) {
-          <a actions routerLink="/plants/places" class="btn-text whitespace-nowrap">{{ t('places.beds') }}</a>
-          <button actions type="button" (click)="toggleSelectMode()" class="btn-text whitespace-nowrap">
-            {{ selectMode() ? t('common.cancel') : t('plants.select') }}
-          </button>
+          <div actions class="flex items-center gap-1">
+            <a routerLink="/plants/places" class="btn-text whitespace-nowrap">{{ t('places.beds') }}</a>
+            <button type="button" (click)="toggleSelectMode()" class="btn-text whitespace-nowrap">
+              {{ selectMode() ? t('common.cancel') : t('plants.select') }}
+            </button>
+          </div>
         }
       </app-page-header>
       <div class="flex items-center gap-2 mb-4">

@@ -25,6 +25,7 @@ const DYNAMIC_PREFIXES = [
   'harvest.rec.', 'harvest.tasteScale.', 'harvest.fertilityScale.', 'harvestAmount.unit.',
   'addPlanting.reminder.', 'addPlanting.seed', 'plantCare.amount.',
   'pro.feature.', 'pro.featureBody.',
+  'jobs.closeUp.', 'jobs.windSecure.', 'jobs.shadeWater.', 'jobs.ventClose.', 'jobs.ventOpen.',
   'feedback.type.', 'feedback.detail.', 'admin.feedback.filter.',
 ];
 

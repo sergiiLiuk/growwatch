@@ -1,30 +1,25 @@
 import { reportError } from '../monitoring';
 import { PushSubscription, UserSettings } from '../models';
 import { sendPushToUser } from './pushSender';
-import { pushLocale, weatherPushCopy } from './pushCopy';
+import { jobPushCopy, pushLocale, weatherPushCopy } from './pushCopy';
+import { jobsForDay, openMeteoDays, type ForecastDay } from './greenhouseJobs';
 import { resolveTimeZone, wallClock } from '../modules/reminders/schedule';
-import { DEFAULT_FROST_THRESHOLD, DEFAULT_HEAT_THRESHOLD, LEGACY_FALLBACK } from '../weatherDefaults';
+import { DEFAULT_FROST_THRESHOLD, DEFAULT_HEAT_THRESHOLD, DEFAULT_WIND_THRESHOLD, LEGACY_FALLBACK } from '../weatherDefaults';
 
-export type ForecastFetcher = (lat: number, lng: number) => Promise<{ tomorrowMin: number; tomorrowMax: number } | null>;
+/** Tomorrow's min/max; `days` (today first) adds the greenhouse jobs when there is no frost or heat. */
+export interface EveningForecast { tomorrowMin: number; tomorrowMax: number; days?: ForecastDay[] }
+export type ForecastFetcher = (lat: number, lng: number) => Promise<EveningForecast | null>;
+
+/** Default fetcher: three days from Open-Meteo, so tomorrow's greenhouse jobs can be worked out too. */
+export const openMeteoEvening: ForecastFetcher = async (lat, lng) => {
+    const days = await openMeteoDays(lat, lng);
+    if (!days || days.length < 2) return null;
+    return { tomorrowMin: days[1].min, tomorrowMax: days[1].max, days };
+};
 
 const WINDOW_START = 18;
 const WINDOW_END = 21;
 let running = false;
-
-/** Open-Meteo daily min/max for tomorrow (index 1) in the location's own timezone. */
-export const openMeteoTomorrow: ForecastFetcher = async (lat, lng) => {
-    try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
-            `&daily=temperature_2m_min,temperature_2m_max&forecast_days=2&timezone=auto`, { signal: AbortSignal.timeout(10_000) });
-        if (!res.ok) return null;
-        const d: any = await res.json();
-        const min = d?.daily?.temperature_2m_min?.[1];
-        const max = d?.daily?.temperature_2m_max?.[1];
-        return typeof min === 'number' && typeof max === 'number' ? { tomorrowMin: min, tomorrowMax: max } : null;
-    } catch {
-        return null;
-    }
-};
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -34,15 +29,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * and a real saved location. Days with nothing to warn about are stamped too,
  * so each user is checked once per evening.
  */
-export async function weatherPushTick(now: Date = new Date(), fetchForecast: ForecastFetcher = openMeteoTomorrow): Promise<void> {
+export async function weatherPushTick(now: Date = new Date(), fetchForecast: ForecastFetcher = openMeteoEvening): Promise<void> {
     if (running) return;
     running = true;
     try {
         const subscribed = await PushSubscription.distinct('userId');
         if (subscribed.length === 0) return;
         const settings = await UserSettings.find({ userId: { $in: subscribed }, alertsEnabled: { $ne: false }, 'location.lat': { $exists: true, $ne: null } })
-            .select('userId location timezone lastWeatherPushOn frostThreshold heatThreshold locale alertsEnabled').lean();
-        const cache = new Map<string, Promise<{ tomorrowMin: number; tomorrowMax: number } | null>>();
+            .select('userId location timezone lastWeatherPushOn frostThreshold heatThreshold windThreshold locale alertsEnabled').lean();
+        const cache = new Map<string, Promise<EveningForecast | null>>();
 
         for (const s of settings) {
             const loc: any = s.location;
@@ -69,6 +64,22 @@ export async function weatherPushTick(now: Date = new Date(), fetchForecast: For
                 } catch (err) {
                     console.error('weather push failed:', err);
                     reportError(err, { source: 'weatherPush' });
+                }
+            } else if (forecast.days && forecast.days.length >= 2) {
+                // No frost or heat: tomorrow's top greenhouse job, if any (still one push per evening).
+                const job = jobsForDay(forecast.days, 1, {
+                    frost: s.frostThreshold ?? DEFAULT_FROST_THRESHOLD,
+                    heat: s.heatThreshold ?? DEFAULT_HEAT_THRESHOLD,
+                    wind: (s as any).windThreshold ?? DEFAULT_WIND_THRESHOLD,
+                })[0];
+                if (job) {
+                    try {
+                        const copy = jobPushCopy(job.job, job.value, pushLocale(s.locale));
+                        await sendPushToUser(s.userId, { ...copy, tag: `weather-${today}`, url: '/', data: { kind: `job-${job.job}` } });
+                    } catch (err) {
+                        console.error('greenhouse job push failed:', err);
+                        reportError(err, { source: 'weatherPush' });
+                    }
                 }
             }
             await UserSettings.updateOne({ _id: (s as any)._id }, { $set: { lastWeatherPushOn: today } });

@@ -3,7 +3,7 @@ import { buildSchema } from '../src/graphql/schema';
 
 const QUERY_FIELDS = [
     'adminFunnel', 'allUsers', 'dailyBriefing', 'exportMyData', 'feedback', 'feedbackAskDue', 'feedbackNewCount', 'me', 'myAccountHasPassword', 'myUserSettings', 'myWaitlist', 'plantActions',
-    'plantEvents', 'plantReminders', 'plants', 'smartTip', 'vapidPublicKey',
+    'plantEvents', 'plantReminders', 'plants', 'smartTip', 'vapidPublicKey', 'greenhouses', 'greenhouseJobs',
 ];
 const MUTATION_FIELDS = [
     'addPlant', 'adminCreateUser', 'adminDeleteUser', 'adminUpdateUser', 'archivePlantWithSummary', 'archivePlants',
@@ -12,6 +12,8 @@ const MUTATION_FIELDS = [
     'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendFeedback', 'sendTestEmail', 'setFeedbackStatus', 'setHarvestSummary', 'setPlantArchived',
     'setPlantMonitored', 'setPlantReminder', 'setSubscriptionTier', 'snoozeReminder', 'snoozeReminderNudge',
     'subscribeToPush', 'unsubscribeFromPush', 'updatePlant', 'updateUserSettings', 'verifyEmail',
+    'updatePlantAction', 'addGreenhouse', 'renameGreenhouse', 'removeGreenhouse', 'addBed', 'renameBed', 'removeBed', 'reorderBeds', 'movePlants',
+    'markGreenhouseJobDone', 'unmarkGreenhouseJobDone',
 ];
 
 describe('API surface', () => {
