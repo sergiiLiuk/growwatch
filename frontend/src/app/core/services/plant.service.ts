@@ -4,7 +4,7 @@ import { Observable, defer } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import { GraphQLClientService } from './graphql-client.service';
-import { ToastService } from './toast.service';
+import { ToastService, reportFor } from './toast.service';
 
 export type PlantType =
   | 'TOMATO' | 'PEPPER' | 'CUCUMBER' | 'ZUCCHINI' | 'EGGPLANT'
@@ -264,7 +264,7 @@ export class PlantService {
       .catch(err => {
         console.error('Failed to load plants:', err);
         this.plantsError.set(true);
-        if (this.allPlants().length > 0) this.toast.error('common.loadFailedBody');
+        if (this.allPlants().length > 0) this.toast.error('common.loadFailedBody', undefined, reportFor('loadPlants', err));
       })
       .finally(() => this.plantsLoading.set(false));
   }

@@ -22,6 +22,7 @@ import { PlantEditModalComponent } from './plant-edit-modal.component';
 import { HarvestMode, HarvestSummaryModalComponent } from './harvest-summary-modal.component';
 import { PlantPageStore } from './plant-detail/plant-page.store';
 import { LogCareComponent } from './plant-detail/log-care.component';
+import { NextCareComponent } from './plant-detail/next-care.component';
 import { PlantRemindersComponent } from './plant-detail/plant-reminders.component';
 import { CareLogComponent } from './plant-detail/care-log.component';
 import { CareNotesComponent } from './plant-detail/care-notes.component';
@@ -32,7 +33,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 /**
  * One planting. A slim pinned bar (Back, name, code, ⋮), a summary that
- * scrolls, then Log care, Reminders, Care log, Care notes, the AI tip
+ * scrolls, then Next care (when a reminder is due), Log care, Reminders, Care log, Care notes, the AI tip
  * (superusers) and the archive footer. Archived plantings show the summary,
  * the harvest ratings (or "Rate harvest"), Restore and a read-only care log.
  */
@@ -41,7 +42,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
   imports: [MenuDirective, LoadingComponent, 
     TranslocoDirective, BackLinkComponent, DialogComponent, IconComponent, IconButtonComponent, LoadErrorComponent,
     PlantEditModalComponent, HarvestSummaryModalComponent,
-    LogCareComponent, PlantRemindersComponent, CareLogComponent, CareNotesComponent, PlantSmartTipComponent,
+    NextCareComponent, LogCareComponent, PlantRemindersComponent, CareLogComponent, CareNotesComponent, PlantSmartTipComponent,
   ],
   providers: [PlantPageStore],
   template: `
@@ -100,6 +101,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
         </div>
 
         @if (!p.archived) {
+          <app-next-care />
           <app-log-care />
           <app-plant-reminders />
           <app-care-log />
@@ -198,11 +200,11 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
               {{ t('plants.archiveInstead') }}
             </button>
           }
-          <div class="flex gap-3">
-            <button type="button" (click)="cancelDelete()" [disabled]="deleting()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-            <button type="button" (click)="doDelete()" [disabled]="deleting()" class="btn-danger flex-1">
+          <div class="gw-actions">
+            <button type="button" (click)="doDelete()" [disabled]="deleting()" class="btn-danger">
               {{ deleting() ? t('plants.deleting') : t('common.delete') }}
             </button>
+            <button type="button" (click)="cancelDelete()" [disabled]="deleting()" class="btn-secondary">{{ t('common.cancel') }}</button>
           </div>
         </div>
       </app-dialog>

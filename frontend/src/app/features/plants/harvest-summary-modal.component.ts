@@ -71,11 +71,11 @@ export type HarvestMode = 'archive' | 'rate';
             }
           </div>
         }
-        <div dialog-actions class="flex gap-3">
-          <button type="button" (click)="cancel()" [disabled]="saving()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <button type="button" (click)="submit()" [disabled]="saving() || (mode() === 'rate' && !hasAny())" class="btn-primary flex-1">
+        <div dialog-actions class="gw-actions">
+          <button type="button" (click)="submit()" [disabled]="saving() || (mode() === 'rate' && !hasAny())" class="btn-primary">
             {{ saving() ? t('harvest.saving') : t(mode() === 'rate' ? 'common.save' : 'harvest.archive') }}
           </button>
+          <button type="button" (click)="cancel()" [disabled]="saving()" class="btn-secondary">{{ t('common.cancel') }}</button>
         </div>
       </app-dialog>
     </ng-container>

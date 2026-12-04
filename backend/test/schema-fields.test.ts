@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { buildSchema } from '../src/graphql/schema';
 
 const QUERY_FIELDS = [
-    'adminFunnel', 'allUsers', 'dailyBriefing', 'exportMyData', 'me', 'myAccountHasPassword', 'myUserSettings', 'myWaitlist', 'plantActions',
+    'adminFunnel', 'allUsers', 'dailyBriefing', 'exportMyData', 'feedback', 'feedbackAskDue', 'feedbackNewCount', 'me', 'myAccountHasPassword', 'myUserSettings', 'myWaitlist', 'plantActions',
     'plantEvents', 'plantReminders', 'plants', 'smartTip', 'vapidPublicKey',
 ];
 const MUTATION_FIELDS = [
     'addPlant', 'adminCreateUser', 'adminDeleteUser', 'adminUpdateUser', 'archivePlantWithSummary', 'archivePlants',
-    'deleteMyAccount', 'joinWaitlist', 'leaveWaitlist', 'logPlantAction', 'login', 'regenerateBriefing',
+    'deleteMyAccount', 'hideFeedbackStrip', 'joinWaitlist', 'leaveWaitlist', 'logPlantAction', 'login', 'markFeedbackAsked', 'regenerateBriefing',
     'register', 'removePlant', 'removePlantAction', 'removePlantReminder', 'requestEmailVerification',
-    'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendTestEmail', 'setHarvestSummary', 'setPlantArchived',
+    'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendFeedback', 'sendTestEmail', 'setFeedbackStatus', 'setHarvestSummary', 'setPlantArchived',
     'setPlantMonitored', 'setPlantReminder', 'setSubscriptionTier', 'snoozeReminder', 'snoozeReminderNudge',
     'subscribeToPush', 'unsubscribeFromPush', 'updatePlant', 'updateUserSettings', 'verifyEmail',
 ];

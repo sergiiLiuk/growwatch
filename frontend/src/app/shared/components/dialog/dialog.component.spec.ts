@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FeedbackService } from '../../../core/services/feedback.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ToastComponent } from '../atoms/toast.component';
 import { DialogComponent } from './dialog.component';
@@ -70,6 +71,7 @@ describe('DialogComponent', () => {
           preloadLangs: true,
         }),
       ],
+      providers: [{ provide: FeedbackService, useValue: { open: vi.fn() } }],
     }).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;

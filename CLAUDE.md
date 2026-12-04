@@ -35,7 +35,7 @@ npm test                             # vitest via the Angular builder (run from 
 node scripts/find-unused-i18n.mjs    # Report unused translation keys and en/da key mismatches
 node scripts/check-ui.mjs            # UI guard: fixed px sizes, raw colours, faded text, unnamed icon buttons (must be 0)
 ```
-HTTP goes through the `/api` proxy in dev (see `proxy.conf.json`). Production URLs are generated at build time by `scripts/set-env.js` from the `BACKEND_URL` env var. The Apollo client lives in [frontend/src/app/core/services/graphql-client.service.ts](frontend/src/app/core/services/graphql-client.service.ts) (HTTP link only).
+HTTP goes through the `/api` proxy in dev (see `proxy.conf.json`). Production URLs are generated at build time by `scripts/set-env.js` from the `BACKEND_URL` env var; the same script reads `EARLY_ACCESS` (Vercel; `false` turns off the early-access strip, Home feedback card and Welcome line). The Apollo client lives in [frontend/src/app/core/services/graphql-client.service.ts](frontend/src/app/core/services/graphql-client.service.ts) (HTTP link only).
 
 ## Environment variables (backend)
 
@@ -46,11 +46,12 @@ HTTP goes through the `/api` proxy in dev (see `proxy.conf.json`). Production UR
 - `ANTHROPIC_API_KEY` - enables Claude-generated briefings/tips (otherwise a stub provider is used)
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` - Web Push
 - `RESEND_API_KEY` (and `FROM_EMAIL`) - transactional email; without the key, links are logged to the console
+- `FEEDBACK_EMAIL` - owner address that gets one email per feedback report; off when unset
 - `FRONTEND_URL` - used to build absolute links in emails
 - `CRON_SECRET` - protects `GET /api/cron/tick`
 - `GOOGLE_CLIENT_ID` - enables Google sign-in
 - `FUNNEL_START` - ISO date; start of the launch funnel on Admin (defaults to the first counted account)
-- `SENTRY_DSN` - Sentry error reports (EU region); off when unset. The frontend reads its own `SENTRY_DSN` at build time (Vercel)
+- `SENTRY_DSN` - Sentry error reports (EU region); off when unset. The frontend reads its own `SENTRY_DSN` at build time (Vercel).
 
 See [backend/.env.example](backend/.env.example).
 
@@ -71,7 +72,7 @@ See [backend/.env.example](backend/.env.example).
 ### Frontend structure
 Angular 21 standalone components, no NgModules. Tailwind CSS v4. Transloco for i18n.
 
-- [frontend/src/app/app.routes.ts](frontend/src/app/app.routes.ts) - lazy-loaded routes. Outside the shell: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/privacy`, `/terms`. Inside the shell: `/` (Home), `/plants`, `/plants/:id`, `/calendar`, `/history`, `/forecast`, `/settings`, `/admin`
+- [frontend/src/app/app.routes.ts](frontend/src/app/app.routes.ts) - lazy-loaded routes. Outside the shell: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/privacy`, `/terms`. Inside the shell: `/` (Home), `/plants`, `/plants/:id`, `/calendar`, `/history`, `/forecast`, `/settings` (a list; sub-pages `/settings/{account,language,location,thresholds,smart-tips,pro,help,about}`), `/admin`
 - [frontend/src/app/shared/components/shell/shell.component.ts](frontend/src/app/shared/components/shell/shell.component.ts) - layout shell: desktop sidebar + mobile bottom nav (Home / Plants / Calendar / History, plus Admin for superusers and Settings)
 - `frontend/src/app/core/services/` - `graphql-client`, `plant`, `auth`, `user-settings`, `admin`, `weather`, etc. Plants are loaded from the API and exposed as signals; mutations round-trip through GraphQL
 - Weather warnings and due reminders are shown on Home
@@ -80,7 +81,7 @@ Angular 21 standalone components, no NgModules. Tailwind CSS v4. Transloco for i
 - Components use `inject()` + `signal()`/`computed()`. Services return `Observable`s (wrapping Apollo promises) that components subscribe to and store in signals.
 - Use `dayjs` (not native `Date`) for date work.
 - **i18n**: always update both `public/i18n/en.json` and `public/i18n/da.json` with identical key sets. After changes run `node scripts/find-unused-i18n.mjs`; it must report 0 unused / 0 only-in-en / 0 only-in-da. Keys built dynamically need their prefix in `DYNAMIC_PREFIXES` in that script.
-- **Visual system** (pass 3C-2): use the rem type tokens (`text-caption/small/body/lead/title/page`), the `gw-*` colour tokens and `btn-primary/secondary/danger/text`; build forms and controls from `shared/components/{field,switch,icon-button,page-header}` and the `gwMenu` directive. Every control is at least 44×44. `node scripts/check-ui.mjs` must report 0 problems.
+- **Visual system** (pass 3C-2): use the rem type tokens (`text-caption/small/body/lead/title/page`), the `gw-*` colour tokens and `btn-primary/secondary/danger/text`; a main action with Cancel goes in a `gw-actions` row, main action first in the markup (stacked full width on phones, side by side from 40rem); build forms and controls from `shared/components/{field,switch,icon-button,page-header}` and the `gwMenu` directive. Every control is at least 44×44. `node scripts/check-ui.mjs` must report 0 problems.
 - Persist per-user state in MongoDB; use `localStorage` only when the DB isn't feasible.
 
 **`localStorage` keys** (see [frontend/src/app/core/constants/storage-keys.ts](frontend/src/app/core/constants/storage-keys.ts)): `growwatch-token`, `growwatch-tier`, `growwatch-role`, `growwatch-location`, `growwatch-settings`, `growwatch-features` (JSON array of plan features, a startup hint; the server is the source of truth), `growwatch-show-debug`, `growwatch-has-signed-in` (device flag: set after any sign-in, never cleared; the auth guard sends signed-out visitors to `/login` when set, else `/register`).

@@ -15,7 +15,7 @@ const en = {
   calendar: {
     title: 'Plants calendar', today: 'Today', prevWeek: 'Previous week', nextWeek: 'Next week', filterAll: 'All',
     weekday: { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' },
-    noEventsThisDay: 'No events', noEvents: 'No events', eventCount: '{{ n }} events', eventCount_one: '1 event',
+    noEventsThisDay: 'No events', eventCount: '{{ n }} events', eventCount_one: '1 event',
     status: { completed: 'Completed', upcoming: 'Upcoming' },
     done: 'Done', doneFor: 'Done for {{ name }}', upcomingTitle: 'Upcoming', upcomingSubtitle: 'Next 7 days',
     noUpcomingTitle: 'Nothing', noUpcomingBody: 'Nothing',

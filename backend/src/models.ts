@@ -243,6 +243,10 @@ export interface IUserSettings extends Document {
     lastWeatherPushOn?: string;
     /** Home hides the "Set a watering reminder" card until this time ("Not now"). */
     reminderNudgeSnoozedUntil?: Date;
+    /** The early-access strip stays hidden until this time (✕ on the strip). */
+    feedbackStripHiddenUntil?: Date;
+    /** Set once the Home "GrowWatch is new" card was answered; it never shows again. */
+    feedbackAskedAt?: Date;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -272,6 +276,8 @@ const userSettingsSchema = new Schema<IUserSettings>(
         lastManualRefreshAt: { type: Date },
         lastWeatherPushOn: { type: String },
         reminderNudgeSnoozedUntil: { type: Date },
+        feedbackStripHiddenUntil: { type: Date },
+        feedbackAskedAt: { type: Date },
     },
     { timestamps: true }
 );
@@ -432,3 +438,41 @@ const waitlistEntrySchema = new Schema<IWaitlistEntry>({
 });
 
 export const WaitlistEntry = mongoose.model<IWaitlistEntry>('WaitlistEntry', waitlistEntrySchema);
+
+// ─── Feedback (early access) ────────────────────────────────────────────────
+export type FeedbackType = 'problem' | 'idea' | 'other';
+export type FeedbackStatus = 'new' | 'done';
+export const FEEDBACK_TYPES: FeedbackType[] = ['problem', 'idea', 'other'];
+export const FEEDBACK_MESSAGE_MIN = 5;
+export const FEEDBACK_MESSAGE_MAX = 2000;
+
+export interface IFeedback extends Document {
+    userId: string;
+    /** The sender's email when the report was sent. */
+    email: string;
+    type: FeedbackType;
+    message: string;
+    /** Whitelisted technical details (see modules/feedback/context.ts); absent when the user opted out. */
+    context?: Record<string, string>;
+    status: FeedbackStatus;
+    doneAt?: Date;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+const feedbackSchema = new Schema<IFeedback>(
+    {
+        userId: { type: String, required: true, index: true },
+        email: { type: String, required: true },
+        type: { type: String, enum: FEEDBACK_TYPES, required: true },
+        message: { type: String, required: true, maxlength: FEEDBACK_MESSAGE_MAX },
+        context: { type: Schema.Types.Mixed },
+        status: { type: String, enum: ['new', 'done'], default: 'new' },
+        doneAt: { type: Date },
+    },
+    { timestamps: true },
+);
+feedbackSchema.index({ status: 1, createdAt: -1 });
+feedbackSchema.index({ userId: 1, createdAt: -1 });
+
+export const Feedback = mongoose.model<IFeedback>('Feedback', feedbackSchema);

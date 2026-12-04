@@ -5,7 +5,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { PLANT_ACTION_META } from '../../../core/constants/plant-actions';
 import { PushResult, PushService, pushResultMessage } from '../../../core/services/push.service';
 import { PlantReminder, ReminderActionType, ReminderService, ReminderSetOptions } from '../../../core/services/reminder.service';
-import { ToastService } from '../../../core/services/toast.service';
+import { ToastService, reportFor } from '../../../core/services/toast.service';
 import { DEFAULT_REMINDER_TIME } from '../../../core/utils/planting';
 import { SwitchComponent } from '../../../shared/components/switch/switch.component';
 import { InputDirective } from '../../../shared/components/field/input.directive';
@@ -21,7 +21,8 @@ const DEFAULT_INTERVAL: Record<ReminderActionType, number> = { water: 3, fertili
  * Water / fertilize / note reminders. Always shown: reminders also appear on
  * Home and in the calendar, so they work without notifications. When push is
  * off, a status line says so and offers Turn on; switching a reminder on asks
- * for permission in the same tap.
+ * for permission in the same tap. A due reminder is highlighted here; its
+ * Log / Snooze actions are on the Next care card at the top of the page.
  */
 @Component({
   selector: 'app-plant-reminders',
@@ -86,14 +87,6 @@ const DEFAULT_INTERVAL: Record<ReminderActionType, number> = { water: 3, fertili
                     <option [ngValue]="days">{{ t(pluralKey('reminders.everyDays', days), { n: days }) }}</option>
                   }
                 </select>
-                @if (isDue(row.reminder)) {
-                  <button type="button" (click)="markDone(row.type)" class="btn-primary ml-auto px-3">
-                    {{ t('reminders.markDone') }}
-                  </button>
-                  <button type="button" (click)="snooze(row.reminder!.id, row.type)" class="btn-secondary px-3">
-                    {{ t('reminders.snooze') }}
-                  </button>
-                }
               </div>
             }
           </div>
@@ -219,21 +212,7 @@ export class PlantRemindersComponent {
     this.save(type, existing.intervalDays, true, input.value);
   }
 
-  markDone(type: ReminderActionType) {
-    // The button is about to disappear; park focus on the row (a note sheet returns here on close).
-    this.focusRow(type);
-    // A note needs text, so "Mark done" opens the note sheet.
-    if (type === 'note') this.store.noteRequested.set(true);
-    else this.store.log(type);
-  }
 
-  snooze(id: string, type?: ReminderActionType) {
-    if (type) this.focusRow(type);
-    this.api.snooze(id, 24).subscribe({
-      next: updated => this.store.reminders.update(list => list.map(r => (r.id === id ? updated : r))),
-      error: err => { console.error('Failed to snooze reminder:', err); this.toast.error('common.saveFailed'); this.revision.update(n => n + 1); },
-    });
-  }
 
   turnOnPush() {
     if (this.pushBusy()) return;
@@ -249,9 +228,6 @@ export class PlantRemindersComponent {
     }
   }
 
-  private focusRow(type: ReminderActionType) {
-    document.getElementById('reminder-row-' + type)?.focus();
-  }
 
   private find(type: ReminderActionType): PlantReminder | undefined {
     return this.store.reminders().find(r => r.actionType === type);
@@ -272,7 +248,7 @@ export class PlantRemindersComponent {
       error: err => {
         this.clearPending(type);
         console.error('reminder save failed:', err);
-        this.toast.error('common.saveFailed');
+        this.toast.error('common.saveFailed', undefined, reportFor('saveReminder', err));
         // Rebuild the rows from state (the browser would otherwise keep the unsaved checkbox, interval or time), then pull fresh state.
         this.revision.update(n => n + 1);
         this.store.refreshReminders();

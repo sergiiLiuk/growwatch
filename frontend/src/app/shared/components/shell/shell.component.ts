@@ -1,10 +1,13 @@
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, effect, inject } from '@angular/core';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/auth.service';
+import { FeedbackService } from '../../../core/services/feedback.service';
 import { PushService } from '../../../core/services/push.service';
 import { IconComponent } from '../atoms/icon.component';
 import { ToastComponent } from '../atoms/toast.component';
+import { EarlyAccessStripComponent } from '../feedback/early-access-strip.component';
+import { FeedbackDialogComponent } from '../feedback/feedback-dialog.component';
 
 interface NavItem {
   path: string;
@@ -23,7 +26,7 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ToastComponent, TranslocoDirective],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ToastComponent, TranslocoDirective, EarlyAccessStripComponent, FeedbackDialogComponent],
   template: `
     <div class="flex h-dvh bg-gw-parchment overflow-hidden" *transloco="let t">
 
@@ -57,14 +60,24 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
 
         <!-- Admin (superuser only) + Settings + Logout -->
         <div class="flex flex-col items-center gap-1 px-2 pb-5">
+          @if (feedback.earlyAccess) {
+            <button type="button" (click)="feedback.open()" [title]="t('feedback.railLabel')" [attr.aria-label]="t('feedback.railLabel')"
+                    class="w-11 h-11 flex items-center justify-center rounded-xl text-gw-muted hover:bg-gw-surface hover:text-gw-text transition-colors">
+              <app-icon name="message" class="w-[22px] h-[22px]" />
+            </button>
+          }
           @for (item of railFooterItems(); track item.path) {
-            <a [routerLink]="item.path" [title]="t(item.labelKey)" [attr.aria-label]="t(item.labelKey)"
+            <a [routerLink]="item.path" [title]="t(item.labelKey)" [attr.aria-label]="navLabel(item, t(item.labelKey), t('admin.feedback.newBadge', { n: feedback.newCount() }))"
                routerLinkActive="" #frla="routerLinkActive" ariaCurrentWhenActive="page"
                [class.bg-gw-green-light]="frla.isActive"
                [class.text-gw-green-dark]="frla.isActive"
                [class.text-gw-muted]="!frla.isActive"
-               class="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-gw-surface hover:text-gw-text transition-colors">
+               class="relative w-11 h-11 flex items-center justify-center rounded-xl hover:bg-gw-surface hover:text-gw-text transition-colors">
               <app-icon [name]="item.icon" class="w-[22px] h-[22px]" />
+              @if (item.path === '/admin' && feedback.newCount() > 0) {
+                <span data-testid="admin-badge" class="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-gw-red-dark text-white text-caption leading-4 text-center tabular-nums"
+                      aria-hidden="true">{{ feedback.newCount() }}</span>
+              }
             </a>
           }
           <button type="button" (click)="logout()" [title]="t('nav.logout')" [attr.aria-label]="t('nav.logout')"
@@ -77,9 +90,11 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
 
       <!-- Main content -->
       <main class="flex-1 overflow-y-auto lg:pb-0" [class.pb-20]="mobileItems().length <= 5" [class.pb-24]="mobileItems().length > 5">
+        @if (feedback.stripVisible()) { <app-early-access-strip /> }
         <router-outlet />
       </main>
       <app-toasts />
+      <app-feedback-dialog />
 
       <!-- Mobile bottom nav — icon with its label underneath -->
       <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-gw-surface/95 backdrop-blur-sm border-t border-gw-border flex z-50">
@@ -90,9 +105,13 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
              [class.text-gw-green-dark]="mrla.isActive"
              [class.text-gw-muted]="!mrla.isActive"
              class="flex-1 min-w-0 min-h-11 flex flex-col items-center justify-center gap-0.5 pt-1.5 pb-2 transition-colors">
-            <span class="w-12 h-8 flex items-center justify-center rounded-full transition-colors"
+            <span class="relative w-12 h-8 flex items-center justify-center rounded-full transition-colors"
                   [class.bg-gw-green-light]="mrla.isActive">
               <app-icon [name]="item.icon" class="w-[22px] h-[22px]" />
+              @if (item.path === '/admin' && feedback.newCount() > 0) {
+                <span data-testid="admin-badge" class="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-gw-red-dark text-white text-caption leading-4 text-center tabular-nums"
+                      aria-hidden="true">{{ feedback.newCount() }}</span>
+              }
             </span>
             <span class="max-w-full px-0.5 text-caption"
                   [class.block]="mobileItems().length <= 5"
@@ -103,6 +122,9 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
                   [class.leading-tight]="mobileItems().length > 5"
                   [class.text-center]="mobileItems().length > 5"
                   [class.font-semibold]="mrla.isActive">{{ t(item.labelKey) }}</span>
+            @if (item.path === '/admin' && feedback.newCount() > 0) {
+              <span class="sr-only">, {{ t('admin.feedback.newBadge', { n: feedback.newCount() }) }}</span>
+            }
           </a>
         }
       </nav>
@@ -114,6 +136,7 @@ export class ShellComponent implements OnInit {
   private auth = inject(AuthService);
   private push = inject(PushService);
   private router = inject(Router);
+  readonly feedback = inject(FeedbackService);
 
   readonly mainItems = MAIN_ITEMS;
 
@@ -124,6 +147,11 @@ export class ShellComponent implements OnInit {
   /** Mobile bottom nav: Admin goes before Settings for superusers. */
   readonly mobileItems = computed<NavItem[]>(() => [...MAIN_ITEMS, ...this.railFooterItems()]);
 
+  constructor() {
+    // Superusers see how many feedback reports are new on the Admin item.
+    effect(() => { if (this.auth.isSuperuser()) void this.feedback.refreshNewCount(); });
+  }
+
   ngOnInit() {
     // Route push notification clicks to the plant page that triggered them.
     this.push.onClicks(({ notification }) => {
@@ -132,6 +160,11 @@ export class ShellComponent implements OnInit {
         this.router.navigateByUrl(data.url);
       }
     });
+  }
+
+  /** Admin's rail label also says how many feedback reports are new (the badge itself is hidden from screen readers). */
+  navLabel(item: NavItem, label: string, badge: string): string {
+    return item.path === '/admin' && this.feedback.newCount() > 0 ? label + ', ' + badge : label;
   }
 
   logout() {

@@ -3,6 +3,21 @@ import { ApolloClient, gql } from '@apollo/client/core';
 import { Observable, defer } from 'rxjs';
 import { GraphQLClientService } from './graphql-client.service';
 import { SubscriptionTier } from './auth.service';
+import { FeedbackContext, FeedbackType } from './feedback.service';
+
+export interface FeedbackItem {
+  id: string;
+  email: string;
+  type: FeedbackType;
+  message: string;
+  context: FeedbackContext | null;
+  status: 'new' | 'done';
+  createdAt: string;
+  doneAt: string | null;
+}
+export type FeedbackFilter = 'new' | 'done' | 'all';
+const FEEDBACK_FIELDS = `id email type message status createdAt doneAt context { appVersion page userAgent viewport language failedAction }`;
+export const FEEDBACK_PAGE = 50;
 
 export interface AdminUser {
   id: string;
@@ -100,6 +115,25 @@ export class AdminService {
           tier: patch.tier ?? null,
         },
       }).then(result => result.data!.adminUpdateUser)
+    );
+  }
+
+  feedback(filter: FeedbackFilter, offset = 0): Observable<FeedbackItem[]> {
+    return defer(() =>
+      this.apolloClient.query<{ feedback: FeedbackItem[] }>({
+        query: gql`query Feedback($status: String, $offset: Int, $limit: Int) { feedback(status: $status, offset: $offset, limit: $limit) { ${FEEDBACK_FIELDS} } }`,
+        variables: { status: filter === 'all' ? null : filter, offset, limit: FEEDBACK_PAGE },
+        fetchPolicy: 'network-only',
+      }).then(r => r.data?.feedback ?? [])
+    );
+  }
+
+  setFeedbackStatus(id: string, status: 'new' | 'done'): Observable<FeedbackItem> {
+    return defer(() =>
+      this.apolloClient.mutate<{ setFeedbackStatus: FeedbackItem }>({
+        mutation: gql`mutation SetFeedbackStatus($id: ID!, $status: String!) { setFeedbackStatus(id: $id, status: $status) { ${FEEDBACK_FIELDS} } }`,
+        variables: { id, status },
+      }).then(r => r.data!.setFeedbackStatus)
     );
   }
 

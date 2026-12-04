@@ -56,6 +56,7 @@ Railway does not alert on a failed cron run. That is why the ping exists: if it 
    - `JWT_SECRET` and `NODE_ENV=production`: already set on 2026-12-01.
    - `CRON_SECRET`: a long random string. Set up an external cron (for example cron-job.org) to call `GET https://<backend>/api/cron/tick` every 10 minutes with the header `x-cron-secret: <CRON_SECRET>`.
    - `PROXY_SECRET`: same value here and in Vercel -> Project -> Settings -> Environment Variables (so the rate limiter sees real client IPs).
+   - `FEEDBACK_EMAIL`: owner address that gets one email per feedback report (production only; staging leaves it unset, like `RESEND_API_KEY`).
    - `CORS_ORIGINS`: your website origin(s), comma-separated, no trailing slash.
    - `FRONTEND_URL`: the website URL **without a trailing slash**.
    - `SENTRY_DSN`: the backend DSN (step 7).

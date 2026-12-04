@@ -1,4 +1,4 @@
-import { Plant, User, UserSettings, PlantAction, DailyBriefing, PlantReminder, PushSubscription, PasswordResetToken, EmailVerificationToken, SmartTip, AiUsage, WaitlistEntry } from '../../models';
+import { Plant, User, UserSettings, PlantAction, DailyBriefing, PlantReminder, PushSubscription, PasswordResetToken, EmailVerificationToken, SmartTip, AiUsage, WaitlistEntry, Feedback } from '../../models';
 import { verifyPassword } from '../../auth';
 import { Ctx, requireUser } from '../../graphql/context';
 import { enforceAuthLimit } from '../../security/rateLimit';
@@ -22,6 +22,7 @@ export async function cascadeDeleteUser(userId: string): Promise<void> {
         AiUsage.deleteMany({ userId }),
         UserSettings.deleteMany({ userId }),
         WaitlistEntry.deleteMany({ userId }),
+        Feedback.deleteMany({ userId }),
     ]);
     await User.deleteOne({ _id: userId });
 }
@@ -32,7 +33,7 @@ export async function cascadeDeleteUser(userId: string): Promise<void> {
  * internal AI billing rows — none qualify as the user's own personal data.
  */
 export async function exportUserData(userId: string): Promise<Record<string, unknown>> {
-    const [user, settings, plants, plantActions, reminders, dailyBriefings, smartTips, waitlist] = await Promise.all([
+    const [user, settings, plants, plantActions, reminders, dailyBriefings, smartTips, waitlist, feedback] = await Promise.all([
         User.findById(userId).select('-passwordHash -__v').lean(),
         UserSettings.findOne({ userId }).select('-__v').lean(),
         Plant.find({ userId }).select('-__v').lean(),
@@ -41,6 +42,7 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
         DailyBriefing.find({ userId }).select('-__v').lean(),
         SmartTip.find({ userId }).select('-__v').lean(),
         WaitlistEntry.findOne({ userId }).select('-__v -_id -userId').lean(),
+        Feedback.find({ userId }).select('-__v -userId -email').sort({ createdAt: 1 }).lean(),
     ]);
     return {
         exportedAt: new Date().toISOString(),
@@ -53,6 +55,7 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
         dailyBriefings,
         smartTips,
         waitlist,
+        feedback,
     };
 }
 

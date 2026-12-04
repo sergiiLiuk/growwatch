@@ -2,7 +2,7 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { finalize, firstValueFrom } from 'rxjs';
 import { PlantAction, PlantActionService, PlantActionType } from '../../../core/services/plant-action.service';
 import { PlantReminder, ReminderService } from '../../../core/services/reminder.service';
-import { ToastService } from '../../../core/services/toast.service';
+import { ToastService, reportFor } from '../../../core/services/toast.service';
 
 /** How long the "Watered · Undo" bar stays. */
 export const UNDO_MS = 5000;
@@ -61,7 +61,7 @@ export class PlantPageStore {
         if (seq !== this.loadSeq) return;
         this.actionsLoaded.set(true);
         console.error('Failed to load the care log:', err);
-        this.toast.error('common.loadFailedBody');
+        this.toast.error('common.loadFailedBody', undefined, reportFor('loadCareLog', err));
       },
     });
     this.refreshReminders();
@@ -91,7 +91,7 @@ export class PlantPageStore {
       },
       error: err => {
         console.error('Failed to log action:', err);
-        this.toast.error('common.saveFailed');
+        this.toast.error('common.saveFailed', undefined, reportFor('logCare', err));
       },
     });
   }

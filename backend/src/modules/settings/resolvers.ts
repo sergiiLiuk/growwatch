@@ -21,6 +21,10 @@ function mapSettings(settings: any) {
         reminderNudgeSnoozedUntil: settings?.reminderNudgeSnoozedUntil
             ? new Date(settings.reminderNudgeSnoozedUntil).toISOString()
             : null,
+        feedbackStripHiddenUntil: settings?.feedbackStripHiddenUntil
+            ? new Date(settings.feedbackStripHiddenUntil).toISOString()
+            : null,
+        feedbackAskedAt: settings?.feedbackAskedAt ? new Date(settings.feedbackAskedAt).toISOString() : null,
     };
 }
 

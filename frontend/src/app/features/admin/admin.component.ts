@@ -11,6 +11,7 @@ import { IconButtonComponent } from '../../shared/components/icon-button/icon-bu
 import { FieldComponent } from '../../shared/components/field/field.component';
 import { InputDirective } from '../../shared/components/field/input.directive';
 import { FunnelCardComponent } from './funnel-card.component';
+import { FeedbackListComponent } from './feedback-list.component';
 
 interface UserFormState {
   id?: string;
@@ -22,7 +23,7 @@ interface UserFormState {
 
 @Component({
   selector: 'app-admin',
-  imports: [LoadingComponent, FormsModule, TranslocoDirective, DialogComponent, PageHeaderComponent, IconButtonComponent, FieldComponent, InputDirective, FunnelCardComponent],
+  imports: [LoadingComponent, FormsModule, TranslocoDirective, DialogComponent, PageHeaderComponent, IconButtonComponent, FieldComponent, InputDirective, FunnelCardComponent, FeedbackListComponent],
   template: `
     <div class="gw-page-wide !pt-0" *transloco="let t">
 
@@ -43,6 +44,8 @@ interface UserFormState {
       @if (funnel(); as f) {
         <app-funnel-card [funnel]="f" />
       }
+
+      <app-feedback-list />
 
       <div class="mb-4">
         <button type="button" class="btn-secondary" [disabled]="testEmailBusy()" (click)="sendTestEmail()">{{ t('admin.testEmail.button') }}</button>
@@ -138,11 +141,11 @@ interface UserFormState {
           </div>
         }
 
-        <div dialog-actions class="flex gap-3">
-          <button type="button" (click)="closeForm()" [disabled]="saving()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <button type="button" (click)="submitForm()" [disabled]="saving()" class="btn-primary flex-1">
+        <div dialog-actions class="gw-actions">
+          <button type="button" (click)="submitForm()" [disabled]="saving()" class="btn-primary">
             {{ saving() ? t('plants.saving') : t('common.save') }}
           </button>
+          <button type="button" (click)="closeForm()" [disabled]="saving()" class="btn-secondary">{{ t('common.cancel') }}</button>
         </div>
       </app-dialog>
 
@@ -156,11 +159,11 @@ interface UserFormState {
             {{ formError() }}
           </div>
         }
-        <div dialog-actions class="flex gap-3">
-          <button type="button" (click)="cancelDelete()" [disabled]="saving()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <button type="button" (click)="doDelete()" [disabled]="saving()" class="btn-danger flex-1">
+        <div dialog-actions class="gw-actions">
+          <button type="button" (click)="doDelete()" [disabled]="saving()" class="btn-danger">
             {{ saving() ? t('plants.removing') : t('admin.delete') }}
           </button>
+          <button type="button" (click)="cancelDelete()" [disabled]="saving()" class="btn-secondary">{{ t('common.cancel') }}</button>
         </div>
       </app-dialog>
     </ng-container>
