@@ -99,11 +99,11 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
                   [title]="confirmDelete() ? t('plants.deleteTitle', { name: confirmDelete()!.name }) : ''"
                   [subtitle]="t('plants.deleteBody')"
                   (closed)="cancelDelete()">
-        <div dialog-actions class="flex gap-3">
-          <button type="button" (click)="cancelDelete()" [disabled]="!!busyId()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <button type="button" (click)="confirmDeleteNow()" [disabled]="!!busyId()" class="btn-danger flex-1">
+        <div dialog-actions class="gw-actions">
+          <button type="button" (click)="confirmDeleteNow()" [disabled]="!!busyId()" class="btn-danger">
             {{ busyId() ? t('plants.deleting') : t('common.delete') }}
           </button>
+          <button type="button" (click)="cancelDelete()" [disabled]="!!busyId()" class="btn-secondary">{{ t('common.cancel') }}</button>
         </div>
       </app-dialog>
     </ng-container>

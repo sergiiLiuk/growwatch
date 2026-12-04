@@ -6,7 +6,7 @@ import { IconButtonComponent } from '../../shared/components/icon-button/icon-bu
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import dayjs from 'dayjs';
-import { ToastService } from '../../core/services/toast.service';
+import { ToastService, reportFor } from '../../core/services/toast.service';
 import { PlantService, Plant, PlantType, StartedFrom, plantInputFrom } from '../../core/services/plant.service';
 import { PLANTING_TEXT_MAX, displayName } from '../../core/utils/planting';
 
@@ -79,11 +79,11 @@ import { PLANTING_TEXT_MAX, displayName } from '../../core/utils/planting';
             </div>
           </div>
         }
-        <div dialog-actions class="flex gap-3">
-          <button type="button" (click)="cancel()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <button type="button" (click)="save()" [disabled]="!canSave() || saving()" class="btn-primary flex-1">
+        <div dialog-actions class="gw-actions">
+          <button type="button" (click)="save()" [disabled]="!canSave() || saving()" class="btn-primary">
             {{ saving() ? t('plants.saving') : t('plants.saveChanges') }}
           </button>
+          <button type="button" (click)="cancel()" class="btn-secondary">{{ t('common.cancel') }}</button>
         </div>
       </app-dialog>
     </ng-container>
@@ -168,7 +168,7 @@ export class PlantEditModalComponent {
       startedFrom: this.startedFrom(),
     }).subscribe({
       next: () => { this.saving.set(false); this.saved.emit(); },
-      error: err => { console.error('Failed to update plant:', err); this.saving.set(false); this.toast.error('common.saveFailed'); },
+      error: err => { console.error('Failed to update plant:', err); this.saving.set(false); this.toast.error('common.saveFailed', undefined, reportFor('editPlanting', err)); },
     });
   }
 

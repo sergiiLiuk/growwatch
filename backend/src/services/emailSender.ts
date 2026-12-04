@@ -142,3 +142,65 @@ export async function sendTestEmail(to: string, locale: EmailLocale = 'da'): Pro
     }
     return 'sent';
 }
+
+// ─── Owner email per feedback report (English only, owner-facing) ──────────
+export interface FeedbackEmailReport {
+    id: string;
+    type: 'problem' | 'idea' | 'other';
+    email: string;
+    message: string;
+    context: Record<string, string> | null;
+    createdAt: Date;
+}
+
+const FEEDBACK_TYPE_LABEL = { problem: 'Problem', idea: 'Idea', other: 'Other' } as const;
+
+function escapeHtml(s: string): string {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+export function feedbackEmailContent(r: FeedbackEmailReport): { subject: string; text: string; html: string } {
+    const label = FEEDBACK_TYPE_LABEL[r.type];
+    const adminUrl = `${process.env.FRONTEND_URL || 'http://localhost:4200'}/admin#feedback`;
+    const details = r.context ? Object.entries(r.context).map(([k, v]) => `${k}: ${v}`) : [];
+    const subject = `[GrowWatch feedback] ${label} from ${r.email}`;
+    const text = [
+        `${label} from ${r.email}`,
+        `Sent: ${r.createdAt.toISOString()}`,
+        '',
+        r.message,
+        '',
+        details.length ? `Technical details:\n${details.join('\n')}` : 'Technical details: not included',
+        '',
+        `Open in Admin: ${adminUrl}`,
+    ].join('\n');
+    const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.5;color:#1f2937;">
+  <p style="margin:0 0 8px;"><strong>${label}</strong> from <a href="mailto:${escapeHtml(r.email)}">${escapeHtml(r.email)}</a></p>
+  <p style="margin:0 0 16px;color:#6b7280;font-size:13px;">Sent ${r.createdAt.toISOString()}</p>
+  <p style="margin:0 0 16px;white-space:pre-wrap;">${escapeHtml(r.message)}</p>
+  <p style="margin:0 0 16px;color:#374151;font-size:13px;white-space:pre-wrap;">${details.length ? escapeHtml(details.join('\n')) : 'Technical details: not included'}</p>
+  <p style="margin:0;"><a href="${escapeHtml(adminUrl)}">Open in Admin</a></p>
+</div>`;
+    return { subject, text, html };
+}
+
+/**
+ * Emails the owner (FEEDBACK_EMAIL) about a new report. 'off' when FEEDBACK_EMAIL
+ * is unset, 'stub' without RESEND_API_KEY (logged only); throws on a provider error.
+ */
+export async function sendFeedbackEmail(r: FeedbackEmailReport): Promise<'sent' | 'stub' | 'off'> {
+    const to = (process.env.FEEDBACK_EMAIL ?? '').trim();
+    if (!to) return 'off';
+    const c = feedbackEmailContent(r);
+    const client = getClient();
+    if (!client) {
+        console.log(`────────── [STUB EMAIL] Feedback ──────────\nTo: ${to}\nSubject: ${c.subject}\n${c.text}\n─────────────────────────────────────────────────`);
+        return 'stub';
+    }
+    const { error } = await client.emails.send({ from: FROM, to, replyTo: r.email, subject: c.subject, html: c.html, text: c.text });
+    if (error) {
+        console.error('Resend feedback send failed:', error);
+        throw new Error('Failed to send feedback email');
+    }
+    return 'sent';
+}

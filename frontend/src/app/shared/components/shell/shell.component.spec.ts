@@ -2,15 +2,24 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../../core/services/auth.service';
+import { FeedbackService } from '../../../core/services/feedback.service';
 import { PushService } from '../../../core/services/push.service';
 import { ShellComponent } from './shell.component';
 
-const en = { nav: { home: 'Home', plants: 'Plants', calendar: 'Calendar', history: 'History', admin: 'Admin', settings: 'Settings', logout: 'Log out' } };
+const en = {
+  nav: { home: 'Home', plants: 'Plants', calendar: 'Calendar', history: 'History', admin: 'Admin', settings: 'Settings', logout: 'Log out' },
+  common: { cancel: 'Cancel', close: 'Close', dismiss: 'Dismiss' },
+  feedback: { railLabel: 'Send feedback (early access)', strip: { label: 'Early access', text: 'Found?', send: 'Send feedback', hide: 'Hide' }, title: 'Send feedback' },
+  admin: { feedback: { newBadge: '{{ n }} new' } },
+};
 
 describe('ShellComponent bottom nav labels', () => {
   const isSuperuser = signal(false);
+  const stripVisible = signal(false);
+  const newCount = signal(0);
+  const open = vi.fn();
 
   const labels = () => {
     const f = TestBed.createComponent(ShellComponent);
@@ -28,6 +37,7 @@ describe('ShellComponent bottom nav labels', () => {
         provideRouter([]),
         { provide: AuthService, useValue: { isSuperuser, logout: () => {} } },
         { provide: PushService, useValue: { onClicks: () => {} } },
+        { provide: FeedbackService, useValue: { stripVisible, newCount, open, earlyAccess: true, isOpen: signal(false), refreshNewCount: vi.fn(), technicalDetails: () => ({}), failedAction: signal(null), close: vi.fn(), send: vi.fn() } },
       ],
     }).compileComponents();
   });
@@ -50,5 +60,30 @@ describe('ShellComponent bottom nav labels', () => {
       expect(s.classList.contains('wrap-anywhere')).toBe(true);
       expect(s.classList.contains('hyphens-auto')).toBe(true);
     }
+  });
+
+  it('shows the early-access strip only when the service says so', () => {
+    stripVisible.set(false);
+    let f = TestBed.createComponent(ShellComponent); f.detectChanges();
+    expect(f.nativeElement.querySelector('app-early-access-strip')).toBeNull();
+    stripVisible.set(true);
+    f = TestBed.createComponent(ShellComponent); f.detectChanges();
+    expect(f.nativeElement.querySelector('app-early-access-strip')).not.toBeNull();
+  });
+
+  it('opens feedback from the desktop rail', () => {
+    const f = TestBed.createComponent(ShellComponent); f.detectChanges();
+    (f.nativeElement.querySelector('button[aria-label="Send feedback (early access)"]') as HTMLButtonElement).click();
+    expect(open).toHaveBeenCalled();
+  });
+
+  it('shows the new-feedback count on Admin for superusers', () => {
+    isSuperuser.set(true); newCount.set(3);
+    const f = TestBed.createComponent(ShellComponent); f.detectChanges();
+    const badges = Array.from(f.nativeElement.querySelectorAll('[data-testid=admin-badge]')) as HTMLElement[];
+    expect(badges.length).toBeGreaterThan(0);
+    expect(badges[0].textContent).toContain('3');
+    newCount.set(0); f.detectChanges();
+    expect(f.nativeElement.querySelector('[data-testid=admin-badge]')).toBeNull();
   });
 });

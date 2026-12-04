@@ -18,13 +18,14 @@ const flatten = (obj, prefix = '') =>
     v && typeof v === 'object' && !Array.isArray(v) ? flatten(v, `${prefix}${k}.`) : [`${prefix}${k}`]);
 
 const DYNAMIC_PREFIXES = [
-  'cropPlural.', 'plantTypes.', 'plantTypeGroups.', 'settings.tab.', 'plants.sortBy.',
+  'cropPlural.', 'plantTypes.', 'plantTypeGroups.', 'plants.sortBy.',
   'forecast.alert.', 'forecast.badge.',
   'calendar.weekday.', 'calendar.status.', 'season.phase.',
   'plantDetail.action.', 'plantDetail.logged.',
   'harvest.rec.', 'harvest.tasteScale.', 'harvest.fertilityScale.',
   'addPlanting.reminder.', 'addPlanting.seed', 'plantCare.amount.',
   'pro.feature.', 'pro.featureBody.',
+  'feedback.type.', 'feedback.detail.', 'admin.feedback.filter.',
 ];
 
 const sources = [];

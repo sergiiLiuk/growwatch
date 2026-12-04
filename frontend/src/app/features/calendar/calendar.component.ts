@@ -10,7 +10,7 @@ import { PlantService, PlantType, Plant } from '../../core/services/plant.servic
 import { PLANT_ACTION_META } from '../../core/constants/plant-actions';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { PlantActionService } from '../../core/services/plant-action.service';
-import { ToastService } from '../../core/services/toast.service';
+import { ToastService, reportFor } from '../../core/services/toast.service';
 import { canMarkDone, upcomingWindow } from '../../core/utils/calendar';
 import { pluralKey } from '../../core/utils/plural';
 import { EmptyStateComponent } from '../../shared/components/atoms/empty-state.component';
@@ -388,7 +388,7 @@ export class CalendarComponent implements OnInit {
       error: err => {
         console.error('Failed to log from the calendar:', err);
         this.setBusy(e.id, false);
-        this.toast.error('common.saveFailed');
+        this.toast.error('common.saveFailed', undefined, reportFor('logCare', err));
       },
     });
   }

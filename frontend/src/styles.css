@@ -141,6 +141,15 @@ body {
   .btn-text:hover:not(:disabled), .btn-text:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
   .btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled, .btn-text:disabled { opacity: 0.4; cursor: not-allowed; }
 
+  /* A main action with Cancel (dialogs, forms). Markup order: main action first.
+     Phones: stacked, full width, main on top. From 40rem: side by side, main on the right. */
+  .gw-actions { display: flex; flex-direction: column; gap: 0.75rem; }
+  .gw-actions > * { width: 100%; }
+  @media (min-width: 40rem) {
+    .gw-actions { flex-direction: row-reverse; }
+    .gw-actions > * { width: auto; flex: 1 1 0%; }
+  }
+
   .gw-page { max-width: 32rem; margin-inline: auto; padding: 1.25rem 1rem 1.5rem; }
   .gw-page-wide { max-width: 48rem; margin-inline: auto; padding: 1.25rem 1rem 1.5rem; }
   .gw-auth-page { max-width: 24rem; margin-inline: auto; padding: 2.5rem 1.25rem; }

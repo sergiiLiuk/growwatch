@@ -6,5 +6,7 @@ export const environment = {
   /** Sentry DSN for browser error reports; empty disables reporting. */
   sentryDsn: '',
   /** Shown in Settings -> About. Production builds use package.json's version plus the commit (scripts/set-env.js). */
-  appVersion: 'dev'
+  appVersion: 'dev',
+  /** Early access: the feedback strip, Home card and Welcome line. Production reads EARLY_ACCESS (scripts/set-env.js). */
+  earlyAccess: true
 };

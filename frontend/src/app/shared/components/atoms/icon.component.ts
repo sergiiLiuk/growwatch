@@ -20,7 +20,7 @@ export type IconName =
   // Chevrons
   | 'chevron-right' | 'chevron-left' | 'chevron-down' | 'chevron-up'
   // Actions
-  | 'pencil' | 'pencil-square' | 'trash' | 'trash-simple' | 'plus' | 'check' | 'dots-vertical'
+  | 'message' | 'pencil' | 'pencil-square' | 'trash' | 'trash-simple' | 'plus' | 'check' | 'dots-vertical'
   // Toggles / states
   | 'eye' | 'eye-off' | 'clock' | 'alert-triangle'
   // Domain
@@ -86,6 +86,9 @@ export type IconName =
         @case ('chevron-left')   { <polyline points="15 18 9 12 15 6"/> }
         @case ('chevron-down')   { <polyline points="6 9 12 15 18 9"/> }
         @case ('chevron-up')     { <polyline points="18 15 12 9 6 15"/> }
+        @case ('message') {
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        }
         @case ('pencil') {
           <path d="M12 20h9"/>
           <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>

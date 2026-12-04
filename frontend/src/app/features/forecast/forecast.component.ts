@@ -32,15 +32,21 @@ interface DayCard {
         @if (hasLocation()) {
           <p class="text-small text-gw-text">
             <span aria-hidden="true">📍</span> {{ t('forecast.locationFor', { city: cityName() || t('settings.yourLocation') }) }}
-            <a routerLink="/settings" class="ml-1 underline text-gw-green-dark">{{ t('forecast.changeLocation') }}</a>
+            <a routerLink="/settings/location" class="ml-1 underline text-gw-green-dark">{{ t('forecast.changeLocation') }}</a>
           </p>
+        }
+        @if (settings.loaded() && !alertsOn()) {
+          <div class="mt-3 rounded-xl bg-gw-surface-muted px-3 py-2 flex items-center gap-3" data-testid="warnings-off">
+            <p class="flex-1 text-small text-gw-muted">{{ t('forecast.warningsOff') }}</p>
+            <button type="button" (click)="settings.setAlertsEnabled(true)" class="btn-text shrink-0">{{ t('forecast.turnOnWarnings') }}</button>
+          </div>
         }
       </div>
 
       @if (weather.locationMissing()) {
         <div class="bg-white rounded-2xl p-6 shadow-gw-sm text-center">
           <p class="text-body text-gw-text">{{ t('forecast.locationMissing') }}</p>
-          <a routerLink="/settings"
+          <a routerLink="/settings/location"
              class="btn-primary mt-3">
             {{ t('settings.location') }}
           </a>
@@ -67,6 +73,7 @@ interface DayCard {
                 </div>
               </div>
 
+              @if (alertsOn()) {
               <div class="border-t border-gw-border mt-3 pt-3">
                 @if (card.risk.messages.length === 0) {
                   <div class="text-caption text-gw-green-dark">{{ t('forecast.noRisks') }}</div>
@@ -89,6 +96,7 @@ interface DayCard {
                   </div>
                 }
               </div>
+              }
             </div>
           }
         </div>
@@ -110,6 +118,8 @@ export class ForecastComponent implements OnInit {
 
   cityName = computed(() => this.settings.location()?.city ?? null);
   hasLocation = computed(() => !!this.settings.location());
+  /** The Weather warnings switch in Settings; off hides the warnings here too (the forecast itself stays). */
+  alertsOn = computed(() => this.settings.effectiveAlertsEnabled());
 
   cards = computed<DayCard[]>(() => {
     this.localeKey();
@@ -128,7 +138,8 @@ export class ForecastComponent implements OnInit {
       tempMin: Math.round(d.tempMin),
       tempMax: Math.round(d.tempMax),
       windMax: Math.round(d.windMax),
-      risk: risks[i],
+      // Switched off: no warnings, so no amber/red borders either.
+      risk: this.alertsOn() ? risks[i] : { ...risks[i], severity: null, messages: [] },
     }));
   });
 

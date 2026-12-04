@@ -2,7 +2,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { ApolloClient, gql } from '@apollo/client/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { GraphQLClientService } from './graphql-client.service';
-import { ToastService } from './toast.service';
+import { ToastService, reportFor } from './toast.service';
 import { AuthService } from './auth.service';
 
 /**
@@ -42,6 +42,8 @@ export class UserSettingsService {
   location = signal<{ lat: number; lng: number; city?: string | null } | null>(null);
   /** Home hides the set-a-reminder card until this time ("Not now"). */
   reminderNudgeSnoozedUntil = signal<Date | null>(null);
+  /** The early-access strip is hidden until this time (✕ on the strip). */
+  feedbackStripHiddenUntil = signal<Date | null>(null);
 
   effectiveFrostThreshold = computed(() => this.frostThreshold() ?? this.DEFAULT_FROST_THRESHOLD);
   effectiveHeatThreshold = computed(() => this.heatThreshold() ?? this.DEFAULT_HEAT_THRESHOLD);
@@ -75,6 +77,7 @@ export class UserSettingsService {
         this.timezone.set(null);
         this.location.set(null);
         this.reminderNudgeSnoozedUntil.set(null);
+        this.feedbackStripHiddenUntil.set(null);
         this.alertsEnabled.set(null);
         this.locale.set(null);
       }
@@ -105,6 +108,7 @@ export class UserSettingsService {
           timezone: string | null;
           location: { lat: number; lng: number; city: string | null } | null;
           reminderNudgeSnoozedUntil: string | null;
+          feedbackStripHiddenUntil: string | null;
         };
       }>({
         query: gql`
@@ -115,6 +119,7 @@ export class UserSettingsService {
               smartTipsEnabled morningTipTime eveningTipTime timezone
               location { lat lng city }
               reminderNudgeSnoozedUntil
+              feedbackStripHiddenUntil
             }
           }
         `,
@@ -134,6 +139,7 @@ export class UserSettingsService {
         this.timezone.set(s.timezone);
         this.location.set(s.location);
         this.reminderNudgeSnoozedUntil.set(s.reminderNudgeSnoozedUntil ? new Date(s.reminderNudgeSnoozedUntil) : null);
+        this.feedbackStripHiddenUntil.set(s.feedbackStripHiddenUntil ? new Date(s.feedbackStripHiddenUntil) : null);
         this.syncDefaults(s.timezone, s.locale);
       }
     } catch (err) {
@@ -281,7 +287,7 @@ export class UserSettingsService {
       // Background syncs stay quiet; anything the user changed is reported
       // and reverted to what the server actually holds.
       if (!silent) {
-        this.toast.error('common.saveFailed');
+        this.toast.error('common.saveFailed', undefined, reportFor('saveSettings', err));
         await this.loadFromBackend();
       }
       return false;

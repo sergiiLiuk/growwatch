@@ -15,10 +15,12 @@ import * as ai from '../modules/ai/typeDefs';
 import * as aiR from '../modules/ai/resolvers';
 import * as waitlist from '../modules/waitlist/typeDefs';
 import * as waitlistR from '../modules/waitlist/resolvers';
+import * as feedback from '../modules/feedback/typeDefs';
+import * as feedbackR from '../modules/feedback/resolvers';
 
 export function buildSchema() {
     return makeExecutableSchema({
-        typeDefs: [auth.typeDefs, account.typeDefs, plants.typeDefs, reminders.typeDefs, settings.typeDefs, admin.typeDefs, ai.typeDefs, waitlist.typeDefs],
-        resolvers: [authR.resolvers, accountR.resolvers, plantsR.resolvers, remindersR.resolvers, settingsR.resolvers, adminR.resolvers, aiR.resolvers, waitlistR.resolvers],
+        typeDefs: [auth.typeDefs, account.typeDefs, plants.typeDefs, reminders.typeDefs, settings.typeDefs, admin.typeDefs, ai.typeDefs, waitlist.typeDefs, feedback.typeDefs],
+        resolvers: [authR.resolvers, accountR.resolvers, plantsR.resolvers, remindersR.resolvers, settingsR.resolvers, adminR.resolvers, aiR.resolvers, waitlistR.resolvers, feedbackR.resolvers],
     });
 }

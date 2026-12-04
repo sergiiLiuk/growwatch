@@ -14,9 +14,9 @@ import { TranslocoDirective } from '@jsverse/transloco';
                   [attr.aria-label]="t('plantDetail.note.title')"
                   [placeholder]="t('plantDetail.note.placeholder')"
                   class="resize-none"></textarea>
-        <div dialog-actions class="flex gap-3">
-          <button type="button" (click)="cancel()" class="btn-secondary flex-1">{{ t('plantDetail.note.cancel') }}</button>
-          <button type="button" (click)="save()" [disabled]="!text.trim()" class="btn-primary flex-1">{{ t('plantDetail.note.save') }}</button>
+        <div dialog-actions class="gw-actions">
+          <button type="button" (click)="save()" [disabled]="!text.trim()" class="btn-primary">{{ t('plantDetail.note.save') }}</button>
+          <button type="button" (click)="cancel()" class="btn-secondary">{{ t('plantDetail.note.cancel') }}</button>
         </div>
       </app-dialog>
     </ng-container>

@@ -10,7 +10,8 @@ import dayjs from 'dayjs';
 import { Plant, PlantService } from '../../../core/services/plant.service';
 import { ReminderService } from '../../../core/services/reminder.service';
 import { PushService } from '../../../core/services/push.service';
-import { ToastService } from '../../../core/services/toast.service';
+import { ToastService, reportFor } from '../../../core/services/toast.service';
+import { environment } from '../../../../environments/environment';
 import { PLANT_TYPE_STYLE } from '../../../core/constants/plant-styles';
 import {
   ChosenCrop, FIRST_REMINDER_TIME, PlantingForm, defaultPlantingForm, displayName, formatReminderDay, reminderIntervalFor,
@@ -35,6 +36,9 @@ import { PlantingDetailsComponent } from './planting-details.component';
           <div class="text-page leading-none mb-4" aria-hidden="true">🌱</div>
           <h1 #introHeading tabindex="-1" class="font-h1 text-gw-text outline-none">{{ t('welcome.title') }}</h1>
           <p class="text-body text-gw-muted mt-3 max-w-sm">{{ t('welcome.body') }}</p>
+          @if (earlyAccess) {
+            <p class="text-small text-gw-muted mt-3 max-w-sm">{{ t('welcome.earlyAccess') }}</p>
+          }
           <button type="button" class="btn-primary mt-6 w-full max-w-xs" (click)="startFirstPlant()">{{ t('welcome.start') }}</button>
           <a routerLink="/" class="mt-2 min-h-11 px-2 flex items-center text-body font-medium text-gw-green-dark">{{ t('addPlanting.skip') }}</a>
         </div>
@@ -82,6 +86,7 @@ export class AddPlantingPage {
   private reminders = inject(ReminderService);
   private push = inject(PushService);
   private toast = inject(ToastService);
+  protected readonly earlyAccess = environment.earlyAccess;
   private transloco = inject(TranslocoService);
 
   private params = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
@@ -187,7 +192,7 @@ export class AddPlantingPage {
     } catch (err) {
       console.error('Failed to add planting:', err);
       this.saving.set(false);
-      this.toast.error('common.saveFailed');
+      this.toast.error('common.saveFailed', undefined, reportFor('addPlanting', err));
       return;
     }
 
@@ -207,7 +212,7 @@ export class AddPlantingPage {
         }
       } catch (err) {
         console.error('Failed to set the first reminder:', err);
-        this.toast.error('addPlanting.reminderFailed', params);
+        this.toast.error('addPlanting.reminderFailed', params, reportFor('setReminder', err));
       }
     }
     await this.leaveTo(plant.id);

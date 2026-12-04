@@ -58,9 +58,9 @@ import { PlantPageStore } from './plant-page.store';
                   [subtitle]="pending() ? describe(pending()!) : ''"
                   [returnFocus]="returnTarget()"
                   (closed)="cancel()">
-        <div dialog-actions class="flex gap-3">
-          <button type="button" (click)="cancel()" [disabled]="deleting()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <button type="button" (click)="confirm()" [disabled]="deleting()" class="btn-danger flex-1">{{ t('common.delete') }}</button>
+        <div dialog-actions class="gw-actions">
+          <button type="button" (click)="confirm()" [disabled]="deleting()" class="btn-danger">{{ t('common.delete') }}</button>
+          <button type="button" (click)="cancel()" [disabled]="deleting()" class="btn-secondary">{{ t('common.cancel') }}</button>
         </div>
       </app-dialog>
     </ng-container>

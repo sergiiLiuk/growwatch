@@ -27,6 +27,10 @@ export const typeDefs = gql`
     location: UserLocation
     "Home hides the set-a-reminder card until this time (ISO). Null when not snoozed."
     reminderNudgeSnoozedUntil: String
+    "The early-access strip is hidden until this time (ISO). Null when shown."
+    feedbackStripHiddenUntil: String
+    "When the Home feedback card was answered (ISO). Null when not yet."
+    feedbackAskedAt: String
   }
 
   type Query {

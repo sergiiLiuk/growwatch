@@ -30,22 +30,24 @@ import { pluralKey } from '../../core/utils/plural';
       <!-- Sticky top: title + actions + search + type filter -->
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
 
-      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-      <app-page-header class="sm:flex-1 min-w-0" [title]="t('plants.myPlants')"
-                       [subtitle]="plantsLoading() && plants().length === 0 ? null : t(pluralKey('plants.plantCount', plants().length), { n: plants().length })" />
-      <div class="flex flex-wrap items-center gap-2 mb-4 sm:shrink-0 sm:justify-end">
+      <!-- Title row (Select on the right), then the two main actions as equal halves. -->
+      <app-page-header [title]="t('plants.myPlants')"
+                       [subtitle]="plantsLoading() && plants().length === 0 ? null : t(pluralKey('plants.plantCount', plants().length), { n: plants().length })">
         @if (plants().length > 0) {
-          <button type="button" (click)="toggleSelectMode()" class="btn-secondary whitespace-nowrap">
+          <button actions type="button" (click)="toggleSelectMode()" class="btn-text whitespace-nowrap">
             {{ selectMode() ? t('common.cancel') : t('plants.select') }}
           </button>
-          <button type="button" (click)="quickLogOpen.set(true)" class="btn-secondary whitespace-nowrap">
+        }
+      </app-page-header>
+      <div class="flex items-center gap-2 mb-4">
+        @if (plants().length > 0) {
+          <button type="button" (click)="quickLogOpen.set(true)" class="btn-secondary flex-1 whitespace-nowrap">
             {{ t('quickLog.button') }}
           </button>
         }
-        <a routerLink="/plants/new" class="btn-primary whitespace-nowrap">
+        <a routerLink="/plants/new" class="btn-primary flex-1 whitespace-nowrap">
           {{ t('plants.addPlantingButton') }}
         </a>
-      </div>
       </div>
 
       <!-- Search + sort -->
@@ -216,11 +218,11 @@ import { pluralKey } from '../../core/utils/plural';
                   [title]="t(pluralKey('plants.archiveConfirmTitle', selectedIds().size), { n: selectedIds().size })"
                   [subtitle]="t('plants.archiveConfirmBody')"
                   (closed)="cancelArchive()">
-        <div dialog-actions class="flex gap-3">
-          <button type="button" (click)="cancelArchive()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-          <button type="button" (click)="archiveSelected()" [disabled]="archiving()" class="btn-primary flex-1">
+        <div dialog-actions class="gw-actions">
+          <button type="button" (click)="archiveSelected()" [disabled]="archiving()" class="btn-primary">
             {{ archiving() ? t('plants.archiving') : t('plants.archiveConfirm') }}
           </button>
+          <button type="button" (click)="cancelArchive()" class="btn-secondary">{{ t('common.cancel') }}</button>
         </div>
       </app-dialog>
     </ng-container>
@@ -247,11 +249,11 @@ import { pluralKey } from '../../core/utils/plural';
           <button type="button" (click)="archiveInstead()" [disabled]="deleting()" class="btn-secondary w-full">
             {{ t('plants.archiveInstead') }}
           </button>
-          <div class="flex gap-3">
-            <button type="button" (click)="cancelDelete()" [disabled]="deleting()" class="btn-secondary flex-1">{{ t('common.cancel') }}</button>
-            <button type="button" (click)="doDelete()" [disabled]="deleting()" class="btn-danger flex-1">
+          <div class="gw-actions">
+            <button type="button" (click)="doDelete()" [disabled]="deleting()" class="btn-danger">
               {{ deleting() ? t('plants.deleting') : t('common.delete') }}
             </button>
+            <button type="button" (click)="cancelDelete()" [disabled]="deleting()" class="btn-secondary">{{ t('common.cancel') }}</button>
           </div>
         </div>
       </app-dialog>

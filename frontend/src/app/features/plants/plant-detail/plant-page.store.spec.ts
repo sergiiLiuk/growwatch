@@ -68,7 +68,7 @@ describe('PlantPageStore', () => {
     api.log.mockReturnValueOnce(throwError(() => new Error('offline')));
     store.log('water');
     expect(store.busy().has('water')).toBe(false);
-    expect(toast.error).toHaveBeenCalledWith('common.saveFailed');
+    expect(toast.error).toHaveBeenCalledWith('common.saveFailed', undefined, expect.objectContaining({ action: 'logCare' }));
   });
 
   it('shows the undo bar for 5 seconds and refreshes reminders after watering', () => {
@@ -151,7 +151,7 @@ describe('PlantPageStore', () => {
   it('shows an error when the care log fails to load', () => {
     api.list.mockReturnValueOnce(throwError(() => new Error('offline')));
     store.load('p1');
-    expect(toast.error).toHaveBeenCalledWith('common.loadFailedBody');
+    expect(toast.error).toHaveBeenCalledWith('common.loadFailedBody', undefined, expect.objectContaining({ action: 'loadCareLog' }));
   });
 
   it('keeps the entry and shows an error when deleting fails', async () => {
