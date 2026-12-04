@@ -8,6 +8,7 @@ import { WeatherService } from '../../core/services/weather.service';
 import { GreenhouseJob, GreenhouseJobService, JOB_EMOJI } from '../../core/services/greenhouse-job.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { PlantActionService, DailyBriefing } from '../../core/services/plant-action.service';
+import { briefingIsCurrent } from '../../core/utils/briefing';
 import { ReminderService, PlantReminder, ReminderActionType } from '../../core/services/reminder.service';
 import { analyzeForecast } from '../../core/utils/weather-risk';
 import dayjs from 'dayjs';
@@ -263,7 +264,7 @@ import { pluralKey } from '../../core/utils/plural';
       }
 
       <!-- AI brief — accounts whose plan includes the ai feature -->
-      @if (auth.hasFeature('ai') && briefing(); as b) {
+      @if (auth.hasFeature('ai') && currentBriefing(); as b) {
         <div class="mb-5 rounded-2xl bg-gw-green-light p-4 shadow-gw-sm">
           <div class="flex items-center justify-between mb-1.5">
             <div class="flex items-center gap-2">
@@ -430,6 +431,12 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
   briefing = signal<DailyBriefing | null>(null);
+
+  /** Today's brief while it still fits the time of day (morning until noon, evening for the rest of the day). */
+  currentBriefing(): DailyBriefing | null {
+    const b = this.briefing();
+    return b && briefingIsCurrent(b) ? b : null;
+  }
 
   formatBriefingTime(d: Date): string {
     return dayjs(d).format('HH:mm');

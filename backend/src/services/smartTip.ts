@@ -1,5 +1,6 @@
 import { SmartTip, PlantAction, Plant, DailyBriefing, BriefingCycle, UserSettings, AiUsage, PlantReminder } from '../models';
 import { fetchWeatherContext } from './weatherFetch';
+import { briefingAlerts, factBrief, type BriefingAlerts } from './briefingFacts';
 
 // ── Briefing context types ──────────────────────────────────────────────────
 
@@ -40,6 +41,8 @@ export interface BriefingContext {
     weather: { current: CurrentWeatherSnapshot | null; forecast3d: DailyForecastSnapshot[] };
     plants: BriefingPlant[];
     dueReminders: BriefingReminder[];
+    /** Frost tonight, strong wind or heat, by the user's own thresholds. */
+    alerts?: BriefingAlerts;
 }
 
 export interface Briefing {
@@ -57,18 +60,7 @@ export interface LlmProvider {
 // ── StubLlmProvider ─────────────────────────────────────────────────────────
 // Used when ANTHROPIC_API_KEY is absent. Returns templated text.
 
-const STUB_OVERVIEW = (ctx: BriefingContext): string => {
-    if (ctx.locale === 'da') {
-        const w = ctx.weather.current ? `${ctx.weather.current.conditionLabel}, ${ctx.weather.current.temperature}°C ude` : 'ingen vejrdata';
-        return ctx.cycle === 'morning'
-            ? `God morgen! ${w}. Plan dagens pasning derefter.`
-            : `Aften-status: ${w}. Tjek planterne inden natten.`;
-    }
-    const w = ctx.weather.current ? `${ctx.weather.current.conditionLabel}, ${ctx.weather.current.temperature}°C outside` : 'no weather data';
-    return ctx.cycle === 'morning'
-        ? `Good morning! ${w}. Plan today's care accordingly.`
-        : `Evening check-in: ${w}. Look in on the plants before nightfall.`;
-};
+const STUB_OVERVIEW = (ctx: BriefingContext): string => factBrief(ctx);
 
 const STUB_PLANT_TIP = (ctx: BriefingContext, p: BriefingPlant): string => {
     const wateredDays = p.recentActions.find(a => a.type === 'water')?.daysAgo;
@@ -106,6 +98,7 @@ export class SmartTipService {
         const ctx = await this.buildContext(userId, persistCycle);
         try {
             const briefing = await this.provider.generateBriefing(ctx);
+            if (!briefing.overview?.trim()) briefing.overview = factBrief(ctx);
             await this.persistBriefing(userId, persistCycle, briefing);
             await AiUsage.create({
                 userId,
@@ -134,6 +127,9 @@ export class SmartTipService {
         const location = settings?.location;
 
         const weather = await fetchWeatherContext(location?.lat, location?.lng, location?.city);
+        const alerts = briefingAlerts(weather.forecast3d, cycle, {
+            frost: settings?.frostThreshold, heat: settings?.heatThreshold, wind: settings?.windThreshold,
+        });
 
         const plants = await Plant.find({ userId, archived: { $ne: true } }).sort({ createdAt: 1 }).lean();
         const briefingPlants: BriefingPlant[] = [];
@@ -165,7 +161,9 @@ export class SmartTipService {
 
         const DAY_MS = 24 * 60 * 60 * 1000;
         const names = new Map(briefingPlants.map(p => [p.id, p.name]));
-        const reminders = await PlantReminder.find({ userId, enabled: true, nextDueAt: { $lte: new Date(now + DAY_MS) } }).lean();
+        // Morning: due by the end of today. Evening: due by the end of tomorrow.
+        const horizon = cycle === 'morning' ? DAY_MS / 2 : DAY_MS * 1.5;
+        const reminders = await PlantReminder.find({ userId, enabled: true, nextDueAt: { $lte: new Date(now + horizon) } }).sort({ nextDueAt: 1 }).lean();
         const dueReminders: BriefingReminder[] = reminders
             .filter(r => names.has(r.plantId))
             .map(r => ({
@@ -175,7 +173,7 @@ export class SmartTipService {
                 overdueDays: Math.max(0, Math.floor((now - new Date(r.nextDueAt).getTime()) / DAY_MS)),
             }));
 
-        return { cycle, locale, weather, plants: briefingPlants, dueReminders };
+        return { cycle, locale, weather, plants: briefingPlants, dueReminders, alerts };
     }
 
     private async persistBriefing(userId: string, cycle: BriefingCycle, briefing: Briefing): Promise<void> {

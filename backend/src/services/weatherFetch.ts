@@ -29,7 +29,9 @@ export async function fetchWeatherContext(
             `&current=temperature_2m,relative_humidity_2m,weather_code` +
             `&daily=temperature_2m_min,temperature_2m_max,wind_speed_10m_max,weather_code` +
             `&wind_speed_unit=ms&forecast_days=3&timezone=auto`;
-        const res = await fetch(url);
+        let res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+        if (!res.ok) res = await fetch(url, { signal: AbortSignal.timeout(10_000) }); // one retry (rate limit, blip)
+        if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
         const data: any = await res.json();
         const c = data.current;
         const current: CurrentWeatherSnapshot | null = c ? {

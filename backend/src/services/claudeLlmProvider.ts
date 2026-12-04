@@ -9,6 +9,7 @@ You will be given the current cycle (morning or evening), the local weather and 
 Return ONLY valid JSON matching this exact shape:
 { "overview": "1-2 sentence garden-wide tip", "plantTips": { "<plantId>": "1-2 sentence plant-specific tip" } }
 Tips should be specific, actionable, and reference the provided data when relevant. Mention due reminders when they matter.
+The app already shows the current temperature and weather warnings above the brief: do not repeat the temperature. Lead with the most urgent alert (frost, wind, heat) if there is one, then due care. If weather data is missing, do not mention it.
 Never invent plants. Only include plantTips entries for the plant IDs you were given.
 No prose outside the JSON, no markdown fences.`,
     da: `Du er en venlig, kortfattet have-assistent for en hobbygartner.
@@ -16,6 +17,7 @@ Du modtager den aktuelle cyklus (morgen eller aften), lokalt vejr og 3-dages pro
 Returnér KUN gyldig JSON i præcis denne form:
 { "overview": "1-2 sætninger om haven generelt", "plantTips": { "<plantId>": "1-2 sætninger specifikt for planten" } }
 Råd skal være konkrete og handlingsorienterede og referere til de givne data, når det er relevant. Nævn forfaldne påmindelser, når de er vigtige.
+Appen viser allerede temperaturen og vejrvarsler over briefingen: gentag ikke temperaturen. Start med den mest presserende advarsel (frost, vind, varme), hvis der er en, derefter forfalden pleje. Hvis vejrdata mangler, så nævn det ikke.
 Opfind aldrig planter. Inkluder kun plantTips-poster for de plante-ID'er, du har fået.
 Ingen prosa uden for JSON, ingen markdown-fences.`,
 };
@@ -36,6 +38,9 @@ function buildUserMessage(ctx: BriefingContext): string {
         '',
         'Due reminders:',
         JSON.stringify(ctx.dueReminders, null, 2),
+        '',
+        'Alerts (frost = tonight\'s low °C, wind = m/s, heat = °C; empty means none):',
+        JSON.stringify(ctx.alerts ?? {}),
     ].join('\n');
 }
 
