@@ -1,10 +1,11 @@
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FieldComponent } from '../../shared/components/field/field.component';
 import { InputDirective } from '../../shared/components/field/input.directive';
 import { StarRatingComponent } from './star-rating.component';
 import { FormsModule } from '@angular/forms';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { formatTotals } from '../../core/utils/harvest';
 import { HarvestRecommendation, HarvestSummaryInput, Plant } from '../../core/services/plant.service';
 
 type Rec = HarvestRecommendation;
@@ -29,6 +30,9 @@ export type HarvestMode = 'archive' | 'rate';
                   (closed)="cancel()">
         @if (plant()) {
           <div class="flex flex-col gap-5">
+            @if (totals(); as amount) {
+              <p class="text-small text-gw-text bg-gw-green-light/40 rounded-xl px-3 py-2">{{ t('harvestAmount.soFar', { amount }) }}</p>
+            }
             <div>
               <span id="harvest-taste-label" class="block text-small font-medium text-gw-text mb-2">{{ t('harvest.taste') }}</span>
               <app-star-rating labelledBy="harvest-taste-label" scaleKey="harvest.tasteScale" [(value)]="taste" />
@@ -82,8 +86,11 @@ export type HarvestMode = 'archive' | 'rate';
   `,
 })
 export class HarvestSummaryModalComponent {
+  private transloco = inject(TranslocoService);
 
   plant = input<Plant | null>(null);
+  /** "42 pcs · 3.4 kg" harvested from this planting, shown above the ratings. */
+  totals = computed(() => formatTotals(this.plant()?.harvestTotals, (k, p) => this.transloco.translate(k, p), this.transloco.getActiveLang()));
   saving = input<boolean>(false);
   mode = input<HarvestMode>('archive');
   /** Element to focus on close, e.g. the ⋮ button when opened from a menu. */

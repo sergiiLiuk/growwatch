@@ -756,7 +756,11 @@
   "plant": {
     "notFound": "Plantningen findes ikke længere.",
     "notArchived": "Plantningen er ikke arkiveret.",
-    "cropNameRequired": "Skriv navnet på afgrøden."
+    "cropNameRequired": "Skriv navnet på afgrøden.",
+    "amountOnlyForHarvest": "En mængde kan kun tilføjes til en høst.",
+    "invalidHarvestUnit": "Vælg stk. eller kg.",
+    "invalidHarvestAmount": "Skriv en mængde over 0, højst 9999.",
+    "actionNotFound": "Denne registrering findes ikke længere."
   },
   "reminder": {
     "notFound": "Påmindelsen findes ikke længere.",
@@ -863,5 +867,25 @@
     "title": "Hej! Velkommen til GrowWatch",
     "body": "Din havedagbog: hold styr på det, du dyrker, få en påmindelse, når der skal vandes eller gødes, og se tilbage på hver høst.",
     "start": "Tilføj min første plante"
+  },
+  "harvestAmount": {
+    "title": "Registrér en høst",
+    "editTitle": "Høstet mængde",
+    "amountLabel": "Hvor meget? (valgfrit)",
+    "amountHint": "Lad feltet være tomt for at registrere høsten uden mængde.",
+    "wholeNumber": "Skriv et helt tal over 0.",
+    "invalid": "Skriv en mængde over 0, højst 9999.",
+    "unitLabel": "Enhed",
+    "unit": {
+      "count": "Stk.",
+      "kg": "kg"
+    },
+    "saveAmount": "Gem",
+    "log": "Registrér høst",
+    "editAmount": "Ret mængde: {{ entry }}",
+    "count": "{{ n }} stk.",
+    "kg": "{{ n }} kg",
+    "soFar": "Høstet indtil nu: {{ amount }}",
+    "quickLogOne": "Vælg én plantning for at tilføje en mængde."
   }
 }

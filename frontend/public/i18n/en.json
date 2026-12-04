@@ -756,7 +756,11 @@
   "plant": {
     "notFound": "This planting no longer exists.",
     "notArchived": "This planting isn't archived.",
-    "cropNameRequired": "Enter a crop name."
+    "cropNameRequired": "Enter a crop name.",
+    "amountOnlyForHarvest": "An amount can only be added to a harvest.",
+    "invalidHarvestUnit": "Choose pieces or kg.",
+    "invalidHarvestAmount": "Enter an amount above 0, up to 9999.",
+    "actionNotFound": "This entry no longer exists."
   },
   "reminder": {
     "notFound": "This reminder no longer exists.",
@@ -863,5 +867,25 @@
     "title": "Hello! Welcome to GrowWatch",
     "body": "Your garden journal: keep track of what you grow, get a reminder when it is time to water or feed, and look back on every harvest.",
     "start": "Add my first plant"
+  },
+  "harvestAmount": {
+    "title": "Log a harvest",
+    "editTitle": "Harvest amount",
+    "amountLabel": "How much? (optional)",
+    "amountHint": "Leave empty to log the harvest without an amount.",
+    "wholeNumber": "Enter a whole number above 0.",
+    "invalid": "Enter an amount above 0, up to 9999.",
+    "unitLabel": "Unit",
+    "unit": {
+      "count": "Pieces",
+      "kg": "kg"
+    },
+    "saveAmount": "Save",
+    "log": "Log harvest",
+    "editAmount": "Edit amount: {{ entry }}",
+    "count": "{{ n }} pcs",
+    "kg": "{{ n }} kg",
+    "soFar": "Harvested so far: {{ amount }}",
+    "quickLogOne": "To add an amount, select one planting."
   }
 }

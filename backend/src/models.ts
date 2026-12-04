@@ -168,12 +168,17 @@ export const Plant = mongoose.model<IPlant>('Plant', plantSchema);
 // ── PlantAction ─────────────────────────────────────────────────────────────
 
 export type PlantActionType = 'water' | 'fertilize' | 'prune' | 'harvest' | 'bloom' | 'note';
+export type HarvestUnit = 'count' | 'kg';
+export const HARVEST_UNITS: readonly HarvestUnit[] = ['count', 'kg'];
 
 export interface IPlantAction extends Document {
     plantId: string;
     userId: string;
     type: PlantActionType;
     note?: string;
+    /** Harvest entries only: how much was picked, in `unit`. */
+    amount?: number;
+    unit?: HarvestUnit;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -184,6 +189,8 @@ const plantActionSchema = new Schema<IPlantAction>(
         userId: { type: String, required: true, index: true },
         type: { type: String, required: true, enum: ['water', 'fertilize', 'prune', 'harvest', 'bloom', 'note'] },
         note: { type: String },
+        amount: { type: Number, min: 0, max: 9999 },
+        unit: { type: String, enum: HARVEST_UNITS as unknown as string[] },
     },
     { timestamps: true }
 );

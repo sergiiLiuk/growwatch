@@ -8,6 +8,9 @@ import { DialogComponent } from '../../../shared/components/dialog/dialog.compon
 import { IconButtonComponent } from '../../../shared/components/icon-button/icon-button.component';
 import { LoadingComponent } from '../../../shared/components/atoms/loading.component';
 import { PlantPageStore } from './plant-page.store';
+import { HarvestAmountSheetComponent } from '../harvest-amount-sheet.component';
+import { HarvestAmountInput } from '../../../core/services/plant-action.service';
+import { amountKey } from '../../../core/utils/harvest';
 
 /**
  * The care log: every entry (notes included, with their text), newest first.
@@ -15,7 +18,7 @@ import { PlantPageStore } from './plant-page.store';
  */
 @Component({
   selector: 'app-care-log',
-  imports: [LoadingComponent, TranslocoDirective, DialogComponent, IconButtonComponent],
+  imports: [LoadingComponent, TranslocoDirective, DialogComponent, IconButtonComponent, HarvestAmountSheetComponent],
   template: `
     <section class="mb-4" aria-labelledby="care-log-heading" *transloco="let t">
       <h2 id="care-log-heading" tabindex="-1" class="outline-none text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.careLog') }}</h2>
@@ -37,6 +40,10 @@ import { PlantPageStore } from './plant-page.store';
               }
               <p class="text-caption text-gw-muted mt-0.5">{{ dateLabel(a.createdAt) }}</p>
             </div>
+            @if (!readOnly() && a.type === 'harvest') {
+              <app-icon-button [id]="'care-edit-' + a.id" icon="pencil" label="harvestAmount.editAmount" [labelParams]="{ entry: describe(a) }"
+                               class="-my-2 shrink-0" (click)="store.editingHarvest.set(a)" />
+            }
             @if (!readOnly()) {
               <app-icon-button [id]="'care-del-' + a.id" icon="trash" variant="danger" label="plantDetail.deleteAction" [labelParams]="{ entry: describe(a) }"
                                class="-my-2 -mr-2 shrink-0" (click)="pending.set(a)" />
@@ -51,6 +58,10 @@ import { PlantPageStore } from './plant-page.store';
         }
       </div>
     </section>
+
+    <app-harvest-amount-sheet [open]="!!store.editingHarvest()" mode="edit" [saving]="store.harvestSaving()"
+                              [initialAmount]="store.editingHarvest()?.amount ?? null" [initialUnit]="store.editingHarvest()?.unit ?? 'count'"
+                              (saved)="saveAmount($event)" (cancelled)="store.editingHarvest.set(null)" />
 
     <ng-container *transloco="let t">
       <app-dialog [open]="!!pending()"
@@ -89,10 +100,20 @@ export class CareLogComponent {
     return PLANT_ACTION_META[type].iconBg;
   }
 
-  /** "Watered", or "Watered — first line of its note". */
+  /** "Watered", "Harvested · 12 pcs", or "Watered — first line of its note". */
   label(a: PlantAction): string {
-    const base = this.transloco.translate(PLANT_ACTION_META[a.type].pastTenseKey ?? 'plantDetail.history.note');
+    let base = this.transloco.translate(PLANT_ACTION_META[a.type].pastTenseKey ?? 'plantDetail.history.note');
+    if (a.type === 'harvest' && a.amount != null && a.unit) {
+      const { key, params } = amountKey(a.amount, a.unit, this.transloco.getActiveLang());
+      base = `${base} · ${this.transloco.translate(key, params)}`;
+    }
     return a.note ? `${base} — ${a.note.split('\n')[0]}` : base;
+  }
+
+  async saveAmount(harvest: HarvestAmountInput) {
+    const entry = this.store.editingHarvest();
+    if (!entry) return;
+    if (await this.store.updateHarvest(entry.id, harvest)) this.store.editingHarvest.set(null);
   }
 
   /** "Today · 28 Nov 08:15", "Yesterday · …", or "20 Nov 08:15 · 8 days ago". */

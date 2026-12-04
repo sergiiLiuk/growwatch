@@ -5,6 +5,9 @@ import dayjs from 'dayjs';
 import { PLANT_ACTIONS, PLANT_ACTION_META } from '../../../core/constants/plant-actions';
 import { PlantActionType } from '../../../core/services/plant-action.service';
 import { PlantNoteModalComponent } from '../plant-note-modal.component';
+import { HarvestAmountSheetComponent } from '../harvest-amount-sheet.component';
+import { HarvestAmountInput } from '../../../core/services/plant-action.service';
+import { lastHarvestUnit } from '../../../core/utils/harvest';
 import { PlantPageStore } from './plant-page.store';
 
 /**
@@ -14,7 +17,7 @@ import { PlantPageStore } from './plant-page.store';
  */
 @Component({
   selector: 'app-log-care',
-  imports: [TranslocoDirective, PlantNoteModalComponent],
+  imports: [TranslocoDirective, PlantNoteModalComponent, HarvestAmountSheetComponent],
   template: `
     <section class="mb-4" aria-labelledby="log-care-heading" *transloco="let t">
       <h2 id="log-care-heading" class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('plantDetail.logAction') }}</h2>
@@ -48,6 +51,9 @@ import { PlantPageStore } from './plant-page.store';
     <app-plant-note-modal [open]="store.noteRequested()"
                           (saved)="saveNote($event)"
                           (cancelled)="store.noteRequested.set(false)" />
+
+    <app-harvest-amount-sheet [open]="store.harvestRequested()" mode="log" [initialUnit]="harvestUnit()"
+                              (saved)="saveHarvest($event)" (cancelled)="store.harvestRequested.set(false)" />
   `,
 })
 export class LogCareComponent {
@@ -92,9 +98,16 @@ export class LogCareComponent {
     document.getElementById('log-tile-' + type)?.focus();
   }
 
+  /** The unit last used on this planting, so a repeat harvest needs one tap less. */
+  readonly harvestUnit = computed(() => lastHarvestUnit(this.store.actions()));
+
   tap(type: PlantActionType) {
     if (type === 'note') {
       this.store.noteRequested.set(true);
+      return;
+    }
+    if (type === 'harvest') {
+      this.store.harvestRequested.set(true);
       return;
     }
     this.store.log(type);
@@ -103,6 +116,11 @@ export class LogCareComponent {
   saveNote(text: string) {
     this.store.noteRequested.set(false);
     this.store.log('note', text);
+  }
+
+  saveHarvest(harvest: HarvestAmountInput) {
+    this.store.harvestRequested.set(false);
+    this.store.log('harvest', undefined, harvest);
   }
 
   emoji(type: PlantActionType): string {

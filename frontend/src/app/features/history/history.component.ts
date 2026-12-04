@@ -15,6 +15,7 @@ import { LoadErrorComponent } from '../../shared/components/atoms/load-error.com
 import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import { HarvestSummaryModalComponent } from '../plants/harvest-summary-modal.component';
 import { pluralKey } from '../../core/utils/plural';
+import { formatTotals } from '../../core/utils/harvest';
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -61,6 +62,9 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
                         <div class="text-caption text-gw-muted mt-0.5">
                           {{ plantService.cropLabel(plant) }} · {{ t('history.planted') }} {{ fmt(plant.plantedDate) }} · {{ t('history.archived') }} {{ fmt(archivedOn(plant)) }}
                         </div>
+                        @if (totals(plant); as amount) {
+                          <div class="text-caption text-gw-text mt-0.5">{{ t('harvestAmount.soFar', { amount }) }}</div>
+                        }
                         @if (plant.harvestSummary; as h) {
                           @if (ratingLine(h, t); as line) {
                             <div class="text-caption text-gw-green-dark mt-0.5">{{ line }}</div>
@@ -114,6 +118,11 @@ export class HistoryComponent {
   plantService = inject(PlantService);
   private transloco = inject(TranslocoService);
   private toast = inject(ToastService);
+
+  /** "42 pcs · 3.4 kg" harvested from this planting, or ''. */
+  totals(p: Plant): string {
+    return formatTotals(p.harvestTotals, (k, params) => this.transloco.translate(k, params), this.transloco.getActiveLang());
+  }
 
   groups = computed(() => groupArchivedPlants(this.plantService.archivedPlants()));
   total = computed(() => this.plantService.archivedPlants().length);

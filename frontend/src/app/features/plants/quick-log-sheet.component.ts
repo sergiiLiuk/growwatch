@@ -6,14 +6,16 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { forkJoin } from 'rxjs';
 import { Plant } from '../../core/services/plant.service';
-import { PlantActionService, PlantActionType, PlantAction } from '../../core/services/plant-action.service';
+import { PlantActionService, PlantActionType, PlantAction, HarvestUnit } from '../../core/services/plant-action.service';
+import { parseAmount, validAmount } from '../../core/utils/harvest';
+import { FieldComponent } from '../../shared/components/field/field.component';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { PLANT_ACTIONS, PLANT_ACTION_META } from '../../core/constants/plant-actions';
 import { pluralKey } from '../../core/utils/plural';
 
 @Component({
   selector: 'app-quick-log-sheet',
-  imports: [DialogComponent, FormsModule, TranslocoDirective, InputDirective, CheckboxDirective],
+  imports: [DialogComponent, FormsModule, TranslocoDirective, InputDirective, CheckboxDirective, FieldComponent],
   template: `
     <ng-container *transloco="let t">
       <app-dialog [open]="open()" variant="sheet" [title]="t('quickLog.title')" (closed)="close()">
@@ -80,12 +82,38 @@ import { pluralKey } from '../../core/utils/plural';
                       class="mt-3 resize-none"></textarea>
             <p class="text-caption text-gw-muted mt-1">{{ t('quickLog.noteHint') }}</p>
           }
+
+          @if (selectedAction() === 'harvest') {
+            @if (selectedCount() === 1) {
+              <div class="mt-3">
+                <app-field label="harvestAmount.amountLabel" [error]="amountInvalid() ? (unit() === 'count' ? 'harvestAmount.wholeNumber' : 'harvestAmount.invalid') : null">
+                  <input gwInput id="quick-harvest-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="8"
+                         [ngModel]="amountText()" (ngModelChange)="amountText.set($event)" />
+                </app-field>
+                <div class="flex gap-2 mt-2" role="group" [attr.aria-label]="t('harvestAmount.unitLabel')">
+                  @for (u of units; track u) {
+                    <button type="button" (click)="unit.set(u)" [attr.aria-pressed]="unit() === u"
+                            class="min-h-11 px-4 rounded-full border text-body transition-colors"
+                            [class.border-gw-green-dark]="unit() === u"
+                            [class.bg-gw-green-light]="unit() === u"
+                            [class.text-gw-green-dark]="unit() === u"
+                            [class.border-gw-border-strong]="unit() !== u"
+                            [class.text-gw-text]="unit() !== u">
+                      {{ t('harvestAmount.unit.' + u) }}
+                    </button>
+                  }
+                </div>
+              </div>
+            } @else {
+              <p class="text-caption text-gw-muted mt-3">{{ t('harvestAmount.quickLogOne') }}</p>
+            }
+          }
         }
 
         @if (selectedAction()) {
           <div dialog-actions>
             <button type="button" (click)="confirm()"
-                    [disabled]="selectedCount() === 0 || saving()"
+                    [disabled]="selectedCount() === 0 || saving() || (selectedAction() === 'harvest' && selectedCount() === 1 && amountInvalid())"
                     class="btn-primary w-full">
               {{ saving()
                   ? t('quickLog.logging')
@@ -113,6 +141,10 @@ export class QuickLogSheetComponent {
   selectedIds = signal<Set<string>>(new Set());
   noteText = '';
   saving = signal(false);
+  readonly units: HarvestUnit[] = ['count', 'kg'];
+  amountText = signal('');
+  unit = signal<HarvestUnit>('count');
+  amountInvalid = computed(() => !validAmount(parseAmount(this.amountText()), this.unit()));
 
   /** Most recent batch — drives the inline success banner with Undo. */
   lastLogged = signal<{ type: PlantActionType; actionIds: string[] } | null>(null);
@@ -154,7 +186,7 @@ export class QuickLogSheetComponent {
       if (this.open()) {
         this.selectedAction.set(null);
         this.selectedIds.set(new Set(this.availablePlants().map(p => p.id)));
-        this.noteText = '';
+        this.noteText = ''; this.amountText.set('');
         this.saving.set(false);
         this.clearLastLogged();
       }
@@ -207,8 +239,11 @@ export class QuickLogSheetComponent {
     const ids = Array.from(this.selectedIds());
     if (ids.length === 0) return;
     const note = type === 'note' ? this.noteText.trim() || undefined : undefined;
+    const harvest = type === 'harvest' && ids.length === 1 && !this.amountInvalid()
+      ? { amount: parseAmount(this.amountText()), unit: this.unit() }
+      : null;
     this.saving.set(true);
-    forkJoin(ids.map(id => this.actionService.log(id, type, note))).subscribe({
+    forkJoin(ids.map(id => this.actionService.log(id, type, note, harvest))).subscribe({
       next: (results: PlantAction[]) => {
         this.saving.set(false);
         const actionIds = results.map(r => r.id);
@@ -218,7 +253,7 @@ export class QuickLogSheetComponent {
         // for the same set). Inline banner with Undo auto-dismisses in 5s.
         this.lastLogged.set({ type, actionIds });
         this.selectedAction.set(null);
-        this.noteText = '';
+        this.noteText = ''; this.amountText.set('');
         clearTimeout(this.lastLoggedTimer);
         this.lastLoggedTimer = setTimeout(() => this.lastLogged.set(null), 5000);
       },

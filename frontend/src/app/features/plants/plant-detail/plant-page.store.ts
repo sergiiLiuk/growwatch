@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { finalize, firstValueFrom } from 'rxjs';
-import { PlantAction, PlantActionService, PlantActionType } from '../../../core/services/plant-action.service';
+import { HarvestAmountInput, PlantAction, PlantActionService, PlantActionType } from '../../../core/services/plant-action.service';
 import { PlantReminder, ReminderService } from '../../../core/services/reminder.service';
 import { ToastService, reportFor } from '../../../core/services/toast.service';
 
@@ -42,6 +42,11 @@ export class PlantPageStore {
   readonly lastLogged = signal<PlantAction | null>(null);
   /** True while the note sheet should be open (Note tile, or "Mark done" on a note reminder). */
   readonly noteRequested = signal(false);
+  /** True while the harvest sheet should be open for a new harvest. */
+  readonly harvestRequested = signal(false);
+  /** The harvest entry whose amount is being edited. */
+  readonly editingHarvest = signal<PlantAction | null>(null);
+  readonly harvestSaving = signal(false);
 
   load(plantId: string) {
     const seq = ++this.loadSeq;
@@ -55,6 +60,8 @@ export class PlantPageStore {
     this.busy.set(new Set());
     this.lastLogged.set(null);
     this.noteRequested.set(false);
+    this.harvestRequested.set(false);
+    this.editingHarvest.set(null);
     this.actionsApi.list(plantId, CARE_LOG_FETCH_LIMIT).subscribe({
       next: list => { if (seq === this.loadSeq) { this.actions.set(list); this.actionsLoaded.set(true); } },
       error: err => {
@@ -78,11 +85,11 @@ export class PlantPageStore {
   }
 
   /** Logs an action now. A second tap on the same tile while the first is saving is ignored. */
-  log(type: PlantActionType, note?: string) {
+  log(type: PlantActionType, note?: string, harvest?: HarvestAmountInput | null) {
     const id = this.plantId();
     if (!id || this.busy().has(type)) return;
     this.setBusy(type, true);
-    this.actionsApi.log(id, type, note).pipe(finalize(() => this.setBusy(type, false))).subscribe({
+    this.actionsApi.log(id, type, note, harvest).pipe(finalize(() => this.setBusy(type, false))).subscribe({
       next: action => {
         this.actions.update(list => [action, ...list]);
         this.showUndo(action);
@@ -94,6 +101,22 @@ export class PlantPageStore {
         this.toast.error('common.saveFailed', undefined, reportFor('logCare', err));
       },
     });
+  }
+
+  /** Saves a new amount for a harvest entry (a null amount clears it). */
+  async updateHarvest(id: string, harvest: HarvestAmountInput): Promise<boolean> {
+    this.harvestSaving.set(true);
+    try {
+      const updated = await firstValueFrom(this.actionsApi.updateHarvestAmount(id, harvest));
+      this.actions.update(list => list.map(a => (a.id === id ? updated : a)));
+      return true;
+    } catch (err) {
+      console.error('Failed to update harvest amount:', err);
+      this.toast.error('common.saveFailed', undefined, reportFor('updateHarvest', err));
+      return false;
+    } finally {
+      this.harvestSaving.set(false);
+    }
   }
 
   /** Deletes the entry shown in the undo bar. */

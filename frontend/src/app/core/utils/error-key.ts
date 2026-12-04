@@ -1,4 +1,4 @@
-const BACKEND_KEY = /^(auth|account|plant|reminder|ai|feedback)\.[A-Za-z]+$/;
+const BACKEND_KEY = /^(auth|account|plant|place|reminder|ai|feedback)\.[A-Za-z]+$/;
 
 /** True when the message is a translation key sent by the backend. */
 export function isBackendKey(message: string): boolean {

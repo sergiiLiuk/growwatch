@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { Plant, PlantAction, PlantActionType, PlantReminder, SmartTip } from '../../models';
-import { PlantType } from '../../plantTypes';
+import { PlantType, plantCodePrefix } from '../../plantTypes';
 import { plantingUpdate, PlantingArgs } from './plantingFields';
 import { dateAsString, toIso } from '../../graphql/dates';
 import { Ctx, requireUser } from '../../graphql/context';
@@ -8,6 +8,7 @@ import { addLocalDays, atLocalTime, computeNextDueAt, localDayNumber, NOTIFY_TIM
 import { isReminderAction, nextDueFromLastAction } from '../reminders/recompute';
 import { userTimeZone } from '../reminders/userTimeZone';
 import { HarvestSummaryInput, cleanHarvestSummary, hasHarvestSummary } from './harvestSummary';
+import { cleanHarvestAmount, harvestTotalsFor } from './harvestAmount';
 
 function mapPlant(doc: any) {
     return {
@@ -62,7 +63,7 @@ interface PlantCareInput {
  * tomato is still TOM-04.
  */
 async function generatePlantCode(userId: string, type: PlantType): Promise<string> {
-    const prefix = type.slice(0, 3).toUpperCase();
+    const prefix = plantCodePrefix(type);
     const existing = await Plant.find({ userId, code: { $regex: `^${prefix}-` } })
         .select('code').lean();
     let maxSeq = 0;
@@ -80,6 +81,8 @@ function mapPlantAction(doc: any) {
         plantId: doc.plantId,
         type: doc.type,
         note: doc.note ?? null,
+        amount: doc.amount ?? null,
+        unit: doc.unit ?? null,
         createdAt: toIso(doc.createdAt),
     };
 }
@@ -91,7 +94,8 @@ export const resolvers = {
             const query: any = { userId: ctx.user.userId };
             if (!includeArchived) query.archived = { $ne: true };
             const docs = await Plant.find(query).sort({ createdAt: 1 }).lean();
-            return docs.map(mapPlant);
+            const totals = await harvestTotalsFor(ctx.user.userId, docs.map(d => d._id.toString()));
+            return docs.map(d => ({ ...mapPlant(d), harvestTotals: totals.get(d._id.toString()) ?? [] }));
         },
         plantActions: async (_: any, { plantId, limit }: { plantId?: string; limit?: number }, ctx: Ctx) => {
             const user = requireUser(ctx);
@@ -278,11 +282,12 @@ export const resolvers = {
             ]);
             return result !== null;
         },
-        logPlantAction: async (_: any, { plantId, type, note }: { plantId: string; type: PlantActionType; note?: string }, ctx: Ctx) => {
+        logPlantAction: async (_: any, { plantId, type, note, amount, unit }: { plantId: string; type: PlantActionType; note?: string; amount?: number | null; unit?: string | null }, ctx: Ctx) => {
             const user = requireUser(ctx);
+            const harvest = cleanHarvestAmount(type, amount, unit);
             const plant = await Plant.findOne({ _id: plantId, userId: user.userId });
             if (!plant) throw new Error('plant.notFound');
-            const doc = await PlantAction.create({ plantId, userId: user.userId, type, note: note ?? undefined });
+            const doc = await PlantAction.create({ plantId, userId: user.userId, type, note: note ?? undefined, ...(harvest ?? {}) });
 
             // If this action matches a reminder, reset its timer. "Mark done."
             if (isReminderAction(type)) {
@@ -307,6 +312,24 @@ export const resolvers = {
                     await reminder.save();
                 }
             }
+            return mapPlantAction(doc);
+        },
+        /** Edits the note and, on a harvest entry, the amount (null amount clears it). */
+        updatePlantAction: async (_: any, { id, note, amount, unit }: { id: string; note?: string | null; amount?: number | null; unit?: string | null }, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            if (!mongoose.isValidObjectId(id)) throw new Error('plant.actionNotFound');
+            const doc = await PlantAction.findOne({ _id: id, userId: user.userId });
+            if (!doc) throw new Error('plant.actionNotFound');
+            const harvest = cleanHarvestAmount(doc.type, amount, unit);
+            if (note !== undefined) {
+                const trimmed = note?.trim();
+                doc.note = trimmed ? trimmed : undefined;
+            }
+            if (amount !== undefined) {
+                doc.amount = harvest?.amount;
+                doc.unit = harvest?.unit;
+            }
+            await doc.save();
             return mapPlantAction(doc);
         },
         removePlantAction: async (_: any, { id }: { id: string }, ctx: Ctx) => {
@@ -338,6 +361,14 @@ export const resolvers = {
                 }
             }
             return true;
+        },
+    },
+    Plant: {
+        /** The plants query fills this in one batch; other results look it up. */
+        harvestTotals: async (p: any, _: any, ctx: Ctx) => {
+            if (Array.isArray(p.harvestTotals)) return p.harvestTotals;
+            if (!ctx.user) return [];
+            return (await harvestTotalsFor(ctx.user.userId, [p.id])).get(p.id) ?? [];
         },
     },
 };

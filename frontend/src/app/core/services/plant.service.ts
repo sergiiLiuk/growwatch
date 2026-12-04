@@ -112,12 +112,20 @@ export interface Plant {
   startedFrom: StartedFrom | null;
   /** When the planting was added (null for very old records). */
   createdAt: Date | null;
+  /** Sum of harvest amounts, one row per unit used. */
+  harvestTotals?: HarvestTotal[];
+}
+
+export interface HarvestTotal {
+  unit: 'count' | 'kg';
+  total: number;
 }
 
 const PLANT_FIELDS = `id name type plantedDate count monitored archived archivedAt code
   cropName variety startedFrom createdAt
   care { waterAmount waterFrequency waterFrequencyOther fertilizerFrequency fertilizerFrequencyOther fertilizerType }
-  harvestSummary { taste fertility recommendation notes archivedAt }`;
+  harvestSummary { taste fertility recommendation notes archivedAt }
+  harvestTotals { unit total }`;
 
 const SET_ARCHIVED = gql`
   mutation SetPlantArchived($id: String!, $archived: Boolean!) {
@@ -223,6 +231,7 @@ interface RawPlant {
   care: PlantCare | null;
   harvestSummary: HarvestSummary | null;
   cropName: string | null; variety: string | null; startedFrom: StartedFrom | null; createdAt: string | null;
+  harvestTotals?: HarvestTotal[] | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -303,6 +312,7 @@ export class PlantService {
         variety: p.variety ?? null,
         startedFrom: p.startedFrom ?? null,
         createdAt: p.createdAt && dayjs(p.createdAt).isValid() ? dayjs(p.createdAt).toDate() : null,
+        harvestTotals: p.harvestTotals ?? [],
       };
     });
   }

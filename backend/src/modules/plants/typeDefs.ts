@@ -95,6 +95,18 @@ export const typeDefs = gql`
     variety: String
     startedFrom: StartedFrom
     createdAt: String
+    "Sum of harvest amounts for this planting, one row per unit used."
+    harvestTotals: [HarvestTotal!]!
+  }
+
+  enum HarvestUnit {
+    count
+    kg
+  }
+
+  type HarvestTotal {
+    unit: HarvestUnit!
+    total: Float!
   }
 
   enum PlantActionType {
@@ -111,6 +123,9 @@ export const typeDefs = gql`
     plantId: String!
     type: PlantActionType!
     note: String
+    "Harvest entries only."
+    amount: Float
+    unit: HarvestUnit
     createdAt: String!
   }
 
@@ -147,7 +162,8 @@ export const typeDefs = gql`
     archivePlants(ids: [String!]!): Int!
     archivePlantWithSummary(id: String!, summary: HarvestSummaryInput): Plant!
     setHarvestSummary(id: String!, summary: HarvestSummaryInput!): Plant!
-    logPlantAction(plantId: String!, type: PlantActionType!, note: String): PlantAction!
+    logPlantAction(plantId: String!, type: PlantActionType!, note: String, amount: Float, unit: HarvestUnit): PlantAction!
+    updatePlantAction(id: String!, note: String, amount: Float, unit: HarvestUnit): PlantAction!
     removePlantAction(id: String!): Boolean!
   }
 `;

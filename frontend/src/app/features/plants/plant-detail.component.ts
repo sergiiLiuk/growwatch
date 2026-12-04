@@ -1,3 +1,4 @@
+import { formatTotals, totalsFromActions } from '../../core/utils/harvest';
 import { Component, ElementRef, HostListener, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { MenuDirective } from '../../shared/directives/menu.directive';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -98,6 +99,9 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
               <div class="h-full bg-gw-green rounded-full transition-all" [style.width.%]="s.progress * 100"></div>
             </div>
           </div>
+          @if (harvestSoFar(); as amount) {
+            <p class="mt-1.5 text-caption text-gw-text" data-testid="harvest-so-far">{{ t('harvestAmount.soFar', { amount }) }}</p>
+          }
         </div>
 
         @if (!p.archived) {
@@ -226,6 +230,12 @@ export class PlantDetailComponent {
   private readonly menuButton = viewChild('moreButton', { read: ElementRef });
   /** The real <button> inside <app-icon-button>, for returning focus. */
   moreEl(): HTMLElement | null { return (this.menuButton()?.nativeElement as HTMLElement | undefined)?.querySelector('button') ?? null; }
+
+  /** "42 pcs · 3.4 kg" from the care log, so it updates as harvests are logged. */
+  readonly harvestSoFar = computed(() => {
+    const actions = this.store.actions();
+    return formatTotals(totalsFromActions(actions), (k, p) => this.transloco.translate(k, p), this.transloco.getActiveLang());
+  });
 
   readonly plant = computed(() => {
     const id = this.id();

@@ -22,7 +22,7 @@ const DYNAMIC_PREFIXES = [
   'forecast.alert.', 'forecast.badge.',
   'calendar.weekday.', 'calendar.status.', 'season.phase.',
   'plantDetail.action.', 'plantDetail.logged.',
-  'harvest.rec.', 'harvest.tasteScale.', 'harvest.fertilityScale.',
+  'harvest.rec.', 'harvest.tasteScale.', 'harvest.fertilityScale.', 'harvestAmount.unit.',
   'addPlanting.reminder.', 'addPlanting.seed', 'plantCare.amount.',
   'pro.feature.', 'pro.featureBody.',
   'feedback.type.', 'feedback.detail.', 'admin.feedback.filter.',

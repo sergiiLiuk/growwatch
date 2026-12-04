@@ -15,3 +15,11 @@ export type PlantType = typeof PLANT_TYPES[number];
 
 export const STARTED_FROM = ['seed', 'seedling'] as const;
 export type StartedFrom = typeof STARTED_FROM[number];
+
+/** Code prefixes that differ from the first three letters, so no two crops share one (CHIVE/CHILI, PEA/PEACH). */
+const CODE_PREFIX_OVERRIDES: Partial<Record<PlantType, string>> = { CHILI: 'CHL', PEACH: 'PCH' };
+
+/** Three-letter prefix of a planting code, e.g. TOMATO → TOM. */
+export function plantCodePrefix(type: PlantType): string {
+    return CODE_PREFIX_OVERRIDES[type] ?? type.slice(0, 3).toUpperCase();
+}
