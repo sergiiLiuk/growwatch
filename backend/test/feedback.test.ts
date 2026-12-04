@@ -97,6 +97,13 @@ describe('sendFeedback', () => {
         expect((await exec(SEND, { type: 'other', message: 'Later report' }, u)).errors).toBeUndefined();
     });
 
+    it('never keeps more than 5 reports an hour, even when sent at the same moment', async () => {
+        const u = await createUser('a@test.dk');
+        await Promise.all(Array.from({ length: 8 }, (_, i) => exec(SEND, { type: 'other', message: `Burst ${i}` }, u)));
+        expect(await Feedback.countDocuments({ userId: u.userId })).toBeLessThanOrEqual(5);
+        expect(sendMock.mock.calls.length).toBe(await Feedback.countDocuments({ userId: u.userId }));
+    });
+
     it('keeps the report and returns true when the email fails', async () => {
         sendMock.mockImplementation(async () => { throw new Error('resend down'); });
         const u = await createUser('a@test.dk');

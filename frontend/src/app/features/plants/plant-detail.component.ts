@@ -189,7 +189,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
           @if (plantService.plantsLoading()) {
             <app-loading />
           } @else if (plantService.plantsError()) {
-            <app-load-error (retry)="plantService.reload()" />
+            <app-load-error (retry)="plantService.reload()" [report]="plantService.plantsErrorReport()" />
           } @else {
             <p class="mt-4 text-small text-gw-muted">{{ t('plants.plantNotFound') }}</p>
           }

@@ -178,7 +178,7 @@ import { pluralKey } from '../../core/utils/plural';
 
       <!-- Status: first planting / first reminder / caught up / needs attention -->
       @if (plantsError() && plants().length === 0) {
-        <app-load-error (retry)="reload()" />
+        <app-load-error (retry)="reload()" [report]="plantService.plantsErrorReport()" />
       } @else if (step().kind === 'noPlantings') {
         <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4 border border-gw-green">
           <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0">
@@ -332,7 +332,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   readonly pluralKey = pluralKey;
-  private plantService = inject(PlantService);
+  readonly plantService = inject(PlantService);
   weatherService = inject(WeatherService);
   readonly userSettings = inject(UserSettingsService);
   private plantActions = inject(PlantActionService);
@@ -411,7 +411,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   private loadReminders() {
     this.reminderService.list().subscribe({
       next: list => this.allReminders.set(list),
-      error: err => console.error('Failed to load reminders:', err),
+      error: err => {
+        console.error('Failed to load reminders:', err);
+        this.toast.error('common.loadFailedBody', undefined, reportFor('loadReminders', err));
+      },
     });
   }
 
@@ -672,7 +675,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       const mine = (this.allReminders() ?? []).filter(r => r.plantId === plant.id && r.enabled);
       if (mine.length === 0) continue;
       const dueAt = (r: PlantReminder) =>
-        dayjs(r.snoozedUntil && r.snoozedUntil.getTime() > r.nextDueAt.getTime() ? r.snoozedUntil : r.nextDueAt);
+        dayjs(r.snoozedUntil && dayjs(r.snoozedUntil).isAfter(r.nextDueAt) ? r.snoozedUntil : r.nextDueAt);
       const dueNow = mine.filter(r => due.has(r.id)).sort((a, b) => dueAt(a).valueOf() - dueAt(b).valueOf());
       if (dueNow.length > 0) {
         const r = dueNow[0];

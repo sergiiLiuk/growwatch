@@ -38,6 +38,13 @@ describe('FeedbackService', () => {
     expect(svc.failedAction()).toBeNull();
   });
 
+  it('openReport puts the action and the error into the failed action', () => {
+    svc.openReport({ action: 'logCare', detail: 'Network down' });
+    expect(svc.failedAction()).toBe('logCare · Network down');
+    svc.openReport({ action: 'loadPlants' });
+    expect(svc.failedAction()).toBe('loadPlants');
+  });
+
   it('builds technical details without the query string', () => {
     svc.open('saveSettings');
     const d = svc.technicalDetails();

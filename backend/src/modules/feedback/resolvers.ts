@@ -65,8 +65,8 @@ export const resolvers = {
             if (message.length < FEEDBACK_MESSAGE_MIN) throw new Error('feedback.tooShort');
             if (message.length > FEEDBACK_MESSAGE_MAX) throw new Error('feedback.tooLong');
 
-            const recent = await Feedback.countDocuments({ userId: user.userId, createdAt: { $gt: new Date(Date.now() - HOUR_MS) } });
-            if (recent >= RATE_LIMIT) throw new Error('feedback.rateLimited');
+            const lastHour = () => ({ userId: user.userId, createdAt: { $gt: new Date(Date.now() - HOUR_MS) } });
+            if (await Feedback.countDocuments(lastHour()) >= RATE_LIMIT) throw new Error('feedback.rateLimited');
 
             const account = await User.findById(user.userId).select('email').lean();
             const email = account?.email ?? user.email;
@@ -75,6 +75,13 @@ export const resolvers = {
                 userId: user.userId, email, type, message, status: 'new',
                 ...(context ? { context } : {}),
             });
+            // Reports sent at the same moment all pass the count above. Keep this one only if it is
+            // among the first RATE_LIMIT of the hour (ids grow with time), so a burst cannot exceed it.
+            const position = await Feedback.countDocuments({ ...lastHour(), _id: { $lte: doc._id } });
+            if (position > RATE_LIMIT) {
+                await Feedback.deleteOne({ _id: doc._id });
+                throw new Error('feedback.rateLimited');
+            }
 
             // The report is saved; an email problem must never fail the request.
             try {

@@ -80,7 +80,11 @@ export class PlantPageStore {
     const seq = ++this.reminderSeq;
     this.remindersApi.list(id).subscribe({
       next: list => { if (seq === this.reminderSeq) this.reminders.set(list); },
-      error: err => console.error('Failed to load reminders:', err),
+      error: err => {
+        if (seq !== this.reminderSeq) return;
+        console.error('Failed to load reminders:', err);
+        this.toast.error('common.loadFailedBody', undefined, reportFor('loadReminders', err));
+      },
     });
   }
 

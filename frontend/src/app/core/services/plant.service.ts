@@ -4,7 +4,7 @@ import { Observable, defer } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import { GraphQLClientService } from './graphql-client.service';
-import { ToastService, reportFor } from './toast.service';
+import { ToastReport, ToastService, reportFor } from './toast.service';
 
 export type PlantType =
   | 'TOMATO' | 'PEPPER' | 'CUCUMBER' | 'ZUCCHINI' | 'EGGPLANT'
@@ -253,6 +253,8 @@ export class PlantService {
   plantsLoading = signal(true);
   /** True when the last attempt to load the plant list failed. */
   plantsError = signal(false);
+  /** What the failed load was, for the Report button on the load-error panel. */
+  plantsErrorReport = signal<ToastReport | null>(null);
 
   // Default `plants` excludes archived for backwards compatibility with all existing callers
   // Sort by type then by name so plants of the same kind cluster together.
@@ -298,8 +300,11 @@ export class PlantService {
       })
       .catch(err => {
         console.error('Failed to load plants:', err);
+        const report = reportFor('loadPlants', err);
+        this.plantsErrorReport.set(report);
         this.plantsError.set(true);
-        if (this.allPlants().length > 0) this.toast.error('common.loadFailedBody', undefined, reportFor('loadPlants', err));
+        // With no list yet, the pages show the load-error panel (with Report) instead of a toast.
+        if (this.allPlants().length > 0) this.toast.error('common.loadFailedBody', undefined, report);
       })
       .finally(() => this.plantsLoading.set(false));
   }
