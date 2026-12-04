@@ -14,7 +14,7 @@ import { ToastService, reportFor } from '../../../core/services/toast.service';
 import { environment } from '../../../../environments/environment';
 import { PLANT_TYPE_STYLE } from '../../../core/constants/plant-styles';
 import {
-  ChosenCrop, FIRST_REMINDER_TIME, PlantingForm, defaultPlantingForm, displayName, formatReminderDay, reminderIntervalFor,
+  ChosenCrop, FIRST_REMINDER_TIME, PlantingForm, defaultPlantingForm, displayName, formatReminderDay, previousVarieties, reminderIntervalFor,
 } from '../../../core/utils/planting';
 import { hasInAppHistory } from '../../../core/utils/navigation';
 import { IconButtonComponent } from '../../../shared/components/icon-button/icon-button.component';
@@ -72,7 +72,7 @@ import { PlantingDetailsComponent } from './planting-details.component';
         @if (step() === 'crop') {
           <app-crop-picker [planted]="planted()" (picked)="choose($event)" />
         } @else {
-          <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" (add)="save()" />
+          <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" [varieties]="varieties()" (add)="save()" />
         }
       }
     </div>
@@ -105,6 +105,10 @@ export class AddPlantingPage {
   leaving = signal(false);
 
   planted = computed(() => [...this.plantService.plants(), ...this.plantService.archivedPlants()]);
+  varieties = computed(() => {
+    const c = this.crop();
+    return c ? previousVarieties(this.planted(), c) : [];
+  });
   cropPlural = computed(() => {
     const c = this.crop();
     return c ? this.plantService.pluralLabel(c.type, c.cropName) : '';

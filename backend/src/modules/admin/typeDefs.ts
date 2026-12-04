@@ -33,6 +33,13 @@ export const typeDefs = gql`
     topFeatures: [FeatureCount!]!
     "Waitlist wishes, newest first."
     wishes: [Wish!]!
+    "Most common names typed for Other crops, all accounts."
+    topOtherCrops: [CropCount!]!
+  }
+
+  type CropCount {
+    name: String!
+    count: Int!
   }
 
   type Wish {

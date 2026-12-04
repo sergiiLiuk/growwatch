@@ -77,6 +77,20 @@ export async function computeFunnel(now: Date, start?: Date): Promise<Funnel> {
     };
 }
 
+/**
+ * The most common names typed for "Other" crops (case-insensitive, all
+ * accounts), so the crop list can grow with what people actually grow.
+ */
+export async function topOtherCrops(limit = 10): Promise<{ name: string; count: number }[]> {
+    const rows = await Plant.aggregate([
+        { $match: { type: 'OTHER', cropName: { $type: 'string', $ne: '' } } },
+        { $group: { _id: { $toLower: { $trim: { input: '$cropName' } } }, name: { $first: { $trim: { input: '$cropName' } } }, count: { $sum: 1 } } },
+        { $sort: { count: -1, _id: 1 } },
+        { $limit: limit },
+    ]);
+    return rows.map(r => ({ name: r.name as string, count: r.count as number }));
+}
+
 function group(rows: { userId: string; createdAt: Date }[]): Map<string, number[]> {
     const out = new Map<string, number[]>();
     for (const r of rows) {

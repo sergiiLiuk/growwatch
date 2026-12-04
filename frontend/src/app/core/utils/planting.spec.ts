@@ -161,3 +161,19 @@ describe('formatReminderDay', () => {
     expect(formatReminderDay(new Date('2026-12-10T08:00:00'), 'en', now)).toBe('10 Dec');
   });
 });
+
+describe('previousVarieties', () => {
+  it('lists earlier varieties of the same crop, newest first, without duplicates', async () => {
+    const { previousVarieties } = await import('./planting');
+    const planted = [
+      { type: 'TOMATO', variety: 'Sungold', createdAt: '2025-04-01' },
+      { type: 'TOMATO', variety: 'Gardener’s Delight', createdAt: '2026-04-01' },
+      { type: 'TOMATO', variety: 'sungold', createdAt: '2024-04-01' },
+      { type: 'PEPPER', variety: 'Hungarian Wax', createdAt: '2026-05-01' },
+      { type: 'OTHER', cropName: 'Okra', variety: 'Clemson', createdAt: '2026-05-01' },
+    ];
+    expect(previousVarieties(planted, { type: 'TOMATO', cropName: null })).toEqual(['Gardener’s Delight', 'Sungold']);
+    expect(previousVarieties(planted, { type: 'OTHER', cropName: 'okra ' })).toEqual(['Clemson']);
+    expect(previousVarieties(planted, { type: 'CHILI', cropName: null })).toEqual([]);
+  });
+});

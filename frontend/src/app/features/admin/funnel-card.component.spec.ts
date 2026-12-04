@@ -24,6 +24,7 @@ const base: Funnel = {
   proInterest: { count: 0, of: 0, pending: 0, target: 0.2 },
   topFeatures: [{ feature: 'photos', count: 4 }, { feature: null, count: 1 }],
   wishes: [],
+  topOtherCrops: [{ name: 'Okra', count: 3 }],
 };
 
 describe('FunnelCardComponent', () => {

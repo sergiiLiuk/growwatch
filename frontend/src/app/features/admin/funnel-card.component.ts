@@ -89,6 +89,20 @@ function stageRow(labelKey: string, s: FunnelStage): FunnelRow {
       } @else {
         <p class="mt-1 py-1 text-small text-gw-muted">{{ t('admin.funnel.noWishes') }}</p>
       }
+
+      <div class="mt-4 text-caption text-gw-muted font-medium uppercase tracking-wide">{{ t('admin.funnel.otherCrops') }}</div>
+      @if (otherCrops().length) {
+        <ul class="mt-1 flex flex-col">
+          @for (c of otherCrops(); track c.name) {
+            <li class="flex items-baseline gap-3 py-1 text-small">
+              <span class="flex-1 text-gw-text break-words">{{ c.name }}</span>
+              <span class="text-gw-text font-medium">{{ c.count }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="mt-1 py-1 text-small text-gw-muted">{{ t('admin.funnel.noOtherCrops') }}</p>
+      }
     </section>
   `,
 })
@@ -121,6 +135,8 @@ export class FunnelCardComponent {
       count: t.count,
     })),
   );
+
+  readonly otherCrops = computed(() => this.funnel().topOtherCrops ?? []);
 
   readonly wishes = computed(() =>
     (this.funnel().wishes ?? []).map(w => ({ text: w.text, locale: w.locale, date: dayjs(w.joinedAt).format('D MMM YYYY') })),

@@ -145,10 +145,24 @@
     "GRAPES": "Grapes",
     "MELON": "Melon",
     "WATERMELON": "Watermelon",
+    "CHILI": "Chili",
+    "SQUASH": "Squash or pumpkin",
+    "PHYSALIS": "Physalis",
+    "BEAN": "Climbing beans",
+    "PEA": "Peas",
+    "CHARD": "Chard",
+    "PAK_CHOI": "Pak choi",
+    "SPRING_ONION": "Spring onion",
+    "CELERY": "Celery",
+    "DILL": "Dill",
+    "LEMON_BALM": "Lemon balm",
+    "FIG": "Fig",
+    "PEACH": "Peach or nectarine",
     "OTHER": "Other"
   },
   "plantTypeGroups": {
     "Fruiting vegetables": "Fruiting vegetables",
+    "Legumes": "Legumes",
     "Leafy greens": "Leafy greens",
     "Herbs": "Herbs",
     "Fruit": "Fruit"
@@ -527,7 +541,9 @@
       "noWaitlist": "No one on the waitlist yet",
       "met": "target met",
       "wishes": "Wishes for Pro",
-      "noWishes": "No wishes yet"
+      "noWishes": "No wishes yet",
+      "otherCrops": "Most typed Other crops",
+      "noOtherCrops": "No Other crops yet"
     },
     "testEmail": {
       "button": "Send test email",
@@ -686,7 +702,20 @@
     "STRAWBERRY": "Strawberries",
     "GRAPES": "Grapes",
     "MELON": "Melons",
-    "WATERMELON": "Watermelons"
+    "WATERMELON": "Watermelons",
+    "CHILI": "Chilies",
+    "SQUASH": "Squash and pumpkins",
+    "PHYSALIS": "Physalis",
+    "BEAN": "Climbing beans",
+    "PEA": "Peas",
+    "CHARD": "Chard",
+    "PAK_CHOI": "Pak choi",
+    "SPRING_ONION": "Spring onions",
+    "CELERY": "Celery",
+    "DILL": "Dill",
+    "LEMON_BALM": "Lemon balm",
+    "FIG": "Figs",
+    "PEACH": "Peaches and nectarines"
   },
   "addPlanting": {
     "title": "What are you growing?",

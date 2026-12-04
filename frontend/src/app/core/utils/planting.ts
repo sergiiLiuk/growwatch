@@ -46,6 +46,30 @@ export function defaultPlantingForm(today: Dayjs = dayjs()): PlantingForm {
   return { variety: '', count: 1, date: today.format('YYYY-MM-DD'), startedFrom: null, reminder: 'every2' };
 }
 
+/**
+ * Varieties this user typed before for the same crop (an OTHER crop matches by
+ * name, case-insensitive), most recent first, without duplicates.
+ */
+export function previousVarieties(
+  planted: { type: string; cropName?: string | null; variety?: string | null; createdAt?: string | Date | null }[],
+  crop: { type: string; cropName: string | null },
+): string[] {
+  const same = (p: { type: string; cropName?: string | null }) =>
+    p.type === crop.type && (crop.type !== 'OTHER' || (p.cropName ?? '').trim().toLowerCase() === (crop.cropName ?? '').trim().toLowerCase());
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const sorted = [...planted].sort((a, b) => dayjs(b.createdAt ?? 0).valueOf() - dayjs(a.createdAt ?? 0).valueOf());
+  for (const p of sorted) {
+    const v = p.variety?.trim();
+    if (!v || !same(p)) continue;
+    const key = v.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(v);
+  }
+  return out;
+}
+
 /** "Tomatoes · Sungold", or just "Tomatoes" without a variety. */
 export function displayName(cropLabel: string, variety?: string | null): string {
   const crop = cropLabel.trim();

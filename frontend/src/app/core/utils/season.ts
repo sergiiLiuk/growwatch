@@ -17,6 +17,10 @@ export const SEASON_WEEKS: Record<PlantType, number> = {
   OREGANO: 12, THYME: 12, ROSEMARY: 16,
   // Fruit
   STRAWBERRY: 16, GRAPES: 20, MELON: 14, WATERMELON: 14,
+  // Nordic greenhouse additions
+  CHILI: 22, SQUASH: 14, PHYSALIS: 20, BEAN: 10, PEA: 11,
+  CHARD: 8, PAK_CHOI: 6, SPRING_ONION: 9, CELERY: 16,
+  DILL: 8, LEMON_BALM: 12, FIG: 26, PEACH: 26,
   // Unknown crop: a middle-of-the-road season
   OTHER: 12,
 };

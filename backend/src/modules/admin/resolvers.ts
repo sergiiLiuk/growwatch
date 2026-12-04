@@ -2,7 +2,7 @@ import { Plant, User, UserSettings } from '../../models';
 import { hashPassword } from '../../auth';
 import { Ctx, requireSuperuser } from '../../graphql/context';
 import { cascadeDeleteUser } from '../account/resolvers';
-import { computeFunnel } from './funnel';
+import { computeFunnel, topOtherCrops } from './funnel';
 import { sendTestEmail } from '../../services/emailSender';
 
 export const resolvers = {
@@ -29,7 +29,8 @@ export const resolvers = {
             const raw = process.env.FUNNEL_START;
             const parsed = raw ? new Date(raw) : undefined;
             const start = parsed && !isNaN(parsed.getTime()) ? parsed : undefined;
-            return computeFunnel(new Date(), start);
+            const [funnel, otherCrops] = await Promise.all([computeFunnel(new Date(), start), topOtherCrops()]);
+            return { ...funnel, topOtherCrops: otherCrops };
         },
     },
 

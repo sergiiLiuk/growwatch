@@ -24,6 +24,19 @@ export const typeDefs = gql`
     GRAPES
     MELON
     WATERMELON
+    CHILI
+    SQUASH
+    PHYSALIS
+    BEAN
+    PEA
+    CHARD
+    PAK_CHOI
+    SPRING_ONION
+    CELERY
+    DILL
+    LEMON_BALM
+    FIG
+    PEACH
     OTHER
   }
 

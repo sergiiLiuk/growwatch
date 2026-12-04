@@ -14,9 +14,14 @@ import { PLANTING_TEXT_MAX, PlantingForm, REMINDER_CHOICES, ReminderChoice } fro
   template: `
     <form *transloco="let t" class="flex flex-col gap-5" (ngSubmit)="submit()">
       <app-field label="addPlanting.variety">
-        <input gwInput id="variety" name="variety" type="text" autocomplete="off" [maxlength]="maxText"
+        <input gwInput id="variety" name="variety" type="text" autocomplete="off" [maxlength]="maxText" [attr.list]="varieties().length ? 'variety-suggestions' : null"
                [placeholder]="t('addPlanting.varietyPlaceholder')"
                [ngModel]="form().variety" (ngModelChange)="patch({ variety: $event })" />
+        @if (varieties().length) {
+          <datalist id="variety-suggestions">
+            @for (v of varieties(); track v) { <option [value]="v"></option> }
+          </datalist>
+        }
       </app-field>
 
       <div>
@@ -86,6 +91,8 @@ export class PlantingDetailsComponent {
   /** Crop name for the button, e.g. "tomatoes". */
   buttonCrop = input.required<string>();
   saving = input(false);
+  /** Varieties the user grew before for this crop, offered as suggestions. */
+  varieties = input<string[]>([]);
   add = output<void>();
 
   readonly maxText = PLANTING_TEXT_MAX;

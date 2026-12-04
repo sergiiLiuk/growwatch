@@ -39,6 +39,8 @@ export interface Funnel {
   topFeatures: { feature: string | null; count: number }[];
   /** Waitlist wishes, newest first. */
   wishes: { text: string; joinedAt: string; locale: string | null }[];
+  /** Most common names typed for Other crops. */
+  topOtherCrops: { name: string; count: number }[];
 }
 
 const USER_FIELDS = `id email role subscriptionTier createdAt plantCount lastActiveAt`;
@@ -71,6 +73,7 @@ export class AdminService {
             proInterest { count of pending target }
             topFeatures { feature count }
             wishes { text joinedAt locale }
+            topOtherCrops { name count }
           }
         }`,
         fetchPolicy: 'network-only',

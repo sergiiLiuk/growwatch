@@ -145,10 +145,24 @@
     "GRAPES": "Vindruer",
     "MELON": "Melon",
     "WATERMELON": "Vandmelon",
+    "CHILI": "Chili",
+    "SQUASH": "Græskar",
+    "PHYSALIS": "Physalis",
+    "BEAN": "Stangbønner",
+    "PEA": "Ærter",
+    "CHARD": "Bladbede",
+    "PAK_CHOI": "Pak choi",
+    "SPRING_ONION": "Forårsløg",
+    "CELERY": "Bladselleri",
+    "DILL": "Dild",
+    "LEMON_BALM": "Citronmelisse",
+    "FIG": "Figen",
+    "PEACH": "Fersken eller nektarin",
     "OTHER": "Andet"
   },
   "plantTypeGroups": {
     "Fruiting vegetables": "Frugtgrøntsager",
+    "Legumes": "Bælgfrugter",
     "Leafy greens": "Bladgrøntsager",
     "Herbs": "Krydderurter",
     "Fruit": "Frugt"
@@ -527,7 +541,9 @@
       "noWaitlist": "Ingen på ventelisten endnu",
       "met": "mål nået",
       "wishes": "Ønsker til Pro",
-      "noWishes": "Ingen ønsker endnu"
+      "noWishes": "Ingen ønsker endnu",
+      "otherCrops": "Mest indtastede andre afgrøder",
+      "noOtherCrops": "Ingen andre afgrøder endnu"
     },
     "testEmail": {
       "button": "Send test-e-mail",
@@ -686,7 +702,20 @@
     "STRAWBERRY": "Jordbær",
     "GRAPES": "Vindruer",
     "MELON": "Meloner",
-    "WATERMELON": "Vandmeloner"
+    "WATERMELON": "Vandmeloner",
+    "CHILI": "Chilier",
+    "SQUASH": "Græskar",
+    "PHYSALIS": "Physalis",
+    "BEAN": "Stangbønner",
+    "PEA": "Ærter",
+    "CHARD": "Bladbede",
+    "PAK_CHOI": "Pak choi",
+    "SPRING_ONION": "Forårsløg",
+    "CELERY": "Bladselleri",
+    "DILL": "Dild",
+    "LEMON_BALM": "Citronmelisse",
+    "FIG": "Figner",
+    "PEACH": "Ferskner og nektariner"
   },
   "addPlanting": {
     "title": "Hvad dyrker du?",

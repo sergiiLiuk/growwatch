@@ -11,7 +11,10 @@ export type PlantType =
   | 'LETTUCE' | 'SPINACH' | 'KALE' | 'ARUGULA' | 'RADISH'
   | 'BASIL' | 'MINT' | 'PARSLEY' | 'CILANTRO' | 'CHIVE'
   | 'OREGANO' | 'THYME' | 'ROSEMARY'
-  | 'STRAWBERRY' | 'GRAPES' | 'MELON' | 'WATERMELON' | 'OTHER';
+  | 'STRAWBERRY' | 'GRAPES' | 'MELON' | 'WATERMELON'
+  | 'CHILI' | 'SQUASH' | 'PHYSALIS' | 'BEAN' | 'PEA'
+  | 'CHARD' | 'PAK_CHOI' | 'SPRING_ONION' | 'CELERY'
+  | 'DILL' | 'LEMON_BALM' | 'FIG' | 'PEACH' | 'OTHER';
 
 export type StartedFrom = 'seed' | 'seedling';
 
@@ -28,11 +31,20 @@ export const PLANT_TYPE_OPTIONS: PlantTypeOption[] = [
   { value: 'CUCUMBER',   label: 'Cucumber',    group: 'Fruiting vegetables' },
   { value: 'ZUCCHINI',   label: 'Zucchini',    group: 'Fruiting vegetables' },
   { value: 'EGGPLANT',   label: 'Eggplant',    group: 'Fruiting vegetables' },
+  { value: 'CHILI',      label: 'Chili',       group: 'Fruiting vegetables' },
+  { value: 'SQUASH',     label: 'Squash or pumpkin', group: 'Fruiting vegetables' },
+  { value: 'PHYSALIS',   label: 'Physalis',    group: 'Fruiting vegetables' },
+  { value: 'BEAN',       label: 'Climbing beans', group: 'Legumes' },
+  { value: 'PEA',        label: 'Peas',        group: 'Legumes' },
   { value: 'LETTUCE',    label: 'Lettuce',      group: 'Leafy greens' },
   { value: 'SPINACH',    label: 'Spinach',      group: 'Leafy greens' },
   { value: 'KALE',       label: 'Kale',         group: 'Leafy greens' },
   { value: 'ARUGULA',    label: 'Arugula',      group: 'Leafy greens' },
   { value: 'RADISH',     label: 'Radish',       group: 'Leafy greens' },
+  { value: 'CHARD',      label: 'Chard',        group: 'Leafy greens' },
+  { value: 'PAK_CHOI',   label: 'Pak choi',     group: 'Leafy greens' },
+  { value: 'SPRING_ONION', label: 'Spring onion', group: 'Leafy greens' },
+  { value: 'CELERY',     label: 'Celery',       group: 'Leafy greens' },
   { value: 'BASIL',      label: 'Basil',        group: 'Herbs' },
   { value: 'MINT',       label: 'Mint',         group: 'Herbs' },
   { value: 'PARSLEY',    label: 'Parsley',      group: 'Herbs' },
@@ -41,10 +53,14 @@ export const PLANT_TYPE_OPTIONS: PlantTypeOption[] = [
   { value: 'OREGANO',    label: 'Oregano',      group: 'Herbs' },
   { value: 'THYME',      label: 'Thyme',        group: 'Herbs' },
   { value: 'ROSEMARY',   label: 'Rosemary',     group: 'Herbs' },
+  { value: 'DILL',       label: 'Dill',         group: 'Herbs' },
+  { value: 'LEMON_BALM', label: 'Lemon balm',   group: 'Herbs' },
   { value: 'STRAWBERRY', label: 'Strawberry',   group: 'Fruit' },
   { value: 'GRAPES',     label: 'Grapes',       group: 'Fruit' },
   { value: 'MELON',      label: 'Melon',        group: 'Fruit' },
   { value: 'WATERMELON', label: 'Watermelon',   group: 'Fruit' },
+  { value: 'FIG',        label: 'Fig',          group: 'Fruit' },
+  { value: 'PEACH',      label: 'Peach or nectarine', group: 'Fruit' },
 ];
 
 export type WaterAmount = 1 | 2 | 3;
