@@ -16,7 +16,7 @@ describe('ToastListComponent Report button', () => {
       imports: [ToastListComponent, TranslocoTestingModule.forRoot({
         langs: { en }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }, preloadLangs: true,
       })],
-      providers: [{ provide: FeedbackService, useValue: { open } }],
+      providers: [{ provide: FeedbackService, useValue: { openReport: open } }],
     }).compileComponents();
   });
 
@@ -32,7 +32,7 @@ describe('ToastListComponent Report button', () => {
     f.detectChanges();
     const btn = Array.from(f.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(b => b.textContent!.includes('Report'))!;
     btn.click();
-    expect(open).toHaveBeenCalledWith('logCare · Network down');
+    expect(open).toHaveBeenCalledWith({ action: 'logCare', detail: 'Network down' });
     expect(toasts.toasts()).toHaveLength(0);
   });
 

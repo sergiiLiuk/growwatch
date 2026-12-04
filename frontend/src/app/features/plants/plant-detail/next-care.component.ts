@@ -1,6 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import { ReminderActionType, ReminderService } from '../../../core/services/reminder.service';
 import { ToastService, reportFor } from '../../../core/services/toast.service';
@@ -60,8 +59,8 @@ export class NextCareComponent {
   readonly store = inject(PlantPageStore);
   private api = inject(ReminderService);
   private toast = inject(ToastService);
-  private transloco = inject(TranslocoService);
-  private lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+  /** Ticks every minute, so a reminder that comes due while the page is open shows up. */
+  private now = signal(dayjs());
 
   readonly pluralKey = pluralKey;
   readonly title = TITLE;
@@ -71,16 +70,20 @@ export class NextCareComponent {
 
   /** The due reminder shown, most overdue first; null when none is due. */
   readonly due = computed(() => {
-    this.lang();
-    const now = new Date();
+    const now = this.now();
     const due = this.store.reminders()
-      .filter(r => ReminderService.isDue(r, now))
-      .sort((a, b) => a.nextDueAt.getTime() - b.nextDueAt.getTime());
+      .filter(r => ReminderService.isDue(r, now.toDate()))
+      .sort((a, b) => dayjs(a.nextDueAt).diff(b.nextDueAt));
     const r = due[0];
     if (!r) return null;
-    const overdueDays = Math.max(0, dayjs(now).startOf('day').diff(dayjs(r.nextDueAt).startOf('day'), 'day'));
+    const overdueDays = Math.max(0, now.startOf('day').diff(dayjs(r.nextDueAt).startOf('day'), 'day'));
     return { id: r.id, type: r.actionType, overdueDays };
   });
+
+  constructor() {
+    const timer = setInterval(() => this.now.set(dayjs()), 60_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
 
   act(type: ReminderActionType) {
     // A note needs text, so it opens the note sheet; water/fertilize log at once.

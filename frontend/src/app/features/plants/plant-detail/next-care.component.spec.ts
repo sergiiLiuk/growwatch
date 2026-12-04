@@ -54,6 +54,19 @@ describe('NextCareComponent', () => {
     }).compileComponents();
   });
 
+  it('appears when a reminder comes due while the page is open', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      const f = render([reminder({ nextDueAt: dayjs().add(30, 'second').toDate() })]);
+      expect(f.nativeElement.querySelector('[data-testid=next-care]')).toBeNull();
+      vi.advanceTimersByTime(61_000);
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('[data-testid=next-care]')).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('is hidden when nothing is due', () => {
     const f = render([reminder({ nextDueAt: dayjs().add(2, 'day').toDate() })]);
     expect(f.nativeElement.querySelector('[data-testid=next-care]')).toBeNull();

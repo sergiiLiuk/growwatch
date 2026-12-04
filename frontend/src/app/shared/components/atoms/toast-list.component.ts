@@ -38,9 +38,8 @@ export class ToastListComponent {
   private feedback = inject(FeedbackService);
 
   report(toast: Toast) {
-    const r = toast.report!;
     // Open first, so the dialog records a focus target before this toast disappears.
-    this.feedback.open(r.detail ? `${r.action} · ${r.detail}` : r.action);
+    this.feedback.openReport(toast.report!);
     this.toasts.dismiss(toast.id);
   }
 }

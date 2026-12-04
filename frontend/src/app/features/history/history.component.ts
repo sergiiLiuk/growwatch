@@ -30,7 +30,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
       </div>
 
       @if (plantService.plantsError() && groups().length === 0) {
-        <app-load-error (retry)="plantService.reload()" />
+        <app-load-error (retry)="plantService.reload()" [report]="plantService.plantsErrorReport()" />
       } @else if (plantService.plantsLoading() && groups().length === 0) {
         <app-loading />
       } @else if (!plantService.plantsLoading() && groups().length === 0) {

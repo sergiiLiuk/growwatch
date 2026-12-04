@@ -119,7 +119,7 @@ import { pluralKey } from '../../core/utils/plural';
 
       <!-- Empty state -->
       @if (plantsError() && plants().length === 0) {
-        <app-load-error (retry)="plantService.reload()" />
+        <app-load-error (retry)="plantService.reload()" [report]="plantService.plantsErrorReport()" />
       } @else if (plantsLoading() && plants().length === 0) {
         <app-loading />
       } @else if (!plantsLoading() && plants().length === 0) {
