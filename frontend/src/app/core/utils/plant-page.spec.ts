@@ -2,20 +2,15 @@ import { describe, expect, it } from 'vitest';
 import dayjs from 'dayjs';
 import { CARE_LOG_PAGE, PlantSummaryLabels, buildPlantSummary, mergeCareLog } from './plant-page';
 import { formatPlantedDate } from './planting';
-import type { GrowthPhase } from './season';
 import type { PlantAction, PlantActionType } from '../services/plant-action.service';
 
 const NOW = dayjs('2026-04-22T12:00:00');
-const PHASES_EN: Record<GrowthPhase, string> = { seedling: 'Seedling', growing: 'Growing', flowering: 'Flowering', harvest: 'Harvest soon', mature: 'Mature' };
-const PHASES_DA: Record<GrowthPhase, string> = { seedling: 'Spire', growing: 'Vækst', flowering: 'Blomstring', harvest: 'Klar til høst', mature: 'Moden' };
 
 const EN: PlantSummaryLabels = {
   count: n => (n === 1 ? '1 plant' : `${n} plants`),
   fromSeed: 'from seed',
   fromSeedlings: 'from seedlings',
   planted: date => `planted ${date}`,
-  week: (n, total) => `Week ${n} of ${total}`,
-  phase: p => PHASES_EN[p],
   date: d => formatPlantedDate(d, 'en', NOW),
 };
 const DA: PlantSummaryLabels = {
@@ -23,8 +18,6 @@ const DA: PlantSummaryLabels = {
   fromSeed: 'fra frø',
   fromSeedlings: 'fra småplanter',
   planted: date => `plantet ${date}`,
-  week: (n, total) => `Uge ${n} af ${total}`,
-  phase: p => PHASES_DA[p],
   date: d => formatPlantedDate(d, 'da', NOW),
 };
 
@@ -48,17 +41,9 @@ describe('buildPlantSummary', () => {
     expect(buildPlantSummary(planting({ variety: '   ' }), EN, NOW).details).toBe('3 plants · from seed · planted 1 Apr');
   });
 
-  it('gives the week of the season, the phase and the progress', () => {
-    // Planted 3 weeks ago; tomatoes have an 18-week season.
-    const s = buildPlantSummary(planting(), EN, NOW);
-    expect(s.season).toBe('Week 4 of 18 · Seedling');
-    expect(s.progress).toBeCloseTo(3 / 18);
-  });
-
   it('uses the Danish labels', () => {
     const s = buildPlantSummary(planting({ startedFrom: 'seedling' }), DA, NOW);
     expect(s.details).toMatch(/^3 planter · Sungold · fra småplanter · plantet 1\. apr/);
-    expect(s.season).toBe('Uge 4 af 18 · Spire');
   });
 });
 

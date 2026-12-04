@@ -101,12 +101,6 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
         @let s = summaryFor(p, t);
         <div class="pt-3 mb-4">
           <p class="text-small leading-5 text-gw-text">{{ s.details }}</p>
-          <div class="mt-1.5 flex items-center gap-3">
-            <p class="text-caption text-gw-muted shrink-0">{{ s.season }}</p>
-            <div class="flex-1 h-1.5 bg-gw-surface-muted rounded-full overflow-hidden" aria-hidden="true">
-              <div class="h-full bg-gw-green rounded-full transition-all" [style.width.%]="s.progress * 100"></div>
-            </div>
-          </div>
           @if (bedLabel(); as where) {
             <p class="mt-1.5 text-caption text-gw-muted" data-testid="plant-bed"><span aria-hidden="true">📍</span> {{ t('places.inBed', { bed: where }) }}</p>
           }
@@ -308,7 +302,7 @@ export class PlantDetailComponent {
     this.menuOpen.update(v => !v);
   }
 
-  /** "3 plants · Sungold · from seed · planted 1 Apr" and "Week 4 of 18 · Seedling". */
+  /** "3 plants · Sungold · from seed · planted 1 Apr". */
   summaryFor(p: Plant, t: Translate): PlantSummary {
     const lang = this.transloco.getActiveLang();
     return buildPlantSummary(p, {
@@ -316,8 +310,6 @@ export class PlantDetailComponent {
       fromSeed: t('plantDetail.summary.fromSeed'),
       fromSeedlings: t('plantDetail.summary.fromSeedlings'),
       planted: date => t('plantDetail.summary.planted', { date }),
-      week: (n, total) => t('plantDetail.summary.week', { n, total }),
-      phase: phase => t('season.phase.' + phase),
       date: d => formatPlantedDate(d, lang),
     });
   }

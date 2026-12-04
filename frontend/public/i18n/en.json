@@ -314,8 +314,7 @@
     "summary": {
       "fromSeed": "from seed",
       "fromSeedlings": "from seedlings",
-      "planted": "planted {{ date }}",
-      "week": "Week {{ n }} of {{ total }}"
+      "planted": "planted {{ date }}"
     },
     "careLogCount": "Care log ({{ n }})",
     "nextCare": {
@@ -669,16 +668,6 @@
     "status": {
       "completed": "Completed",
       "upcoming": "Upcoming"
-    }
-  },
-  "season": {
-    "weekShort": "Wk {{ n }}",
-    "phase": {
-      "seedling": "Seedling",
-      "growing": "Growing",
-      "flowering": "Flowering",
-      "harvest": "Harvest soon",
-      "mature": "Mature"
     }
   },
   "cropPlural": {

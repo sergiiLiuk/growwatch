@@ -314,8 +314,7 @@
     "summary": {
       "fromSeed": "fra frø",
       "fromSeedlings": "fra småplanter",
-      "planted": "plantet {{ date }}",
-      "week": "Uge {{ n }} af {{ total }}"
+      "planted": "plantet {{ date }}"
     },
     "careLogCount": "Plejelog ({{ n }})",
     "nextCare": {
@@ -669,16 +668,6 @@
     "status": {
       "completed": "Fuldført",
       "upcoming": "Kommende"
-    }
-  },
-  "season": {
-    "weekShort": "Uge {{ n }}",
-    "phase": {
-      "seedling": "Spire",
-      "growing": "Vækst",
-      "flowering": "Blomstring",
-      "harvest": "Klar til høst",
-      "mature": "Moden"
     }
   },
   "cropPlural": {

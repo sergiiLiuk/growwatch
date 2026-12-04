@@ -38,6 +38,8 @@ const reminder = (nextDueAt: Date): PlantReminder => ({
 const askDue = signal(false);
 const nudge = signal<Date | null>(null);
 const caughtUpHidden = signal<Date | null>(null);
+const forecast = signal<unknown[] | null>(null);
+const alertsOn = signal(false);
 const hideCaughtUp = vi.fn(async (until: Date) => { caughtUpHidden.set(until); return true; });
 const plants = signal<Plant[]>([plant]);
 const actions = { listAll: () => of([]), getDailyBriefing: () => of(null), log: vi.fn(), remove: vi.fn() };
@@ -55,6 +57,8 @@ describe('HomeComponent needs attention', () => {
     askDue.set(false);
     nudge.set(null);
     caughtUpHidden.set(null);
+    forecast.set(null);
+    alertsOn.set(false);
     plants.set([plant]);
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-01T10:00:00'));
@@ -68,11 +72,12 @@ describe('HomeComponent needs attention', () => {
           plants, plantsLoading: signal(false), plantsError: signal(false), reload: vi.fn(),
         } },
         { provide: WeatherService, useValue: {
-          locationMissing: signal(false), weather: signal(null), loading: signal(false), forecast: signal(null),
+          locationMissing: signal(false), weather: signal(null), loading: signal(false), forecast,
           fetchWeather: vi.fn(), fetchForecast: vi.fn(),
         } },
         { provide: UserSettingsService, useValue: {
-          loaded: signal(true), name: signal(''), effectiveAlertsEnabled: signal(false), reminderNudgeSnoozedUntil: nudge,
+          loaded: signal(true), name: signal(''), effectiveAlertsEnabled: alertsOn,
+          effectiveFrostThreshold: signal(2), effectiveHeatThreshold: signal(32), effectiveWindThreshold: signal(14), reminderNudgeSnoozedUntil: nudge,
           caughtUpHiddenUntil: caughtUpHidden, hideCaughtUp,
         } },
         { provide: PlantActionService, useValue: actions },
@@ -103,9 +108,18 @@ describe('HomeComponent needs attention', () => {
     expect(el.querySelector('[data-testid=home-caught-up]')).toBeNull();
   });
 
+  it("shows today's warnings inside the weather card", () => {
+    forecast.set([{ date: '2026-12-01', weatherCode: 3, conditionKey: 'w', conditionIcon: '☁️', tempMin: -1, tempMax: 2, windMax: 5 }]);
+    alertsOn.set(true);
+    const el = render(reminder(dayjs('2026-12-01T23:00:00').toDate()));
+    const card = el.querySelector('[data-testid=home-weather]')!;
+    expect(card.querySelector('[data-testid=home-warning-frost]')).not.toBeNull();
+    expect(el.querySelectorAll('[data-testid^=home-warning-]').length).toBe(1);
+  });
+
   it('shows the weather right under the greeting, above the status card', () => {
     const el = render(reminder(dayjs('2026-12-01T23:00:00').toDate()));
-    const weather = el.querySelector('a[href="/forecast"]')!;
+    const weather = el.querySelector('[data-testid=home-weather]')!;
     const status = el.querySelector('[data-testid=home-caught-up]')!;
     expect(weather.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

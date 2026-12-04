@@ -2,7 +2,6 @@ import { Component, OnInit, OnDestroy, signal, computed, inject, effect, untrack
 import { RouterLink } from '@angular/router';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { PlantService, Plant } from '../../core/services/plant.service';
-import { getSeasonInfo } from '../../core/utils/season';
 import { calculateStreak } from '../../core/utils/streak';
 import { WeatherService } from '../../core/services/weather.service';
 import { GreenhouseJob, GreenhouseJobService, JOB_EMOJI, JOB_WARNING } from '../../core/services/greenhouse-job.service';
@@ -10,7 +9,7 @@ import { UserSettingsService } from '../../core/services/user-settings.service';
 import { PlantActionService, DailyBriefing } from '../../core/services/plant-action.service';
 import { briefingIsCurrent } from '../../core/utils/briefing';
 import { ReminderService, PlantReminder, ReminderActionType } from '../../core/services/reminder.service';
-import { analyzeForecast } from '../../core/utils/weather-risk';
+import { analyzeForecast, RiskType } from '../../core/utils/weather-risk';
 import dayjs from 'dayjs';
 import { AuthService } from '../../core/services/auth.service';
 import { daysAgo } from '../../core/utils/time';
@@ -22,6 +21,9 @@ import { ToastService, reportFor } from '../../core/services/toast.service';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { FeedbackAskCardComponent } from './feedback-ask-card.component';
 import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
+
+/** One icon per hazard, so several warnings in the weather card are easy to tell apart. */
+const WARNING_EMOJI: Record<RiskType, string> = { frost: '❄️', heat: '🔥', wind: '💨' };
 
 /** How long the "Watered · Undo" row stays before the task list reloads. */
 const UNDO_MS = 5000;
@@ -59,7 +61,7 @@ import { pluralKey } from '../../core/utils/plural';
 
       <!-- Weather, right under the greeting -->
       @if (weatherService.locationMissing()) {
-        <div class="bg-white shadow-gw-sm rounded-2xl p-4 mb-4">
+        <div class="bg-white shadow-gw-sm rounded-2xl p-4 mb-5">
           <p class="font-h2 text-gw-text"><span aria-hidden="true">📍</span> {{ t('home.locationMissingTitle') }}</p>
           <p class="font-body text-gw-muted mt-1">{{ t('home.locationMissingBody') }}</p>
           @if (locationError(); as err) {
@@ -77,54 +79,44 @@ import { pluralKey } from '../../core/utils/plural';
           </div>
         </div>
       } @else {
-      <!-- Weather card (compact) — tap to open the forecast -->
-      <a [routerLink]="weatherTarget()" class="block bg-white shadow-gw-sm rounded-2xl p-4 mb-2 hover:shadow-gw-md transition-shadow"
-         [class.cursor-pointer]="weatherTarget() !== null">
-        @if (weather(); as w) {
-          <div class="flex items-center gap-3">
-            <span class="text-title leading-none shrink-0" aria-hidden="true">{{ w.conditionIcon }}</span>
-            <div class="flex-1 min-w-0">
-              <div class="font-h2 text-gw-text truncate">{{ w.city || t('settings.yourLocation') }} · <span class="tabular-nums">{{ w.temperature }}°C</span></div>
-              <div class="text-small text-gw-muted truncate">
-                {{ t(w.conditionKey) }}@if (w.tonightLow !== null && w.tonightLow !== undefined) { · {{ t('home.tonightLow') }} <span class="tabular-nums">{{ w.tonightLow }}°C</span> }@if (w.rainToday) { · {{ t('home.rainToday') }} <span class="tabular-nums">{{ rainLabel(w.rainToday) }} mm</span> }
-              </div>
-            </div>
-            @if (weatherTarget()) {
-              <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted shrink-0" />
-            }
-          </div>
-        } @else {
-          @if (weatherService.loading() || !userSettings.loaded()) {
-            <app-loading label="home.loadingWeather" />
-          } @else {
-            <p class="font-body text-gw-muted text-center py-2">{{ t('home.weatherUnavailable') }}</p>
-          }
-        }
-      </a>
-
-      @if (weatherAgoLabel()) {
-        <p class="text-center text-caption text-gw-muted mb-4">{{ weatherAgoLabel() }}</p>
-      } @else {
-        <div class="mb-4"></div>
-      }
-      }
-
-      <!-- Weather warnings for today -->
-      @if (weatherWarnings().length > 0) {
-        <div class="mb-5 flex flex-col gap-2">
-          @for (w of weatherWarnings(); track w.id) {
-            <a routerLink="/forecast"
-               class="rounded-2xl p-4 flex gap-3 shadow-gw-sm hover:shadow-gw-md transition-shadow"
-               [class.bg-gw-red-light]="w.severe"
-               [class.bg-gw-amber-light]="!w.severe">
-              <span class="text-title leading-none shrink-0">⚠️</span>
+      <!-- Weather and today's warnings in one card — tap to open the forecast -->
+      <a routerLink="/forecast" data-testid="home-weather"
+         class="block bg-white shadow-gw-sm rounded-2xl overflow-hidden mb-5 hover:shadow-gw-md transition-shadow">
+        <div class="p-4">
+          @if (weather(); as w) {
+            <div class="flex items-center gap-3">
+              <span class="text-title leading-none shrink-0" aria-hidden="true">{{ w.conditionIcon }}</span>
               <div class="flex-1 min-w-0">
-                <div class="font-h2" [class.text-gw-red-dark]="w.severe" [class.text-gw-amber-dark]="!w.severe">{{ w.title }}</div>
-                <p class="font-body mt-0.5" [class.text-gw-red-dark]="w.severe" [class.text-gw-amber-dark]="!w.severe">{{ w.message }}</p>
+                <div class="font-h2 text-gw-text truncate">{{ w.city || t('settings.yourLocation') }} · <span class="tabular-nums">{{ w.temperature }}°C</span></div>
+                <div class="text-small text-gw-muted truncate">
+                  {{ t(w.conditionKey) }}@if (w.tonightLow !== null && w.tonightLow !== undefined) { · {{ t('home.tonightLow') }} <span class="tabular-nums">{{ w.tonightLow }}°C</span> }@if (w.rainToday) { · {{ t('home.rainToday') }} <span class="tabular-nums">{{ rainLabel(w.rainToday) }} mm</span> }
+                </div>
               </div>
-            </a>
+              <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted shrink-0" />
+            </div>
+          } @else {
+            @if (weatherService.loading() || !userSettings.loaded()) {
+              <app-loading label="home.loadingWeather" />
+            } @else {
+              <p class="font-body text-gw-muted text-center py-2">{{ t('home.weatherUnavailable') }}</p>
+            }
           }
         </div>
+        @for (w of weatherWarnings(); track w.id) {
+          <div class="flex gap-3 px-4 py-3 border-t" [attr.data-testid]="'home-warning-' + w.type"
+               [class.bg-gw-red-light]="w.severe" [class.border-gw-red-light]="w.severe"
+               [class.bg-gw-amber-light]="!w.severe" [class.border-gw-amber-light]="!w.severe">
+            <span class="text-title leading-none shrink-0" aria-hidden="true">{{ w.emoji }}</span>
+            <div class="flex-1 min-w-0" [class.text-gw-red-dark]="w.severe" [class.text-gw-amber-dark]="!w.severe">
+              <div class="text-body font-semibold">{{ w.title }}</div>
+              <p class="text-small mt-0.5">{{ w.message }}</p>
+            </div>
+          </div>
+        }
+        @if (weatherAgoLabel()) {
+          <p class="px-4 py-2 border-t border-gw-border text-right text-caption text-gw-muted">{{ weatherAgoLabel() }}</p>
+        }
+      </a>
       }
 
       <!-- Verify-email banner -->
@@ -289,9 +281,6 @@ import { pluralKey } from '../../core/utils/plural';
           @for (plant of plants(); track plant.id) {
             <a [routerLink]="['/plants', plant.id]"
                class="relative flex-shrink-0 w-32 bg-white shadow-gw-sm rounded-2xl p-3 flex flex-col items-center gap-2 text-center hover:shadow-gw-md transition-shadow">
-              <span class="absolute top-2 right-2 text-caption font-semibold text-gw-green-dark bg-gw-green-light/70 px-2 py-0.5 rounded-full leading-none">
-                {{ t('season.weekShort', { n: plantSeason(plant).week }) }}
-              </span>
               <span class="text-4xl leading-none mt-2">{{ plantEmoji(plant) }}</span>
               <span class="font-h2 text-gw-text truncate w-full">{{ plant.name }}</span>
               @if (plantStatus().get(plant.id); as st) {
@@ -478,6 +467,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     return today.messages.map(m => ({
       id: `${today.date}-${m.type}`,
       type: m.type as string,
+      emoji: WARNING_EMOJI[m.type],
       severe: m.severity === 'severe',
       title: t(`forecast.alert.${m.type}Title`),
       message: t(m.bodyKey, m.bodyParams) + ' ' + t(m.actionKey),
@@ -485,8 +475,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   });
 
   // ── Plants ────────────────────────────────────────────────────────────────────
-
-  plantSeason(plant: Plant) { return getSeasonInfo(plant.plantedDate, plant.type); }
 
   plantEmoji(plant: Plant): string {
     return PLANT_TYPE_STYLE[plant.type]?.emoji ?? '🌱';
@@ -510,8 +498,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   /** User's display name from settings (returns empty string when not set). */
   greetingName = computed(() => (this.userSettings.name() ?? '').trim());
 
-  /** The weather card always opens the forecast page. */
-  weatherTarget = computed(() => '/forecast');
 
   /** Wall-clock tick (every 30 s) used by greeting + weather-ago labels. */
   private now = signal(Date.now());

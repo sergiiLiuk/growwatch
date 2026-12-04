@@ -1,7 +1,6 @@
 import dayjs, { Dayjs } from 'dayjs';
 import type { Plant } from '../services/plant.service';
 import type { PlantAction } from '../services/plant-action.service';
-import { GrowthPhase, getSeasonInfo } from './season';
 
 /** Translated pieces for the summary under the plant page's pinned bar. */
 export interface PlantSummaryLabels {
@@ -11,9 +10,6 @@ export interface PlantSummaryLabels {
   fromSeedlings: string;
   /** "planted 1 Apr". */
   planted: (date: string) => string;
-  /** "Week 4 of 18". */
-  week: (n: number, total: number) => string;
-  phase: (phase: GrowthPhase) => string;
   /** Formats the planting date, e.g. with formatPlantedDate(d, lang). */
   date: (d: Date) => string;
 }
@@ -21,10 +17,6 @@ export interface PlantSummaryLabels {
 export interface PlantSummary {
   /** "3 plants · Sungold · from seed · planted 1 Apr" (parts that are not set are left out). */
   details: string;
-  /** "Week 4 of 18 · Seedling". */
-  season: string;
-  /** 0-1, for the progress bar. */
-  progress: number;
 }
 
 export function buildPlantSummary(
@@ -38,13 +30,7 @@ export function buildPlantSummary(
   if (plant.startedFrom === 'seed') parts.push(labels.fromSeed);
   if (plant.startedFrom === 'seedling') parts.push(labels.fromSeedlings);
   parts.push(labels.planted(labels.date(plant.plantedDate)));
-
-  const season = getSeasonInfo(plant.plantedDate, plant.type, now);
-  return {
-    details: parts.join(' · '),
-    season: `${labels.week(season.week, season.totalWeeks)} · ${labels.phase(season.phase)}`,
-    progress: season.progress,
-  };
+  return { details: parts.join(' · ') };
 }
 
 /** Entries the care log shows before "See all". */
