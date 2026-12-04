@@ -12,6 +12,9 @@ export interface GreenhouseJob {
   value: number;
 }
 
+/** The Home weather warning (frost, wind, heat) that already says the same as a job. */
+export const JOB_WARNING: Partial<Record<GreenhouseJobKind, 'frost' | 'wind' | 'heat'>> = { closeUp: 'frost', windSecure: 'wind', shadeWater: 'heat' };
+
 export const JOB_EMOJI: Record<GreenhouseJobKind, string> = {
   closeUp: '❄️', windSecure: '💨', shadeWater: '🔥', ventClose: '🌙', ventOpen: '🌤️',
 };

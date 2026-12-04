@@ -5,7 +5,7 @@ import { PlantService, Plant } from '../../core/services/plant.service';
 import { getSeasonInfo } from '../../core/utils/season';
 import { calculateStreak } from '../../core/utils/streak';
 import { WeatherService } from '../../core/services/weather.service';
-import { GreenhouseJob, GreenhouseJobService, JOB_EMOJI } from '../../core/services/greenhouse-job.service';
+import { GreenhouseJob, GreenhouseJobService, JOB_EMOJI, JOB_WARNING } from '../../core/services/greenhouse-job.service';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { PlantActionService, DailyBriefing } from '../../core/services/plant-action.service';
 import { briefingIsCurrent } from '../../core/utils/briefing';
@@ -350,7 +350,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   jobRows = computed(() => {
     this.localeKey();
     const done = this.jobDone();
-    const jobs = this.jobService.jobs();
+    // A job that restates a weather warning shown on Home (frost, wind, heat) is left out: one card per hazard.
+    const warned = new Set(this.weatherWarnings().map(w => w.type));
+    const jobs = this.jobService.jobs().filter(j => !warned.has(JOB_WARNING[j.job] ?? ''));
     const list = done && !jobs.some(j => `${j.job}-${j.day}` === done.key) ? [...jobs, done.job] : jobs;
     return list.map(j => ({
       key: `${j.job}-${j.day}`,
@@ -469,6 +471,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     const t = (key: string, params?: Record<string, any>) => this.transloco.translate(key, params);
     return today.messages.map(m => ({
       id: `${today.date}-${m.type}`,
+      type: m.type as string,
       severe: m.severity === 'severe',
       title: t(`forecast.alert.${m.type}Title`),
       message: t(m.bodyKey, m.bodyParams) + ' ' + t(m.actionKey),
