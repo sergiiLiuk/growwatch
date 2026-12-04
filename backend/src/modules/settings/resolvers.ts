@@ -21,6 +21,9 @@ function mapSettings(settings: any) {
         reminderNudgeSnoozedUntil: settings?.reminderNudgeSnoozedUntil
             ? new Date(settings.reminderNudgeSnoozedUntil).toISOString()
             : null,
+        caughtUpHiddenUntil: settings?.caughtUpHiddenUntil
+            ? new Date(settings.caughtUpHiddenUntil).toISOString()
+            : null,
         feedbackStripHiddenUntil: settings?.feedbackStripHiddenUntil
             ? new Date(settings.feedbackStripHiddenUntil).toISOString()
             : null,
@@ -30,6 +33,8 @@ function mapSettings(settings: any) {
 
 /** How long "Not now" hides the Home set-a-reminder card. */
 const REMINDER_NUDGE_SNOOZE_MS = 14 * 86_400_000;
+/** The furthest ahead the caught-up card can be hidden. */
+const CAUGHT_UP_HIDE_MAX_MS = 366 * 86_400_000;
 
 export const resolvers = {
     Query: {
@@ -116,6 +121,19 @@ export const resolvers = {
                     $set: { reminderNudgeSnoozedUntil: new Date(Date.now() + REMINDER_NUDGE_SNOOZE_MS) },
                     $setOnInsert: { userId: user.userId },
                 },
+                { upsert: true, new: true },
+            ).lean();
+            return mapSettings(settings);
+        },
+
+        hideCaughtUp: async (_: any, { until }: { until: string }, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            const at = new Date(until);
+            if (Number.isNaN(at.getTime())) throw new Error('Invalid date');
+            const capped = new Date(Math.min(at.getTime(), Date.now() + CAUGHT_UP_HIDE_MAX_MS));
+            const settings = await UserSettings.findOneAndUpdate(
+                { userId: user.userId },
+                { $set: { caughtUpHiddenUntil: capped }, $setOnInsert: { userId: user.userId } },
                 { upsert: true, new: true },
             ).lean();
             return mapSettings(settings);

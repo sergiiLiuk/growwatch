@@ -132,6 +132,8 @@ export interface HomeStepInput {
   dueCount: number;
   /** "Not now" on the set-a-reminder card hides it until this time. */
   nudgeSnoozedUntil?: Date | null;
+  /** ✕ on the caught-up card hides it until this time: the reminder it named. */
+  caughtUpHiddenUntil?: Date | null;
   now?: Date;
 }
 
@@ -156,6 +158,11 @@ export function homeNextStep(input: HomeStepInput): HomeStep {
   const dueAt = (r: PlantReminder) =>
     r.snoozedUntil && r.snoozedUntil.getTime() > r.nextDueAt.getTime() ? r.snoozedUntil : r.nextDueAt;
   const soonest = [...active].sort((a, b) => dueAt(a).getTime() - dueAt(b).getTime())[0];
+  // Hidden until the reminder it named comes round; a sooner reminder brings it back.
+  const hiddenUntil = input.caughtUpHiddenUntil?.getTime();
+  if (hiddenUntil !== undefined && hiddenUntil > (input.now ?? new Date()).getTime() && dueAt(soonest).getTime() >= hiddenUntil) {
+    return { kind: 'hidden' };
+  }
   return {
     kind: 'caughtUp',
     next: {

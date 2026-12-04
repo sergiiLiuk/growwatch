@@ -150,6 +150,22 @@ body {
     .gw-actions > * { width: auto; flex: 1 1 0%; }
   }
 
+  /* "Mark done" on a task row: a 44×44 target with a visible outlined circle, so it reads as a button on phones too. */
+  .gw-done-btn {
+    margin-right: 0.5rem; width: 2.75rem; height: 2.75rem; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px;
+    color: var(--color-gw-green-dark); cursor: pointer;
+  }
+  .gw-done-ring {
+    width: 2.25rem; height: 2.25rem; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 9999px; border: 2px solid var(--color-gw-green); background: white;
+    transition: background-color 150ms, color 150ms;
+  }
+  .gw-done-btn:hover:not(:disabled) .gw-done-ring, .gw-done-btn:active:not(:disabled) .gw-done-ring {
+    background: var(--color-gw-green-dark); border-color: var(--color-gw-green-dark); color: white;
+  }
+  .gw-done-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
   .gw-page { max-width: 32rem; margin-inline: auto; padding: 1.25rem 1rem 1.5rem; }
   .gw-page-wide { max-width: 48rem; margin-inline: auto; padding: 1.25rem 1rem 1.5rem; }
   .gw-auth-page { max-width: 24rem; margin-inline: auto; padding: 2.5rem 1.25rem; }

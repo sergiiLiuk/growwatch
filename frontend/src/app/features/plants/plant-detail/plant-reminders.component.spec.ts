@@ -12,7 +12,7 @@ import { ToastService } from '../../../core/services/toast.service';
 
 const en = {
   reminders: {
-    title: 'Reminders', off: 'Off', next: 'Next', atTime: 'at', repeat: 'Repeat', once: 'Once',
+    title: 'Reminders', off: 'Off', next: 'Next', time: 'Time', repeat: 'Repeat', once: 'Once',
     everyDays: 'Every {{ n }} days', everyDaysOne: 'Every day', switchLabel: '{{ label }} reminder',
     startLabel: '{{ label }}: next reminder day', repeatLabel: '{{ label }}: repeat', timeLabel: '{{ label }} time',
     dueNow: 'Due now', dueToday: 'Due today', dueTomorrow: 'Due tomorrow', dueInDays: 'Due in {{ n }} days', dueInDaysOne: 'Due in 1 day',

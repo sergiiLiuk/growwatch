@@ -24,8 +24,9 @@ let nextId = 1;
       </span>
       <span aria-hidden="true" class="relative w-11 h-6 rounded-full shrink-0 transition-colors"
             [class.bg-gw-green-dark]="checked()" [class.bg-gw-border-strong]="!checked()">
-        <span class="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-gw-sm transition-transform"
-              [class.translate-x-5.5]="checked()" [class.translate-x-0.5]="!checked()"></span>
+        <!-- No dots in [class.x] bindings: Angular reads "translate-x-5.5" as class "translate-x-5" with unit "5". -->
+        <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-gw-sm transition-transform"
+              [class.translate-x-5]="checked()" data-testid="switch-knob"></span>
       </span>
     </button>
   `,

@@ -136,6 +136,17 @@ describe('homeNextStep', () => {
       next: { plantId: 'b', plantName: 'Basil', actionType: 'fertilize', dueAt: new Date('2026-12-01T08:00:00') },
     });
   });
+  it('hides the caught-up card until the reminder it named, unless a sooner one comes up', () => {
+    const plants = [plant('a'), plant('b')];
+    const due = new Date('2026-12-07T08:00:00Z');
+    const hidden = { ...base, plants, reminders: [reminder('r', 'a', { nextDueAt: due })], now: new Date('2026-12-04T20:00:00Z'), caughtUpHiddenUntil: due };
+    expect(homeNextStep(hidden).kind).toBe('hidden');
+    // A new reminder sooner than the hidden one: the card is back.
+    const sooner = reminder('s', 'b', { nextDueAt: new Date('2026-12-05T08:00:00Z') });
+    expect(homeNextStep({ ...hidden, reminders: [...hidden.reminders, sooner] }).kind).toBe('caughtUp');
+    // Once that time has passed (and the task was done), the card shows the next one.
+    expect(homeNextStep({ ...hidden, reminders: [reminder('r', 'a', { nextDueAt: new Date('2026-12-09T08:00:00Z') })], now: new Date('2026-12-07T09:00:00Z') }).kind).toBe('caughtUp');
+  });
 });
 
 describe('formatPlantedDate', () => {

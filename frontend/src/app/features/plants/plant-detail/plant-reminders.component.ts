@@ -62,24 +62,22 @@ const DEFAULT_INTERVAL: Record<ReminderActionType, number> = { water: 3, fertili
               </div>
             </div>
             @if (row.reminder?.enabled) {
-              <!-- Next [date] at [time]: the date sets when it starts (or moves the next one). -->
-              <div class="flex items-center flex-wrap gap-2 pl-8">
-                <label [for]="'reminder-start-' + row.type" class="text-caption text-gw-muted">{{ t('reminders.next') }}</label>
+              <!-- Next / Time / Repeat: labels in one column, equal-width fields in the other. The date sets when it starts (or moves the next one). -->
+              <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 pl-9 max-w-sm" data-testid="reminder-fields">
+                <label [for]="'reminder-start-' + row.type" class="text-small text-gw-muted">{{ t('reminders.next') }}</label>
                 <!-- Always has a value: an emptied or past date snaps back. -->
-                <input type="date" required gwInput="inline" [id]="'reminder-start-' + row.type"
+                <input type="date" required gwInput [id]="'reminder-start-' + row.type"
                        [min]="today()" [value]="startValue(row.reminder!)"
                        (change)="changeStart(row.type, $any($event.target))"
                        [attr.aria-label]="t('reminders.startLabel', { label: t(row.labelKey) })" />
-                <label [for]="'reminder-time-' + row.type" class="text-caption text-gw-muted">{{ t('reminders.atTime') }}</label>
+                <label [for]="'reminder-time-' + row.type" class="text-small text-gw-muted">{{ t('reminders.time') }}</label>
                 <!-- Always has a value: an emptied field snaps back to the saved time. -->
-                <input type="time" required gwInput="inline" [id]="'reminder-time-' + row.type"
+                <input type="time" required gwInput [id]="'reminder-time-' + row.type"
                        [value]="row.reminder!.notifyTime ?? defaultTime"
                        (change)="changeTime(row.type, $any($event.target))"
                        [attr.aria-label]="t('reminders.timeLabel', { label: t(row.labelKey) })" />
-              </div>
-              <div class="flex items-center flex-wrap gap-2 pl-8">
-                <label [for]="'reminder-repeat-' + row.type" class="text-caption text-gw-muted">{{ t('reminders.repeat') }}</label>
-                <select gwInput="inline" [id]="'reminder-repeat-' + row.type"
+                <label [for]="'reminder-repeat-' + row.type" class="text-small text-gw-muted">{{ t('reminders.repeat') }}</label>
+                <select gwInput [id]="'reminder-repeat-' + row.type"
                         [attr.aria-label]="t('reminders.repeatLabel', { label: t(row.labelKey) })"
                         [ngModel]="row.reminder!.once ? ONCE : row.reminder!.intervalDays" (ngModelChange)="changeRepeat(row.type, $event)">
                   <option [ngValue]="ONCE">{{ t('reminders.once') }}</option>

@@ -105,8 +105,6 @@ interface DayCell {
                   [class.bg-gw-green]="cell.isSelected"
                   [class.text-white]="cell.isSelected"
                   [class.bg-white]="!cell.isSelected"
-                  [class.border-[0.5px]]="!cell.isSelected"
-                  [class.border-gw-border]="!cell.isSelected"
                   [class.text-gw-text]="!cell.isSelected"
                   [class.ring-2]="cell.isToday && !cell.isSelected"
                   [class.ring-gw-green]="cell.isToday && !cell.isSelected"

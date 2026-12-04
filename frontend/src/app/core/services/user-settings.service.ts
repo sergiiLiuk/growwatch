@@ -42,6 +42,8 @@ export class UserSettingsService {
   location = signal<{ lat: number; lng: number; city?: string | null } | null>(null);
   /** Home hides the set-a-reminder card until this time ("Not now"). */
   reminderNudgeSnoozedUntil = signal<Date | null>(null);
+  /** Home hides the All caught up card until this time (✕ on the card). */
+  caughtUpHiddenUntil = signal<Date | null>(null);
   /** The early-access strip is hidden until this time (✕ on the strip). */
   feedbackStripHiddenUntil = signal<Date | null>(null);
 
@@ -77,6 +79,7 @@ export class UserSettingsService {
         this.timezone.set(null);
         this.location.set(null);
         this.reminderNudgeSnoozedUntil.set(null);
+        this.caughtUpHiddenUntil.set(null);
         this.feedbackStripHiddenUntil.set(null);
         this.alertsEnabled.set(null);
         this.locale.set(null);
@@ -108,6 +111,7 @@ export class UserSettingsService {
           timezone: string | null;
           location: { lat: number; lng: number; city: string | null } | null;
           reminderNudgeSnoozedUntil: string | null;
+          caughtUpHiddenUntil: string | null;
           feedbackStripHiddenUntil: string | null;
         };
       }>({
@@ -119,6 +123,7 @@ export class UserSettingsService {
               smartTipsEnabled morningTipTime eveningTipTime timezone
               location { lat lng city }
               reminderNudgeSnoozedUntil
+              caughtUpHiddenUntil
               feedbackStripHiddenUntil
             }
           }
@@ -139,6 +144,7 @@ export class UserSettingsService {
         this.timezone.set(s.timezone);
         this.location.set(s.location);
         this.reminderNudgeSnoozedUntil.set(s.reminderNudgeSnoozedUntil ? new Date(s.reminderNudgeSnoozedUntil) : null);
+        this.caughtUpHiddenUntil.set(s.caughtUpHiddenUntil ? new Date(s.caughtUpHiddenUntil) : null);
         this.feedbackStripHiddenUntil.set(s.feedbackStripHiddenUntil ? new Date(s.feedbackStripHiddenUntil) : null);
         this.syncDefaults(s.timezone, s.locale);
       }
@@ -196,6 +202,26 @@ export class UserSettingsService {
     } catch (err) {
       console.error('Failed to snooze the reminder card:', err);
       this.reminderNudgeSnoozedUntil.set(null);
+      this.toast.error('common.saveFailed');
+      return false;
+    }
+  }
+
+  /** ✕ on Home's All caught up card: hidden until `until` (the reminder it named). Quiet: no Saved toast. */
+  async hideCaughtUp(until: Date): Promise<boolean> {
+    const previous = this.caughtUpHiddenUntil();
+    this.caughtUpHiddenUntil.set(until);
+    try {
+      const result = await this.apolloClient.mutate<{ hideCaughtUp: { caughtUpHiddenUntil: string | null } }>({
+        mutation: gql`mutation HideCaughtUp($until: String!) { hideCaughtUp(until: $until) { caughtUpHiddenUntil } }`,
+        variables: { until: until.toISOString() },
+      });
+      const saved = result.data?.hideCaughtUp.caughtUpHiddenUntil;
+      this.caughtUpHiddenUntil.set(saved ? new Date(saved) : null);
+      return true;
+    } catch (err) {
+      console.error('Failed to hide the caught-up card:', err);
+      this.caughtUpHiddenUntil.set(previous);
       this.toast.error('common.saveFailed');
       return false;
     }

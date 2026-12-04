@@ -234,7 +234,7 @@
   "reminders": {
     "title": "Påmindelser",
     "off": "Slået fra",
-    "atTime": "kl.",
+    "time": "Tidspunkt",
     "switchLabel": "Påmindelse: {{ label }}",
     "timeLabel": "Tidspunkt for {{ label }}",
     "dueNow": "Skal gøres nu",
@@ -441,6 +441,7 @@
     "updatedHoursAgo": "Opdateret for {{ n }} t siden",
     "allCaughtUp": "Du er fri i dag",
     "allCaughtUpBody": "Ingen vanding eller gødning til i dag.",
+    "hideCaughtUp": "Skjul indtil næste opgave",
     "needsAttention": "Kræver opmærksomhed",
     "needsAttentionBody": "{{ n }} påmindelser skal udføres i dag.",
     "reminderWater": "Vand",

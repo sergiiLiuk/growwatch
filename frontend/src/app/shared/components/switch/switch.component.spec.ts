@@ -32,6 +32,15 @@ describe('SwitchComponent', () => {
     expect(btn.getAttribute('aria-checked')).toBe('true');
   });
 
+  it('moves the knob to the right when on', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const knob: HTMLElement = f.nativeElement.querySelector('[data-testid="switch-knob"]');
+    expect(knob.classList.contains('translate-x-5')).toBe(false);
+    f.componentInstance.on.set(true); f.detectChanges();
+    expect(knob.classList.contains('translate-x-5')).toBe(true);
+  });
+
   it('does not toggle when disabled', () => {
     const f = TestBed.createComponent(Host);
     f.componentInstance.disabled.set(true);

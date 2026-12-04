@@ -37,6 +37,8 @@ const reminder = (nextDueAt: Date): PlantReminder => ({
 
 const askDue = signal(false);
 const nudge = signal<Date | null>(null);
+const caughtUpHidden = signal<Date | null>(null);
+const hideCaughtUp = vi.fn(async (until: Date) => { caughtUpHidden.set(until); return true; });
 const plants = signal<Plant[]>([plant]);
 const actions = { listAll: () => of([]), getDailyBriefing: () => of(null), log: vi.fn(), remove: vi.fn() };
 
@@ -52,6 +54,7 @@ describe('HomeComponent needs attention', () => {
   beforeEach(async () => {
     askDue.set(false);
     nudge.set(null);
+    caughtUpHidden.set(null);
     plants.set([plant]);
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-01T10:00:00'));
@@ -70,6 +73,7 @@ describe('HomeComponent needs attention', () => {
         } },
         { provide: UserSettingsService, useValue: {
           loaded: signal(true), name: signal(''), effectiveAlertsEnabled: signal(false), reminderNudgeSnoozedUntil: nudge,
+          caughtUpHiddenUntil: caughtUpHidden, hideCaughtUp,
         } },
         { provide: PlantActionService, useValue: actions },
         { provide: FeedbackService, useValue: { earlyAccess: true, askDue, loadAskDue: vi.fn(async () => {}), markAsked: vi.fn(), open: vi.fn() } },
@@ -85,6 +89,25 @@ describe('HomeComponent needs attention', () => {
     expect(el.textContent).not.toContain('Needs attention');
     expect(el.textContent).toContain('All caught up');
     expect(el.textContent).toContain('Next: water Tomatoes today at 23:00.');
+  });
+
+  it('✕ hides All caught up until the reminder it names', () => {
+    const due = dayjs('2026-12-03T08:00:00').toDate();
+    TestBed.overrideProvider(ReminderService, { useValue: { list: () => of([reminder(due)]) } });
+    const f = TestBed.createComponent(HomeComponent);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    (el.querySelector('[data-testid=home-caught-up-hide] button') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(hideCaughtUp).toHaveBeenCalledWith(due);
+    expect(el.querySelector('[data-testid=home-caught-up]')).toBeNull();
+  });
+
+  it('shows the weather right under the greeting, above the status card', () => {
+    const el = render(reminder(dayjs('2026-12-01T23:00:00').toDate()));
+    const weather = el.querySelector('a[href="/forecast"]')!;
+    const status = el.querySelector('[data-testid=home-caught-up]')!;
+    expect(weather.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('a reminder overdue from yesterday is in Needs attention', () => {

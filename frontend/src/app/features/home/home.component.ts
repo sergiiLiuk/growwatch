@@ -21,6 +21,7 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
 import { ToastService, reportFor } from '../../core/services/toast.service';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { FeedbackAskCardComponent } from './feedback-ask-card.component';
+import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
 
 /** How long the "Watered · Undo" row stays before the task list reloads. */
 const UNDO_MS = 5000;
@@ -31,7 +32,7 @@ import { pluralKey } from '../../core/utils/plural';
 
 @Component({
   selector: 'app-home',
-  imports: [LoadingComponent, RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, FeedbackAskCardComponent],
+  imports: [LoadingComponent, RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, FeedbackAskCardComponent, IconButtonComponent],
   template: `
     <div class="gw-page" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
 
@@ -56,144 +57,7 @@ import { pluralKey } from '../../core/utils/plural';
         </div>
       </div>
 
-      <!-- Verify-email banner -->
-      @if (!emailVerified()) {
-        <div class="mb-5 rounded-xl bg-gw-amber-light px-3 py-2 flex items-center gap-3 shadow-gw-sm">
-          <span class="font-caption text-gw-amber-dark flex-1 min-w-0 break-words">
-            @if (resentVerification()) { {{ t('home.verifyEmailResent') }} }
-            @else { {{ t('home.verifyEmailHintAddress', { email: auth.user()?.email ?? '' }) }} }
-          </span>
-          @if (!resentVerification()) {
-            <button type="button" (click)="resendVerification()" [disabled]="resendingVerification()"
-                    class="btn-text text-gw-amber-dark">
-              {{ resendingVerification() ? t('home.verifyEmailSending') : t('home.verifyEmailResend') }}
-            </button>
-          }
-        </div>
-      }
-
-      <!-- Greenhouse jobs for today, from the outdoor forecast -->
-      @if (jobRows().length > 0) {
-        <section class="mb-5" aria-labelledby="home-jobs-heading" data-testid="home-jobs">
-          <h2 id="home-jobs-heading" tabindex="-1" class="outline-none font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('jobs.heading') }}</h2>
-          <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
-            @for (row of jobRows(); track row.key) {
-              <li class="flex items-center" [attr.data-testid]="'home-job-' + row.job.job">
-                @if (jobDone()?.key === row.key) {
-                  <div class="flex-1 flex flex-wrap items-center gap-x-2 px-4 py-3 min-h-16 text-small text-gw-green-dark bg-gw-green-light/50">
-                    <span aria-hidden="true">✓</span> {{ t('jobs.done') }}
-                    <span aria-hidden="true">·</span>
-                    <button type="button" id="job-undo" (click)="undoJob()" class="btn-text font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
-                  </div>
-                } @else {
-                  <a routerLink="/forecast" class="flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 min-h-16 hover:bg-gw-surface-muted transition-colors">
-                    <span class="w-10 h-10 rounded-full bg-gw-blue-light flex items-center justify-center text-title leading-none shrink-0" aria-hidden="true">{{ row.emoji }}</span>
-                    <span class="flex-1 min-w-0">
-                      <span class="block text-body font-medium text-gw-text">{{ row.title }}</span>
-                      <span class="block text-small text-gw-muted">{{ row.detail }}</span>
-                    </span>
-                  </a>
-                  <button type="button" (click)="markJobDone(row)" [disabled]="jobBusy()"
-                          [attr.aria-label]="t('calendar.doneFor', { name: row.title })"
-                          class="mr-2 w-11 h-11 rounded-full flex items-center justify-center text-gw-green-dark hover:bg-gw-green-light transition-colors shrink-0">
-                    <app-icon name="check" class="w-5 h-5" />
-                  </button>
-                }
-              </li>
-            }
-          </ul>
-        </section>
-      }
-
-      <!-- Status: first planting / first reminder / caught up / needs attention -->
-      @if (plantsError() && plants().length === 0) {
-        <app-load-error (retry)="reload()" />
-      } @else if (step().kind === 'noPlantings') {
-        <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4 border border-gw-green">
-          <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0">
-            <app-icon name="plants" class="w-5 h-5 text-gw-green-dark" />
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="font-h2 text-gw-green-dark">{{ t('home.firstPlantingTitle') }}</p>
-            <p class="font-body text-gw-muted mt-1">{{ t('home.firstPlantingBody') }}</p>
-            <a routerLink="/plants/new"
-               class="btn-primary mt-3">
-              {{ t('home.firstPlantingButton') }}
-            </a>
-          </div>
-        </div>
-      } @else if (reminderPlant(); as rp) {
-        <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4 border border-gw-green">
-          <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0 text-title" aria-hidden="true">💧</div>
-          <div class="flex-1 min-w-0">
-            <p class="font-h2 text-gw-green-dark">{{ t('home.setReminderTitle') }}</p>
-            <p class="font-body text-gw-muted mt-1">{{ t('home.setReminderBody', { name: rp.name }) }}</p>
-            <div class="flex flex-wrap items-center gap-2 mt-3">
-              <a [routerLink]="['/plants', rp.id]" class="btn-primary">
-                {{ t('home.setReminderButton') }}
-              </a>
-              <button type="button" class="btn-text" (click)="userSettings.snoozeReminderNudge()">
-                {{ t('home.setReminderLater') }}
-              </button>
-            </div>
-          </div>
-        </div>
-      } @else if (step().kind === 'caughtUp') {
-        <div class="mb-5 rounded-2xl p-5 flex items-center gap-4 shadow-gw-sm bg-gw-green-light">
-          <div class="w-12 h-12 rounded-full bg-white shadow-gw-sm flex items-center justify-center font-display-md shrink-0 text-gw-green-dark" aria-hidden="true">✓</div>
-          <div class="flex-1 min-w-0">
-            <div class="font-h1 text-gw-green-dark">{{ t('home.allCaughtUp') }}</div>
-            <p class="font-body mt-1 text-gw-green-dark">{{ nextLabel() || t('home.allCaughtUpBody') }}</p>
-          </div>
-        </div>
-      } @else if (step().kind === 'attention') {
-        <!-- Today's tasks: most overdue first; water/fertilize can be marked done here -->
-        <section class="mb-5" aria-labelledby="home-tasks-heading">
-          <h2 id="home-tasks-heading" tabindex="-1" class="outline-none font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('home.needsAttention') }}</h2>
-          @if (dueItemsShown().length > 0) {
-            <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
-              @for (item of dueItemsShown(); track item.id) {
-                <li class="flex items-center" [attr.data-testid]="'home-task-' + item.id">
-                  @if (logged()?.itemId === item.id) {
-                    <div class="flex-1 flex flex-wrap items-center gap-x-2 px-4 py-3 min-h-16 text-small text-gw-green-dark bg-gw-green-light/50">
-                      <span aria-hidden="true">{{ item.emoji }}</span> {{ t('plantDetail.logged.' + item.actionType) }} · {{ item.plantName }}
-                      <span aria-hidden="true">·</span>
-                      <button type="button" id="home-undo" (click)="undo()" class="btn-text font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
-                    </div>
-                  } @else {
-                    <a [routerLink]="['/plants', item.plantId]"
-                       class="flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 min-h-16 hover:bg-gw-surface-muted transition-colors">
-                      <span class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center text-title leading-none shrink-0" aria-hidden="true">{{ item.plantEmoji }}</span>
-                      <span class="flex-1 min-w-0">
-                        <span class="block text-body font-medium text-gw-text truncate">{{ item.actionLabel }} {{ item.plantName }}</span>
-                        <span class="block text-small truncate" [class.text-gw-red-dark]="item.overdueDays > 0" [class.text-gw-muted]="item.overdueDays === 0">{{ item.dueLabel }}</span>
-                      </span>
-                    </a>
-                    @if (item.canDone) {
-                      <button type="button" (click)="markDone(item)" [disabled]="busy().has(item.id)" [attr.aria-busy]="busy().has(item.id)"
-                              [attr.aria-label]="t('calendar.doneFor', { name: item.actionLabel + ' ' + item.plantName })"
-                              class="mr-2 w-11 h-11 rounded-full flex items-center justify-center text-gw-green-dark hover:bg-gw-green-light transition-colors shrink-0">
-                        <app-icon name="check" class="w-5 h-5" />
-                      </button>
-                    } @else {
-                      <app-icon name="chevron-right" class="mr-4 w-4 h-4 text-gw-muted shrink-0" />
-                    }
-                  }
-                </li>
-              }
-            </ul>
-            @if (dueItemsOverflow() > 0) {
-              <a routerLink="/calendar" class="btn-text w-full mt-1">{{ t('home.viewAllTasks', { n: dueItems().length }) }}</a>
-            }
-          } @else {
-            <p class="font-body text-gw-amber-dark">{{ t(pluralKey('home.needsAttentionBody', dueCount()), { n: dueCount() }) }}</p>
-          }
-          <div class="sr-only" aria-live="polite">{{ liveMessage() }}</div>
-        </section>
-      }
-
-      @if (showFeedbackAsk()) { <app-feedback-ask-card /> }
-
+      <!-- Weather, right under the greeting -->
       @if (weatherService.locationMissing()) {
         <div class="bg-white shadow-gw-sm rounded-2xl p-4 mb-4">
           <p class="font-h2 text-gw-text"><span aria-hidden="true">📍</span> {{ t('home.locationMissingTitle') }}</p>
@@ -262,6 +126,145 @@ import { pluralKey } from '../../core/utils/plural';
           }
         </div>
       }
+
+      <!-- Verify-email banner -->
+      @if (!emailVerified()) {
+        <div class="mb-5 rounded-xl bg-gw-amber-light px-3 py-2 flex items-center gap-3 shadow-gw-sm">
+          <span class="font-caption text-gw-amber-dark flex-1 min-w-0 break-words">
+            @if (resentVerification()) { {{ t('home.verifyEmailResent') }} }
+            @else { {{ t('home.verifyEmailHintAddress', { email: auth.user()?.email ?? '' }) }} }
+          </span>
+          @if (!resentVerification()) {
+            <button type="button" (click)="resendVerification()" [disabled]="resendingVerification()"
+                    class="btn-text text-gw-amber-dark">
+              {{ resendingVerification() ? t('home.verifyEmailSending') : t('home.verifyEmailResend') }}
+            </button>
+          }
+        </div>
+      }
+
+      <!-- Greenhouse jobs for today, from the outdoor forecast -->
+      @if (jobRows().length > 0) {
+        <section class="mb-5" aria-labelledby="home-jobs-heading" data-testid="home-jobs">
+          <h2 id="home-jobs-heading" tabindex="-1" class="outline-none font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('jobs.heading') }}</h2>
+          <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
+            @for (row of jobRows(); track row.key) {
+              <li class="flex items-center" [attr.data-testid]="'home-job-' + row.job.job">
+                @if (jobDone()?.key === row.key) {
+                  <div class="flex-1 flex flex-wrap items-center gap-x-2 px-4 py-3 min-h-16 text-small text-gw-green-dark bg-gw-green-light/50">
+                    <span aria-hidden="true">✓</span> {{ t('jobs.done') }}
+                    <span aria-hidden="true">·</span>
+                    <button type="button" id="job-undo" (click)="undoJob()" class="btn-text font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
+                  </div>
+                } @else {
+                  <a routerLink="/forecast" class="flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 min-h-16 hover:bg-gw-surface-muted transition-colors">
+                    <span class="w-10 h-10 rounded-full bg-gw-blue-light flex items-center justify-center text-title leading-none shrink-0" aria-hidden="true">{{ row.emoji }}</span>
+                    <span class="flex-1 min-w-0">
+                      <span class="block text-body font-medium text-gw-text">{{ row.title }}</span>
+                      <span class="block text-small text-gw-muted">{{ row.detail }}</span>
+                    </span>
+                  </a>
+                  <button type="button" (click)="markJobDone(row)" [disabled]="jobBusy()"
+                          [attr.aria-label]="t('calendar.doneFor', { name: row.title })"
+                          class="gw-done-btn">
+                    <span class="gw-done-ring"><app-icon name="check" class="w-5 h-5" /></span>
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- Status: first planting / first reminder / caught up / needs attention -->
+      @if (plantsError() && plants().length === 0) {
+        <app-load-error (retry)="reload()" />
+      } @else if (step().kind === 'noPlantings') {
+        <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4 border border-gw-green">
+          <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0">
+            <app-icon name="plants" class="w-5 h-5 text-gw-green-dark" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-h2 text-gw-green-dark">{{ t('home.firstPlantingTitle') }}</p>
+            <p class="font-body text-gw-muted mt-1">{{ t('home.firstPlantingBody') }}</p>
+            <a routerLink="/plants/new"
+               class="btn-primary mt-3">
+              {{ t('home.firstPlantingButton') }}
+            </a>
+          </div>
+        </div>
+      } @else if (reminderPlant(); as rp) {
+        <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4 border border-gw-green">
+          <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0 text-title" aria-hidden="true">💧</div>
+          <div class="flex-1 min-w-0">
+            <p class="font-h2 text-gw-green-dark">{{ t('home.setReminderTitle') }}</p>
+            <p class="font-body text-gw-muted mt-1">{{ t('home.setReminderBody', { name: rp.name }) }}</p>
+            <div class="flex flex-wrap items-center gap-2 mt-3">
+              <a [routerLink]="['/plants', rp.id]" class="btn-primary">
+                {{ t('home.setReminderButton') }}
+              </a>
+              <button type="button" class="btn-text" (click)="userSettings.snoozeReminderNudge()">
+                {{ t('home.setReminderLater') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      } @else if (step().kind === 'caughtUp') {
+        <div class="mb-5 rounded-2xl py-4 pl-5 pr-2 flex items-start gap-4 shadow-gw-sm bg-gw-green-light" data-testid="home-caught-up">
+          <div class="mt-1 w-12 h-12 rounded-full bg-white shadow-gw-sm flex items-center justify-center font-display-md shrink-0 text-gw-green-dark" aria-hidden="true">✓</div>
+          <div class="flex-1 min-w-0 pt-1">
+            <div class="font-h1 text-gw-green-dark">{{ t('home.allCaughtUp') }}</div>
+            <p class="font-body mt-1 text-gw-green-dark">{{ nextLabel() || t('home.allCaughtUpBody') }}</p>
+          </div>
+          <app-icon-button label="home.hideCaughtUp" (click)="hideCaughtUp()" data-testid="home-caught-up-hide"><span aria-hidden="true">✕</span></app-icon-button>
+        </div>
+      } @else if (step().kind === 'attention') {
+        <!-- Today's tasks: most overdue first; water/fertilize can be marked done here -->
+        <section class="mb-5" aria-labelledby="home-tasks-heading">
+          <h2 id="home-tasks-heading" tabindex="-1" class="outline-none font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('home.needsAttention') }}</h2>
+          @if (dueItemsShown().length > 0) {
+            <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
+              @for (item of dueItemsShown(); track item.id) {
+                <li class="flex items-center" [attr.data-testid]="'home-task-' + item.id">
+                  @if (logged()?.itemId === item.id) {
+                    <div class="flex-1 flex flex-wrap items-center gap-x-2 px-4 py-3 min-h-16 text-small text-gw-green-dark bg-gw-green-light/50">
+                      <span aria-hidden="true">{{ item.emoji }}</span> {{ t('plantDetail.logged.' + item.actionType) }} · {{ item.plantName }}
+                      <span aria-hidden="true">·</span>
+                      <button type="button" id="home-undo" (click)="undo()" class="btn-text font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
+                    </div>
+                  } @else {
+                    <a [routerLink]="['/plants', item.plantId]"
+                       class="flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 min-h-16 hover:bg-gw-surface-muted transition-colors">
+                      <span class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center text-title leading-none shrink-0" aria-hidden="true">{{ item.plantEmoji }}</span>
+                      <span class="flex-1 min-w-0">
+                        <span class="block text-body font-medium text-gw-text truncate">{{ item.actionLabel }} {{ item.plantName }}</span>
+                        <span class="block text-small truncate" [class.text-gw-red-dark]="item.overdueDays > 0" [class.text-gw-muted]="item.overdueDays === 0">{{ item.dueLabel }}</span>
+                      </span>
+                    </a>
+                    @if (item.canDone) {
+                      <button type="button" (click)="markDone(item)" [disabled]="busy().has(item.id)" [attr.aria-busy]="busy().has(item.id)"
+                              [attr.aria-label]="t('calendar.doneFor', { name: item.actionLabel + ' ' + item.plantName })"
+                              class="gw-done-btn">
+                        <span class="gw-done-ring"><app-icon name="check" class="w-5 h-5" /></span>
+                      </button>
+                    } @else {
+                      <app-icon name="chevron-right" class="mr-4 w-4 h-4 text-gw-muted shrink-0" />
+                    }
+                  }
+                </li>
+              }
+            </ul>
+            @if (dueItemsOverflow() > 0) {
+              <a routerLink="/calendar" class="btn-text w-full mt-1">{{ t('home.viewAllTasks', { n: dueItems().length }) }}</a>
+            }
+          } @else {
+            <p class="font-body text-gw-amber-dark">{{ t(pluralKey('home.needsAttentionBody', dueCount()), { n: dueCount() }) }}</p>
+          }
+          <div class="sr-only" aria-live="polite">{{ liveMessage() }}</div>
+        </section>
+      }
+
+      @if (showFeedbackAsk()) { <app-feedback-ask-card /> }
 
       <!-- AI brief — accounts whose plan includes the ai feature -->
       @if (auth.hasFeature('ai') && currentBriefing(); as b) {
@@ -709,8 +712,16 @@ export class HomeComponent implements OnInit, OnDestroy {
     reminders: this.allReminders(),
     dueCount: this.dueCount(),
     nudgeSnoozedUntil: this.userSettings.reminderNudgeSnoozedUntil(),
+    caughtUpHiddenUntil: this.userSettings.caughtUpHiddenUntil(),
     now: new Date(this.now()),
   }));
+
+  /** ✕ on the caught-up card: hide it until the reminder it names (a week when it names none). */
+  hideCaughtUp() {
+    const s = this.step();
+    if (s.kind !== 'caughtUp') return;
+    void this.userSettings.hideCaughtUp(s.next?.dueAt ?? dayjs().add(7, 'day').toDate());
+  }
 
   /** The planting the "Set a watering reminder" card points at. */
   reminderPlant = computed(() => {

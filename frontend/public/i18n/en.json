@@ -234,7 +234,7 @@
   "reminders": {
     "title": "Reminders",
     "off": "Off",
-    "atTime": "at",
+    "time": "Time",
     "switchLabel": "{{ label }} reminder",
     "timeLabel": "{{ label }} time",
     "dueNow": "Due now",
@@ -441,6 +441,7 @@
     "updatedHoursAgo": "Updated {{ n }} h ago",
     "allCaughtUp": "You're all caught up",
     "allCaughtUpBody": "No watering or fertilizing due today.",
+    "hideCaughtUp": "Hide until the next task",
     "needsAttention": "Needs attention",
     "needsAttentionBody": "{{ n }} reminders due today.",
     "reminderWater": "Water",

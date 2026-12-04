@@ -37,6 +37,26 @@ describe('settings + plant fields after sensor removal', () => {
         expect((await exec(`query { myUserSettings { reminderNudgeSnoozedUntil } }`, {}, b)).data.myUserSettings.reminderNudgeSnoozedUntil).toBeNull();
     });
 
+    it('hides the caught-up card until the given time, per user', async () => {
+        const a = await createUser('a@test.dk');
+        const b = await createUser('b@test.dk');
+        const until = new Date(Date.now() + 2 * 86_400_000).toISOString();
+        const res = await exec(`mutation($u: String!) { hideCaughtUp(until: $u) { caughtUpHiddenUntil } }`, { u: until }, a);
+        expect(res.errors).toBeUndefined();
+        expect(res.data.hideCaughtUp.caughtUpHiddenUntil).toBe(until);
+        expect((await exec(`query { myUserSettings { caughtUpHiddenUntil } }`, {}, a)).data.myUserSettings.caughtUpHiddenUntil).toBe(until);
+        expect((await exec(`query { myUserSettings { caughtUpHiddenUntil } }`, {}, b)).data.myUserSettings.caughtUpHiddenUntil).toBeNull();
+    });
+
+    it('caps how far ahead the caught-up card can be hidden, and rejects a bad date', async () => {
+        const a = await createUser('a@test.dk');
+        const far = new Date(Date.now() + 1000 * 86_400_000).toISOString();
+        const res = await exec(`mutation($u: String!) { hideCaughtUp(until: $u) { caughtUpHiddenUntil } }`, { u: far }, a);
+        expect(new Date(res.data.hideCaughtUp.caughtUpHiddenUntil).getTime()).toBeLessThanOrEqual(Date.now() + 366 * 86_400_000);
+        const bad = await exec(`mutation { hideCaughtUp(until: "soon") { caughtUpHiddenUntil } }`, {}, a);
+        expect(bad.errors?.[0].message).toBe('Invalid date');
+    });
+
     it('requires sign-in to snooze the nudge', async () => {
         const res = await exec(`mutation { snoozeReminderNudge { reminderNudgeSnoozedUntil } }`, {}, null);
         expect(res.errors?.[0].message).toBe('Unauthorized');
