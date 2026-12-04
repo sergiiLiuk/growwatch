@@ -1,4 +1,5 @@
-import { Component, input, model, output } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
+import { BedOption } from '../../../core/services/place.service';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { FieldComponent } from '../../../shared/components/field/field.component';
@@ -23,6 +24,23 @@ import { PLANTING_TEXT_MAX, PlantingForm, REMINDER_CHOICES, ReminderChoice } fro
           </datalist>
         }
       </app-field>
+
+      @if (beds().length) {
+        <app-field label="places.where">
+          <select gwInput id="planting-bed" name="bed" [ngModel]="bedId() ?? ''" (ngModelChange)="bedId.set($event || null)">
+            @if (groupBeds()) {
+              @for (g of bedGroups(); track g.name) {
+                <optgroup [label]="g.name">
+                  @for (b of g.beds; track b.id) { <option [value]="b.id">{{ b.name }}</option> }
+                </optgroup>
+              }
+            } @else {
+              @for (b of beds(); track b.id) { <option [value]="b.id">{{ b.name }}</option> }
+            }
+            <option value="">{{ t('places.notPlaced') }}</option>
+          </select>
+        </app-field>
+      }
 
       <div>
         <span id="count-label" class="block text-small font-medium text-gw-text mb-1.5">{{ t('addPlanting.howMany') }}</span>
@@ -93,6 +111,19 @@ export class PlantingDetailsComponent {
   saving = input(false);
   /** Varieties the user grew before for this crop, offered as suggestions. */
   varieties = input<string[]>([]);
+  /** The user's beds; the "Where?" field shows only when there is at least one. */
+  beds = input<BedOption[]>([]);
+  bedId = model<string | null>(null);
+  groupBeds = computed(() => new Set(this.beds().map(b => b.greenhouseId)).size > 1);
+  bedGroups = computed(() => {
+    const out: { name: string; beds: BedOption[] }[] = [];
+    for (const b of this.beds()) {
+      const last = out.at(-1);
+      if (last && last.name === b.greenhouseName) last.beds.push(b);
+      else out.push({ name: b.greenhouseName, beds: [b] });
+    }
+    return out;
+  });
   add = output<void>();
 
   readonly maxText = PLANTING_TEXT_MAX;

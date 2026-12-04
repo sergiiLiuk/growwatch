@@ -97,6 +97,8 @@ export const typeDefs = gql`
     createdAt: String
     "Sum of harvest amounts for this planting, one row per unit used."
     harvestTotals: [HarvestTotal!]!
+    "The bed this planting grows in; null = not placed yet."
+    bedId: String
   }
 
   enum HarvestUnit {
@@ -153,7 +155,7 @@ export const typeDefs = gql`
 
   type Mutation {
     addPlant(name: String!, type: PlantType!, plantedDate: String!, count: Int!, care: PlantCareInput,
-             cropName: String, variety: String, startedFrom: StartedFrom): Plant!
+             cropName: String, variety: String, startedFrom: StartedFrom, bedId: String): Plant!
     updatePlant(id: String!, name: String!, type: PlantType!, plantedDate: String!, count: Int!, care: PlantCareInput,
                 cropName: String, variety: String, startedFrom: StartedFrom): Plant!
     removePlant(id: String!): Boolean!

@@ -1,3 +1,6 @@
+import { errorKey } from '../../core/utils/error-key';
+import { PlaceService } from '../../core/services/place.service';
+import { BedPickerDialogComponent } from './places/bed-picker-dialog.component';
 import { formatTotals, totalsFromActions } from '../../core/utils/harvest';
 import { Component, ElementRef, HostListener, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { MenuDirective } from '../../shared/directives/menu.directive';
@@ -42,7 +45,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
   selector: 'app-plant-detail',
   imports: [MenuDirective, LoadingComponent, 
     TranslocoDirective, BackLinkComponent, DialogComponent, IconComponent, IconButtonComponent, LoadErrorComponent,
-    PlantEditModalComponent, HarvestSummaryModalComponent,
+    PlantEditModalComponent, HarvestSummaryModalComponent, BedPickerDialogComponent,
     NextCareComponent, LogCareComponent, PlantRemindersComponent, CareLogComponent, CareNotesComponent, PlantSmartTipComponent,
   ],
   providers: [PlantPageStore],
@@ -73,6 +76,11 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
                   {{ t('plants.editPlant') }}
                 </button>
                 @if (!p.archived) {
+                  <button type="button" role="menuitem" (click)="startMove($event)"
+                          class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
+                    <app-icon name="plants" class="w-4 h-4" />
+                    {{ t('places.moveToBed') }}
+                  </button>
                   <button type="button" role="menuitem" (click)="startArchive($event)"
                           class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
                     <app-icon name="archive" class="w-4 h-4" />
@@ -99,6 +107,9 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
               <div class="h-full bg-gw-green rounded-full transition-all" [style.width.%]="s.progress * 100"></div>
             </div>
           </div>
+          @if (bedLabel(); as where) {
+            <p class="mt-1.5 text-caption text-gw-muted" data-testid="plant-bed"><span aria-hidden="true">📍</span> {{ t('places.inBed', { bed: where }) }}</p>
+          }
           @if (harvestSoFar(); as amount) {
             <p class="mt-1.5 text-caption text-gw-text" data-testid="harvest-so-far">{{ t('harvestAmount.soFar', { amount }) }}</p>
           }
@@ -186,6 +197,9 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
       }
     </div>
 
+    <app-bed-picker-dialog [open]="moveOpen()" [currentBedId]="plant()?.bedId ?? null" [saving]="moveSaving()" [returnFocus]="menuTrigger()"
+                           (chosen)="saveMove($event)" (cancelled)="moveOpen.set(false)" />
+
     <app-plant-edit-modal [plant]="editingPlant()" [returnFocus]="menuTrigger()"
                           (saved)="editingPlant.set(null)" (cancelled)="editingPlant.set(null)" />
 
@@ -222,6 +236,7 @@ export class PlantDetailComponent {
   private transloco = inject(TranslocoService);
   private toast = inject(ToastService);
   private store = inject(PlantPageStore);
+  readonly places = inject(PlaceService);
   plantService = inject(PlantService);
   auth = inject(AuthService);
 
@@ -262,6 +277,7 @@ export class PlantDetailComponent {
   restoring = signal(false);
 
   constructor() {
+    this.places.load();
     effect(() => {
       const id = this.id();
       if (id) untracked(() => this.store.load(id));
@@ -321,6 +337,32 @@ export class PlantDetailComponent {
       () => this.toast.success('plants.codeCopied', { code }),
       () => { /* non-fatal */ },
     );
+  }
+
+  // ── Move to bed ───────────────────────────────────────────────────────────
+
+  readonly moveOpen = signal(false);
+  readonly moveSaving = signal(false);
+  readonly bedLabel = computed(() => this.places.bedLabel(this.plant()?.bedId));
+
+  startMove(e: Event) {
+    e.stopPropagation();
+    this.menuOpen.set(false);
+    this.moveOpen.set(true);
+  }
+
+  saveMove(bedId: string | null) {
+    const p = this.plant();
+    if (!p || this.moveSaving()) return;
+    this.moveSaving.set(true);
+    this.plantService.movePlants([p.id], bedId).subscribe({
+      next: () => { this.moveSaving.set(false); this.moveOpen.set(false); },
+      error: err => {
+        console.error('Failed to move planting:', err);
+        this.moveSaving.set(false);
+        this.toast.error(errorKey(err, 'common.saveFailed'));
+      },
+    });
   }
 
   startEdit(e: Event) {

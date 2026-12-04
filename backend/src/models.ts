@@ -125,6 +125,8 @@ export interface IPlant extends Document {
     cropName?: string;
     variety?: string;
     startedFrom?: StartedFrom;
+    /** The bed this planting grows in (see Bed); unset = not placed yet. */
+    bedId?: string;
     createdAt?: Date;
 }
 
@@ -157,6 +159,7 @@ const plantSchema = new Schema<IPlant>(
         cropName: { type: String, maxlength: 40 },
         variety: { type: String, maxlength: 40 },
         startedFrom: { type: String, enum: STARTED_FROM as unknown as string[] },
+        bedId: { type: String, index: true },
     },
     { timestamps: true }
 );
@@ -164,6 +167,56 @@ const plantSchema = new Schema<IPlant>(
 plantSchema.index({ userId: 1, code: 1 });
 
 export const Plant = mongoose.model<IPlant>('Plant', plantSchema);
+
+// ── Greenhouse and Bed ──────────────────────────────────────────────────────
+// Where plantings grow. A user has zero or more greenhouses, each with beds
+// in a user-chosen order. A planting points at its bed (Plant.bedId); the
+// greenhouse is always read through the bed. userId stays on both so that
+// sharing a greenhouse later only needs a members list here.
+
+export interface IGreenhouse extends Document {
+    userId: string;
+    name: string;
+    order: number;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+const greenhouseSchema = new Schema<IGreenhouse>(
+    {
+        userId: { type: String, required: true, index: true },
+        name: { type: String, required: true, maxlength: 40 },
+        order: { type: Number, required: true, default: 0 },
+    },
+    { timestamps: true }
+);
+
+greenhouseSchema.index({ userId: 1, order: 1 });
+
+export const Greenhouse = mongoose.model<IGreenhouse>('Greenhouse', greenhouseSchema);
+
+export interface IBed extends Document {
+    userId: string;
+    greenhouseId: string;
+    name: string;
+    order: number;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+const bedSchema = new Schema<IBed>(
+    {
+        userId: { type: String, required: true, index: true },
+        greenhouseId: { type: String, required: true },
+        name: { type: String, required: true, maxlength: 40 },
+        order: { type: Number, required: true, default: 0 },
+    },
+    { timestamps: true }
+);
+
+bedSchema.index({ userId: 1, greenhouseId: 1, order: 1 });
+
+export const Bed = mongoose.model<IBed>('Bed', bedSchema);
 
 // ── PlantAction ─────────────────────────────────────────────────────────────
 

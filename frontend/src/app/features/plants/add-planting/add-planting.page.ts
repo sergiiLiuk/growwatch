@@ -13,6 +13,8 @@ import { PushService } from '../../../core/services/push.service';
 import { ToastService, reportFor } from '../../../core/services/toast.service';
 import { environment } from '../../../../environments/environment';
 import { PLANT_TYPE_STYLE } from '../../../core/constants/plant-styles';
+import { PlaceService } from '../../../core/services/place.service';
+import { lastUsedBed } from '../places/places';
 import {
   ChosenCrop, FIRST_REMINDER_TIME, PlantingForm, defaultPlantingForm, displayName, formatReminderDay, previousVarieties, reminderIntervalFor,
 } from '../../../core/utils/planting';
@@ -72,7 +74,7 @@ import { PlantingDetailsComponent } from './planting-details.component';
         @if (step() === 'crop') {
           <app-crop-picker [planted]="planted()" (picked)="choose($event)" />
         } @else {
-          <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" [varieties]="varieties()" (add)="save()" />
+          <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" [varieties]="varieties()" [beds]="places.beds()" [(bedId)]="bedId" (add)="save()" />
         }
       }
     </div>
@@ -105,6 +107,11 @@ export class AddPlantingPage {
   leaving = signal(false);
 
   planted = computed(() => [...this.plantService.plants(), ...this.plantService.archivedPlants()]);
+  readonly places = inject(PlaceService);
+  /** Where the new planting goes; starts at the bed used last. */
+  bedId = signal<string | null>(null);
+  private bedChosen = false;
+
   varieties = computed(() => {
     const c = this.crop();
     return c ? previousVarieties(this.planted(), c) : [];
@@ -134,6 +141,14 @@ export class AddPlantingPage {
     if (this.route.snapshot.queryParamMap.get('step') === '2') {
       this.router.navigate([], { relativeTo: this.route, queryParams: { step: null }, queryParamsHandling: 'merge', replaceUrl: true });
     }
+    this.places.load();
+    // Pre-select the bed used last, once the beds and plantings have loaded.
+    effect(() => {
+      const beds = this.places.beds();
+      if (this.bedChosen || beds.length === 0) return;
+      this.bedChosen = true;
+      this.bedId.set(lastUsedBed(this.planted(), new Set(beds.map(b => b.id))));
+    });
     // Move focus to the new heading when the step changes, so screen readers announce it.
     effect(() => {
       this.step();
@@ -192,7 +207,7 @@ export class AddPlantingPage {
         plantedDate: dayjs(f.date).toDate(),
         count: f.count,
         care: null,
-      }));
+      }, this.bedId()));
     } catch (err) {
       console.error('Failed to add planting:', err);
       this.saving.set(false);

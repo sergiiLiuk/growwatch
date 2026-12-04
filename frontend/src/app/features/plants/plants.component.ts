@@ -20,12 +20,17 @@ import { formatPlantedDate } from '../../core/utils/planting';
 import { LoadErrorComponent } from '../../shared/components/atoms/load-error.component';
 import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import { pluralKey } from '../../core/utils/plural';
+import { NgTemplateOutlet } from '@angular/common';
+import { PlaceService } from '../../core/services/place.service';
+import { BedPickerDialogComponent } from './places/bed-picker-dialog.component';
+import { groupByBed } from './places/places';
+import { errorKey } from '../../core/utils/error-key';
 
 @Component({
   selector: 'app-plants',
-  imports: [MenuDirective, PageHeaderComponent, IconButtonComponent, InputDirective, CheckboxDirective, LoadingComponent, DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, HarvestSummaryModalComponent],
+  imports: [NgTemplateOutlet, BedPickerDialogComponent, MenuDirective, PageHeaderComponent, IconButtonComponent, InputDirective, CheckboxDirective, LoadingComponent, DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, HarvestSummaryModalComponent],
   template: `
-    <div class="gw-page !pt-0" gwPullToRefresh (gwPullRefresh)="plantService.reload()" *transloco="let t">
+    <div class="gw-page !pt-0" gwPullToRefresh (gwPullRefresh)="plantService.reload(); places.load(true)" *transloco="let t">
 
       <!-- Sticky top: title + actions + search + type filter -->
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
@@ -34,6 +39,7 @@ import { pluralKey } from '../../core/utils/plural';
       <app-page-header [title]="t('plants.myPlants')"
                        [subtitle]="plantsLoading() && plants().length === 0 ? null : t(pluralKey('plants.plantCount', plants().length), { n: plants().length })">
         @if (plants().length > 0) {
+          <a actions routerLink="/plants/places" class="btn-text whitespace-nowrap">{{ t('places.beds') }}</a>
           <button actions type="button" (click)="toggleSelectMode()" class="btn-text whitespace-nowrap">
             {{ selectMode() ? t('common.cancel') : t('plants.select') }}
           </button>
@@ -137,63 +143,101 @@ import { pluralKey } from '../../core/utils/plural';
         <p class="text-caption text-gw-muted text-center py-6">{{ t('plants.noMatches') }}</p>
       }
 
-      <!-- Plant list -->
-      <div class="flex flex-col gap-2">
-        @for (plant of visiblePlants(); track plant.id) {
-          <div class="relative">
-            <!-- Card: the body is a link; select checkbox and the menu button are siblings, never nested -->
-            <div class="bg-white shadow-gw-sm rounded-2xl flex items-center">
-              @if (selectMode()) {
-                <label class="min-w-11 min-h-11 pl-2 flex items-center justify-center shrink-0 cursor-pointer">
-                  <input type="checkbox" gwCheckbox [checked]="selectedIds().has(plant.id)" (change)="toggleSelected(plant.id)"
-                         [attr.aria-label]="t('plants.selectPlant', { name: plant.name })" />
-                </label>
-              }
-              <a [routerLink]="selectMode() ? null : ['/plants', plant.id]" (click)="onCardClick($event, plant.id)"
-                 class="flex-1 min-w-0 min-h-11 flex items-center gap-3 p-4 rounded-2xl hover:bg-gw-surface-muted transition-colors">
-                <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-title"
-                     [class]="getStyle(plant.type).bg">
-                  {{ getStyle(plant.type).emoji }}
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="font-medium text-body text-gw-text truncate">{{ plant.name }}</div>
-                  <div class="text-caption text-gw-muted mt-0.5">
-                    {{ t(pluralKey('plants.plantCount', plant.count), { n: plant.count }) }}
-                    · <span class="whitespace-nowrap">{{ t('plants.plantedOnDate', { date: plantedLabel(plant) }) }}</span>
-                  </div>
-                </div>
-              </a>
-              @if (!selectMode()) {
-                <app-icon-button icon="dots-vertical" label="plants.moreActions" haspopup="menu" [controls]="'plant-menu-' + plant.id"
-                                 [expanded]="menuOpenId() === plant.id" class="shrink-0 mr-1"
-                                 (click)="$event.stopPropagation(); toggleMenu(plant.id, $event.currentTarget)" />
+      <!-- Plant list: bed cards when the user has beds, else one list -->
+      @if (bedGroups(); as groups) {
+        @for (g of groups; track g.bedId ?? 'not-placed') {
+          <section class="mb-4" [attr.aria-label]="g.name ?? t('places.notPlacedYet')" [attr.data-testid]="'bed-' + (g.bedId ?? 'none')">
+            <div class="flex items-center gap-2 px-1 mb-2">
+              <div class="flex-1 min-w-0">
+                <h2 class="text-body font-semibold text-gw-text break-words">{{ g.name ?? t('places.notPlacedYet') }}</h2>
+                @if (g.greenhouseName && showGreenhouseNames()) {
+                  <p class="text-caption text-gw-muted">{{ g.greenhouseName }}</p>
+                }
+              </div>
+              @if (g.crops.length) {
+                <ul class="flex flex-wrap justify-end gap-1 shrink-0 max-w-[60%]" [attr.aria-label]="t('places.cropsInBed')">
+                  @for (c of g.crops; track c.type) {
+                    <li class="text-caption text-gw-text bg-gw-surface-muted rounded-full px-2 py-0.5">
+                      <span aria-hidden="true">{{ getStyle(c.type).emoji }}</span> {{ c.count }}<span class="sr-only"> {{ getTypeLabel(c.type) }}</span>
+                    </li>
+                  }
+                </ul>
               }
             </div>
+            <div class="flex flex-col gap-2">
+              @for (plant of g.plants; track plant.id) {
+                <ng-container *ngTemplateOutlet="plantCard; context: { $implicit: plant }" />
+              } @empty {
+                <p class="text-small text-gw-muted px-1">{{ t('places.emptyBed') }}</p>
+              }
+            </div>
+          </section>
+        }
+      } @else {
+        <div class="flex flex-col gap-2">
+          @for (plant of visiblePlants(); track plant.id) {
+            <ng-container *ngTemplateOutlet="plantCard; context: { $implicit: plant }" />
+          }
+        </div>
+        @if (plants().length > 0) {
+          <a routerLink="/plants/places" class="btn-text mt-3 inline-flex">{{ t('places.organizeHint') }}</a>
+        }
+      }
 
-            <!-- Floating popover: Edit · Archive · Delete permanently (red, last) -->
-            @if (menuOpenId() === plant.id) {
-              <div [id]="'plant-menu-' + plant.id" role="menu" gwMenu (gwMenuClose)="closeCardMenu()" class="absolute right-0 top-full mt-1 z-[50] bg-white rounded-xl shadow-gw-sm w-52 py-1"
-                   style="box-shadow: 0 2px 12px rgba(0,0,0,0.08)">
-                <button type="button" role="menuitem" (click)="startEdit(plant)"
-                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
-                  <app-icon name="pencil-square" class="w-4 h-4" />
-                  {{ t('plants.editPlant') }}
-                </button>
-                <button type="button" role="menuitem" (click)="startArchive(plant)"
-                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
-                  <app-icon name="archive" class="w-4 h-4" />
-                  {{ t('plants.archive') }}
-                </button>
-                <button type="button" role="menuitem" (click)="startDelete(plant)"
-                        class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-red-dark hover:bg-gw-red-light transition-colors">
-                  <app-icon name="trash-simple" class="w-4 h-4" />
-                  {{ t('plants.deletePermanently') }}
-                </button>
+      <ng-template #plantCard let-plant>
+          <div class="relative">
+          <!-- Card: the body is a link; select checkbox and the menu button are siblings, never nested -->
+          <div class="bg-white shadow-gw-sm rounded-2xl flex items-center">
+            @if (selectMode()) {
+              <label class="min-w-11 min-h-11 pl-2 flex items-center justify-center shrink-0 cursor-pointer">
+                <input type="checkbox" gwCheckbox [checked]="selectedIds().has(plant.id)" (change)="toggleSelected(plant.id)"
+                       [attr.aria-label]="t('plants.selectPlant', { name: plant.name })" />
+              </label>
+            }
+            <a [routerLink]="selectMode() ? null : ['/plants', plant.id]" (click)="onCardClick($event, plant.id)"
+               class="flex-1 min-w-0 min-h-11 flex items-center gap-3 p-4 rounded-2xl hover:bg-gw-surface-muted transition-colors">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-title"
+                   [class]="getStyle(plant.type).bg">
+                {{ getStyle(plant.type).emoji }}
               </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-medium text-body text-gw-text truncate">{{ plant.name }}</div>
+                <div class="text-caption text-gw-muted mt-0.5">
+                  {{ t(pluralKey('plants.plantCount', plant.count), { n: plant.count }) }}
+                  · <span class="whitespace-nowrap">{{ t('plants.plantedOnDate', { date: plantedLabel(plant) }) }}</span>
+                </div>
+              </div>
+            </a>
+            @if (!selectMode()) {
+              <app-icon-button icon="dots-vertical" label="plants.moreActions" haspopup="menu" [controls]="'plant-menu-' + plant.id"
+                               [expanded]="menuOpenId() === plant.id" class="shrink-0 mr-1"
+                               (click)="$event.stopPropagation(); toggleMenu(plant.id, $event.currentTarget)" />
             }
           </div>
-        }
-      </div>
+
+          <!-- Floating popover: Edit · Archive · Delete permanently (red, last) -->
+          @if (menuOpenId() === plant.id) {
+            <div [id]="'plant-menu-' + plant.id" role="menu" gwMenu (gwMenuClose)="closeCardMenu()" class="absolute right-0 top-full mt-1 z-[50] bg-white rounded-xl shadow-gw-sm w-52 py-1"
+                 style="box-shadow: 0 2px 12px rgba(0,0,0,0.08)">
+              <button type="button" role="menuitem" (click)="startEdit(plant)"
+                      class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
+                <app-icon name="pencil-square" class="w-4 h-4" />
+                {{ t('plants.editPlant') }}
+              </button>
+              <button type="button" role="menuitem" (click)="startArchive(plant)"
+                      class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-text hover:bg-gw-surface-muted transition-colors">
+                <app-icon name="archive" class="w-4 h-4" />
+                {{ t('plants.archive') }}
+              </button>
+              <button type="button" role="menuitem" (click)="startDelete(plant)"
+                      class="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-body text-gw-red-dark hover:bg-gw-red-light transition-colors">
+                <app-icon name="trash-simple" class="w-4 h-4" />
+                {{ t('plants.deletePermanently') }}
+              </button>
+            </div>
+          }
+        </div>
+      </ng-template>
 
       <!-- Add another — bottom CTA -->
       @if (plants().length > 0) {
@@ -205,7 +249,11 @@ import { pluralKey } from '../../core/utils/plural';
     </div>
 
     @if (selectMode()) {
-      <div class="fixed inset-x-0 bottom-20 lg:bottom-6 z-[55] flex justify-center px-4" *transloco="let t">
+      <div class="fixed inset-x-0 bottom-20 lg:bottom-6 z-[55] flex justify-center gap-2 px-4" *transloco="let t">
+        <button (click)="startMove([...selectedIds()], null)" [disabled]="selectedIds().size === 0"
+                class="btn-secondary shadow-gw-md">
+          {{ t('places.moveSelected', { n: selectedIds().size }) }}
+        </button>
         <button (click)="confirmArchiveOpen.set(true)" [disabled]="selectedIds().size === 0"
                 class="btn-primary shadow-gw-md">
           {{ t('plants.archiveSelected', { n: selectedIds().size }) }}
@@ -226,6 +274,11 @@ import { pluralKey } from '../../core/utils/plural';
         </div>
       </app-dialog>
     </ng-container>
+
+    <!-- Move plantings to a bed -->
+    <app-bed-picker-dialog [open]="!!moving()" [count]="moving()?.ids?.length ?? 1" [currentBedId]="moving()?.current ?? null"
+                           [saving]="movingSaving()" [returnFocus]="menuTrigger()"
+                           (chosen)="saveMove($event)" (cancelled)="moving.set(null)" />
 
     <!-- Quick log sheet (handles its own inline success banner + undo) -->
     <app-quick-log-sheet [open]="quickLogOpen()" [plants]="plants()"
@@ -265,7 +318,52 @@ export class PlantsComponent {
   plantService = inject(PlantService);
   private toast = inject(ToastService);
   private transloco = inject(TranslocoService);
+  readonly places = inject(PlaceService);
   plants = this.plantService.plants;
+
+  /** Bed groups for the list, or null when the user has no beds (plain list). Empty beds hide while searching or filtering. */
+  bedGroups = computed(() => {
+    if (this.places.beds().length === 0) return null;
+    const groups = groupByBed(this.visiblePlants(), this.places.greenhouses());
+    const narrowed = !!this.search().trim() || this.typeFilter() !== 'all';
+    return narrowed ? groups.filter(g => g.plants.length > 0) : groups;
+  });
+  showGreenhouseNames = computed(() => this.places.greenhouses().length > 1);
+
+  constructor() {
+    this.places.load(true);
+  }
+
+  // Move to bed
+  moving = signal<{ ids: string[]; current: string | null } | null>(null);
+  movingSaving = signal(false);
+
+  startMove(ids: string[], current: string | null) {
+    if (ids.length === 0) return;
+    this.menuOpenId.set(null);
+    this.moving.set({ ids, current });
+  }
+
+  saveMove(bedId: string | null) {
+    const m = this.moving();
+    if (!m || this.movingSaving()) return;
+    this.movingSaving.set(true);
+    this.plantService.movePlants(m.ids, bedId).subscribe({
+      next: n => {
+        this.movingSaving.set(false);
+        this.moving.set(null);
+        if (this.selectMode()) { this.selectMode.set(false); this.selectedIds.set(new Set()); }
+        const label = this.places.bedLabel(bedId);
+        if (label) this.toast.success('places.movedTo', { n, bed: label });
+        else this.toast.success('places.movedOut', { n });
+      },
+      error: err => {
+        console.error('Failed to move plantings:', err);
+        this.movingSaving.set(false);
+        this.toast.error(errorKey(err, 'common.saveFailed'));
+      },
+    });
+  }
   plantsLoading = this.plantService.plantsLoading;
   plantsError = this.plantService.plantsError;
 

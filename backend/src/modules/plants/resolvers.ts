@@ -9,6 +9,7 @@ import { isReminderAction, nextDueFromLastAction } from '../reminders/recompute'
 import { userTimeZone } from '../reminders/userTimeZone';
 import { HarvestSummaryInput, cleanHarvestSummary, hasHarvestSummary } from './harvestSummary';
 import { cleanHarvestAmount, harvestTotalsFor } from './harvestAmount';
+import { assertOwnBed } from '../places/resolvers';
 
 function mapPlant(doc: any) {
     return {
@@ -24,6 +25,7 @@ function mapPlant(doc: any) {
         cropName: doc.cropName ?? null,
         variety: doc.variety ?? null,
         startedFrom: doc.startedFrom ?? null,
+        bedId: doc.bedId ?? null,
         createdAt: doc.createdAt ? toIso(doc.createdAt) : null,
         care: doc.care && (doc.care.waterAmount || doc.care.waterFrequency || doc.care.fertilizerFrequency || doc.care.fertilizerType)
             ? {
@@ -187,14 +189,16 @@ export const resolvers = {
     },
 
     Mutation: {
-        addPlant: async (_: any, args: { name: string; type: PlantType; plantedDate: string; count: number; care?: PlantCareInput } & PlantingArgs, ctx: Ctx) => {
+        addPlant: async (_: any, args: { name: string; type: PlantType; plantedDate: string; count: number; care?: PlantCareInput; bedId?: string | null } & PlantingArgs, ctx: Ctx) => {
             const user = requireUser(ctx);
             const { name, type, plantedDate, count, care } = args;
             const fields = plantingUpdate(type, args);
+            await assertOwnBed(user.userId, args.bedId);
             const code = await generatePlantCode(user.userId, type);
             const doc = await Plant.create({
                 name, type, plantedDate: new Date(plantedDate), count, monitored: true, code,
                 userId: user.userId, care: care as any, ...fields.set,
+                ...(args.bedId ? { bedId: args.bedId } : {}),
             });
             return mapPlant(doc);
         },

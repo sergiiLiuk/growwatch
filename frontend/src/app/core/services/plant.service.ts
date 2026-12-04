@@ -114,6 +114,8 @@ export interface Plant {
   createdAt: Date | null;
   /** Sum of harvest amounts, one row per unit used. */
   harvestTotals?: HarvestTotal[];
+  /** The bed this planting grows in; null/undefined = not placed yet. */
+  bedId?: string | null;
 }
 
 export interface HarvestTotal {
@@ -125,7 +127,8 @@ const PLANT_FIELDS = `id name type plantedDate count monitored archived archived
   cropName variety startedFrom createdAt
   care { waterAmount waterFrequency waterFrequencyOther fertilizerFrequency fertilizerFrequencyOther fertilizerType }
   harvestSummary { taste fertility recommendation notes archivedAt }
-  harvestTotals { unit total }`;
+  harvestTotals { unit total }
+  bedId`;
 
 const SET_ARCHIVED = gql`
   mutation SetPlantArchived($id: String!, $archived: Boolean!) {
@@ -141,9 +144,9 @@ const PLANTS_QUERY_ALL = gql`
 
 const ADD_PLANT = gql`
   mutation AddPlant($name: String!, $type: PlantType!, $plantedDate: String!, $count: Int!, $care: PlantCareInput,
-                    $cropName: String, $variety: String, $startedFrom: StartedFrom) {
+                    $cropName: String, $variety: String, $startedFrom: StartedFrom, $bedId: String) {
     addPlant(name: $name, type: $type, plantedDate: $plantedDate, count: $count, care: $care,
-             cropName: $cropName, variety: $variety, startedFrom: $startedFrom) { ${PLANT_FIELDS} }
+             cropName: $cropName, variety: $variety, startedFrom: $startedFrom, bedId: $bedId) { ${PLANT_FIELDS} }
   }
 `;
 
@@ -170,6 +173,12 @@ const ARCHIVE_PLANT_WITH_SUMMARY = gql`
 const SET_HARVEST_SUMMARY = gql`
   mutation SetHarvestSummary($id: String!, $summary: HarvestSummaryInput!) {
     setHarvestSummary(id: $id, summary: $summary) { ${PLANT_FIELDS} }
+  }
+`;
+
+const MOVE_PLANTS = gql`
+  mutation MovePlants($ids: [String!]!, $bedId: String) {
+    movePlants(ids: $ids, bedId: $bedId)
   }
 `;
 
@@ -232,6 +241,7 @@ interface RawPlant {
   harvestSummary: HarvestSummary | null;
   cropName: string | null; variety: string | null; startedFrom: StartedFrom | null; createdAt: string | null;
   harvestTotals?: HarvestTotal[] | null;
+  bedId?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -313,15 +323,17 @@ export class PlantService {
         startedFrom: p.startedFrom ?? null,
         createdAt: p.createdAt && dayjs(p.createdAt).isValid() ? dayjs(p.createdAt).toDate() : null,
         harvestTotals: p.harvestTotals ?? [],
+        bedId: p.bedId ?? null,
       };
     });
   }
 
-  add(input: PlantInput): Observable<Plant> {
+  /** Adds a planting, optionally straight into a bed. */
+  add(input: PlantInput, bedId: string | null = null): Observable<Plant> {
     return defer(() =>
       this.client.mutate<{ addPlant: RawPlant }>({
         mutation: ADD_PLANT,
-        variables: plantVariables(input),
+        variables: { ...plantVariables(input), bedId },
       }).then(result => {
         const mapped = this.mapPlants([result.data!.addPlant])[0];
         this.allPlants.update(ps => [...ps, mapped]);
@@ -395,6 +407,26 @@ export class PlantService {
   }
 
   /** Archive several active plants at once (no harvest summary). Reloads to pick up archivedAt. */
+  /** Moves plantings into a bed, or out of every bed with null. */
+  movePlants(ids: string[], bedId: string | null): Observable<number> {
+    return defer(() =>
+      this.client.mutate<{ movePlants: number }>({
+        mutation: MOVE_PLANTS,
+        variables: { ids, bedId },
+      }).then(result => {
+        const set = new Set(ids);
+        this.allPlants.update(ps => ps.map(p => (set.has(p.id) ? { ...p, bedId } : p)));
+        return result.data?.movePlants ?? 0;
+      })
+    );
+  }
+
+  /** Bed removed on the server: its plantings are not placed any more. */
+  clearBeds(bedIds: string[]) {
+    const gone = new Set(bedIds);
+    this.allPlants.update(ps => ps.map(p => (p.bedId && gone.has(p.bedId) ? { ...p, bedId: null } : p)));
+  }
+
   archiveMany(ids: string[]): Observable<number> {
     return defer(() =>
       this.client.mutate<{ archivePlants: number }>({
