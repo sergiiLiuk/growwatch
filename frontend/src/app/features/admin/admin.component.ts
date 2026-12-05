@@ -230,7 +230,9 @@ export class AdminComponent implements OnInit {
       },
       error: err => {
         this.saving.set(false);
-        this.formError.set(err?.message ?? 'Failed to save user');
+        const message = String(err?.message ?? 'Failed to save user');
+        // Server error codes such as auth.invalidEmail are translation keys.
+        this.formError.set(message.startsWith('auth.') ? this.transloco.translate(message) : message);
       },
     });
   }

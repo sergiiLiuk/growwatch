@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { maskEmail } from './emailAddress';
 
 export type EmailLocale = 'en' | 'da';
 
@@ -95,7 +96,7 @@ async function sendOrStub(label: string, email: string, locale: EmailLocale, url
         console.log('─────────────────────────────────────────────────');
         return;
     }
-    const { error } = await client.emails.send({
+    const { data, error } = await client.emails.send({
         from: FROM,
         to: email,
         subject: c.subject,
@@ -106,6 +107,7 @@ async function sendOrStub(label: string, email: string, locale: EmailLocale, url
         console.error(`Resend ${label} send failed:`, error);
         throw new Error(`Failed to send ${label.toLowerCase()} email`);
     }
+    console.log(`Email sent: ${label} to ${maskEmail(email)}${data?.id ? ` (${data.id})` : ''}`);
 }
 
 export async function sendPasswordResetEmail(email: string, resetUrl: string, locale: EmailLocale = 'da'): Promise<void> {
@@ -170,10 +172,11 @@ export async function sendFeedbackEmail(r: FeedbackEmailReport): Promise<'sent' 
         console.log(`────────── [STUB EMAIL] Feedback ──────────\nTo: ${to}\nSubject: ${c.subject}\n${c.text}\n─────────────────────────────────────────────────`);
         return 'stub';
     }
-    const { error } = await client.emails.send({ from: FROM, to, replyTo: r.email, subject: c.subject, html: c.html, text: c.text });
+    const { data, error } = await client.emails.send({ from: FROM, to, replyTo: r.email, subject: c.subject, html: c.html, text: c.text });
     if (error) {
         console.error('Resend feedback send failed:', error);
         throw new Error('Failed to send feedback email');
     }
+    console.log(`Email sent: Feedback to ${maskEmail(to)}${data?.id ? ` (${data.id})` : ''}`);
     return 'sent';
 }

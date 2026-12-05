@@ -2,6 +2,7 @@ import { Plant, User } from '../../models';
 import { Ctx, requireSuperuser } from '../../graphql/context';
 import { cascadeDeleteUser } from '../account/resolvers';
 import { forgetAccount } from '../../graphql/authContext';
+import { isDeliverableEmail } from '../../services/emailAddress';
 import { computeFunnel, topOtherCrops } from './funnel';
 
 export const resolvers = {
@@ -65,6 +66,9 @@ export const resolvers = {
             if (email != null) {
                 const e = email.trim().toLowerCase();
                 if (!e) throw new Error('Email required');
+                // An unchanged address (e.g. the 'super' login) stays allowed.
+                const current = await User.findById(userId).select('email').lean();
+                if (e !== current?.email && !isDeliverableEmail(e)) throw new Error('auth.invalidEmail');
                 const dup = await User.findOne({ email: e, _id: { $ne: userId } });
                 if (dup) throw new Error('A user with that email already exists');
                 update.email = e;

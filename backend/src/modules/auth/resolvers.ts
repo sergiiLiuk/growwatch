@@ -3,6 +3,7 @@ import { User, UserSettings, PasswordResetToken, EmailVerificationToken } from '
 import { signToken, verifyPassword, hashPassword } from '../../auth';
 import { sendPasswordResetEmail, sendEmailVerificationEmail } from '../../services/emailSender';
 import type { EmailLocale } from '../../services/emailSender';
+import { isDeliverableEmail } from '../../services/emailAddress';
 import { Ctx, requireUser } from '../../graphql/context';
 import { enforceAuthLimit } from '../../security/rateLimit';
 import { featuresFor } from '../../plans';
@@ -153,7 +154,7 @@ export const resolvers = {
         register: async (_: any, { email, password, locale }: { email: string; password: string; locale?: string | null }, ctx: Ctx) => {
             enforceAuthLimit('register', ctx.ip);
             const trimmedEmail = email.trim().toLowerCase();
-            if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+            if (!isDeliverableEmail(trimmedEmail)) {
                 throw new Error('auth.invalidEmail');
             }
             if (!password || password.length < 8) {
