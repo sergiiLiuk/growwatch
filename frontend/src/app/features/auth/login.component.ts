@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorKey } from '../../core/utils/error-key';
 import { AuthService, GOOGLE_CLIENT_ID } from '../../core/services/auth.service';
@@ -24,6 +24,11 @@ import { GoogleConsentComponent } from './google-consent.component';
         </h1>
         <p class="text-gw-muted text-small mt-1">{{ t('auth.tagline') }}</p>
       </div>
+
+      <!-- Signed out by the server (e.g. the account was deleted) -->
+      @if (sessionEnded) {
+        <p role="status" class="mb-4 rounded-xl bg-gw-amber-light px-4 py-3 text-small text-gw-amber-dark" data-testid="login-session-ended">{{ t('auth.sessionEnded') }}</p>
+      }
 
       <!-- Form card -->
       <form (ngSubmit)="signIn()"
@@ -95,6 +100,8 @@ import { GoogleConsentComponent } from './google-consent.component';
   `,
 })
 export class LoginComponent implements AfterViewInit {
+  /** Arrived here because the server ended the session (see AuthService.endSession). */
+  readonly sessionEnded = inject(ActivatedRoute).snapshot.queryParamMap.get('ended') === '1';
   private auth = inject(AuthService);
   private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);

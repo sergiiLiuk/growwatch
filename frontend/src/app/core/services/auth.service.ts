@@ -1,6 +1,5 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { ToastService } from './toast.service';
 import { SESSION_ENDED_EVENT } from './graphql-client.service';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from '../../../environments/environment';
@@ -36,7 +35,6 @@ interface TokenPayload {
 export class AuthService {
   private router = inject(Router);
   private transloco = inject(TranslocoService);
-  private toast = inject(ToastService);
   private _user = signal<User | null>(null);
 
   private _features = signal<string[]>([]);
@@ -304,11 +302,11 @@ export class AuthService {
   /** Signed out by the server (account gone or token rejected): tell the user once, then sign out. */
   private endSession(): void {
     if (!this._user() && !localStorage.getItem(TOKEN_KEY)) return;
-    this.toast.error('auth.sessionEnded');
-    this.logout();
+    // Login is outside the app shell (no toasts there), so it shows the notice from ?ended=1.
+    this.logout({ ended: true });
   }
 
-  logout(): void {
+  logout(opts: { ended?: boolean } = {}): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TIER_KEY);
     localStorage.removeItem(ROLE_KEY);
@@ -316,7 +314,8 @@ export class AuthService {
     localStorage.removeItem(STORAGE_KEYS.LOCATION);
     this._features.set([]);
     this._user.set(null);
-    this.router.navigate(['/login']);
+    if (opts.ended) this.router.navigate(['/login'], { queryParams: { ended: 1 } });
+    else this.router.navigate(['/login']);
   }
 
   getToken(): string | null {

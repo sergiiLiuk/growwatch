@@ -94,17 +94,18 @@ export const resolvers = {
                 plantCount: 0,
             };
         },
-        adminUpdateUser: async (_: any, { userId, email, role, tier }: { userId: string; email?: string; role?: string; tier?: string }, ctx: Ctx) => {
+        adminUpdateUser: async (_: any, { userId, email, role, tier }: { userId: string; email?: string | null; role?: string | null; tier?: string | null }, ctx: Ctx) => {
             const authUser = requireSuperuser(ctx);
             const update: any = {};
-            if (email !== undefined) {
+            // A missing or null field means "leave it as it is" (the Admin page sends null for unchanged fields).
+            if (email != null) {
                 const e = email.trim().toLowerCase();
                 if (!e) throw new Error('Email required');
                 const dup = await User.findOne({ email: e, _id: { $ne: userId } });
                 if (dup) throw new Error('A user with that email already exists');
                 update.email = e;
             }
-            if (role !== undefined) {
+            if (role != null) {
                 if (!['user', 'superuser'].includes(role)) throw new Error('Invalid role');
                 // Don't allow demoting yourself from superuser (lockout protection)
                 if (userId === authUser.userId && role !== 'superuser') {
@@ -121,7 +122,7 @@ export const resolvers = {
                 update.role = role;
                 forgetAccount(userId);
             }
-            if (tier !== undefined) {
+            if (tier != null) {
                 if (!['free', 'plus', 'pro'].includes(tier)) throw new Error('Invalid tier');
                 update.subscriptionTier = tier;
             }

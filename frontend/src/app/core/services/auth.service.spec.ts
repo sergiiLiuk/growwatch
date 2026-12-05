@@ -4,7 +4,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from './auth.service';
 import { STORAGE_KEYS } from '../constants/storage-keys';
-import { ToastService } from './toast.service';
 import { SESSION_ENDED_EVENT } from './graphql-client.service';
 
 describe('AuthService device sign-in flag', () => {
@@ -42,21 +41,17 @@ describe('AuthService device sign-in flag', () => {
 
   it('signs out and goes to Login when the server ends the session (e.g. account deleted)', async () => {
     store.set(STORAGE_KEYS.TOKEN, jwt(Math.floor(Date.now() / 1000) + 3600));
-    const toast = { error: vi.fn() };
-    TestBed.overrideProvider(ToastService, { useValue: toast });
     const auth = TestBed.inject(AuthService);
     expect(auth.isAuthenticated()).toBe(true);
     window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
     expect(auth.isAuthenticated()).toBe(false);
     expect(store.has(STORAGE_KEYS.TOKEN)).toBe(false);
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/login']);
-    expect(toast.error).toHaveBeenCalledWith('auth.sessionEnded');
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/login'], { queryParams: { ended: 1 } });
   });
 
   it('signs out when refreshing the account answers Unauthorized', async () => {
     store.set(STORAGE_KEYS.TOKEN, jwt(Math.floor(Date.now() / 1000) + 3600));
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ json: async () => ({ errors: [{ message: 'Unauthorized' }] }) }));
-    TestBed.overrideProvider(ToastService, { useValue: { error: vi.fn() } });
     const auth = TestBed.inject(AuthService);
     await auth.refreshMe();
     expect(auth.isAuthenticated()).toBe(false);
