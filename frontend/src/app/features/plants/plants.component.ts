@@ -54,16 +54,17 @@ const BEDS_NUDGE_MIN_PLANTINGS = 1;
           </div>
         }
       </app-page-header>
-      <div class="flex items-center gap-2 mb-4">
-        @if (plants().length > 0) {
+      <!-- With no plants yet, the empty state below has the only Add button. -->
+      @if (plants().length > 0) {
+        <div class="flex items-center gap-2 mb-4" data-testid="plants-actions">
           <button type="button" (click)="quickLogOpen.set(true); usage.track('plants.quickLog')" class="btn-secondary flex-1 whitespace-nowrap">
             {{ t('quickLog.button') }}
           </button>
-        }
-        <a routerLink="/plants/new" class="btn-primary flex-1 whitespace-nowrap">
-          {{ t('plants.addPlantingButton') }}
-        </a>
-      </div>
+          <a routerLink="/plants/new" class="btn-primary flex-1 whitespace-nowrap">
+            {{ t('plants.addPlantingButton') }}
+          </a>
+        </div>
+      }
 
       <!-- Search + sort -->
       @if (plants().length > 0) {

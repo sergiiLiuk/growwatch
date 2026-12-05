@@ -85,6 +85,15 @@ describe('PlantsComponent', () => {
     expect(el.querySelector('[data-testid=plant-status-3]')).toBeNull();
   });
 
+  it('shows the header Add button only once there are plants (the empty state has its own)', () => {
+    const f = render();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid=plants-actions]')).toBeNull();
+    plants.set([plant('1')]);
+    f.detectChanges();
+    expect(el.querySelector('[data-testid=plants-actions]')).not.toBeNull();
+  });
+
   it('suggests beds from the first planting while there are no beds, and Not now hides it', () => {
     const f = render();
     const el = f.nativeElement as HTMLElement;

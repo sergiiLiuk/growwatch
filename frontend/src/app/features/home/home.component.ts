@@ -71,13 +71,14 @@ import { pluralKey } from '../../core/utils/plural';
           @if (locationError(); as err) {
             <p class="text-small text-gw-red-dark mt-2" role="alert">{{ err === 'denied' ? t('settings.locationDenied') : t('settings.locationUnavailable') }}</p>
           }
-          <div class="flex flex-wrap gap-2 mt-3">
+          <!-- Two equal halves on one row, also on small phones -->
+          <div class="flex items-stretch gap-2 mt-3">
             <button type="button" (click)="useMyLocation()" [disabled]="locating()"
-                    class="btn-primary">
+                    class="btn-primary flex-1 min-w-0 px-2">
               {{ locating() ? t('settings.locating') : t('settings.useMyLocation') }}
             </button>
             <a routerLink="/settings/location"
-               class="btn-secondary">
+               class="btn-secondary flex-1 min-w-0 px-2">
               {{ t('home.chooseCity') }}
             </a>
           </div>
