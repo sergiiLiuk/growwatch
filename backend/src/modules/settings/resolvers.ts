@@ -24,6 +24,9 @@ function mapSettings(settings: any) {
         caughtUpHiddenUntil: settings?.caughtUpHiddenUntil
             ? new Date(settings.caughtUpHiddenUntil).toISOString()
             : null,
+        bedsNudgeDismissedAt: settings?.bedsNudgeDismissedAt
+            ? new Date(settings.bedsNudgeDismissedAt).toISOString()
+            : null,
         feedbackStripHiddenUntil: settings?.feedbackStripHiddenUntil
             ? new Date(settings.feedbackStripHiddenUntil).toISOString()
             : null,
@@ -121,6 +124,16 @@ export const resolvers = {
                     $set: { reminderNudgeSnoozedUntil: new Date(Date.now() + REMINDER_NUDGE_SNOOZE_MS) },
                     $setOnInsert: { userId: user.userId },
                 },
+                { upsert: true, new: true },
+            ).lean();
+            return mapSettings(settings);
+        },
+
+        dismissBedsNudge: async (_: any, __: any, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            const settings = await UserSettings.findOneAndUpdate(
+                { userId: user.userId },
+                { $set: { bedsNudgeDismissedAt: new Date() }, $setOnInsert: { userId: user.userId } },
                 { upsert: true, new: true },
             ).lean();
             return mapSettings(settings);

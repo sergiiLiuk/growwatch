@@ -305,6 +305,8 @@ export interface IUserSettings extends Document {
     reminderNudgeSnoozedUntil?: Date;
     /** Home hides the "All caught up" card until this time (the next reminder; ✕ on the card). */
     caughtUpHiddenUntil?: Date;
+    /** "Not now" on the Plants page beds card; it never shows again. */
+    bedsNudgeDismissedAt?: Date;
     /** The early-access strip stays hidden until this time (✕ on the strip). */
     feedbackStripHiddenUntil?: Date;
     /** Set once the Home "GrowWatch is new" card was answered; it never shows again. */
@@ -341,6 +343,7 @@ const userSettingsSchema = new Schema<IUserSettings>(
         lastWeatherPushOn: { type: String },
         reminderNudgeSnoozedUntil: { type: Date },
         caughtUpHiddenUntil: { type: Date },
+        bedsNudgeDismissedAt: { type: Date },
         feedbackStripHiddenUntil: { type: Date },
         feedbackAskedAt: { type: Date },
         jobsDone: { type: [{ _id: false, job: { type: String }, day: { type: String } }], default: undefined },

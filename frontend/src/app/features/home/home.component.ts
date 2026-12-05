@@ -30,6 +30,7 @@ const UNDO_MS = 5000;
 
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
+import { careStatusByPlant, careStatusLabel, dueReminders, overdueDays } from '../../core/utils/due';
 import { pluralKey } from '../../core/utils/plural';
 
 @Component({
@@ -522,19 +523,11 @@ export class HomeComponent implements OnInit, OnDestroy {
   /** null until the reminder list has loaded; stays null if loading fails. */
   private allReminders = signal<PlantReminder[] | null>(null);
 
-  private dueRemindersToday = computed(() => {
-    // Needs attention only once the reminder's time has passed (a 23:00 reminder is not due at 10:00).
-    const now = dayjs(this.now());
-    // Archived plants keep their reminders; only count those of active plants.
-    const active = new Set(this.plants().map(p => p.id));
-    return (this.allReminders() ?? []).filter(r => {
-      if (!active.has(r.plantId)) return false;
-      if (!r.enabled) return false;
-      const snoozedUntil = r.snoozedUntil ? dayjs(r.snoozedUntil) : null;
-      if (snoozedUntil && snoozedUntil.isAfter(now)) return false;
-      return !dayjs(r.nextDueAt).isAfter(now);
-    });
-  });
+  /** Archived plants keep their reminders; only those of active plants count. */
+  private activePlantIds = computed(() => new Set(this.plants().map(p => p.id)));
+
+  private dueRemindersToday = computed(() =>
+    dueReminders(this.allReminders() ?? [], this.activePlantIds(), dayjs(this.now())));
 
   dueCount = computed(() => this.dueRemindersToday().length);
 
@@ -548,13 +541,12 @@ export class HomeComponent implements OnInit, OnDestroy {
       note: this.transloco.translate('home.reminderNote'),
     };
     const actionEmoji: Record<ReminderActionType, string> = { water: '💧', fertilize: '🌱', note: '📝' };
-    const startOfToday = dayjs(this.now()).startOf('day');
+    const now = dayjs(this.now());
     return this.dueRemindersToday()
       .map(r => {
         const plant = byId.get(r.plantId);
         if (!plant) return null;
-        // Whole days the reminder has been overdue (0 = due today, not yet overdue).
-        const overdueDays = Math.max(0, startOfToday.diff(dayjs(r.nextDueAt).startOf('day'), 'day'));
+        const overdue = overdueDays(r, now);
         return {
           id: r.id,
           plantId: r.plantId,
@@ -565,9 +557,9 @@ export class HomeComponent implements OnInit, OnDestroy {
           canDone: r.actionType !== 'note',
           emoji: actionEmoji[r.actionType],
           actionLabel: actionLabels[r.actionType],
-          overdueDays,
-          dueLabel: overdueDays > 0
-            ? this.transloco.translate('home.reminderOverdue', { n: overdueDays })
+          overdueDays: overdue,
+          dueLabel: overdue > 0
+            ? this.transloco.translate('home.reminderOverdue', { n: overdue })
             : this.transloco.translate('home.reminderDueToday'),
         };
       })
@@ -649,38 +641,10 @@ export class HomeComponent implements OnInit, OnDestroy {
    */
   plantStatus = computed(() => {
     this.localeKey();
-    const now = dayjs(this.now());
-    const today = now.startOf('day');
-    const labels: Record<ReminderActionType, string> = {
-      water: this.transloco.translate('home.reminderWater'),
-      fertilize: this.transloco.translate('home.reminderFertilize'),
-      note: this.transloco.translate('home.reminderNote'),
-    };
+    const t = (key: string, params?: Record<string, unknown>) => this.transloco.translate(key, params);
     const out = new Map<string, { label: string; overdue: boolean }>();
-    const due = new Set(this.dueRemindersToday().map(r => r.id));
-    for (const plant of this.plants()) {
-      const mine = (this.allReminders() ?? []).filter(r => r.plantId === plant.id && r.enabled);
-      if (mine.length === 0) continue;
-      const dueAt = (r: PlantReminder) =>
-        dayjs(r.snoozedUntil && dayjs(r.snoozedUntil).isAfter(r.nextDueAt) ? r.snoozedUntil : r.nextDueAt);
-      const dueNow = mine.filter(r => due.has(r.id)).sort((a, b) => dueAt(a).valueOf() - dueAt(b).valueOf());
-      if (dueNow.length > 0) {
-        const r = dueNow[0];
-        const overdue = today.diff(dayjs(r.nextDueAt).startOf('day'), 'day') > 0;
-        out.set(plant.id, {
-          label: this.transloco.translate(overdue ? 'home.plantStatusOverdue' : 'home.plantStatusToday', { action: labels[r.actionType] }),
-          overdue,
-        });
-        continue;
-      }
-      const next = [...mine].sort((a, b) => dueAt(a).valueOf() - dueAt(b).valueOf())[0];
-      const days = dueAt(next).startOf('day').diff(today, 'day');
-      if (days <= 1) {
-        out.set(plant.id, {
-          label: this.transloco.translate(days <= 0 ? 'home.plantStatusToday' : 'home.plantStatusTomorrow', { action: labels[next.actionType] }),
-          overdue: false,
-        });
-      }
+    for (const [plantId, s] of careStatusByPlant(this.allReminders() ?? [], this.activePlantIds(), dayjs(this.now()))) {
+      out.set(plantId, { label: careStatusLabel(s, t), overdue: s.when === 'overdue' });
     }
     return out;
   });

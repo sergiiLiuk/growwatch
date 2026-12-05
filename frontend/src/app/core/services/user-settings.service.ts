@@ -44,6 +44,8 @@ export class UserSettingsService {
   reminderNudgeSnoozedUntil = signal<Date | null>(null);
   /** Home hides the All caught up card until this time (✕ on the card). */
   caughtUpHiddenUntil = signal<Date | null>(null);
+  /** True once "Not now" was tapped on the Plants beds card. */
+  bedsNudgeDismissed = signal(false);
   /** The early-access strip is hidden until this time (✕ on the strip). */
   feedbackStripHiddenUntil = signal<Date | null>(null);
 
@@ -80,6 +82,7 @@ export class UserSettingsService {
         this.location.set(null);
         this.reminderNudgeSnoozedUntil.set(null);
         this.caughtUpHiddenUntil.set(null);
+        this.bedsNudgeDismissed.set(false);
         this.feedbackStripHiddenUntil.set(null);
         this.alertsEnabled.set(null);
         this.locale.set(null);
@@ -112,6 +115,7 @@ export class UserSettingsService {
           location: { lat: number; lng: number; city: string | null } | null;
           reminderNudgeSnoozedUntil: string | null;
           caughtUpHiddenUntil: string | null;
+          bedsNudgeDismissedAt: string | null;
           feedbackStripHiddenUntil: string | null;
         };
       }>({
@@ -124,6 +128,7 @@ export class UserSettingsService {
               location { lat lng city }
               reminderNudgeSnoozedUntil
               caughtUpHiddenUntil
+              bedsNudgeDismissedAt
               feedbackStripHiddenUntil
             }
           }
@@ -145,6 +150,7 @@ export class UserSettingsService {
         this.location.set(s.location);
         this.reminderNudgeSnoozedUntil.set(s.reminderNudgeSnoozedUntil ? new Date(s.reminderNudgeSnoozedUntil) : null);
         this.caughtUpHiddenUntil.set(s.caughtUpHiddenUntil ? new Date(s.caughtUpHiddenUntil) : null);
+        this.bedsNudgeDismissed.set(!!s.bedsNudgeDismissedAt);
         this.feedbackStripHiddenUntil.set(s.feedbackStripHiddenUntil ? new Date(s.feedbackStripHiddenUntil) : null);
         this.syncDefaults(s.timezone, s.locale);
       }
@@ -202,6 +208,20 @@ export class UserSettingsService {
     } catch (err) {
       console.error('Failed to snooze the reminder card:', err);
       this.reminderNudgeSnoozedUntil.set(null);
+      this.toast.error('common.saveFailed');
+      return false;
+    }
+  }
+
+  /** "Not now" on the Plants beds card: hidden for good. Quiet: no Saved toast. */
+  async dismissBedsNudge(): Promise<boolean> {
+    this.bedsNudgeDismissed.set(true);
+    try {
+      await this.apolloClient.mutate({ mutation: gql`mutation DismissBedsNudge { dismissBedsNudge { bedsNudgeDismissedAt } }` });
+      return true;
+    } catch (err) {
+      console.error('Failed to dismiss the beds card:', err);
+      this.bedsNudgeDismissed.set(false);
       this.toast.error('common.saveFailed');
       return false;
     }

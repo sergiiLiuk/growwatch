@@ -15,6 +15,14 @@ import { PlaceService } from '../../../core/services/place.service';
   template: `
     <ng-container *transloco="let t">
       <app-dialog [open]="open()" variant="sheet" [title]="title()" [returnFocus]="returnFocus()" (closed)="cancelled.emit()">
+        @if (noBeds()) {
+          <!-- No beds yet: nothing to move to, so point at Manage beds -->
+          <div class="text-center py-4" data-testid="bed-picker-empty">
+            <p class="text-body text-gw-text">{{ t('places.noBeds') }}</p>
+            <p class="text-small text-gw-muted mt-1">{{ t('places.noBedsBody') }}</p>
+            <a routerLink="/plants/places" (click)="cancelled.emit()" class="btn-primary mt-4">{{ t('places.nudgeAdd') }}</a>
+          </div>
+        } @else {
         <form id="bed-picker-form" (ngSubmit)="confirm()">
           <fieldset>
             <legend class="sr-only">{{ t('places.pickBed') }}</legend>
@@ -41,9 +49,12 @@ import { PlaceService } from '../../../core/services/place.service';
         </form>
 
         <a routerLink="/plants/places" (click)="cancelled.emit()" class="btn-text mt-3 inline-flex">{{ t('places.manage') }}</a>
+        }
 
         <div dialog-actions class="gw-actions">
-          <button type="submit" form="bed-picker-form" class="btn-primary" [disabled]="saving()">{{ t('places.move') }}</button>
+          @if (!noBeds()) {
+            <button type="submit" form="bed-picker-form" class="btn-primary" [disabled]="saving()">{{ t('places.move') }}</button>
+          }
           <button type="button" (click)="cancelled.emit()" class="btn-secondary">{{ t('common.cancel') }}</button>
         </div>
       </app-dialog>
@@ -66,6 +77,8 @@ export class BedPickerDialogComponent {
 
   choice = signal<string | null>(null);
 
+  /** Beds have loaded and there are none: show the empty state instead of a list with only "Not placed". */
+  noBeds = computed(() => this.places.loaded() && this.places.beds().length === 0);
   showGreenhouses = computed(() => this.places.greenhouses().length > 1);
   title = computed(() => this.transloco.translate(this.count() > 1 ? 'places.moveTitleMany' : 'places.moveTitle', { n: this.count() }));
 

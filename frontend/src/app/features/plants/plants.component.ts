@@ -25,12 +25,18 @@ import { PlaceService } from '../../core/services/place.service';
 import { BedPickerDialogComponent } from './places/bed-picker-dialog.component';
 import { groupByBed } from './places/places';
 import { errorKey } from '../../core/utils/error-key';
+import { PlantReminder, ReminderService } from '../../core/services/reminder.service';
+import { careStatusByPlant, careStatusLabel, dueCounts, dueReminders } from '../../core/utils/due';
+import { UserSettingsService } from '../../core/services/user-settings.service';
+
+/** Below this many plantings, beds aren't worth suggesting yet. */
+const BEDS_NUDGE_MIN_PLANTINGS = 3;
 
 @Component({
   selector: 'app-plants',
   imports: [NgTemplateOutlet, BedPickerDialogComponent, MenuDirective, PageHeaderComponent, IconButtonComponent, InputDirective, CheckboxDirective, LoadingComponent, DialogComponent, FormsModule, PlantEditModalComponent, QuickLogSheetComponent, RouterLink, EmptyStateComponent, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, HarvestSummaryModalComponent],
   template: `
-    <div class="gw-page !pt-0" gwPullToRefresh (gwPullRefresh)="plantService.reload(); places.load(true)" *transloco="let t">
+    <div class="gw-page !pt-0" gwPullToRefresh (gwPullRefresh)="plantService.reload(); places.load(true); loadReminders()" *transloco="let t">
 
       <!-- Sticky top: title + actions + search + type filter -->
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
@@ -155,6 +161,14 @@ import { errorKey } from '../../core/utils/error-key';
                 @if (g.greenhouseName && showGreenhouseNames()) {
                   <p class="text-caption text-gw-muted">{{ g.greenhouseName }}</p>
                 }
+                <!-- What's due in this bed; nothing when nothing is due -->
+                @if (bedDue(g.plants); as d) {
+                  <p class="text-caption mt-0.5" [attr.data-testid]="'bed-due-' + (g.bedId ?? 'none')">
+                    @if (d.today) { <span class="text-gw-amber-dark font-medium">{{ t(pluralKey('places.bedDueToday', d.today), { n: d.today }) }}</span> }
+                    @if (d.today && d.overdue) { <span class="text-gw-muted" aria-hidden="true"> · </span> }
+                    @if (d.overdue) { <span class="text-gw-red-dark font-medium">{{ t('places.bedOverdue', { n: d.overdue }) }}</span> }
+                  </p>
+                }
               </div>
               @if (g.crops.length) {
                 <ul class="flex flex-wrap justify-end gap-1 shrink-0 max-w-[60%]" [attr.aria-label]="t('places.cropsInBed')">
@@ -181,7 +195,20 @@ import { errorKey } from '../../core/utils/error-key';
             <ng-container *ngTemplateOutlet="plantCard; context: { $implicit: plant }" />
           }
         </div>
-        @if (plants().length > 0) {
+        @if (showBedsNudge()) {
+          <!-- Once there are a few plantings and no beds: point at Manage beds, once -->
+          <div class="mt-4 bg-white shadow-gw-sm rounded-2xl p-5 flex items-start gap-4 border border-gw-green" data-testid="beds-nudge">
+            <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0 text-title" aria-hidden="true">🪴</div>
+            <div class="flex-1 min-w-0">
+              <p class="font-h2 text-gw-green-dark">{{ t('places.nudgeTitle') }}</p>
+              <p class="font-body text-gw-muted mt-1">{{ t('places.nudgeBody') }}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                <a routerLink="/plants/places" class="btn-primary">{{ t('places.nudgeAdd') }}</a>
+                <button type="button" class="btn-text" (click)="userSettings.dismissBedsNudge()">{{ t('home.setReminderLater') }}</button>
+              </div>
+            </div>
+          </div>
+        } @else if (plants().length > 0) {
           <a routerLink="/plants/places" class="btn-text mt-3 inline-flex">{{ t('places.organizeHint') }}</a>
         }
       }
@@ -208,6 +235,10 @@ import { errorKey } from '../../core/utils/error-key';
                   {{ t(pluralKey('plants.plantCount', plant.count), { n: plant.count }) }}
                   · <span class="whitespace-nowrap">{{ t('plants.plantedOnDate', { date: plantedLabel(plant) }) }}</span>
                 </div>
+                @if (careStatus().get(plant.id); as st) {
+                  <div class="text-caption font-semibold mt-0.5" [class.text-gw-red-dark]="st.overdue" [class.text-gw-green-dark]="!st.overdue"
+                       [attr.data-testid]="'plant-status-' + plant.id">{{ st.label }}</div>
+                }
               </div>
             </a>
             @if (!selectMode()) {
@@ -284,7 +315,7 @@ import { errorKey } from '../../core/utils/error-key';
 
     <!-- Quick log sheet (handles its own inline success banner + undo) -->
     <app-quick-log-sheet [open]="quickLogOpen()" [plants]="plants()"
-                         (closed)="quickLogOpen.set(false)" />
+                         (closed)="quickLogOpen.set(false); loadReminders()" />
 
     <!-- Edit plant modal -->
     <app-plant-edit-modal [plant]="editingPlant()" [returnFocus]="menuTrigger()" (saved)="cancelEdit()" (cancelled)="cancelEdit()" />
@@ -334,6 +365,45 @@ export class PlantsComponent {
 
   constructor() {
     this.places.load(true);
+    this.loadReminders();
+  }
+
+  // ── What's due: per planting and per bed (same rules as Home) ───────────────
+
+  private reminderService = inject(ReminderService);
+  /** All reminders; empty until loaded (a failed load just shows no due lines). */
+  private reminders = signal<PlantReminder[]>([]);
+  private activePlantIds = computed(() => new Set(this.plants().map(p => p.id)));
+  private due = computed(() => dueReminders(this.reminders(), this.activePlantIds()));
+
+  loadReminders() {
+    this.reminderService.list().subscribe({
+      next: list => this.reminders.set(list),
+      error: err => console.error('Failed to load reminders on Plants:', err),
+    });
+  }
+
+  /** "Water overdue" / "Fertilize today" / "Water tomorrow" per planting. */
+  careStatus = computed(() => {
+    const t = (key: string, params?: Record<string, unknown>) => this.transloco.translate(key, params);
+    const out = new Map<string, { label: string; overdue: boolean }>();
+    for (const [id, st] of careStatusByPlant(this.reminders(), this.activePlantIds())) {
+      out.set(id, { label: careStatusLabel(st, t), overdue: st.when === 'overdue' });
+    }
+    return out;
+  });
+
+  readonly userSettings = inject(UserSettingsService);
+
+  /** The beds card: 3+ plantings, beds loaded and none yet, and "Not now" not tapped. */
+  showBedsNudge = computed(() =>
+    this.plants().length >= BEDS_NUDGE_MIN_PLANTINGS && this.places.loaded() && this.places.beds().length === 0
+    && this.userSettings.loaded() && !this.userSettings.bedsNudgeDismissed());
+
+  /** Due-today and overdue counts for a bed's plantings, or null when nothing is due. */
+  bedDue(plants: Plant[]): { today: number; overdue: number } | null {
+    const c = dueCounts(this.due(), new Set(plants.map(p => p.id)));
+    return c.today + c.overdue > 0 ? c : null;
   }
 
   // Move to bed

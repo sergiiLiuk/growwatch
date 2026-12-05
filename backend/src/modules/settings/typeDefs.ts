@@ -29,6 +29,8 @@ export const typeDefs = gql`
     reminderNudgeSnoozedUntil: String
     "Home hides the All caught up card until this time (ISO). Null when shown."
     caughtUpHiddenUntil: String
+    "When Not now was tapped on the Plants beds card (ISO). Null while it may show."
+    bedsNudgeDismissedAt: String
     "The early-access strip is hidden until this time (ISO). Null when shown."
     feedbackStripHiddenUntil: String
     "When the Home feedback card was answered (ISO). Null when not yet."
@@ -57,5 +59,7 @@ export const typeDefs = gql`
     snoozeReminderNudge: UserSettings!
     "✕ on the Home All caught up card: hides it until the given time (the next reminder), at most a year ahead."
     hideCaughtUp(until: String!): UserSettings!
+    "Not now on the Plants beds card: it never shows again."
+    dismissBedsNudge: UserSettings!
   }
 `;

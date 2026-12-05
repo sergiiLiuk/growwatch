@@ -57,6 +57,17 @@ describe('settings + plant fields after sensor removal', () => {
         expect(bad.errors?.[0].message).toBe('Invalid date');
     });
 
+    it('remembers "Not now" on the Plants beds card, per user', async () => {
+        const a = await createUser('a@test.dk');
+        const b = await createUser('b@test.dk');
+        expect((await exec(`query { myUserSettings { bedsNudgeDismissedAt } }`, {}, a)).data.myUserSettings.bedsNudgeDismissedAt).toBeNull();
+        const res = await exec(`mutation { dismissBedsNudge { bedsNudgeDismissedAt } }`, {}, a);
+        expect(res.errors).toBeUndefined();
+        expect(res.data.dismissBedsNudge.bedsNudgeDismissedAt).not.toBeNull();
+        expect((await exec(`query { myUserSettings { bedsNudgeDismissedAt } }`, {}, a)).data.myUserSettings.bedsNudgeDismissedAt).not.toBeNull();
+        expect((await exec(`query { myUserSettings { bedsNudgeDismissedAt } }`, {}, b)).data.myUserSettings.bedsNudgeDismissedAt).toBeNull();
+    });
+
     it('requires sign-in to snooze the nudge', async () => {
         const res = await exec(`mutation { snoozeReminderNudge { reminderNudgeSnoozedUntil } }`, {}, null);
         expect(res.errors?.[0].message).toBe('Unauthorized');
