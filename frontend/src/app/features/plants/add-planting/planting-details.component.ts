@@ -1,4 +1,5 @@
-import { Component, computed, input, model, output } from '@angular/core';
+import { Component, computed, input, model, output, signal } from '@angular/core';
+import { PLACE_NAME_MAX } from '../places/places';
 import { BedOption } from '../../../core/services/place.service';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -25,9 +26,11 @@ import { PLANTING_TEXT_MAX, PlantingForm, REMINDER_CHOICES, ReminderChoice } fro
         }
       </app-field>
 
+      <!-- Where it grows. No beds yet: one optional name field (the bed is made on Add).
+           With beds: pick one, or "+ New bed…" to type a name. -->
       @if (beds().length) {
         <app-field label="places.where">
-          <select gwInput id="planting-bed" name="bed" [ngModel]="bedId() ?? ''" (ngModelChange)="bedId.set($event || null)">
+          <select gwInput id="planting-bed" name="bed" [ngModel]="newBedMode() ? NEW_BED : (bedId() ?? '')" (ngModelChange)="pickBed($event)">
             @if (groupBeds()) {
               @for (g of bedGroups(); track g.name) {
                 <optgroup [label]="g.name">
@@ -38,7 +41,14 @@ import { PLANTING_TEXT_MAX, PlantingForm, REMINDER_CHOICES, ReminderChoice } fro
               @for (b of beds(); track b.id) { <option [value]="b.id">{{ b.name }}</option> }
             }
             <option value="">{{ t('places.notPlaced') }}</option>
+            <option [value]="NEW_BED">{{ t('places.newBedOption') }}</option>
           </select>
+        </app-field>
+      }
+      @if (!beds().length || newBedMode()) {
+        <app-field [label]="beds().length ? 'places.newBedName' : 'places.bedOptional'" [hint]="beds().length ? null : 'places.subtitle'">
+          <input gwInput id="planting-new-bed" name="newBed" type="text" autocomplete="off" [maxlength]="maxBedName"
+                 [placeholder]="t('places.bedPlaceholder')" [ngModel]="newBed()" (ngModelChange)="newBed.set($event)" />
         </app-field>
       }
 
@@ -111,9 +121,26 @@ export class PlantingDetailsComponent {
   saving = input(false);
   /** Varieties the user grew before for this crop, offered as suggestions. */
   varieties = input<string[]>([]);
-  /** The user's beds; the "Where?" field shows only when there is at least one. */
+  /** The user's beds; with none, a plain optional "Bed" name field shows instead of the list. */
   beds = input<BedOption[]>([]);
   bedId = model<string | null>(null);
+  /** Name of a bed to create with this planting; empty = none. */
+  newBed = model('');
+  /** "+ New bed…" chosen in the list. */
+  newBedMode = signal(false);
+  readonly NEW_BED = '__new__';
+  readonly maxBedName = PLACE_NAME_MAX;
+
+  pickBed(value: string) {
+    if (value === this.NEW_BED) {
+      this.newBedMode.set(true);
+      this.bedId.set(null);
+      return;
+    }
+    this.newBedMode.set(false);
+    this.newBed.set('');
+    this.bedId.set(value || null);
+  }
   groupBeds = computed(() => new Set(this.beds().map(b => b.greenhouseId)).size > 1);
   bedGroups = computed(() => {
     const out: { name: string; beds: BedOption[] }[] = [];

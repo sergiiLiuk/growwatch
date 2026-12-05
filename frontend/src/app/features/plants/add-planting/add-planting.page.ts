@@ -11,6 +11,7 @@ import { Plant, PlantService } from '../../../core/services/plant.service';
 import { ReminderService } from '../../../core/services/reminder.service';
 import { PushService } from '../../../core/services/push.service';
 import { ToastService, reportFor } from '../../../core/services/toast.service';
+import { errorKey } from '../../../core/utils/error-key';
 import { environment } from '../../../../environments/environment';
 import { PLANT_TYPE_STYLE } from '../../../core/constants/plant-styles';
 import { PlaceService } from '../../../core/services/place.service';
@@ -74,7 +75,7 @@ import { PlantingDetailsComponent } from './planting-details.component';
         @if (step() === 'crop') {
           <app-crop-picker [planted]="planted()" (picked)="choose($event)" />
         } @else {
-          <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" [varieties]="varieties()" [beds]="places.beds()" [(bedId)]="bedId" (add)="save()" />
+          <app-planting-details [(form)]="form" [buttonCrop]="buttonCrop()" [saving]="saving()" [varieties]="varieties()" [beds]="places.beds()" [(bedId)]="bedId" [(newBed)]="newBed" (add)="save()" />
         }
       }
     </div>
@@ -110,6 +111,8 @@ export class AddPlantingPage {
   readonly places = inject(PlaceService);
   /** Where the new planting goes; starts at the bed used last. */
   bedId = signal<string | null>(null);
+  /** A bed name typed in "Bed (optional)" or "+ New bed…"; made on Add. */
+  newBed = signal('');
   private bedChosen = false;
 
   varieties = computed(() => {
@@ -196,6 +199,21 @@ export class AddPlantingPage {
         : Promise.resolve(this.push.enabled());
 
     const cropLabel = this.cropPlural();
+    let bedId = this.bedId();
+    const bedName = this.newBed().trim();
+    if (bedName) {
+      // A name that matches an existing bed uses that bed; otherwise the bed is made now.
+      const existing = this.places.beds().find(b => b.name.toLocaleLowerCase() === bedName.toLocaleLowerCase());
+      try {
+        bedId = existing?.id
+          ?? (await firstValueFrom(this.places.addBed(bedName, null, this.transloco.translate('places.defaultGreenhouse')))).id;
+      } catch (err) {
+        console.error('Failed to add bed:', err);
+        this.saving.set(false);
+        this.toast.error(errorKey(err, 'common.saveFailed'), undefined, reportFor('addBed', err));
+        return;
+      }
+    }
     let plant: Plant;
     try {
       plant = await firstValueFrom(this.plantService.add({
@@ -207,7 +225,7 @@ export class AddPlantingPage {
         plantedDate: dayjs(f.date).toDate(),
         count: f.count,
         care: null,
-      }, this.bedId()));
+      }, bedId));
     } catch (err) {
       console.error('Failed to add planting:', err);
       this.saving.set(false);

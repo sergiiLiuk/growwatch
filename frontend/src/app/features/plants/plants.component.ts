@@ -29,8 +29,8 @@ import { PlantReminder, ReminderService } from '../../core/services/reminder.ser
 import { careStatusByPlant, careStatusLabel, dueCounts, dueReminders } from '../../core/utils/due';
 import { UserSettingsService } from '../../core/services/user-settings.service';
 
-/** Below this many plantings, beds aren't worth suggesting yet. */
-const BEDS_NUDGE_MIN_PLANTINGS = 3;
+/** The beds card shows from the first planting, so people who plan in beds find them at once. */
+const BEDS_NUDGE_MIN_PLANTINGS = 1;
 
 @Component({
   selector: 'app-plants',
@@ -395,7 +395,7 @@ export class PlantsComponent {
 
   readonly userSettings = inject(UserSettingsService);
 
-  /** The beds card: 3+ plantings, beds loaded and none yet, and "Not now" not tapped. */
+  /** The beds card: at least one planting, beds loaded and none yet, and "Not now" not tapped. */
   showBedsNudge = computed(() =>
     this.plants().length >= BEDS_NUDGE_MIN_PLANTINGS && this.places.loaded() && this.places.beds().length === 0
     && this.userSettings.loaded() && !this.userSettings.bedsNudgeDismissed());

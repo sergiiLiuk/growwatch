@@ -85,12 +85,11 @@ describe('PlantsComponent', () => {
     expect(el.querySelector('[data-testid=plant-status-3]')).toBeNull();
   });
 
-  it('suggests beds from 3 plantings without beds, and Not now hides it', () => {
-    plants.set([plant('1'), plant('2')]);
+  it('suggests beds from the first planting while there are no beds, and Not now hides it', () => {
     const f = render();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid=beds-nudge]')).toBeNull();
-    plants.set([plant('1'), plant('2'), plant('3')]);
+    plants.set([plant('1')]);
     f.detectChanges();
     const card = el.querySelector('[data-testid=beds-nudge]')!;
     expect(card).not.toBeNull();
