@@ -28,6 +28,7 @@ import { errorKey } from '../../core/utils/error-key';
 import { PlantReminder, ReminderService } from '../../core/services/reminder.service';
 import { careStatusByPlant, careStatusLabel, dueCounts, dueReminders } from '../../core/utils/due';
 import { UserSettingsService } from '../../core/services/user-settings.service';
+import { UsageService } from '../../core/services/usage.service';
 
 /** The beds card shows from the first planting, so people who plan in beds find them at once. */
 const BEDS_NUDGE_MIN_PLANTINGS = 1;
@@ -55,7 +56,7 @@ const BEDS_NUDGE_MIN_PLANTINGS = 1;
       </app-page-header>
       <div class="flex items-center gap-2 mb-4">
         @if (plants().length > 0) {
-          <button type="button" (click)="quickLogOpen.set(true)" class="btn-secondary flex-1 whitespace-nowrap">
+          <button type="button" (click)="quickLogOpen.set(true); usage.track('plants.quickLog')" class="btn-secondary flex-1 whitespace-nowrap">
             {{ t('quickLog.button') }}
           </button>
         }
@@ -203,8 +204,8 @@ const BEDS_NUDGE_MIN_PLANTINGS = 1;
               <p class="font-h2 text-gw-green-dark">{{ t('places.nudgeTitle') }}</p>
               <p class="font-body text-gw-muted mt-1">{{ t('places.nudgeBody') }}</p>
               <div class="flex flex-wrap items-center gap-2 mt-3">
-                <a routerLink="/plants/places" class="btn-primary">{{ t('places.nudgeAdd') }}</a>
-                <button type="button" class="btn-text" (click)="userSettings.dismissBedsNudge()">{{ t('home.setReminderLater') }}</button>
+                <a routerLink="/plants/places" class="btn-primary" (click)="usage.track('plants.bedsNudgeAdd')">{{ t('places.nudgeAdd') }}</a>
+                <button type="button" class="btn-text" (click)="usage.track('plants.bedsNudgeDismiss'); userSettings.dismissBedsNudge()">{{ t('home.setReminderLater') }}</button>
               </div>
             </div>
           </div>
@@ -394,6 +395,7 @@ export class PlantsComponent {
   });
 
   readonly userSettings = inject(UserSettingsService);
+  readonly usage = inject(UsageService);
 
   /** The beds card: at least one planting, beds loaded and none yet, and "Not now" not tapped. */
   showBedsNudge = computed(() =>
@@ -425,6 +427,7 @@ export class PlantsComponent {
         this.movingSaving.set(false);
         this.moving.set(null);
         if (this.selectMode()) { this.selectMode.set(false); this.selectedIds.set(new Set()); }
+        this.usage.track('plants.moveToBed');
         const label = this.places.bedLabel(bedId);
         if (label) this.toast.success('places.movedTo', { n, bed: label });
         else this.toast.success('places.movedOut', { n });

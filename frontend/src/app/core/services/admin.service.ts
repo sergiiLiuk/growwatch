@@ -29,6 +29,8 @@ export interface AdminUser {
   lastActiveAt: string | null;
 }
 
+export interface UsageItem { name: string; count: number; users: number; }
+export interface UsageReport { activeUsers: number; items: UsageItem[]; }
 export interface FunnelStage { count: number; of: number; pending: number; target: number; }
 export interface Funnel {
   start: string;
@@ -78,6 +80,17 @@ export class AdminService {
         }`,
         fetchPolicy: 'network-only',
       }).then(r => r.data!.adminFunnel)
+    );
+  }
+
+  /** Page and feature use over the last `days` days. */
+  usage(days: number): Observable<UsageReport> {
+    return defer(() =>
+      this.apolloClient.query<{ adminUsage: UsageReport }>({
+        query: gql`query AdminUsage($days: Int!) { adminUsage(days: $days) { activeUsers items { name count users } } }`,
+        variables: { days },
+        fetchPolicy: 'network-only',
+      }).then(r => r.data!.adminUsage)
     );
   }
 

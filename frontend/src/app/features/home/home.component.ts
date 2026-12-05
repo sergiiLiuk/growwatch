@@ -32,6 +32,7 @@ import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
 import { careStatusByPlant, careStatusLabel, dueReminders, overdueDays } from '../../core/utils/due';
 import { SowingService } from '../../core/services/sowing.service';
+import { UsageService } from '../../core/services/usage.service';
 import { sowingOverview } from '../../core/utils/sowing';
 import { pluralKey } from '../../core/utils/plural';
 
@@ -277,7 +278,7 @@ import { pluralKey } from '../../core/utils/plural';
                   <span class="block text-body font-medium text-gw-text truncate">{{ s.name }}</span>
                   <span class="block text-small text-gw-muted truncate">{{ s.stepLabel }}</span>
                 </span>
-                <a [routerLink]="['/plants/new']" [queryParams]="{ crop: s.crop, from: 'seed' }" class="btn-primary px-3 shrink-0"
+                <a [routerLink]="['/plants/new']" [queryParams]="{ crop: s.crop, from: 'seed' }" class="btn-primary px-3 shrink-0" (click)="usage.track('home.sowTap')"
                    [attr.aria-label]="t('sow.sowFor', { crop: s.name })">{{ t('sow.sowButton') }}</a>
               </li>
             }
@@ -389,6 +390,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       await this.jobService.markDone(row.job);
       clearTimeout(this.jobUndoTimer);
       this.jobDone.set({ key: row.key, job: row.job });
+      this.usage.track('home.jobDone');
       this.jobService.jobs.update(list => list.filter(j => `${j.job}-${j.day}` !== row.key));
       setTimeout(() => document.getElementById('job-undo')?.focus(), 0);
       this.jobUndoTimer = setTimeout(() => this.jobDone.set(null), UNDO_MS);
@@ -504,6 +506,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   // ── Sow this week ─────────────────────────────────────────────────────────────
 
   private sowing = inject(SowingService);
+  readonly usage = inject(UsageService);
 
   /** Up to 3 crops whose sowing window is open now, the grower's own crops first. */
   sowThisWeek = computed(() => {
@@ -646,6 +649,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.setBusy(item.id, false);
         this.finishUndo(false);
         this.logged.set({ itemId: item.id, actionId: action.id, type: item.actionType });
+        this.usage.track('home.taskDone');
         setTimeout(() => document.getElementById('home-undo')?.focus(), 0);
         this.undoTimer = setTimeout(() => this.finishUndo(true), UNDO_MS);
       },
@@ -723,6 +727,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   hideCaughtUp() {
     const s = this.step();
     if (s.kind !== 'caughtUp') return;
+    this.usage.track('home.hideCaughtUp');
     void this.userSettings.hideCaughtUp(s.next?.dueAt ?? dayjs().add(7, 'day').toDate());
   }
 

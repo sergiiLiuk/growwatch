@@ -5,6 +5,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import { PlantService, PlantType } from '../../core/services/plant.service';
 import { SowingService } from '../../core/services/sowing.service';
+import { UsageService } from '../../core/services/usage.service';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { formatPlantedDate } from '../../core/utils/planting';
 import { pluralKey } from '../../core/utils/plural';
@@ -99,7 +100,7 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
                     </div>
                     @if (r.open) {
                       <a [routerLink]="['/plants/new']" [queryParams]="{ crop: r.crop, from: r.step === 'plantOut' ? 'seedling' : 'seed' }"
-                         class="btn-primary px-3 shrink-0" [attr.aria-label]="t(r.step === 'plantOut' ? 'sow.plantFor' : 'sow.sowFor', { crop: r.name })">
+                         class="btn-primary px-3 shrink-0" (click)="usage.track(r.step === 'plantOut' ? 'sow.plantTap' : 'sow.sowTap')" [attr.aria-label]="t(r.step === 'plantOut' ? 'sow.plantFor' : 'sow.sowFor', { crop: r.name })">
                         {{ t(r.step === 'plantOut' ? 'sow.plantButton' : 'sow.sowButton') }}
                       </a>
                     }
@@ -131,7 +132,7 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
               <div class="grid grid-cols-12">@for (m of months(); track $index) { <span class="text-center">{{ m }}</span> }</div>
             </div>
             @for (row of yearRows(); track row.crop) {
-              <details class="group border-t border-gw-border first-of-type:border-t-0">
+              <details class="group border-t border-gw-border first-of-type:border-t-0" (toggle)="$any($event.target).open && usage.track('sow.yearCrop')">
                 <summary class="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-2 items-center min-h-11 cursor-pointer list-none">
                   <span class="text-small text-gw-text truncate"><span aria-hidden="true">{{ row.emoji }}</span> {{ row.name }}</span>
                   <span class="relative h-4 rounded bg-gw-surface-muted" aria-hidden="true">
@@ -162,6 +163,7 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
 })
 export class SowPlantComponent {
   readonly sowing = inject(SowingService);
+  readonly usage = inject(UsageService);
   private plantService = inject(PlantService);
   private transloco = inject(TranslocoService);
 
@@ -220,6 +222,7 @@ export class SowPlantComponent {
   });
 
   chooseSetup(s: GrowingSetup) {
+    this.usage.track('sow.setupChange');
     void this.sowing.setGrowingSetup(s);
   }
 
@@ -227,6 +230,7 @@ export class SowPlantComponent {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
     const mmdd = value.slice(5);
     if (mmdd > '06-30') return;
+    this.usage.track('sow.frostChange');
     void this.sowing.setLastFrost(mmdd);
   }
 

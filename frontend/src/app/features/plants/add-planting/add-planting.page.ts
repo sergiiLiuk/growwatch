@@ -12,6 +12,7 @@ import { ReminderService } from '../../../core/services/reminder.service';
 import { PushService } from '../../../core/services/push.service';
 import { ToastService, reportFor } from '../../../core/services/toast.service';
 import { errorKey } from '../../../core/utils/error-key';
+import { UsageService } from '../../../core/services/usage.service';
 import { environment } from '../../../../environments/environment';
 import { PLANT_TYPE_STYLE } from '../../../core/constants/plant-styles';
 import { PlaceService } from '../../../core/services/place.service';
@@ -110,6 +111,7 @@ export class AddPlantingPage {
 
   planted = computed(() => [...this.plantService.plants(), ...this.plantService.archivedPlants()]);
   readonly places = inject(PlaceService);
+  private usage = inject(UsageService);
   /** Where the new planting goes; starts at the bed used last. */
   bedId = signal<string | null>(null);
   /** A bed name typed in "Bed (optional)" or "+ New bed…"; made on Add. */
@@ -213,6 +215,7 @@ export class AddPlantingPage {
       // A name that matches an existing bed uses that bed; otherwise the bed is made now.
       const existing = this.places.beds().find(b => b.name.toLocaleLowerCase() === bedName.toLocaleLowerCase());
       try {
+        if (!existing) this.usage.track('addPlanting.newBed');
         bedId = existing?.id
           ?? (await firstValueFrom(this.places.addBed(bedName, null, this.transloco.translate('places.defaultGreenhouse')))).id;
       } catch (err) {
@@ -241,6 +244,7 @@ export class AddPlantingPage {
       return;
     }
 
+    this.usage.track('addPlanting.saved');
     const params = { crop: cropLabel };
     if (interval === null) {
       this.toast.success('addPlanting.added', params);

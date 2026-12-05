@@ -554,3 +554,28 @@ feedbackSchema.index({ status: 1, createdAt: -1 });
 feedbackSchema.index({ userId: 1, createdAt: -1 });
 
 export const Feedback = mongoose.model<IFeedback>('Feedback', feedbackSchema);
+
+// ── Usage (first-party, cookieless page and feature counts) ──────────────────
+// One document per UTC day and event name: how often it happened and which
+// users did it (for "how many users"). No pages content, no plant ids. Kept
+// about 13 months; account deletion removes the user from `users`.
+export interface IUsageDaily extends Document {
+    day: string;        // YYYY-MM-DD (UTC)
+    name: string;       // one of USAGE_EVENTS
+    count: number;
+    users: string[];
+    date: Date;         // start of the day, for the TTL
+}
+
+const usageDailySchema = new Schema<IUsageDaily>({
+    day: { type: String, required: true },
+    name: { type: String, required: true },
+    count: { type: Number, default: 0 },
+    users: { type: [String], default: [] },
+    date: { type: Date, required: true },
+});
+usageDailySchema.index({ day: 1, name: 1 }, { unique: true });
+usageDailySchema.index({ date: 1 }, { expireAfterSeconds: 400 * 86_400 });
+usageDailySchema.index({ users: 1 });
+
+export const UsageDaily = mongoose.model<IUsageDaily>('UsageDaily', usageDailySchema);

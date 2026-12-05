@@ -1,5 +1,8 @@
 import { Component, OnInit, computed, effect, inject } from '@angular/core';
-import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import { UsageService, pageEvent } from '../../../core/services/usage.service';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/auth.service';
 import { FeedbackService } from '../../../core/services/feedback.service';
@@ -150,6 +153,12 @@ export class ShellComponent implements OnInit {
   constructor() {
     // Superusers see how many feedback reports are new on the Admin item.
     effect(() => { if (this.auth.isSuperuser()) void this.feedback.refreshNewCount(); });
+    // Usage counts: one page view per page type (see UsageService).
+    const usage = inject(UsageService);
+    const count = (url: string) => { const e = pageEvent(url); if (e) usage.page(e); };
+    count(this.router.url);
+    this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(e => count(e.urlAfterRedirects));
   }
 
   ngOnInit() {
