@@ -4,6 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { GraphQLClientService } from './graphql-client.service';
 import { ToastService, reportFor } from './toast.service';
 import { AuthService } from './auth.service';
+import { Locale, SUPPORTED_LOCALES, browserLocale, isLocale, rememberDeviceLocale, storedDeviceLocale } from '../utils/device-locale';
 
 /**
  * Per-user preferences persisted in a dedicated UserSettings collection.
@@ -25,7 +26,7 @@ export class UserSettingsService {
   readonly DEFAULT_EVENING_TIP_TIME = '20:00';
   readonly DEFAULT_SMART_TIPS_ENABLED = true;
   readonly DEFAULT_ALERTS_ENABLED = true;
-  readonly SUPPORTED_LOCALES = ['en', 'da'] as const;
+  readonly SUPPORTED_LOCALES = SUPPORTED_LOCALES;
 
   name = signal<string | null>(null);
   frostThreshold = signal<number | null>(null);
@@ -59,9 +60,16 @@ export class UserSettingsService {
   effectiveLocale = computed(() => {
     const stored = this.locale();
     if (stored && (this.SUPPORTED_LOCALES as readonly string[]).includes(stored)) return stored;
-    const browser = (navigator.language ?? '').slice(0, 2).toLowerCase();
-    return (this.SUPPORTED_LOCALES as readonly string[]).includes(browser) ? browser : 'da';
+    return this.deviceLocale() ?? browserLocale();
   });
+
+  /** The language chosen on this device; used while signed out and for accounts with none saved. */
+  private deviceLocale = signal<Locale | null>(storedDeviceLocale());
+
+  chooseDeviceLocale(locale: Locale): void {
+    rememberDeviceLocale(locale);
+    this.deviceLocale.set(locale);
+  }
 
   constructor(gqlClient: GraphQLClientService) {
     this.apolloClient = gqlClient.client;
@@ -192,7 +200,12 @@ export class UserSettingsService {
   setHeatThreshold(value: number | null) { this.heatThreshold.set(value); return this.persist({ heatThreshold: value }); }
   setWindThreshold(value: number | null) { this.windThreshold.set(value); return this.persist({ windThreshold: value }); }
   setAlertsEnabled(value: boolean | null) { this.alertsEnabled.set(value); return this.persist({ alertsEnabled: value }); }
-  setLocale(value: string | null) { this.locale.set(value); return this.persist({ locale: value }); }
+  setLocale(value: string | null) {
+    this.locale.set(value);
+    // Keep the signed-out pages on this device in the same language.
+    if (isLocale(value)) this.chooseDeviceLocale(value);
+    return this.persist({ locale: value });
+  }
 
   /** "Not now" on Home's set-a-reminder card: hidden for 14 days (the server sets the date). Quiet: no Saved toast. */
   async snoozeReminderNudge(): Promise<boolean> {

@@ -19,6 +19,8 @@ Mark each line ✅ or write what went wrong.
 - [ ] The Privacy page names Railway EU West, Sentry, backups for 30 days and the waitlist, and mentions greenhouses and beds, harvest amounts and the evening greenhouse-job push.
 - [ ] Register says every crop is free; there is no limit on how many crops you can add.
 
+- [ ] Login and Register have an "English · Dansk" switch; the choice stays after a reload and after signing up.
+
 ## 2. Sign-up and first plant
 
 - [ ] Register with the consent box ticked; you land on Home.

@@ -11,4 +11,6 @@ export const STORAGE_KEYS = {
   HAS_SIGNED_IN: 'growwatch-has-signed-in',
   /** Set to '1' when the "Get the app on your phone" card was closed on this device. */
   INSTALL_HINT_DISMISSED: 'growwatch-install-dismissed',
+  /** The language chosen on this device ('en' | 'da'), for the signed-out pages and new accounts. */
+  LANGUAGE: 'growwatch-lang',
 } as const;

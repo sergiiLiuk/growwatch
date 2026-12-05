@@ -9,15 +9,16 @@ import { MonitoringErrorHandler } from './core/services/monitoring';
 import { LanguageService } from './core/services/language.service';
 import { UserSettingsService } from './core/services/user-settings.service';
 import { HttpTranslocoLoader } from './core/transloco-loader';
+import { Locale, SUPPORTED_LOCALES, browserLocale, storedDeviceLocale } from './core/utils/device-locale';
 
 import { routes } from './app.routes';
 
-export const SUPPORTED_LOCALES = ['en', 'da'] as const;
-export type Locale = typeof SUPPORTED_LOCALES[number];
+export { SUPPORTED_LOCALES };
+export type { Locale };
 
+/** This device's choice, else the browser's language, else English. */
 function detectInitialLocale(): Locale {
-  const browser = (navigator.language ?? '').slice(0, 2).toLowerCase();
-  return (SUPPORTED_LOCALES as readonly string[]).includes(browser) ? (browser as Locale) : 'da';
+  return storedDeviceLocale() ?? browserLocale();
 }
 
 export const appConfig: ApplicationConfig = {

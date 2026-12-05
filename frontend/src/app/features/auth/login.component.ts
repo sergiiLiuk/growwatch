@@ -9,10 +9,11 @@ import { InputDirective } from '../../shared/components/field/input.directive';
 import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
 import { isGsiEnvironmentSupported, renderGsiButtonWhenReady } from './gsi-helper';
 import { GoogleConsentComponent } from './google-consent.component';
+import { LanguageSwitchComponent } from '../../shared/components/language-switch.component';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink, FieldComponent, InputDirective, IconButtonComponent, TranslocoDirective, GoogleConsentComponent],
+  imports: [LanguageSwitchComponent, FormsModule, RouterLink, FieldComponent, InputDirective, IconButtonComponent, TranslocoDirective, GoogleConsentComponent],
   template: `
     <div class="gw-auth-page min-h-dvh flex flex-col justify-center" *transloco="let t">
 
@@ -96,6 +97,9 @@ import { GoogleConsentComponent } from './google-consent.component';
           <a routerLink="/register" class="inline-flex items-center min-h-11 text-gw-green-dark font-semibold hover:underline">{{ t('auth.createAccount') }}</a>
         </p>
       </form>
+
+      <!-- Quiet, at the bottom, out of the way of the form -->
+      <app-language-switch class="mt-6" />
     </div>
   `,
 })
