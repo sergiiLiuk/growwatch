@@ -373,6 +373,7 @@
     "tooManyAttempts": "Too many attempts. Please wait 15 minutes and try again.",
     "tagline": "Your garden journal, anywhere",
     "registerTagline": "Create your free account. Every crop is free, with no limit on how many you grow.",
+    "sessionEnded": "You have been signed out. Please sign in or create an account.",
     "email": "Email",
     "emailPlaceholder": "you@example.com",
     "password": "Password",

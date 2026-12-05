@@ -1,4 +1,5 @@
 import { Plant, User, UserSettings, PlantAction, DailyBriefing, PlantReminder, PushSubscription, PasswordResetToken, EmailVerificationToken, SmartTip, AiUsage, WaitlistEntry, Feedback, Greenhouse, Bed, UsageDaily } from '../../models';
+import { forgetAccount } from '../../graphql/authContext';
 import { verifyPassword } from '../../auth';
 import { Ctx, requireUser } from '../../graphql/context';
 import { enforceAuthLimit } from '../../security/rateLimit';
@@ -28,6 +29,7 @@ export async function cascadeDeleteUser(userId: string): Promise<void> {
         UsageDaily.updateMany({ users: userId }, { $pull: { users: userId } }),
     ]);
     await User.deleteOne({ _id: userId });
+    forgetAccount(userId);
 }
 
 /**

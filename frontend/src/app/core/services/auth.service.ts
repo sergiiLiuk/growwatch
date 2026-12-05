@@ -1,5 +1,7 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { ToastService } from './toast.service';
+import { SESSION_ENDED_EVENT } from './graphql-client.service';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from '../../../environments/environment';
 import { STORAGE_KEYS } from '../constants/storage-keys';
@@ -34,6 +36,7 @@ interface TokenPayload {
 export class AuthService {
   private router = inject(Router);
   private transloco = inject(TranslocoService);
+  private toast = inject(ToastService);
   private _user = signal<User | null>(null);
 
   private _features = signal<string[]>([]);
@@ -55,6 +58,8 @@ export class AuthService {
   }
 
   constructor() {
+    // The server no longer accepts this session (e.g. the account was deleted): sign out and go to Login.
+    window.addEventListener(SESSION_ENDED_EVENT, () => this.endSession());
     const token = localStorage.getItem(TOKEN_KEY);
     if (token) {
       try {
@@ -282,6 +287,7 @@ export class AuthService {
         }),
       });
       const json = await res.json();
+      if (json.errors?.some((e: { message?: string }) => e.message === 'Unauthorized')) { this.endSession(); return; }
       const m = json.data?.me;
       if (!m) { this.setFeatures([]); return; }
       const tier: SubscriptionTier = m.subscriptionTier ?? 'free';
@@ -293,6 +299,13 @@ export class AuthService {
     } catch {
       // non-fatal
     }
+  }
+
+  /** Signed out by the server (account gone or token rejected): tell the user once, then sign out. */
+  private endSession(): void {
+    if (!this._user() && !localStorage.getItem(TOKEN_KEY)) return;
+    this.toast.error('auth.sessionEnded');
+    this.logout();
   }
 
   logout(): void {

@@ -373,6 +373,7 @@
     "tooManyAttempts": "For mange forsøg. Vent 15 minutter, og prøv igen.",
     "tagline": "Din havedagbog, overalt",
     "registerTagline": "Opret din gratis konto. Alle afgrøder er gratis, uden grænse for hvor mange du dyrker.",
+    "sessionEnded": "Du er blevet logget ud. Log ind eller opret en konto.",
     "email": "E-mail",
     "emailPlaceholder": "du@eksempel.dk",
     "password": "Adgangskode",

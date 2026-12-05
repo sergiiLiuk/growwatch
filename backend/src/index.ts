@@ -11,7 +11,8 @@ import { configurePush } from './services/pushSender';
 import { startReminderScheduler, maybeTickFromRequest } from './services/reminderScheduler';
 import { connectDB } from './db';
 import { User } from './models';
-import { verifyToken, signToken } from './auth';
+import { signToken } from './auth';
+import { userFromAuthHeader } from './graphql/authContext';
 import { OAuth2Client } from 'google-auth-library';
 import { authLimiter } from './security/rateLimit';
 import { allowedOrigins } from './security/cors';
@@ -179,24 +180,20 @@ async function startServer() {
         persistedQueries: false,
         cache: 'bounded',
         plugins: [monitoringPlugin()],
-        context: ({ req }: { req: Request }) => {
-            const authHeader = req.headers.authorization;
-            if (!authHeader?.startsWith('Bearer ')) return { user: null, ip: clientIp(req) };
-            try {
-                const user = verifyToken(authHeader.slice(7));
-                // Authenticated traffic also drives the reminder scheduler — keeps
-                // pushes flowing on hosts that sleep the dyno between requests.
-                // Internally debounced to once per 10 min; effectively free.
-                maybeTickFromRequest();
-                const nowMs = Date.now();
-                if (nowMs - (lastTouched.get(user.userId) ?? 0) >= 60 * 60 * 1000) {
-                    lastTouched.set(user.userId, nowMs);
-                    touchLastActive(user.userId).catch(err => console.error('touchLastActive failed:', err));
-                }
-                return { user, ip: clientIp(req) };
-            } catch {
-                return { user: null, ip: clientIp(req) };
+        context: async ({ req }: { req: Request }) => {
+            // A valid token for a deleted account counts as signed out (see graphql/authContext.ts).
+            const user = await userFromAuthHeader(req.headers.authorization);
+            if (!user) return { user: null, ip: clientIp(req) };
+            // Authenticated traffic also drives the reminder scheduler — keeps
+            // pushes flowing on hosts that sleep the dyno between requests.
+            // Internally debounced to once per 10 min; effectively free.
+            maybeTickFromRequest();
+            const nowMs = Date.now();
+            if (nowMs - (lastTouched.get(user.userId) ?? 0) >= 60 * 60 * 1000) {
+                lastTouched.set(user.userId, nowMs);
+                touchLastActive(user.userId).catch(err => console.error('touchLastActive failed:', err));
             }
+            return { user, ip: clientIp(req) };
         },
     });
     await apolloServer.start();

@@ -2,6 +2,7 @@ import { Plant, User, UserSettings } from '../../models';
 import { hashPassword } from '../../auth';
 import { Ctx, requireSuperuser } from '../../graphql/context';
 import { cascadeDeleteUser } from '../account/resolvers';
+import { forgetAccount } from '../../graphql/authContext';
 import { computeFunnel, topOtherCrops } from './funnel';
 import { sendTestEmail } from '../../services/emailSender';
 
@@ -118,6 +119,7 @@ export const resolvers = {
                     }
                 }
                 update.role = role;
+                forgetAccount(userId);
             }
             if (tier !== undefined) {
                 if (!['free', 'plus', 'pro'].includes(tier)) throw new Error('Invalid tier');
