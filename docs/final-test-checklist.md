@@ -102,7 +102,7 @@ Do this after the PR is merged, the backup has run once and the migration is don
 
 - [ ] `https://<backend>/health` shows `"db":"up"` and a region starting with `europe-west4`.
 - [ ] Sign in (email and Google), add a plant, set a reminder for a few minutes from now; the push notification arrives and opens the plant.
-- [ ] Home (with a plant) shows "Get the app on your phone": Install on Android, the Share → Add to Home Screen steps on iPhone. After installing, it opens like an app and the card is gone. "Not now" keeps it closed.
+- [ ] Home (with a plant) shows "Get the app on your phone": Install on Android, the Share → Add to Home Screen steps on iPhone. After installing, it opens like an app and the card is gone. "Not now" keeps it closed; Settings → Install app still offers it (or explains the browser menu) until installed.
 - [ ] "Forgot password" for a real account sends an email that arrives in your inbox.
 - [ ] Evening push (18:00–21:00, notifications and weather warnings on): with frost or heat tomorrow it warns about that; otherwise it may send tomorrow's top greenhouse job. At most one push per evening.
 - [ ] Your existing plants survived the migration.

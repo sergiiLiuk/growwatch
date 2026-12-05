@@ -1078,6 +1078,9 @@
     }
   },
   "install": {
+    "settingsRow": "Install app",
+    "settingsSub": "Add GrowWatch to your home screen",
+    "menu": "Open your browser menu (⋮) and choose \"Install app\" or \"Add to Home screen\". If you already installed it, open GrowWatch from its icon.",
     "title": "Get the app on your phone",
     "body": "Open GrowWatch from your home screen, and get reminders as notifications.",
     "ios": "In your browser, tap Share, then \"Add to Home Screen\".",

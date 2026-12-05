@@ -1078,6 +1078,9 @@
     }
   },
   "install": {
+    "settingsRow": "Installér app",
+    "settingsSub": "Føj GrowWatch til din startskærm",
+    "menu": "Åbn browserens menu (⋮), og vælg \"Installér app\" eller \"Føj til startskærm\". Har du allerede installeret den, så åbn GrowWatch fra ikonet.",
     "title": "Få appen på din telefon",
     "body": "Åbn GrowWatch fra din startskærm, og få påmindelser som notifikationer.",
     "ios": "Tryk på Del i din browser, og vælg \"Føj til hjemmeskærm\".",

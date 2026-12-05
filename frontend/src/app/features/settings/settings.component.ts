@@ -17,6 +17,7 @@ import { DialogComponent } from '../../shared/components/dialog/dialog.component
 import { environment } from '../../../environments/environment';
 import { SettingsRowComponent } from './settings-row.component';
 import { LOCALE_OPTIONS } from './settings-options';
+import { InstallService } from '../../core/services/install.service';
 
 /**
  * Settings: a short list. Rows open sub-pages (Account & privacy, Language,
@@ -99,6 +100,17 @@ import { LOCALE_OPTIONS } from './settings-options';
             <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted shrink-0" />
           </button>
           <app-settings-row link="/settings/pro" icon="⭐" [label]="t('settings.proRow')" [sub]="t('settings.proSub')" />
+          @if (install.settingsMode()) {
+            <button type="button" (click)="installApp()" data-testid="settings-install"
+                    class="w-full min-h-14 px-4 py-3 flex items-center gap-3 text-left hover:bg-gw-surface-muted transition-colors">
+              <span class="text-title leading-none shrink-0" aria-hidden="true">📲</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-body text-gw-text">{{ t('install.settingsRow') }}</span>
+                <span class="block text-small text-gw-muted truncate">{{ t('install.settingsSub') }}</span>
+              </span>
+              <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted shrink-0" />
+            </button>
+          }
           <app-settings-row link="/settings/help" icon="❓" [label]="t('settings.helpLegal')" />
           <app-settings-row link="/settings/about" icon="ℹ️" [label]="t('settings.aboutApp')" [value]="appVersion" />
         </div>
@@ -123,6 +135,14 @@ import { LOCALE_OPTIONS } from './settings-options';
         <div dialog-actions class="gw-actions">
           <button type="submit" form="name-form" [disabled]="savingName()" class="btn-primary">{{ t('common.save') }}</button>
           <button type="button" (click)="closeName()" [disabled]="savingName()" class="btn-secondary">{{ t('settings.cancel') }}</button>
+        </div>
+      </app-dialog>
+
+      <!-- How to install when there is no install button to press (iPhone, or a browser without the offer) -->
+      <app-dialog [open]="installHelpOpen()" [title]="t('install.title')" (closed)="installHelpOpen.set(false)">
+        <p class="text-body text-gw-text">{{ t(install.settingsMode() === 'ios' ? 'install.ios' : 'install.menu') }}</p>
+        <div dialog-actions class="gw-actions">
+          <button type="button" (click)="installHelpOpen.set(false)" class="btn-primary">{{ t('common.dismiss') }}</button>
         </div>
       </app-dialog>
 
@@ -237,4 +257,12 @@ export class SettingsComponent implements OnInit {
   }
 
   logout() { this.auth.logout(); }
+
+  readonly install = inject(InstallService);
+  installHelpOpen = signal(false);
+
+  installApp() {
+    if (this.install.settingsMode() === 'prompt') void this.install.install();
+    else this.installHelpOpen.set(true);
+  }
 }

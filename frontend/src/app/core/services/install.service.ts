@@ -29,6 +29,16 @@ export class InstallService {
     return isIos() ? 'ios' : null;
   });
 
+  /**
+   * For Settings → Install app, which stays available after the Home card was closed:
+   * 'menu' = the browser made no offer, so explain its menu. Null on desktop or when installed.
+   */
+  readonly settingsMode = computed<InstallMode | 'menu' | null>(() => {
+    if (this.installed() || !isPhoneOrTablet()) return null;
+    if (this.offer()) return 'prompt';
+    return isIos() ? 'ios' : 'menu';
+  });
+
   constructor() {
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault(); // we show our own card instead of the browser's banner

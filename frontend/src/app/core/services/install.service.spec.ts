@@ -45,6 +45,15 @@ describe('InstallService', () => {
     expect(s.mode()).toBeNull();
   });
 
+  it('keeps Install app in Settings after Not now, with the browser-menu steps when there is no offer', () => {
+    const s = setup(ANDROID);
+    s.dismiss();
+    expect(s.settingsMode()).toBe('menu');
+    offerInstall();
+    expect(s.settingsMode()).toBe('prompt');
+    expect(s.mode()).toBeNull();
+  });
+
   it('stays closed after Not now, also next time', () => {
     const s = setup(IPHONE);
     s.dismiss();
