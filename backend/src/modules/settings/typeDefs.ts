@@ -38,13 +38,13 @@ export const typeDefs = gql`
   }
 
   enum GrowingSetup { unheated heated outdoor }
-  enum LastFrostSource { override estimate default }
+  enum LastFrostSource { override estimate default mild }
 
   "What Sow & plant counts from."
   type SowingSettings {
     "Last spring frost as MM-DD."
     lastFrost: String!
-    "override: the grower's own date; estimate: from 20 years of weather at the saved location; default: no location or no history."
+    "override: the grower's own date; estimate: from 20 years of weather at the saved location; default: no location or no history; mild: spring frost is rare at the location, so the Nordic calendar may not fit."
     lastFrostSource: LastFrostSource!
     "Null until the grower has answered Where do you grow?"
     growingSetup: GrowingSetup

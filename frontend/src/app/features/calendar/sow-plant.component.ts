@@ -33,6 +33,9 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
             · {{ t('sow.setup.' + sowing.setup()) }}
             <button type="button" class="btn-text min-h-11 px-1" (click)="editing.set(!editing())" [attr.aria-expanded]="editing()">{{ t('sow.change') }}</button>
           </p>
+          @if (sowing.settings()?.lastFrostSource === 'mild') {
+            <p class="mt-1 text-gw-amber-dark" data-testid="sow-mild">{{ t('sow.lastFrostSource.mild') }}</p>
+          }
           @if (editing()) {
             <div class="mt-2 bg-white shadow-gw-sm rounded-2xl p-4 flex flex-col gap-4">
               <p class="text-small">{{ t('sow.lastFrostSource.' + (sowing.settings()?.lastFrostSource ?? 'default')) }}</p>

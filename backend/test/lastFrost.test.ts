@@ -73,6 +73,14 @@ describe('Sow & plant settings', () => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
+    it('says when spring frost is rare at the location (mild climate)', async () => {
+        const a = await createUser('a@test.dk');
+        await exec(`mutation { updateUserSettings(location: { lat: 37.39, lng: -5.98, city: "Sevilla" }) { name } }`, {}, a);
+        const { dates, mins } = series(Object.fromEntries(Array.from({ length: 10 }, (_, i) => [String(2010 + i), null])));
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ daily: { time: dates, temperature_2m_min: mins } }) })));
+        expect((await exec(Q, {}, a)).data.mySowingSettings).toMatchObject({ lastFrost: '03-01', lastFrostSource: 'mild' });
+    });
+
     it("lets the grower set their own date, rejects bad ones, and clears back", async () => {
         const a = await createUser('a@test.dk');
         expect((await exec(`mutation { setLastFrostOverride(date: "05-20") { lastFrost lastFrostSource } }`, {}, a)).data.setLastFrostOverride)

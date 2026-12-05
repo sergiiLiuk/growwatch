@@ -25,10 +25,11 @@ describe('cropWindows', () => {
 });
 
 describe('sowingOverview', () => {
-  it('in early February shows chili now and pepper coming up, with my crops first', () => {
+  it('in early February shows chili and pepper now and tomato coming up, with my crops first', () => {
     const o = sowingOverview(LF, 'unheated', dayjs('2027-02-05'), new Set(['PEPPER']));
+    expect(o.sowNow.map(w => w.crop)[0]).toBe('PEPPER');
     expect(o.sowNow.map(w => w.crop)).toContain('CHILI');
-    expect(o.sowSoon.map(w => w.crop)[0]).toBe('PEPPER');
+    expect(o.sowSoon.map(w => w.crop)).toContain('TOMATO');
     expect(o.next).toBeNull();
   });
 

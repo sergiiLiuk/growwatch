@@ -967,7 +967,8 @@
     "lastFrostSource": {
       "estimate": "Beregnet ud fra 20 års vejr på din placering: efter denne dato kommer der frost i færre end 1 af 5 år.",
       "default": "Ingen placering gemt, så det er en typisk dansk dato. Angiv din placering i Indstillinger for din egen.",
-      "override": "Det er din egen dato."
+      "override": "Det er din egen dato.",
+      "mild": "Forårsfrost er sjælden, hvor du bor, så disse nordiske sådatoer passer måske ikke. Angiv din egen dato, hvis du kender en bedre."
     },
     "ownDate": "Din egen dato for sidste frost",
     "useEstimate": "Brug beregningen",

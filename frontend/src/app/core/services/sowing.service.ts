@@ -4,7 +4,7 @@ import { GraphQLClientService } from './graphql-client.service';
 import { ToastService } from './toast.service';
 import { GrowingSetup } from '../utils/sowing';
 
-export type LastFrostSource = 'override' | 'estimate' | 'default';
+export type LastFrostSource = 'override' | 'estimate' | 'default' | 'mild';
 export interface SowingSettings {
   /** "MM-DD". */
   lastFrost: string;

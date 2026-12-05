@@ -967,7 +967,8 @@
     "lastFrostSource": {
       "estimate": "Worked out from 20 years of weather at your location: after this date, frost comes in fewer than 1 year in 5.",
       "default": "No location saved, so this is a typical Danish date. Set your location in Settings for your own.",
-      "override": "This is your own date."
+      "override": "This is your own date.",
+      "mild": "Spring frost is rare where you live, so these Nordic sowing dates may not fit. Set your own date if you know a better one."
     },
     "ownDate": "Your own last frost date",
     "useEstimate": "Use the estimate",

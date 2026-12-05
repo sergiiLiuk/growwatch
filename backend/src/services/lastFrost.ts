@@ -2,7 +2,7 @@
  * Last spring frost date for a location, from Open-Meteo history.
  *
  * For each past year we take the last day in January–June with a daily minimum
- * of 0 °C or lower, then the date by which 80% of those years were frost-free
+ * of FROST_AIR_TEMP (2 °C) or lower, then the date by which 80% of those years were frost-free
  * (frost after it happens in fewer than 1 year in 5). Returned as "MM-DD".
  */
 
@@ -12,6 +12,14 @@ export const DEFAULT_LAST_FROST = '05-10';
 export const LAST_FROST_YEARS = 20;
 /** Fewer usable years than this and we don't trust the estimate. */
 const MIN_YEARS = 5;
+/**
+ * A night counts as frost when the air at 2 m drops to this (°C) or below. Plants get
+ * ground frost near the soil while the air is still a little above 0 °C, so 0 °C
+ * would make the last frost date 1–2 weeks too early for gardeners.
+ */
+export const FROST_AIR_TEMP = 2;
+/** An estimate before this date ("MM-DD") means spring frost is rare: the Nordic calendar may not fit. */
+export const MILD_BEFORE = '03-01';
 
 const CUMULATIVE = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 /** Day of a non-leap year (0-based) for a "YYYY-MM-DD" date, so years compare evenly. */
@@ -33,7 +41,7 @@ export function lastFrostFromDaily(dates: string[], mins: (number | null)[]): st
         const year = iso.slice(0, 4);
         seenYears.add(year);
         const min = mins[i];
-        if (min === null || min === undefined || min > 0) continue;
+        if (min === null || min === undefined || min > FROST_AIR_TEMP) continue;
         const day = dayOfYear(iso);
         if (day > (lastByYear.get(year) ?? -1)) lastByYear.set(year, day);
     }

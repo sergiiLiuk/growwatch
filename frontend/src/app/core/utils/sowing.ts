@@ -3,8 +3,8 @@ import type { PlantType } from '../services/plant.service';
 
 /**
  * Sow & plant: when to sow and plant each crop, counted in weeks from the
- * outdoor last frost date. Draft data (docs/superpowers/specs/2026-12-05-sowing-data-draft.md),
- * to be reviewed by the owner. `direct` and `plantOut` are outdoor windows;
+ * outdoor last frost date. Data: docs/superpowers/specs/2026-12-05-sowing-data-draft.md (checked against
+ * Frøsnapperen's Danish sowing calendar; still to be reviewed by the owner). `direct` and `plantOut` are outdoor windows;
  * a greenhouse moves them earlier (see SETUP_SHIFT_WEEKS).
  */
 export interface CropSowing {
@@ -19,12 +19,12 @@ export interface CropSowing {
 }
 
 export const SOWING: Partial<Record<PlantType, CropSowing>> = {
-  CHILI: { indoors: [-16, -10], plantOut: [2, 4], harvestDays: [90, 150] },
-  PEPPER: { indoors: [-12, -8], plantOut: [2, 4], harvestDays: [80, 120] },
-  EGGPLANT: { indoors: [-12, -8], plantOut: [2, 4], harvestDays: [90, 130] },
+  CHILI: { indoors: [-18, -10], plantOut: [2, 4], harvestDays: [90, 150] },
+  PEPPER: { indoors: [-14, -8], plantOut: [2, 4], harvestDays: [80, 120] },
+  EGGPLANT: { indoors: [-14, -9], plantOut: [2, 4], harvestDays: [90, 130] },
   TOMATO: { indoors: [-10, -6], plantOut: [1, 3], harvestDays: [70, 110] },
   PHYSALIS: { indoors: [-10, -8], plantOut: [2, 4], harvestDays: [90, 120] },
-  CELERY: { indoors: [-12, -10], plantOut: [1, 3], harvestDays: [100, 130] },
+  CELERY: { indoors: [-10, -7], plantOut: [1, 3], harvestDays: [100, 130] },
   CUCUMBER: { indoors: [-4, -2], plantOut: [1, 3], harvestDays: [50, 70] },
   MELON: { indoors: [-5, -3], plantOut: [2, 4], harvestDays: [80, 100] },
   WATERMELON: { indoors: [-5, -3], plantOut: [2, 4], harvestDays: [80, 100] },
@@ -32,12 +32,12 @@ export const SOWING: Partial<Record<PlantType, CropSowing>> = {
   SQUASH: { indoors: [-4, -2], direct: [1, 3], plantOut: [1, 3], harvestDays: [80, 110] },
   BASIL: { indoors: [-8, -5], plantOut: [2, 4], harvestDays: [30, 60] },
   BEAN: { indoors: [-3, -1], direct: [2, 6], plantOut: [1, 3], harvestDays: [55, 70] },
-  PEA: { indoors: [-8, -6], direct: [-6, -2], plantOut: [-4, -2], harvestDays: [60, 75] },
-  LETTUCE: { indoors: [-6, -4], direct: [-4, 12], plantOut: [-3, 0], harvestDays: [40, 60] },
-  SPINACH: { direct: [-6, -2], harvestDays: [40, 50] },
+  PEA: { indoors: [-14, -6], direct: [-6, -2], plantOut: [-4, -2], harvestDays: [60, 75] },
+  LETTUCE: { indoors: [-12, -4], direct: [-4, 12], plantOut: [-3, 0], harvestDays: [40, 60] },
+  SPINACH: { indoors: [-12, -8], direct: [-6, -2], harvestDays: [40, 50] },
   ARUGULA: { direct: [-4, 14], harvestDays: [25, 40] },
   RADISH: { direct: [-5, 10], harvestDays: [25, 35] },
-  KALE: { indoors: [-8, -4], direct: [-2, 4], plantOut: [-3, 2], harvestDays: [60, 90] },
+  KALE: { indoors: [-14, -4], direct: [-2, 4], plantOut: [-3, 2], harvestDays: [60, 90] },
   CHARD: { indoors: [-6, -4], direct: [-2, 8], plantOut: [-1, 2], harvestDays: [50, 60] },
   PAK_CHOI: { direct: [-4, 0], harvestDays: [40, 50] },
   SPRING_ONION: { direct: [-4, 8], harvestDays: [60, 80] },

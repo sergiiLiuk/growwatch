@@ -2,7 +2,7 @@ import { UserSettings } from '../../models';
 import { Ctx, requireUser } from '../../graphql/context';
 import { retimeReminders } from '../reminders/retime';
 import { resolveTimeZone } from '../reminders/schedule';
-import { DEFAULT_LAST_FROST, estimateLastFrost, isValidLastFrost } from '../../services/lastFrost';
+import { DEFAULT_LAST_FROST, FROST_AIR_TEMP, MILD_BEFORE, estimateLastFrost, isValidLastFrost } from '../../services/lastFrost';
 
 function mapSettings(settings: any) {
     return {
@@ -48,12 +48,16 @@ async function sowingSettings(userId: string) {
     if (!loc || typeof loc.lat !== 'number' || typeof loc.lng !== 'number') {
         return { lastFrost: DEFAULT_LAST_FROST, lastFrostSource: 'default', growingSetup };
     }
+    // Spring frost is rare here (e.g. southern Europe): the Nordic calendar may not fit; say so and start from MILD_BEFORE.
+    const result = (value: string) => value < MILD_BEFORE
+        ? { lastFrost: MILD_BEFORE, lastFrostSource: 'mild', growingSetup }
+        : { lastFrost: value, lastFrostSource: 'estimate', growingSetup };
     const cached = s?.lastFrostEstimate;
-    if (cached?.value && samePlace(cached, loc)) return { lastFrost: cached.value, lastFrostSource: 'estimate', growingSetup };
+    if (cached?.value && cached.threshold === FROST_AIR_TEMP && samePlace(cached, loc)) return result(cached.value);
     const value = await estimateLastFrost(loc.lat, loc.lng);
     if (!value) return { lastFrost: DEFAULT_LAST_FROST, lastFrostSource: 'default', growingSetup };
-    await UserSettings.updateOne({ userId }, { $set: { lastFrostEstimate: { value, lat: loc.lat, lng: loc.lng } } });
-    return { lastFrost: value, lastFrostSource: 'estimate', growingSetup };
+    await UserSettings.updateOne({ userId }, { $set: { lastFrostEstimate: { value, lat: loc.lat, lng: loc.lng, threshold: FROST_AIR_TEMP } } });
+    return result(value);
 }
 
 /** How long "Not now" hides the Home set-a-reminder card. */
