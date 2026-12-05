@@ -83,7 +83,13 @@ describe('FeedbackDialogComponent', () => {
   });
 
   it('lists the technical details, including the failed action', () => {
-    const el = render().nativeElement as HTMLElement;
+    const f = render();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid=feedback-details]')).toBeNull();
+    const toggle = el.querySelector('[data-testid=feedback-details-toggle]') as HTMLButtonElement;
+    toggle.click();
+    f.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(el.textContent).toContain('/plants');
     expect(el.textContent).toContain('logCare · offline');
   });

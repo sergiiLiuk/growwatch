@@ -45,15 +45,21 @@ const COUNTER_FROM = 1800;
             <span class="text-body text-gw-text">{{ t('feedback.includeDetails') }}</span>
           </label>
           @if (includeDetails) {
-            <details class="mt-1">
-              <summary class="text-small text-gw-muted cursor-pointer py-3">{{ t('feedback.whatsIncluded') }}</summary>
-              <dl class="text-small text-gw-muted grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 pb-2">
+            <!-- A plain button, not <details>: the list must also show in the installed app on phones -->
+            <button type="button" class="btn-text px-0 min-h-11 justify-start" data-testid="feedback-details-toggle"
+                    [attr.aria-expanded]="detailsOpen()" aria-controls="feedback-details" (click)="toggleDetails($event)">
+              <span aria-hidden="true">{{ detailsOpen() ? '▾' : '▸' }}</span> {{ t('feedback.whatsIncluded') }}
+            </button>
+            @if (detailsOpen()) {
+              <dl id="feedback-details" data-testid="feedback-details" class="text-small text-gw-muted flex flex-col gap-2 pb-2">
                 @for (row of detailRows(); track row.key) {
-                  <dt class="font-medium">{{ t('feedback.detail.' + row.key) }}</dt>
-                  <dd class="break-all">{{ row.value }}</dd>
+                  <div>
+                    <dt class="font-medium text-gw-text">{{ t('feedback.detail.' + row.key) }}</dt>
+                    <dd class="break-all">{{ row.value }}</dd>
+                  </div>
                 }
               </dl>
-            </details>
+            }
           }
 
           @if (error()) {
@@ -83,6 +89,7 @@ export class FeedbackDialogComponent {
   includeDetails = true;
   sending = signal(false);
   error = signal<string | null>(null);
+  detailsOpen = signal(false);
 
   constructor() {
     // Each opening starts a fresh form (a failed send keeps the text until the dialog is closed).
@@ -93,6 +100,7 @@ export class FeedbackDialogComponent {
         this.message = '';
         this.includeDetails = true;
         this.error.set(null);
+        this.detailsOpen.set(false);
       });
     });
   }
@@ -104,6 +112,15 @@ export class FeedbackDialogComponent {
 
   detailRows(): { key: string; value: string }[] {
     return Object.entries(this.feedback.technicalDetails()).map(([key, value]) => ({ key, value: String(value) }));
+  }
+
+  toggleDetails(e: Event) {
+    const button = e.currentTarget as HTMLElement;
+    this.detailsOpen.update(v => !v);
+    if (!this.detailsOpen()) return;
+    // Close the on-screen keyboard (the message field has focus), then bring the list into view.
+    (document.activeElement as HTMLElement | null)?.blur();
+    setTimeout(() => button.nextElementSibling?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }), 50);
   }
 
   async submit() {
