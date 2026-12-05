@@ -8,7 +8,7 @@ describe('isDeliverableEmail', () => {
 
     it.each(['plain', 'a@b', 'a@@test.dk', 'a @test.dk', '.a@test.dk', 'a.@test.dk', 'a..b@test.dk', 'a@test.dk.', 'a@test,dk', 'a@test.dk,',
         'søren@test.dk', 'a@æble.dk', 'a@-test.dk', 'a@test.d', 'a@test..dk', '<a@test.dk>', `${'a'.repeat(65)}@test.dk`])(
-        'rejects %s', e => expect(isDeliverableEmail(e)).toBe(false));
+            'rejects %s', e => expect(isDeliverableEmail(e)).toBe(false));
 
     it('masks addresses for logs', () => {
         expect(maskEmail('grower@example.dk')).toBe('g***@example.dk');
@@ -18,7 +18,7 @@ describe('isDeliverableEmail', () => {
 
 describe('sign-up and admin edit use the same rule', () => {
     it('rejects an address the email service would not accept', async () => {
-        const res = await exec(`mutation { register(email: "grower@gmail.com.", password: "testpass123") { token } }`, {}, null);
+        const res = await exec(`mutation { register(email: "support@growwatch.dk.", password: "testpass123") { token } }`, {}, null);
         expect(firstError(res)).toBe('auth.invalidEmail');
         const admin = await createUser('admin@test.dk', 'superuser');
         const a = await createUser('a@test.dk');

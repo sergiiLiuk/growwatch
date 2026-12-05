@@ -18,16 +18,16 @@ export interface WeatherData {
 }
 
 export function weatherInfo(code: number): { labelKey: string; icon: string } {
-  if (code === 0) return { labelKey: 'weather.code.clear',        icon: '☀️' };
-  if (code === 1) return { labelKey: 'weather.code.mainlyClear',  icon: '🌤️' };
+  if (code === 0) return { labelKey: 'weather.code.clear', icon: '☀️' };
+  if (code === 1) return { labelKey: 'weather.code.mainlyClear', icon: '🌤️' };
   if (code === 2) return { labelKey: 'weather.code.partlyCloudy', icon: '⛅' };
-  if (code === 3) return { labelKey: 'weather.code.overcast',     icon: '☁️' };
-  if (code <= 48) return { labelKey: 'weather.code.fog',          icon: '🌫️' };
-  if (code <= 55) return { labelKey: 'weather.code.drizzle',      icon: '🌦️' };
-  if (code <= 65) return { labelKey: 'weather.code.rain',         icon: '🌧️' };
-  if (code <= 77) return { labelKey: 'weather.code.snow',         icon: '❄️' };
-  if (code <= 82) return { labelKey: 'weather.code.rainShowers',  icon: '🌦️' };
-  if (code <= 86) return { labelKey: 'weather.code.snowShowers',  icon: '🌨️' };
+  if (code === 3) return { labelKey: 'weather.code.overcast', icon: '☁️' };
+  if (code <= 48) return { labelKey: 'weather.code.fog', icon: '🌫️' };
+  if (code <= 55) return { labelKey: 'weather.code.drizzle', icon: '🌦️' };
+  if (code <= 65) return { labelKey: 'weather.code.rain', icon: '🌧️' };
+  if (code <= 77) return { labelKey: 'weather.code.snow', icon: '❄️' };
+  if (code <= 82) return { labelKey: 'weather.code.rainShowers', icon: '🌦️' };
+  if (code <= 86) return { labelKey: 'weather.code.snowShowers', icon: '🌨️' };
   return { labelKey: 'weather.code.thunder', icon: '⛈️' };
 }
 
@@ -139,7 +139,7 @@ export class WeatherService {
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
-        { signal: AbortSignal.timeout(5000), headers: { 'User-Agent': 'GrowWatch/1.0 (sergiiliuk@gmail.com)' } }
+        { signal: AbortSignal.timeout(5000), headers: { 'User-Agent': 'GrowWatch/1.0 (support@growwatch.dk)' } }
       );
       if (!res.ok) return null;
       const data = await res.json();
@@ -183,7 +183,7 @@ export class WeatherService {
       // Never overwrite a server value, and wait until settings are loaded so a
       // stale browser copy cannot clobber a location saved from another device.
       if (this.userSettings.loaded() && !this.userSettings.location()) {
-        this.userSettings.setLocation({ lat, lng, city }, true).catch(() => {/* non-fatal */});
+        this.userSettings.setLocation({ lat, lng, city }, true).catch(() => {/* non-fatal */ });
       }
 
       const res = await fetch(

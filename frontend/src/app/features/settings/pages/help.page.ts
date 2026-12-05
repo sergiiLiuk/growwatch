@@ -20,7 +20,7 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
           <span class="flex-1 text-body text-gw-text">{{ t('settings.terms') }}</span>
           <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted" />
         </a>
-        <a href="mailto:sergiiliuk@gmail.com" class="flex items-center gap-3 px-4 py-3 min-h-14 hover:bg-gw-surface-muted transition-colors">
+        <a href="mailto:support@growwatch.dk" class="flex items-center gap-3 px-4 py-3 min-h-14 hover:bg-gw-surface-muted transition-colors">
           <span class="flex-1 text-body text-gw-text">{{ t('settings.contact') }}</span>
           <span class="text-small text-gw-muted min-w-0 truncate">sergiiliuk&#64;gmail.com</span>
         </a>
@@ -28,4 +28,4 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
     </div>
   `,
 })
-export class SettingsHelpPage {}
+export class SettingsHelpPage { }

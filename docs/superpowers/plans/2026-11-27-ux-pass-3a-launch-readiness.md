@@ -551,7 +551,7 @@ GrowWatch is not intended for children under 13. If you are under 13, please do 
 Transport is HTTPS only. Passwords are hashed with bcrypt. Reset and verification tokens are stored as SHA-256 hashes. Database storage is encrypted at rest by MongoDB Atlas.
 
 8. Contact
-Questions or data requests: sergiiliuk@gmail.com.
+Questions or data requests: support@growwatch.dk.
 
 9. Changes
 We'll update the date at the top when this policy changes. Significant changes are notified by email.`,
@@ -633,7 +633,7 @@ GrowWatch er ikke beregnet til børn under 13 år. Hvis du er under 13, skal du 
 Transport er kun HTTPS. Adgangskoder hashes med bcrypt. Nulstillings- og bekræftelsestokens gemmes som SHA-256-hashes. Databaselagring er krypteret i hvile af MongoDB Atlas.
 
 8. Kontakt
-Spørgsmål eller dataanmodninger: sergiiliuk@gmail.com.
+Spørgsmål eller dataanmodninger: support@growwatch.dk.
 
 9. Ændringer
 Vi opdaterer datoen øverst, når denne politik ændres. Væsentlige ændringer meddeles via e-mail.`,
@@ -2883,7 +2883,7 @@ Directly after the closing `</div>` of the About block (line 271, the line befor
             <span class="flex-1 text-[14px] text-gray-800">{{ t('settings.terms') }}</span>
             <app-icon name="chevron-right" class="w-4 h-4 text-gw-muted" />
           </a>
-          <a href="mailto:sergiiliuk@gmail.com"
+          <a href="mailto:support@growwatch.dk"
              class="flex items-center gap-3 p-4 min-h-11 hover:bg-gray-50 transition-colors">
             <span class="flex-1 text-[14px] text-gray-800">{{ t('settings.contact') }}</span>
             <span class="text-[13px] text-gw-muted truncate">sergiiliuk&#64;gmail.com</span>
@@ -3235,7 +3235,7 @@ Use `puppeteer-core` from `$SCRATCH` (run `npm i puppeteer-core` there if it is 
    - reopened, tapping ✕ (`button[aria-label="Close"]`) closes it, and focus returns the same way.
 4. **No sensor wording.** On Home, Plants, the plant page, Forecast and Settings, `document.body.innerText` does not match `/\b(monitored|monitoring|vents|greenhouse)\b/i`. In Danish it also does not match `/overvåg/i`.
 5. **Plants header.** On `/plants` with at least one planting, each header button has a single line (`getBoundingClientRect().height <= 46`), and `document.documentElement.scrollWidth <= innerWidth`. Repeat in Danish.
-6. **Help & legal.** Settings → Account → Privacy policy opens `/privacy`; Back returns to `/settings`. Same for Terms → `/terms`. Contact has `href="mailto:sergiiliuk@gmail.com"`. Opening `/privacy` in a new tab and tapping Back goes to `/login`. Report that the privacy text contains `[confirm before launch]` (expected; the launch checklist must clear it).
+6. **Help & legal.** Settings → Account → Privacy policy opens `/privacy`; Back returns to `/settings`. Same for Terms → `/terms`. Contact has `href="mailto:support@growwatch.dk"`. Opening `/privacy` in a new tab and tapping Back goes to `/login`. Report that the privacy text contains `[confirm before launch]` (expected; the launch checklist must clear it).
 7. **Third-party requests.** Record every request URL with `page.on('request')`, per page, across all the pages above. On no page does any URL contain `fonts.googleapis.com` or `fonts.gstatic.com`, and `document.fonts.check('16px "Inter Variable"')` is true. In a fresh profile that opens a signed-in session directly (sign in, then reload `/`), Home, Plants and Settings make no request to `accounts.google.com`. Requests to `accounts.google.com` are expected only after `/login` or `/register` has been opened, and only when a Google client id is configured.
 8. **Danish.** Switch Settings → Language to Dansk. Bottom nav reads Hjem, Planter, Kalender, Historik, Indstillinger; the Remove planting dialog title, body and buttons are Danish, and the ✕ has `aria-label="Luk"`; the Help & legal card reads Hjælp og jura / Privatlivspolitik / Vilkår / Kontakt; the privacy page Back reads "← Tilbage".
 9. **Contrast.** In the page, for a sample of changed elements (a plant card's meta line on `/plants`, a date line on `/history`, a section heading on `/settings`, an inactive bottom-nav label, the register page's password hint, an error message after submitting an empty register form), compute the contrast of `getComputedStyle(el).color` against the first non-transparent `background-color` walking up from the element, using the WCAG relative-luminance formula. Each is at least 4.5:1.
