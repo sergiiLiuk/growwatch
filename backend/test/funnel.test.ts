@@ -27,8 +27,8 @@ describe('computeFunnel', () => {
         await plant(c, after(daysAgo(10), 0.1)); await action(c, after(daysAgo(10), 0.2));
         // D: 3 days old -> activation pending
         await user('d@t.dk', daysAgo(3));
-        // excluded roles
-        await user('s@t.dk', daysAgo(40), 'superuser'); await user('demo@t.dk', daysAgo(40), 'demo');
+        // excluded role
+        await user('s@t.dk', daysAgo(40), 'superuser');
 
         const f = await computeFunnel(NOW);
         expect(f.signups).toBe(4);

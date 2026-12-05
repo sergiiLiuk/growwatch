@@ -10,7 +10,7 @@ describe('plans', () => {
         expect(featuresFor({ role: 'user', subscriptionTier: 'free' })).toEqual([]);
         expect(featuresFor({ role: 'user', subscriptionTier: 'plus' })).toEqual([]);
         expect(hasFeature({ role: 'user', subscriptionTier: 'pro' }, 'ai')).toBe(true);
-        expect(hasFeature({ role: 'demo', subscriptionTier: 'free' }, 'ai')).toBe(false);
+        expect(hasFeature({ role: 'user', subscriptionTier: 'free' }, 'ai')).toBe(false);
     });
 
     it('gates the AI resolvers by feature', async () => {

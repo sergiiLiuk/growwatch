@@ -5,7 +5,7 @@ import { PLANT_TYPES, PlantType, STARTED_FROM, StartedFrom } from './plantTypes'
 
 export type SubscriptionTier = 'free' | 'plus' | 'pro';
 
-export type UserRole = 'superuser' | 'user' | 'demo';
+export type UserRole = 'superuser' | 'user';
 
 export interface IUser extends Document {
     email: string;
@@ -32,7 +32,7 @@ const userSchema = new Schema<IUser>(
             required: function(this: IUser) { return !this.googleId; },
         },
         googleId: { type: String, index: true, sparse: true },
-        role: { type: String, required: true, enum: ['superuser', 'user', 'demo'], default: 'user' },
+        role: { type: String, required: true, enum: ['superuser', 'user'], default: 'user' },
         subscriptionTier: { type: String, required: true, enum: ['free', 'plus', 'pro'], default: 'free' },
         emailVerified: { type: Boolean, required: true, default: false },
         lastActiveAt: { type: Date },

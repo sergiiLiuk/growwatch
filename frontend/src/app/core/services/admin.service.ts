@@ -103,7 +103,7 @@ export class AdminService {
     );
   }
 
-  createUser(email: string, password: string, role: 'user' | 'superuser' | 'demo', tier: SubscriptionTier): Observable<AdminUser> {
+  createUser(email: string, password: string, role: 'user' | 'superuser', tier: SubscriptionTier): Observable<AdminUser> {
     return defer(() =>
       this.apolloClient.mutate<{ adminCreateUser: AdminUser }>({
         mutation: gql`
@@ -116,7 +116,7 @@ export class AdminService {
     );
   }
 
-  updateUser(userId: string, patch: { email?: string; role?: 'user' | 'superuser' | 'demo'; tier?: SubscriptionTier }): Observable<AdminUser> {
+  updateUser(userId: string, patch: { email?: string; role?: 'user' | 'superuser'; tier?: SubscriptionTier }): Observable<AdminUser> {
     return defer(() =>
       this.apolloClient.mutate<{ adminUpdateUser: AdminUser }>({
         mutation: gql`

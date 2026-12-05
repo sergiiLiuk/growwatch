@@ -218,8 +218,6 @@
     "sort": "Sorter"
   },
   "account": {
-    "demoCannotDelete": "Demo-konti kan ikke slettes.",
-    "demoCannotExport": "Demo-konti kan ikke eksporteres.",
     "notFound": "Konto blev ikke fundet. Log ind igen.",
     "emailMismatch": "Det matcher ikke din kontos e-mailadresse."
   },
@@ -560,8 +558,6 @@
     "passwordHint": "Mindst 8 tegn",
     "deleteConfirmTitle": "Slet {{ email }}?",
     "deleteConfirmBody": "Dette fjerner brugerkontoen, men beholder deres plantninger.",
-    "demoAccountHint": "En demokonto til at vise appen frem.",
-    "demoBadge": "demo",
     "lastActive": "Sidst aktiv",
     "funnel": {
       "title": "Lanceringstragt",

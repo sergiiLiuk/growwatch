@@ -218,8 +218,6 @@
     "sort": "Sort"
   },
   "account": {
-    "demoCannotDelete": "Demo accounts can't be deleted.",
-    "demoCannotExport": "Demo accounts can't be exported.",
     "notFound": "Account not found. Try signing in again.",
     "emailMismatch": "That doesn't match your account's email address."
   },
@@ -560,8 +558,6 @@
     "passwordHint": "Minimum 8 characters",
     "deleteConfirmTitle": "Delete {{ email }}?",
     "deleteConfirmBody": "This removes the user account but keeps their plantings.",
-    "demoAccountHint": "A demo account for showcasing the app.",
-    "demoBadge": "demo",
     "lastActive": "Last active",
     "funnel": {
       "title": "Launch funnel",

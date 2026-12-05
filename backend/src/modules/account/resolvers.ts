@@ -72,7 +72,6 @@ export const resolvers = {
             const authUser = requireUser(ctx);
             const user = await User.findById(authUser.userId).lean();
             if (!user) throw new Error('account.notFound');
-            if (user.role === 'demo') throw new Error('account.demoCannotExport');
             const data = await exportUserData(authUser.userId);
             return JSON.stringify(data, null, 2);
         },
@@ -91,9 +90,6 @@ export const resolvers = {
             ctx: Ctx,
         ) => {
             const authUser = requireUser(ctx);
-            // Demo accounts are shared/illustrative — deletion would erase the
-            // canonical sample data for everyone else. Block at the resolver.
-            if (authUser.role === 'demo') throw new Error('account.demoCannotDelete');
             const user = await User.findById(authUser.userId);
             if (!user) throw new Error('account.notFound');
             if (user.passwordHash) {

@@ -32,6 +32,14 @@ async function startServer() {
     initMonitoring();
     await connectDB();
 
+    // The "demo" role was removed (2026-12-05): any remaining demo account becomes an ordinary user, data kept. No-op once done.
+    try {
+        const { modifiedCount } = await User.collection.updateMany({ role: 'demo' }, { $set: { role: 'user' } });
+        if (modifiedCount) console.log(`Turned ${modifiedCount} demo account(s) into ordinary users`);
+    } catch (err) {
+        console.error('Converting demo accounts failed:', err);
+    }
+
     // ─── Smart tips: choose provider + start scheduler ─────────────────────
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (apiKey) {

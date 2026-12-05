@@ -18,7 +18,7 @@ interface UserFormState {
   id?: string;
   email: string;
   password: string;
-  role: 'user' | 'superuser' | 'demo';
+  role: 'user' | 'superuser';
   tier: SubscriptionTier;
 }
 
@@ -85,9 +85,6 @@ interface UserFormState {
                 @if (u.role === 'superuser') {
                   <span class="text-caption font-medium bg-gw-green-light text-gw-green-dark px-2 py-0.5 rounded-full">{{ t('admin.superBadge') }}</span>
                 }
-                @if (u.role === 'demo') {
-                  <span class="text-caption font-medium bg-gw-amber-light text-gw-amber-dark px-2 py-0.5 rounded-full">{{ t('admin.demoBadge') }}</span>
-                }
               </div>
               <div class="text-small text-gw-muted sm:block hidden">{{ u.role }}</div>
               <div class="text-small text-gw-text sm:text-right">
@@ -129,10 +126,9 @@ interface UserFormState {
             </app-field>
           }
 
-          <app-field label="admin.roleHeader" [hint]="form().role === 'demo' ? 'admin.demoAccountHint' : null">
+          <app-field label="admin.roleHeader">
             <select gwInput [ngModel]="form().role" (ngModelChange)="onRoleChange($event)">
               <option value="user">user</option>
-              <option value="demo">demo</option>
               <option value="superuser">superuser</option>
             </select>
           </app-field>
@@ -239,7 +235,7 @@ export class AdminComponent implements OnInit {
   }
 
   openEditModal(u: AdminUser) {
-    this.form.set({ id: u.id, email: u.email, password: '', role: u.role as 'user' | 'superuser' | 'demo', tier: u.subscriptionTier });
+    this.form.set({ id: u.id, email: u.email, password: '', role: u.role as 'user' | 'superuser', tier: u.subscriptionTier });
     this.formError.set(null);
     this.formOpen.set(true);
   }
@@ -248,9 +244,9 @@ export class AdminComponent implements OnInit {
     this.form.update(s => ({ ...s, ...patch }));
   }
 
-  onRoleChange(role: 'user' | 'superuser' | 'demo') {
-    // Role decides tier for the locked roles: superuser → pro, demo → free.
-    const tier = role === 'superuser' ? 'pro' : role === 'demo' ? 'free' : this.form().tier;
+  onRoleChange(role: 'user' | 'superuser') {
+    // Superuser is always pro.
+    const tier = role === 'superuser' ? 'pro' : this.form().tier;
     this.form.update(s => ({ ...s, role, tier }));
   }
 

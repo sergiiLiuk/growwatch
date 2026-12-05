@@ -10,7 +10,7 @@ const ROLE_KEY = STORAGE_KEYS.ROLE;
 const FEATURES_KEY = STORAGE_KEYS.FEATURES;
 
 export type SubscriptionTier = 'free' | 'plus' | 'pro';
-export type UserRole = 'user' | 'superuser' | 'demo';
+export type UserRole = 'user' | 'superuser';
 
 /** Re-exported so the auth pages can decide whether to render the Google button. */
 export const GOOGLE_CLIENT_ID = environment.googleClientId;
@@ -42,7 +42,6 @@ export class AuthService {
   readonly features = this._features.asReadonly();
   readonly isAuthenticated = computed(() => this._user() !== null);
   readonly isSuperuser = computed(() => this._user()?.role === 'superuser');
-  readonly isDemo = computed(() => this._user()?.role === 'demo');
 
   /** Whether the signed-in account's plan includes a feature (reads the signal, so templates stay reactive). */
   hasFeature(feature: string): boolean {
@@ -66,7 +65,7 @@ export class AuthService {
           // Startup hint only; refreshMe() below replaces it with the server's answer.
           this._features.set(readStoredFeatures());
           const tier = (localStorage.getItem(TIER_KEY) as SubscriptionTier | null) ?? 'free';
-          // JWT role doesn't include 'demo' yet (legacy tokens), so trust ROLE_KEY when present.
+          // The role stored at sign-in, else the token's; refreshMe() replaces it with the server's.
           const storedRole = (localStorage.getItem(ROLE_KEY) as UserRole | null);
           const role: UserRole = storedRole ?? (payload.role as UserRole);
           this._user.set({

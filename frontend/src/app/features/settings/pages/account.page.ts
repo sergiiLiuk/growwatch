@@ -23,34 +23,32 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
         <p class="text-small text-gw-muted break-all">{{ t('settings.signedInAs', { email: userEmail() }) }}</p>
       </div>
 
-      <!-- Data export (GDPR Art. 20). Hidden for demo accounts. -->
-      @if (!auth.isDemo()) {
-        <div class="mb-5">
-          <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.privacy') }}</div>
-          <div class="bg-white shadow-gw-sm rounded-2xl p-4">
-            <div class="text-small font-medium text-gw-text">{{ t('settings.exportData') }}</div>
-            <p class="text-small text-gw-muted mt-0.5">{{ t('settings.exportDataDescription') }}</p>
-            @if (exportError()) {
-              <p class="text-small text-gw-red-dark mt-1.5" role="alert">{{ t(exportError()!) }}</p>
-            }
-            <button type="button" (click)="downloadExport()" [disabled]="exporting()" class="btn-secondary w-full mt-3">
-              {{ exporting() ? t('settings.exporting') : t('settings.download') }}
-            </button>
-          </div>
+      <!-- Data export (GDPR Art. 20) -->
+      <div class="mb-5">
+        <div class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('settings.privacy') }}</div>
+        <div class="bg-white shadow-gw-sm rounded-2xl p-4">
+          <div class="text-small font-medium text-gw-text">{{ t('settings.exportData') }}</div>
+          <p class="text-small text-gw-muted mt-0.5">{{ t('settings.exportDataDescription') }}</p>
+          @if (exportError()) {
+            <p class="text-small text-gw-red-dark mt-1.5" role="alert">{{ t(exportError()!) }}</p>
+          }
+          <button type="button" (click)="downloadExport()" [disabled]="exporting()" class="btn-secondary w-full mt-3">
+            {{ exporting() ? t('settings.exporting') : t('settings.download') }}
+          </button>
         </div>
+      </div>
 
-        <!-- Danger zone: permanent account deletion -->
-        <div class="mb-5">
-          <div class="text-caption text-gw-red-dark mb-2 font-medium uppercase tracking-wide">{{ t('settings.dangerZone') }}</div>
-          <div class="bg-gw-red-light rounded-2xl p-4">
-            <div class="text-small font-medium text-gw-red-dark">{{ t('settings.deleteAccount') }}</div>
-            <p class="text-small text-gw-red-dark mt-0.5">{{ t('settings.deleteAccountDescription') }}</p>
-            <button type="button" (click)="openDeleteAccount()" class="btn-danger w-full mt-3">
-              {{ t('settings.deleteAccount') }}
-            </button>
-          </div>
+      <!-- Danger zone: permanent account deletion -->
+      <div class="mb-5">
+        <div class="text-caption text-gw-red-dark mb-2 font-medium uppercase tracking-wide">{{ t('settings.dangerZone') }}</div>
+        <div class="bg-gw-red-light rounded-2xl p-4">
+          <div class="text-small font-medium text-gw-red-dark">{{ t('settings.deleteAccount') }}</div>
+          <p class="text-small text-gw-red-dark mt-0.5">{{ t('settings.deleteAccountDescription') }}</p>
+          <button type="button" (click)="openDeleteAccount()" class="btn-danger w-full mt-3">
+            {{ t('settings.deleteAccount') }}
+          </button>
         </div>
-      }
+      </div>
 
       <app-dialog [open]="deleteAccountOpen()" [title]="t('settings.deleteAccountTitle')" (closed)="cancelDeleteAccount()">
         @if (accountTypeError()) {

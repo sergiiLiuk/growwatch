@@ -50,9 +50,6 @@ export const resolvers = {
             if (target.role === 'superuser' && tier !== 'pro') {
                 throw new Error('Superusers are always Pro');
             }
-            if (target.role === 'demo' && tier !== 'free') {
-                throw new Error('Demo accounts are always on Free tier');
-            }
             const user = await User.findByIdAndUpdate(
                 userId,
                 { subscriptionTier: tier },
@@ -74,17 +71,17 @@ export const resolvers = {
             const trimmedEmail = email.trim().toLowerCase();
             if (!trimmedEmail) throw new Error('Email required');
             if (!password || password.length < 8) throw new Error('Password must be at least 8 characters');
-            if (!['user', 'superuser', 'demo'].includes(role)) throw new Error('Invalid role');
+            if (!['user', 'superuser'].includes(role)) throw new Error('Invalid role');
             if (!['free', 'plus', 'pro'].includes(tier)) throw new Error('Invalid tier');
             const existing = await User.findOne({ email: trimmedEmail });
             if (existing) throw new Error('A user with that email already exists');
-            // Role overrides tier: superuser is always pro, demo is always free.
-            const finalTier = role === 'superuser' ? 'pro' : role === 'demo' ? 'free' : tier;
+            // Role overrides tier: superuser is always pro.
+            const finalTier = role === 'superuser' ? 'pro' : tier;
             const passwordHash = await hashPassword(password);
             const doc: any = await User.create({
                 email: trimmedEmail,
                 passwordHash,
-                role: role as 'user' | 'superuser' | 'demo',
+                role: role as 'user' | 'superuser',
                 subscriptionTier: finalTier as 'free' | 'plus' | 'pro',
             });
             return {
@@ -107,7 +104,7 @@ export const resolvers = {
                 update.email = e;
             }
             if (role !== undefined) {
-                if (!['user', 'superuser', 'demo'].includes(role)) throw new Error('Invalid role');
+                if (!['user', 'superuser'].includes(role)) throw new Error('Invalid role');
                 // Don't allow demoting yourself from superuser (lockout protection)
                 if (userId === authUser.userId && role !== 'superuser') {
                     throw new Error('Cannot demote your own superuser account');
@@ -126,9 +123,8 @@ export const resolvers = {
                 if (!['free', 'plus', 'pro'].includes(tier)) throw new Error('Invalid tier');
                 update.subscriptionTier = tier;
             }
-            // Role overrides tier: superuser → pro, demo → free.
+            // Role overrides tier: superuser → pro.
             if (update.role === 'superuser') update.subscriptionTier = 'pro';
-            else if (update.role === 'demo') update.subscriptionTier = 'free';
             const user = await User.findByIdAndUpdate(userId, update, { new: true }).lean();
             if (!user) throw new Error('User not found');
             const u: any = user;
