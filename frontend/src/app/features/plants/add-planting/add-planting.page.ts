@@ -7,7 +7,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, firstValueFrom } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
-import { Plant, PlantService } from '../../../core/services/plant.service';
+import { Plant, PlantService, PlantType } from '../../../core/services/plant.service';
 import { ReminderService } from '../../../core/services/reminder.service';
 import { PushService } from '../../../core/services/push.service';
 import { ToastService, reportFor } from '../../../core/services/toast.service';
@@ -43,6 +43,7 @@ import { PlantingDetailsComponent } from './planting-details.component';
             <p class="text-small text-gw-muted mt-3 max-w-sm">{{ t('welcome.earlyAccess') }}</p>
           }
           <button type="button" class="btn-primary mt-6 w-full max-w-xs" (click)="startFirstPlant()">{{ t('welcome.start') }}</button>
+          <a routerLink="/calendar" [queryParams]="{ view: 'sow' }" class="btn-secondary mt-3 w-full max-w-xs" data-testid="welcome-sow">{{ t('sow.welcomeLink') }}</a>
           <a routerLink="/" class="mt-2 min-h-11 px-2 flex items-center text-body font-medium text-gw-green-dark">{{ t('addPlanting.skip') }}</a>
         </div>
       } @else if (!leaving()) {
@@ -145,6 +146,13 @@ export class AddPlantingPage {
       this.router.navigate([], { relativeTo: this.route, queryParams: { step: null }, queryParamsHandling: 'merge', replaceUrl: true });
     }
     this.places.load();
+    // From Sow & plant: ?crop=TOMATO&from=seed opens step 2 with the crop and how it starts filled in.
+    const preCrop = this.route.snapshot.queryParamMap.get('crop');
+    if (preCrop && preCrop !== 'OTHER' && preCrop in PLANT_TYPE_STYLE) {
+      this.choose({ type: preCrop as PlantType, cropName: null });
+      const from = this.route.snapshot.queryParamMap.get('from');
+      if (from === 'seed' || from === 'seedling') this.form.update(f => ({ ...f, startedFrom: from }));
+    }
     // Pre-select the bed used last, once the beds and plantings have loaded.
     effect(() => {
       const beds = this.places.beds();

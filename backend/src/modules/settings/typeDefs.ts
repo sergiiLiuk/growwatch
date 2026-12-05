@@ -37,8 +37,22 @@ export const typeDefs = gql`
     feedbackAskedAt: String
   }
 
+  enum GrowingSetup { unheated heated outdoor }
+  enum LastFrostSource { override estimate default }
+
+  "What Sow & plant counts from."
+  type SowingSettings {
+    "Last spring frost as MM-DD."
+    lastFrost: String!
+    "override: the grower's own date; estimate: from 20 years of weather at the saved location; default: no location or no history."
+    lastFrostSource: LastFrostSource!
+    "Null until the grower has answered Where do you grow?"
+    growingSetup: GrowingSetup
+  }
+
   type Query {
     myUserSettings: UserSettings!
+    mySowingSettings: SowingSettings!
   }
 
   type Mutation {
@@ -61,5 +75,9 @@ export const typeDefs = gql`
     hideCaughtUp(until: String!): UserSettings!
     "Not now on the Plants beds card: it never shows again."
     dismissBedsNudge: UserSettings!
+    "Sow & plant: answer to Where do you grow?"
+    setGrowingSetup(setup: GrowingSetup!): SowingSettings!
+    "Sow & plant: the grower's own last frost date (MM-DD, January to June); null goes back to the estimate."
+    setLastFrostOverride(date: String): SowingSettings!
   }
 `;

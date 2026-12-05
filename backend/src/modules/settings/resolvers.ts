@@ -2,6 +2,7 @@ import { UserSettings } from '../../models';
 import { Ctx, requireUser } from '../../graphql/context';
 import { retimeReminders } from '../reminders/retime';
 import { resolveTimeZone } from '../reminders/schedule';
+import { DEFAULT_LAST_FROST, estimateLastFrost, isValidLastFrost } from '../../services/lastFrost';
 
 function mapSettings(settings: any) {
     return {
@@ -34,6 +35,27 @@ function mapSettings(settings: any) {
     };
 }
 
+/** Same place to 2 decimals (about 1 km), so a re-saved town doesn't refetch history. */
+const samePlace = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
+    Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lng - b.lng) < 0.01;
+
+/** Sow & plant settings; works out (and caches) the last frost estimate for the saved location when needed. */
+async function sowingSettings(userId: string) {
+    const s = await UserSettings.findOne({ userId }).lean();
+    const growingSetup = s?.growingSetup ?? null;
+    if (s?.lastFrostOverride) return { lastFrost: s.lastFrostOverride, lastFrostSource: 'override', growingSetup };
+    const loc = s?.location;
+    if (!loc || typeof loc.lat !== 'number' || typeof loc.lng !== 'number') {
+        return { lastFrost: DEFAULT_LAST_FROST, lastFrostSource: 'default', growingSetup };
+    }
+    const cached = s?.lastFrostEstimate;
+    if (cached?.value && samePlace(cached, loc)) return { lastFrost: cached.value, lastFrostSource: 'estimate', growingSetup };
+    const value = await estimateLastFrost(loc.lat, loc.lng);
+    if (!value) return { lastFrost: DEFAULT_LAST_FROST, lastFrostSource: 'default', growingSetup };
+    await UserSettings.updateOne({ userId }, { $set: { lastFrostEstimate: { value, lat: loc.lat, lng: loc.lng } } });
+    return { lastFrost: value, lastFrostSource: 'estimate', growingSetup };
+}
+
 /** How long "Not now" hides the Home set-a-reminder card. */
 const REMINDER_NUDGE_SNOOZE_MS = 14 * 86_400_000;
 /** The furthest ahead the caught-up card can be hidden. */
@@ -41,6 +63,7 @@ const CAUGHT_UP_HIDE_MAX_MS = 366 * 86_400_000;
 
 export const resolvers = {
     Query: {
+        mySowingSettings: async (_: any, __: any, ctx: Ctx) => sowingSettings(requireUser(ctx).userId),
         myUserSettings: async (_: any, __: any, ctx: Ctx) => {
             const user = requireUser(ctx);
             const settings = await UserSettings.findOne({ userId: user.userId }).lean();
@@ -127,6 +150,27 @@ export const resolvers = {
                 { upsert: true, new: true },
             ).lean();
             return mapSettings(settings);
+        },
+
+        setGrowingSetup: async (_: any, { setup }: { setup: 'unheated' | 'heated' | 'outdoor' }, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            await UserSettings.updateOne(
+                { userId: user.userId },
+                { $set: { growingSetup: setup }, $setOnInsert: { userId: user.userId } },
+                { upsert: true },
+            );
+            return sowingSettings(user.userId);
+        },
+
+        setLastFrostOverride: async (_: any, { date }: { date?: string | null }, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            if (date && !isValidLastFrost(date)) throw new Error('Invalid date');
+            await UserSettings.updateOne(
+                { userId: user.userId },
+                date ? { $set: { lastFrostOverride: date }, $setOnInsert: { userId: user.userId } } : { $unset: { lastFrostOverride: '' } },
+                { upsert: !!date },
+            );
+            return sowingSettings(user.userId);
         },
 
         dismissBedsNudge: async (_: any, __: any, ctx: Ctx) => {

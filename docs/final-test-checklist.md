@@ -67,6 +67,16 @@ Mark each line ✅ or write what went wrong.
 - [ ] Forecast shows the next days.
 - [ ] Home → Greenhouse today: jobs from the forecast (e.g. "Close the vents before evening", "Open the vents or door this morning"). Tap Done: "Done · Undo"; Undo brings it back. A job is not repeated when a weather warning already says the same (e.g. frost).
 
+## 6b. Sow & plant
+
+- [ ] Calendar → **Sow & plant**: the first visit asks "Where do you grow?". Pick one; the line at the top shows it and the last frost date ("around 10 May" without a location, your own estimate with one).
+- [ ] **Sow now / Coming up / Plant out** match the season (e.g. chili in January–February). Each open row has a Sow or Plant button; it opens Add planting with the crop and seed or seedling filled in.
+- [ ] Change → set your own last frost date: the dates move. "Use the estimate" goes back.
+- [ ] Switch to outdoor beds only: planting-out dates move about 3 weeks later.
+- [ ] Year view: bars for sow indoors, sow in beds, plant out and harvest, with a red line for today; tap a crop to see its dates and tip. "Your crops" shows only crops you grow.
+- [ ] Home shows "Sow this week" only while something can be sown; See all opens Sow & plant.
+- [ ] Welcome (new account) has "What can I sow now?".
+
 ## 7. Settings
 
 - [ ] Every tab opens; the text is readable at your phone's larger text size (browser zoom 130%).

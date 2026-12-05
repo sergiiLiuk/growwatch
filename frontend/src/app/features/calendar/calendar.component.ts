@@ -1,7 +1,8 @@
 import { Component, OnInit, DestroyRef, ElementRef, signal, computed, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { forkJoin, Subscription } from 'rxjs';
-import { RouterLink } from '@angular/router';
+import { forkJoin, map, Subscription } from 'rxjs';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { SowPlantComponent } from './sow-plant.component';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -32,9 +33,25 @@ interface DayCell {
 
 @Component({
   selector: 'app-calendar',
-  imports: [LoadingComponent, RouterLink, EmptyStateComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
+  imports: [SowPlantComponent, LoadingComponent, RouterLink, EmptyStateComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent],
   template: `
     <div class="gw-page !pt-0" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
+
+      <!-- Care (the week calendar) or Sow & plant -->
+      <div class="pt-4 flex justify-center">
+        <div class="inline-flex p-1 bg-gw-surface-muted rounded-xl" role="group" [attr.aria-label]="t('calendar.title')">
+          <a [routerLink]="[]" [queryParams]="{ view: null }" [attr.aria-current]="view() === 'care' ? 'page' : null" data-testid="cal-tab-care"
+             class="min-h-11 px-4 inline-flex items-center rounded-lg text-small font-medium transition-colors"
+             [class.bg-white]="view() === 'care'" [class.shadow-gw-sm]="view() === 'care'" [class.text-gw-text]="view() === 'care'" [class.text-gw-muted]="view() !== 'care'">{{ t('sow.tab.care') }}</a>
+          <a [routerLink]="[]" [queryParams]="{ view: 'sow' }" [attr.aria-current]="view() === 'sow' ? 'page' : null" data-testid="cal-tab-sow"
+             class="min-h-11 px-4 inline-flex items-center rounded-lg text-small font-medium transition-colors"
+             [class.bg-white]="view() === 'sow'" [class.shadow-gw-sm]="view() === 'sow'" [class.text-gw-text]="view() === 'sow'" [class.text-gw-muted]="view() !== 'sow'">{{ t('sow.tab.sow') }}</a>
+        </div>
+      </div>
+
+      @if (view() === 'sow') {
+        <app-sow-plant />
+      } @else {
 
       <!-- Persistent live region: announces a logged action (the visible undo bar is not live itself) -->
       <div class="sr-only" aria-live="polite" role="status">{{ liveMessage() }}</div>
@@ -221,6 +238,7 @@ interface DayCell {
           }
         </div>
       }
+      }
     </div>
   `,
 })
@@ -233,6 +251,10 @@ export class CalendarComponent implements OnInit {
 
   /** Active language; read inside computed labels so they re-render on a language change. */
   private lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+  private route = inject(ActivatedRoute);
+  /** Care (the week calendar) or Sow & plant, from ?view=sow so Home can link straight to it. */
+  view = toSignal(this.route.queryParamMap.pipe(map(p => (p.get('view') === 'sow' ? 'sow' : 'care') as 'sow' | 'care')),
+    { initialValue: this.route.snapshot.queryParamMap.get('view') === 'sow' ? 'sow' : 'care' });
 
   // Window: ISO Monday of the visible week
   weekStart = signal<Date>(dayjs().startOf('isoWeek').toDate());

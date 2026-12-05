@@ -31,6 +31,8 @@ const UNDO_MS = 5000;
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { homeNextStep, formatReminderDay } from '../../core/utils/planting';
 import { careStatusByPlant, careStatusLabel, dueReminders, overdueDays } from '../../core/utils/due';
+import { SowingService } from '../../core/services/sowing.service';
+import { sowingOverview } from '../../core/utils/sowing';
 import { pluralKey } from '../../core/utils/plural';
 
 @Component({
@@ -260,6 +262,29 @@ import { pluralKey } from '../../core/utils/plural';
 
       @if (showFeedbackAsk()) { <app-feedback-ask-card /> }
 
+      <!-- Sow this week: only while a sowing window is open -->
+      @if (sowThisWeek().length > 0) {
+        <section class="mb-5" aria-labelledby="home-sow-heading" data-testid="home-sow">
+          <div class="flex items-center justify-between mb-3">
+            <h2 id="home-sow-heading" class="font-caption font-semibold text-gw-muted uppercase tracking-widest">{{ t('sow.homeTitle') }}</h2>
+            <a routerLink="/calendar" [queryParams]="{ view: 'sow' }" class="btn-text">{{ t('sow.seeAll') }}</a>
+          </div>
+          <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
+            @for (s of sowThisWeek(); track s.crop) {
+              <li class="flex items-center gap-3 pl-4 pr-3 py-3 min-h-16">
+                <span class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center text-title leading-none shrink-0" aria-hidden="true">{{ s.emoji }}</span>
+                <span class="flex-1 min-w-0">
+                  <span class="block text-body font-medium text-gw-text truncate">{{ s.name }}</span>
+                  <span class="block text-small text-gw-muted truncate">{{ s.stepLabel }}</span>
+                </span>
+                <a [routerLink]="['/plants/new']" [queryParams]="{ crop: s.crop, from: 'seed' }" class="btn-primary px-3 shrink-0"
+                   [attr.aria-label]="t('sow.sowFor', { crop: s.name })">{{ t('sow.sowButton') }}</a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
       <!-- AI brief — accounts whose plan includes the ai feature -->
       @if (auth.hasFeature('ai') && currentBriefing(); as b) {
         <div class="mb-5 rounded-2xl bg-gw-green-light p-4 shadow-gw-sm">
@@ -474,6 +499,30 @@ export class HomeComponent implements OnInit, OnDestroy {
       title: t(`forecast.alert.${m.type}Title`),
       message: t(m.bodyKey, m.bodyParams) + ' ' + t(m.actionKey),
     }));
+  });
+
+  // ── Sow this week ─────────────────────────────────────────────────────────────
+
+  private sowing = inject(SowingService);
+
+  /** Up to 3 crops whose sowing window is open now, the grower's own crops first. */
+  sowThisWeek = computed(() => {
+    this.localeKey();
+    const settings = this.sowing.settings();
+    if (!settings) return [];
+    const mine = new Set([...this.plants(), ...this.plantService.archivedPlants()].map(p => p.type));
+    const greenhouse = this.sowing.setup() !== 'outdoor';
+    // One row per crop (a crop can have indoor and direct windows open at once).
+    const seen = new Set<string>();
+    return sowingOverview(settings.lastFrost, this.sowing.setup(), dayjs(this.now()), mine).sowNow
+      .filter(w => !seen.has(w.crop) && !!seen.add(w.crop))
+      .slice(0, 3)
+      .map(w => ({
+        crop: w.crop,
+        name: this.plantService.getTypeLabel(w.crop),
+        emoji: PLANT_TYPE_STYLE[w.crop]?.emoji ?? '🌱',
+        stepLabel: this.transloco.translate('sow.step.' + (w.step === 'indoors' ? 'indoors' : greenhouse ? 'directGreenhouse' : 'directOutdoor')),
+      }));
   });
 
   // ── Plants ────────────────────────────────────────────────────────────────────
@@ -713,6 +762,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.plantActions.listAll(200).subscribe(list => this.streakDays.set(calculateStreak(list.map(a => a.createdAt))));
     this.loadReminders();
     this.jobService.load();
+    void this.sowing.load();
     this.weatherTimer = setInterval(() => {
       this.fetchWeatherAndMarkTime();
       this.weatherService.fetchForecast();

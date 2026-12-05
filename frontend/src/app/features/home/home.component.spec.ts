@@ -12,6 +12,7 @@ import { PlantReminder, ReminderService } from '../../core/services/reminder.ser
 import { UserSettingsService } from '../../core/services/user-settings.service';
 import { WeatherService } from '../../core/services/weather.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { SowingService } from '../../core/services/sowing.service';
 import { HomeComponent } from './home.component';
 
 const en = {
@@ -81,6 +82,7 @@ describe('HomeComponent needs attention', () => {
           caughtUpHiddenUntil: caughtUpHidden, hideCaughtUp,
         } },
         { provide: PlantActionService, useValue: actions },
+        { provide: SowingService, useValue: { settings: signal(null), setup: signal('unheated'), load: vi.fn(async () => {}) } },
         { provide: FeedbackService, useValue: { earlyAccess: true, askDue, loadAskDue: vi.fn(async () => {}), markAsked: vi.fn(), open: vi.fn() } },
         { provide: AuthService, useValue: { user: signal({ emailVerified: true }), hasFeature: () => false } },
       ],

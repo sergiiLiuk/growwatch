@@ -307,6 +307,12 @@ export interface IUserSettings extends Document {
     caughtUpHiddenUntil?: Date;
     /** "Not now" on the Plants page beds card; it never shows again. */
     bedsNudgeDismissedAt?: Date;
+    /** Sow & plant: where the grower grows. Unset until asked (the app then assumes 'unheated'). */
+    growingSetup?: 'unheated' | 'heated' | 'outdoor';
+    /** Sow & plant: the grower's own last frost date ("MM-DD"), overriding the estimate. */
+    lastFrostOverride?: string;
+    /** Sow & plant: last frost estimated from weather history ("MM-DD"), for the location it was computed at. */
+    lastFrostEstimate?: { value: string; lat: number; lng: number };
     /** The early-access strip stays hidden until this time (✕ on the strip). */
     feedbackStripHiddenUntil?: Date;
     /** Set once the Home "GrowWatch is new" card was answered; it never shows again. */
@@ -344,6 +350,9 @@ const userSettingsSchema = new Schema<IUserSettings>(
         reminderNudgeSnoozedUntil: { type: Date },
         caughtUpHiddenUntil: { type: Date },
         bedsNudgeDismissedAt: { type: Date },
+        growingSetup: { type: String, enum: ['unheated', 'heated', 'outdoor'] },
+        lastFrostOverride: { type: String },
+        lastFrostEstimate: { type: { _id: false, value: String, lat: Number, lng: Number }, default: undefined },
         feedbackStripHiddenUntil: { type: Date },
         feedbackAskedAt: { type: Date },
         jobsDone: { type: [{ _id: false, job: { type: String }, day: { type: String } }], default: undefined },
