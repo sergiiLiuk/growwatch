@@ -64,7 +64,7 @@ interface UserFormState {
 
         <div class="bg-white shadow-gw-sm rounded-2xl overflow-hidden">
           <!-- Header -->
-          <div class="hidden sm:grid grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.7fr] gap-3 p-3 border-b border-gw-border text-small font-medium uppercase tracking-wide text-gw-muted">
+          <div class="hidden sm:grid grid-cols-[minmax(0,1.6fr)_0.7fr_0.5fr_0.9fr_0.9fr_0.7fr] gap-3 p-3 border-b border-gw-border text-small font-medium uppercase tracking-wide text-gw-muted">
             <div>{{ t('admin.emailHeader') }}</div>
             <div>{{ t('admin.roleHeader') }}</div>
             <div class="text-right">{{ t('admin.plantsHeader') }}</div>
@@ -74,29 +74,38 @@ interface UserFormState {
           </div>
 
           @for (u of users(); track u.id) {
-            <div class="sm:grid sm:grid-cols-[1.5fr_0.6fr_0.5fr_0.9fr_0.9fr_0.7fr] gap-3 p-4 border-b border-gw-border last:border-b-0 flex flex-col sm:items-center">
-              <div class="text-small font-medium text-gw-text break-all flex items-center gap-2">
-                {{ u.email }}
-                @if (u.role === 'superuser') {
-                  <span class="text-caption font-medium bg-gw-green-light text-gw-green-dark px-2 py-0.5 rounded-full">{{ t('admin.superBadge') }}</span>
-                }
+            <!-- Phone: email and actions on top, details below. From 40rem: one table row. -->
+            <div data-testid="admin-user-row"
+                 class="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.6fr)_0.7fr_0.5fr_0.9fr_0.9fr_0.7fr] gap-x-3 gap-y-1 items-center p-4 border-b border-gw-border last:border-b-0">
+              <div class="min-w-0">
+                <div class="text-body sm:text-small font-medium text-gw-text break-all" data-testid="admin-user-email">{{ u.email }}</div>
               </div>
-              <div class="text-small text-gw-muted sm:block hidden">{{ u.role }}</div>
-              <div class="text-small text-gw-text sm:text-right">
-                <span class="sm:hidden text-gw-muted">{{ t('admin.plantsHeader') }}: </span>{{ u.plantCount }}
-              </div>
-              <div class="text-small text-gw-muted sm:text-right">
-                <span class="sm:hidden">{{ t('admin.joined') }} </span>{{ formatCreated(u.createdAt) }}
-              </div>
-              <div class="text-small text-gw-muted sm:text-right">
-                <span class="sm:hidden">{{ t('admin.lastActive') }}: </span>{{ formatCreated(u.lastActiveAt) }}
-              </div>
-              <div class="flex items-center gap-1 sm:justify-end">
+              <div class="flex items-center gap-1 justify-end sm:order-last">
                 <app-icon-button icon="pencil-square" label="admin.edit" (click)="openEditModal(u)" />
                 @if (u.id !== currentUserId()) {
                   <app-icon-button icon="trash" variant="danger" label="admin.delete" (click)="confirmDelete(u)" />
                 }
               </div>
+
+              <!-- Phone only -->
+              <div class="col-span-2 sm:hidden flex flex-col gap-1.5">
+                <div class="flex flex-wrap items-center gap-2 text-small text-gw-muted">
+                  <span class="text-caption font-medium px-2 py-0.5 rounded-full"
+                        [class.bg-gw-green-light]="u.role === 'superuser'" [class.text-gw-green-dark]="u.role === 'superuser'"
+                        [class.bg-gw-surface-muted]="u.role !== 'superuser'">{{ u.role }}</span>
+                  <span>{{ t('admin.plantsHeader') }}: <span class="text-gw-text">{{ u.plantCount }}</span></span>
+                </div>
+                <div class="flex flex-wrap gap-x-4 text-small text-gw-muted">
+                  <span>{{ t('admin.joined') }} {{ formatCreated(u.createdAt) }}</span>
+                  <span>{{ t('admin.lastActive') }}: {{ formatCreated(u.lastActiveAt) }}</span>
+                </div>
+              </div>
+
+              <!-- Table cells -->
+              <div class="hidden sm:block text-small text-gw-muted">{{ u.role }}</div>
+              <div class="hidden sm:block text-small text-gw-text text-right">{{ u.plantCount }}</div>
+              <div class="hidden sm:block text-small text-gw-muted text-right">{{ formatCreated(u.createdAt) }}</div>
+              <div class="hidden sm:block text-small text-gw-muted text-right">{{ formatCreated(u.lastActiveAt) }}</div>
             </div>
           }
         </div>
