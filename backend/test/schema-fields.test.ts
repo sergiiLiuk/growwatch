@@ -6,7 +6,7 @@ const QUERY_FIELDS = [
     'plantEvents', 'plantReminders', 'plants', 'smartTip', 'vapidPublicKey', 'greenhouses', 'greenhouseJobs',
 ];
 const MUTATION_FIELDS = [
-    'addPlant', 'adminCreateUser', 'adminDeleteUser', 'adminUpdateUser', 'archivePlantWithSummary', 'archivePlants',
+    'addPlant', 'adminDeleteUser', 'adminUpdateUser', 'archivePlantWithSummary', 'archivePlants',
     'deleteMyAccount', 'dismissBedsNudge', 'hideCaughtUp', 'hideFeedbackStrip', 'joinWaitlist', 'leaveWaitlist', 'logPlantAction', 'login', 'markFeedbackAsked', 'regenerateBriefing',
     'register', 'removePlant', 'removePlantAction', 'removePlantReminder', 'requestEmailVerification',
     'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendFeedback', 'setFeedbackStatus', 'setHarvestSummary', 'setPlantArchived',

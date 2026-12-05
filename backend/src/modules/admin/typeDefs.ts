@@ -55,7 +55,6 @@ export const typeDefs = gql`
 
   type Mutation {
     setSubscriptionTier(userId: String!, tier: String!): User!
-    adminCreateUser(email: String!, password: String!, role: String!, tier: String!): User!
     adminUpdateUser(userId: String!, email: String, role: String, tier: String): User!
     adminDeleteUser(userId: String!): Boolean!
   }

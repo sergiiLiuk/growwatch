@@ -9,4 +9,6 @@ export const STORAGE_KEYS = {
   DEBUG: 'growwatch-show-debug',
   /** Set to '1' once anyone has signed in on this device. Never cleared. */
   HAS_SIGNED_IN: 'growwatch-has-signed-in',
+  /** Set to '1' when the "Get the app on your phone" card was closed on this device. */
+  INSTALL_HINT_DISMISSED: 'growwatch-install-dismissed',
 } as const;

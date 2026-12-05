@@ -4,7 +4,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LoadingComponent } from '../../shared/components/atoms/loading.component';
 import dayjs from 'dayjs';
 import { AdminService, AdminUser, Funnel } from '../../core/services/admin.service';
-import { AuthService, SubscriptionTier } from '../../core/services/auth.service';
+import { AuthService } from '../../core/services/auth.service';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
@@ -15,11 +15,9 @@ import { UsageCardComponent } from './usage-card.component';
 import { FeedbackListComponent } from './feedback-list.component';
 
 interface UserFormState {
-  id?: string;
+  id: string;
   email: string;
-  password: string;
   role: 'user' | 'superuser';
-  tier: SubscriptionTier;
 }
 
 @Component({
@@ -30,9 +28,6 @@ interface UserFormState {
 
       <div class="sticky top-0 z-30 -mx-4 px-4 pt-5 pb-3 mb-3 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
         <app-page-header [title]="t('admin.title')" [subtitle]="t('admin.subtitle')" backFallback="/">
-          <button actions type="button" (click)="openAddModal()" class="btn-primary px-4">
-            + {{ t('admin.addUser') }}
-          </button>
         </app-page-header>
       </div>
 
@@ -114,21 +109,14 @@ interface UserFormState {
     </div>
 
     <ng-container *transloco="let t">
-      <!-- Add / Edit -->
+      <!-- Edit -->
       <app-dialog [open]="formOpen()" variant="sheet"
-                  [title]="form().id ? t('admin.editUser') : t('admin.addUser')"
+                  [title]="t('admin.editUser')"
                   (closed)="closeForm()">
         <div class="flex flex-col gap-3">
           <app-field label="admin.emailHeader">
             <input gwInput type="email" autofocus [ngModel]="form().email" (ngModelChange)="updateForm({ email: $event })" />
           </app-field>
-
-          @if (!form().id) {
-            <app-field label="admin.password" hint="admin.passwordHint">
-              <input gwInput type="password" [ngModel]="form().password" (ngModelChange)="updateForm({ password: $event })"
-                     autocomplete="new-password" />
-            </app-field>
-          }
 
           <app-field label="admin.roleHeader">
             <select gwInput [ngModel]="form().role" (ngModelChange)="onRoleChange($event)">
@@ -182,7 +170,7 @@ export class AdminComponent implements OnInit {
   errorMessage = signal<string | null>(null);
 
   formOpen = signal(false);
-  form = signal<UserFormState>({ email: '', password: '', role: 'user', tier: 'free' });
+  form = signal<UserFormState>({ id: '', email: '', role: 'user' });
   formError = signal<string | null>(null);
   saving = signal(false);
 
@@ -206,16 +194,10 @@ export class AdminComponent implements OnInit {
     return d.isValid() ? d.format('D MMM YYYY') : '—';
   }
 
-  // ── Add / Edit ─────────────────────────────────────────────────────────────
-
-  openAddModal() {
-    this.form.set({ email: '', password: '', role: 'user', tier: 'free' });
-    this.formError.set(null);
-    this.formOpen.set(true);
-  }
+  // ── Edit ───────────────────────────────────────────────────────────────────
 
   openEditModal(u: AdminUser) {
-    this.form.set({ id: u.id, email: u.email, password: '', role: u.role as 'user' | 'superuser', tier: u.subscriptionTier });
+    this.form.set({ id: u.id, email: u.email, role: u.role as 'user' | 'superuser' });
     this.formError.set(null);
     this.formOpen.set(true);
   }
@@ -225,9 +207,7 @@ export class AdminComponent implements OnInit {
   }
 
   onRoleChange(role: 'user' | 'superuser') {
-    // Superuser is always pro.
-    const tier = role === 'superuser' ? 'pro' : this.form().tier;
-    this.form.update(s => ({ ...s, role, tier }));
+    this.form.update(s => ({ ...s, role }));
   }
 
   closeForm() {
@@ -239,23 +219,13 @@ export class AdminComponent implements OnInit {
   submitForm() {
     const f = this.form();
     if (!f.email.trim()) { this.formError.set('Email required'); return; }
-    if (!f.id && (!f.password || f.password.length < 8)) {
-      this.formError.set('Password must be at least 8 characters'); return;
-    }
     this.saving.set(true);
     this.formError.set(null);
 
-    const obs = f.id
-      ? this.adminService.updateUser(f.id, { email: f.email.trim(), role: f.role })
-      : this.adminService.createUser(f.email.trim(), f.password, f.role, f.tier);
-
-    obs.subscribe({
+    this.adminService.updateUser(f.id, { email: f.email.trim(), role: f.role }).subscribe({
       next: saved => {
         this.saving.set(false);
-        this.users.update(list => {
-          if (f.id) return list.map(u => u.id === f.id ? saved : u);
-          return [...list, saved];
-        });
+        this.users.update(list => list.map(u => u.id === f.id ? saved : u));
         this.closeForm();
       },
       error: err => {

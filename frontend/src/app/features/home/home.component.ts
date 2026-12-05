@@ -20,6 +20,7 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
 import { ToastService, reportFor } from '../../core/services/toast.service';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { FeedbackAskCardComponent } from './feedback-ask-card.component';
+import { InstallCardComponent } from './install-card.component';
 import { IconButtonComponent } from '../../shared/components/icon-button/icon-button.component';
 
 /** One icon per hazard, so several warnings in the weather card are easy to tell apart. */
@@ -38,7 +39,7 @@ import { pluralKey } from '../../core/utils/plural';
 
 @Component({
   selector: 'app-home',
-  imports: [LoadingComponent, RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, FeedbackAskCardComponent, IconButtonComponent],
+  imports: [LoadingComponent, RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, FeedbackAskCardComponent, IconButtonComponent, InstallCardComponent],
   template: `
     <div class="gw-page" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
 
@@ -261,6 +262,9 @@ import { pluralKey } from '../../core/utils/plural';
           <div class="sr-only" aria-live="polite">{{ liveMessage() }}</div>
         </section>
       }
+
+      <!-- Install suggestion, once there is something to be reminded about -->
+      @if (plants().length > 0) { <app-install-card /> }
 
       @if (showFeedbackAsk()) { <app-feedback-ask-card /> }
 

@@ -1,5 +1,4 @@
 import { Plant, User } from '../../models';
-import { hashPassword } from '../../auth';
 import { Ctx, requireSuperuser } from '../../graphql/context';
 import { cascadeDeleteUser } from '../account/resolvers';
 import { forgetAccount } from '../../graphql/authContext';
@@ -56,33 +55,6 @@ export const resolvers = {
                 role: u.role,
                 subscriptionTier: u.subscriptionTier ?? 'free',
                 createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : String(u.createdAt ?? ''),
-                plantCount: 0,
-            };
-        },
-        adminCreateUser: async (_: any, { email, password, role, tier }: { email: string; password: string; role: string; tier: string }, ctx: Ctx) => {
-            requireSuperuser(ctx);
-            const trimmedEmail = email.trim().toLowerCase();
-            if (!trimmedEmail) throw new Error('Email required');
-            if (!password || password.length < 8) throw new Error('Password must be at least 8 characters');
-            if (!['user', 'superuser'].includes(role)) throw new Error('Invalid role');
-            if (!['free', 'plus', 'pro'].includes(tier)) throw new Error('Invalid tier');
-            const existing = await User.findOne({ email: trimmedEmail });
-            if (existing) throw new Error('A user with that email already exists');
-            // Role overrides tier: superuser is always pro.
-            const finalTier = role === 'superuser' ? 'pro' : tier;
-            const passwordHash = await hashPassword(password);
-            const doc: any = await User.create({
-                email: trimmedEmail,
-                passwordHash,
-                role: role as 'user' | 'superuser',
-                subscriptionTier: finalTier as 'free' | 'plus' | 'pro',
-            });
-            return {
-                id: doc._id.toString(),
-                email: doc.email,
-                role: doc.role,
-                subscriptionTier: doc.subscriptionTier ?? 'free',
-                createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : new Date().toISOString(),
                 plantCount: 0,
             };
         },

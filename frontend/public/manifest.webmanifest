@@ -1,7 +1,7 @@
 {
   "name": "GrowWatch",
   "short_name": "GrowWatch",
-  "description": "Smart greenhouse monitoring for hobby gardeners.",
+  "description": "Your garden journal: reminders, frost warnings and what to sow now.",
   "theme_color": "#1a4a35",
   "background_color": "#ffffff",
   "display": "standalone",

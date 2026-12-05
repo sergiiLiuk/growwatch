@@ -514,6 +514,8 @@
         "home_taskDone": "Hjem: udførte en opgave (Vand / Gød)",
         "home_jobDone": "Hjem: markerede en drivhusopgave som udført",
         "home_hideCaughtUp": "Hjem: skjulte Alt er klaret",
+        "home_installTap": "Hjem: trykkede Installér app",
+        "home_installDismiss": "Hjem: installationskort, Ikke nu",
         "home_sowTap": "Hjem: trykkede Så denne uge",
         "plants_quickLog": "Planter: åbnede Hurtig log",
         "plants_moveToBed": "Planter: flyttede til et bed",
@@ -550,12 +552,9 @@
     "createdHeader": "Oprettet",
     "actionsHeader": "Handlinger",
     "joined": "Tilmeldt",
-    "addUser": "Tilføj bruger",
     "editUser": "Redigér bruger",
     "edit": "Redigér",
     "delete": "Slet",
-    "password": "Adgangskode",
-    "passwordHint": "Mindst 8 tegn",
     "deleteConfirmTitle": "Slet {{ email }}?",
     "deleteConfirmBody": "Dette fjerner brugerkontoen, men beholder deres plantninger.",
     "lastActive": "Sidst aktiv",
@@ -1077,5 +1076,11 @@
       "FIG": "Dyrk i potte og hold den frostfri om vinteren.",
       "PEACH": "Plant i drivhuset eller op ad en varm mur."
     }
+  },
+  "install": {
+    "title": "Få appen på din telefon",
+    "body": "Åbn GrowWatch fra din startskærm, og få påmindelser som notifikationer.",
+    "ios": "Tryk på Del i din browser, og vælg \"Føj til hjemmeskærm\".",
+    "button": "Installér"
   }
 }

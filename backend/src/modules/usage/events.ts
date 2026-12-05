@@ -9,7 +9,7 @@ export const USAGE_EVENTS = [
     // Sow & plant
     'sow.sowTap', 'sow.plantTap', 'sow.yearCrop', 'sow.frostChange', 'sow.setupChange',
     // Home
-    'home.taskDone', 'home.jobDone', 'home.hideCaughtUp', 'home.sowTap',
+    'home.taskDone', 'home.jobDone', 'home.hideCaughtUp', 'home.sowTap', 'home.installTap', 'home.installDismiss',
     // Plants
     'plants.quickLog', 'plants.moveToBed', 'plants.bedsNudgeAdd', 'plants.bedsNudgeDismiss',
     // Add planting

@@ -7,7 +7,7 @@ export type UsageEvent =
   | 'page.home' | 'page.plants' | 'page.plant' | 'page.addPlanting' | 'page.beds' | 'page.calendar' | 'page.sow'
   | 'page.history' | 'page.forecast' | 'page.settings'
   | 'sow.sowTap' | 'sow.plantTap' | 'sow.yearCrop' | 'sow.frostChange' | 'sow.setupChange'
-  | 'home.taskDone' | 'home.jobDone' | 'home.hideCaughtUp' | 'home.sowTap'
+  | 'home.taskDone' | 'home.jobDone' | 'home.hideCaughtUp' | 'home.sowTap' | 'home.installTap' | 'home.installDismiss'
   | 'plants.quickLog' | 'plants.moveToBed' | 'plants.bedsNudgeAdd' | 'plants.bedsNudgeDismiss'
   | 'addPlanting.saved' | 'addPlanting.newBed';
 

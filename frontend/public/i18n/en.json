@@ -514,6 +514,8 @@
         "home_taskDone": "Home: did a task (Water / Fertilize)",
         "home_jobDone": "Home: marked a greenhouse job done",
         "home_hideCaughtUp": "Home: hid All caught up",
+        "home_installTap": "Home: tapped Install app",
+        "home_installDismiss": "Home: install card, Not now",
         "home_sowTap": "Home: tapped Sow this week",
         "plants_quickLog": "Plants: opened Quick log",
         "plants_moveToBed": "Plants: moved to a bed",
@@ -550,12 +552,9 @@
     "createdHeader": "Created",
     "actionsHeader": "Actions",
     "joined": "Joined",
-    "addUser": "Add user",
     "editUser": "Edit user",
     "edit": "Edit",
     "delete": "Delete",
-    "password": "Password",
-    "passwordHint": "Minimum 8 characters",
     "deleteConfirmTitle": "Delete {{ email }}?",
     "deleteConfirmBody": "This removes the user account but keeps their plantings.",
     "lastActive": "Last active",
@@ -1077,5 +1076,11 @@
       "FIG": "Grow in a pot and keep it frost-free in winter.",
       "PEACH": "Plant in the greenhouse or against a warm wall."
     }
+  },
+  "install": {
+    "title": "Get the app on your phone",
+    "body": "Open GrowWatch from your home screen, and get reminders as notifications.",
+    "ios": "In your browser, tap Share, then \"Add to Home Screen\".",
+    "button": "Install"
   }
 }

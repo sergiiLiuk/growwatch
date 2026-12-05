@@ -94,19 +94,6 @@ export class AdminService {
     );
   }
 
-  createUser(email: string, password: string, role: 'user' | 'superuser', tier: SubscriptionTier): Observable<AdminUser> {
-    return defer(() =>
-      this.apolloClient.mutate<{ adminCreateUser: AdminUser }>({
-        mutation: gql`
-          mutation AdminCreateUser($email: String!, $password: String!, $role: String!, $tier: String!) {
-            adminCreateUser(email: $email, password: $password, role: $role, tier: $tier) { ${USER_FIELDS} }
-          }
-        `,
-        variables: { email, password, role, tier },
-      }).then(result => result.data!.adminCreateUser)
-    );
-  }
-
   updateUser(userId: string, patch: { email?: string; role?: 'user' | 'superuser'; tier?: SubscriptionTier }): Observable<AdminUser> {
     return defer(() =>
       this.apolloClient.mutate<{ adminUpdateUser: AdminUser }>({
