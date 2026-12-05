@@ -37,17 +37,17 @@ interface DayCell {
   template: `
     <div class="gw-page !pt-0" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
 
-      <!-- Care (the week calendar) or Sow & plant -->
-      <div class="pt-4 flex justify-center">
-        <div class="inline-flex p-1 bg-gw-surface-muted rounded-xl" role="group" [attr.aria-label]="t('calendar.title')">
+      <!-- Care (the week calendar) or Sow & plant: two equal halves, the current one in the main button green -->
+      <nav class="mt-4 mb-1 grid grid-cols-2 gap-1 p-1 bg-white shadow-gw-sm rounded-2xl" [attr.aria-label]="t('calendar.title')">
           <a [routerLink]="[]" [queryParams]="{ view: null }" [attr.aria-current]="view() === 'care' ? 'page' : null" data-testid="cal-tab-care"
-             class="min-h-11 px-4 inline-flex items-center rounded-lg text-small font-medium transition-colors"
-             [class.bg-white]="view() === 'care'" [class.shadow-gw-sm]="view() === 'care'" [class.text-gw-text]="view() === 'care'" [class.text-gw-muted]="view() !== 'care'">{{ t('sow.tab.care') }}</a>
+             class="min-h-11 px-3 inline-flex items-center justify-center rounded-xl text-body font-medium text-center transition-colors"
+             [class.bg-gw-green-dark]="view() === 'care'" [class.text-white]="view() === 'care'"
+             [class.text-gw-muted]="view() !== 'care'" [class.hover:bg-gw-surface-muted]="view() !== 'care'">{{ t('sow.tab.care') }}</a>
           <a [routerLink]="[]" [queryParams]="{ view: 'sow' }" [attr.aria-current]="view() === 'sow' ? 'page' : null" data-testid="cal-tab-sow"
-             class="min-h-11 px-4 inline-flex items-center rounded-lg text-small font-medium transition-colors"
-             [class.bg-white]="view() === 'sow'" [class.shadow-gw-sm]="view() === 'sow'" [class.text-gw-text]="view() === 'sow'" [class.text-gw-muted]="view() !== 'sow'">{{ t('sow.tab.sow') }}</a>
-        </div>
-      </div>
+             class="min-h-11 px-3 inline-flex items-center justify-center rounded-xl text-body font-medium text-center transition-colors"
+             [class.bg-gw-green-dark]="view() === 'sow'" [class.text-white]="view() === 'sow'"
+             [class.text-gw-muted]="view() !== 'sow'" [class.hover:bg-gw-surface-muted]="view() !== 'sow'">{{ t('sow.tab.sow') }}</a>
+      </nav>
 
       @if (view() === 'sow') {
         <app-sow-plant />

@@ -29,11 +29,11 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
       } @else {
         <!-- What the dates count from -->
         <div class="mb-4 text-small text-gw-muted" data-testid="sow-basis">
-          <p>
-            {{ t('sow.lastFrost', { date: lastFrostLabel() }) }}
-            · {{ t('sow.setup.' + sowing.setup()) }}
-            <button type="button" class="btn-text min-h-11 px-1" (click)="editing.set(!editing())" [attr.aria-expanded]="editing()">{{ t('sow.change') }}</button>
-          </p>
+          <!-- Text on the left, Change on the right, so wrapping never leaves a gap in the sentence -->
+          <div class="flex items-center gap-2">
+            <p class="flex-1 min-w-0">{{ t('sow.lastFrost', { date: lastFrostLabel() }) }} · {{ t('sow.setup.' + sowing.setup()) }}</p>
+            <button type="button" class="btn-text min-h-11 px-1 shrink-0" (click)="editing.set(!editing())" [attr.aria-expanded]="editing()">{{ t('sow.change') }}</button>
+          </div>
           @if (sowing.settings()?.lastFrostSource === 'mild') {
             <p class="mt-1 text-gw-amber-dark" data-testid="sow-mild">{{ t('sow.lastFrostSource.mild') }}</p>
           }
