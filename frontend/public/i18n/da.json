@@ -665,10 +665,7 @@
       "sat": "Lør",
       "sun": "Søn"
     },
-    "status": {
-      "completed": "Fuldført",
-      "upcoming": "Kommende"
-    }
+    "overdue": "Forsinket"
   },
   "cropPlural": {
     "TOMATO": "Tomater",

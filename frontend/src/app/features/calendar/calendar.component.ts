@@ -147,24 +147,23 @@ interface DayCell {
                 <div class="flex flex-wrap items-center" [attr.data-testid]="'cal-row-' + e.id">
                   <a [routerLink]="['/plants', e.plantId]"
                      class="flex flex-1 min-w-0 items-center gap-3 pl-4 pr-3 py-3 hover:bg-gw-surface-muted transition-colors">
-                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-title shrink-0"
-                         [class]="getStyle(e.plantType).bg">
+                    <!-- Plant icon with the action as a small badge on its corner -->
+                    <div class="relative w-10 h-10 rounded-full flex items-center justify-center text-title shrink-0"
+                         [class]="getStyle(e.plantType).bg" aria-hidden="true">
                       {{ getStyle(e.plantType).emoji }}
-                    </div>
-                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-small shrink-0"
-                         [class]="actionBg(e.type)">
-                      {{ actionEmoji(e.type) }}
+                      <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full ring-2 ring-white flex items-center justify-center text-caption leading-none"
+                            [class]="actionBg(e.type)">{{ actionEmoji(e.type) }}</span>
                     </div>
                     <div class="flex-1 min-w-0">
-                      <div class="text-small font-semibold text-gw-text truncate">@if (statusOf(e) === 'completed') { <span aria-hidden="true">✓ </span> }{{ t('plantDetail.action.' + e.type) }}</div>
-                      <div class="text-caption text-gw-muted truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
-                    </div>
-                    <div class="text-right shrink-0">
-                      <div class="text-caption text-gw-muted tabular-nums">{{ formatTime(e.scheduledAt) }}</div>
-                      <span class="mt-0.5 inline-block text-caption px-2 py-0.5 rounded-full font-medium"
-                            [class]="statusPillClass(statusOf(e))">
-                        {{ t('calendar.status.' + statusOf(e)) }}
-                      </span>
+                      <div class="text-small font-semibold text-gw-text truncate">{{ e.plantName }} · {{ cropLabelFor(e) }}</div>
+                      <!-- Status as text: done (green), overdue (red), or coming up at its time -->
+                      @if (statusOf(e) === 'completed') {
+                        <div class="text-caption text-gw-green-dark truncate" data-testid="cal-row-status">✓ {{ t('plantDetail.logged.' + e.type) }} <span class="tabular-nums">{{ formatTime(e.scheduledAt) }}</span></div>
+                      } @else if (isOverdue(e)) {
+                        <div class="text-caption text-gw-red-dark truncate" data-testid="cal-row-status">{{ t('plantDetail.action.' + e.type) }} · {{ t('calendar.overdue') }}</div>
+                      } @else {
+                        <div class="text-caption text-gw-muted truncate" data-testid="cal-row-status">{{ t('plantDetail.action.' + e.type) }} · <span class="tabular-nums">{{ formatTime(e.scheduledAt) }}</span></div>
+                      }
                     </div>
                   </a>
                   @if (isDone(e)) {
@@ -176,8 +175,8 @@ interface DayCell {
                     <button type="button" (click)="markDone(e)" [disabled]="busy().has(e.id)"
                             [attr.aria-busy]="busy().has(e.id)"
                             [attr.aria-label]="t('calendar.doneFor', { name: e.plantName })"
-                            class="mr-3 min-h-11 px-3 rounded-xl bg-gw-green-light text-gw-green-dark text-small font-semibold shrink-0">
-                      ✓ {{ t('calendar.done') }}
+                            class="btn-primary px-3 mr-3 shrink-0">
+                      <span aria-hidden="true">{{ actionEmoji(e.type) }}</span> {{ t('plantDetail.action.' + e.type) }}
                     </button>
                   }
                 </div>
@@ -205,13 +204,11 @@ interface DayCell {
                     <div class="text-caption text-gw-muted uppercase">{{ formatMonthShort(e.scheduledAt) }} {{ e.scheduledAt.getDate() }}</div>
                     <div class="text-caption text-gw-muted mt-0.5">{{ formatWeekdayShort(e.scheduledAt) }}</div>
                   </div>
-                  <div class="w-9 h-9 rounded-full flex items-center justify-center text-title shrink-0"
-                       [class]="getStyle(e.plantType).bg">
+                  <div class="relative w-9 h-9 rounded-full flex items-center justify-center text-title shrink-0"
+                       [class]="getStyle(e.plantType).bg" aria-hidden="true">
                     {{ getStyle(e.plantType).emoji }}
-                  </div>
-                  <div class="w-6 h-6 rounded-full flex items-center justify-center text-caption shrink-0"
-                       [class]="actionBg(e.type)">
-                    {{ actionEmoji(e.type) }}
+                    <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full ring-2 ring-white flex items-center justify-center text-caption leading-none"
+                          [class]="actionBg(e.type)">{{ actionEmoji(e.type) }}</span>
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="text-caption font-semibold text-gw-text truncate">{{ t('plantDetail.action.' + e.type) }}</div>
@@ -459,10 +456,9 @@ export class CalendarComponent implements OnInit {
     return 'bg-gw-green';
   }
 
-  statusPillClass(status: 'completed' | 'upcoming'): string {
-    return status === 'completed'
-      ? 'bg-gw-green-light text-gw-green-dark'
-      : 'border border-gw-amber-dark text-gw-amber-dark bg-transparent';
+  /** A care reminder from an earlier day that has not been done (as on Home: today's reads as due today). */
+  isOverdue(e: PlantEvent): boolean {
+    return e.status === 'upcoming' && !this.isDone(e) && dayjs(e.scheduledAt).isBefore(dayjs().startOf('day'));
   }
 
   actionEmoji(type: string): string { return PLANT_ACTION_META[type as keyof typeof PLANT_ACTION_META]?.emoji ?? '•'; }

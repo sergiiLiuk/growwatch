@@ -665,10 +665,7 @@
       "sat": "Sat",
       "sun": "Sun"
     },
-    "status": {
-      "completed": "Completed",
-      "upcoming": "Upcoming"
-    }
+    "overdue": "Overdue"
   },
   "cropPlural": {
     "TOMATO": "Tomatoes",

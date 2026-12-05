@@ -16,7 +16,7 @@ const en = {
     title: 'Plants calendar', today: 'Today', prevWeek: 'Previous week', nextWeek: 'Next week', filterAll: 'All',
     weekday: { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' },
     noEventsThisDay: 'No events', eventCount: '{{ n }} events', eventCount_one: '1 event',
-    status: { completed: 'Completed', upcoming: 'Upcoming' },
+    overdue: 'Overdue',
     done: 'Done', doneFor: 'Done for {{ name }}', upcomingTitle: 'Upcoming', upcomingSubtitle: 'Next 7 days',
     noUpcomingTitle: 'Nothing', noUpcomingBody: 'Nothing',
   },
@@ -72,16 +72,17 @@ describe('CalendarComponent', () => {
     expect(text(f, 'h1 + p')).toBe('November 2026');
   });
 
-  it('after Done the row reads Completed and the undo bar sits in the row flow', () => {
+  it('a due row offers the action as a button; after it, the row reads done and the undo bar sits in the row flow', () => {
     const f = create();
     const row = () => f.nativeElement.querySelector('[data-testid="cal-row-reminder-r1-2026-12-01"]') as HTMLElement;
-    expect(row().textContent).toContain('Upcoming');
+    const status = () => row().querySelector('[data-testid="cal-row-status"]')!.textContent!.replace(/\s+/g, ' ').trim();
+    expect(status()).toBe('Water · 23:00');
+    expect(row().querySelector('button')!.textContent).toContain('Water');
 
     f.componentInstance.markDone(event());
     f.detectChanges();
 
-    expect(row().textContent).toContain('Completed');
-    expect(row().textContent).not.toContain('Upcoming');
+    expect(status()).toBe('✓ Watered 23:00');
     const bar = row().querySelector('[data-testid="cal-undo-bar"]') as HTMLElement;
     expect(bar.textContent).toContain('Watered');
     expect(bar.textContent).toContain('Undo');
@@ -90,7 +91,7 @@ describe('CalendarComponent', () => {
     expect(row().querySelector('button[aria-busy]')).toBeNull();
   });
 
-  it('undo brings the Upcoming row back', () => {
+  it('undo brings the due row back', () => {
     const f = create();
     f.componentInstance.markDone(event());
     f.detectChanges();
@@ -98,7 +99,19 @@ describe('CalendarComponent', () => {
     f.detectChanges();
     const row = f.nativeElement.querySelector('[data-testid="cal-row-reminder-r1-2026-12-01"]') as HTMLElement;
     expect(remove).toHaveBeenCalledWith('a1');
-    expect(row.textContent).toContain('Upcoming');
+    expect(row.querySelector('[data-testid="cal-row-status"]')!.textContent).not.toContain('Watered');
     expect(row.querySelector('[data-testid="cal-undo-bar"]')).toBeNull();
+  });
+
+  it('a reminder from an earlier day reads Overdue; one earlier today shows its time', () => {
+    TestBed.overrideProvider(PlantEventService, { useValue: { list: () => of([
+      event({ id: 'today', scheduledAt: dayjs('2026-12-01T08:00:00').toDate() }),
+      event({ id: 'yesterday', scheduledAt: dayjs('2026-11-30T08:00:00').toDate() }),
+    ]) } });
+    const f = create();
+    expect(text(f, '[data-testid="cal-row-today"] [data-testid="cal-row-status"]')).toContain('Water · 08:00');
+    f.componentInstance.selectDay(dayjs('2026-11-30').toDate());
+    f.detectChanges();
+    expect(text(f, '[data-testid="cal-row-yesterday"] [data-testid="cal-row-status"]')).toContain('Overdue');
   });
 });

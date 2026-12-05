@@ -158,8 +158,8 @@ import { pluralKey } from '../../core/utils/plural';
                   </a>
                   <button type="button" (click)="markJobDone(row)" [disabled]="jobBusy()"
                           [attr.aria-label]="t('calendar.doneFor', { name: row.title })"
-                          class="gw-done-btn">
-                    <span class="gw-done-ring"><app-icon name="check" class="w-5 h-5" /></span>
+                          class="btn-primary px-3 mr-3 shrink-0">
+                    {{ t('calendar.done') }}
                   </button>
                 }
               </li>
@@ -229,15 +229,16 @@ import { pluralKey } from '../../core/utils/plural';
                        class="flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 min-h-16 hover:bg-gw-surface-muted transition-colors">
                       <span class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center text-title leading-none shrink-0" aria-hidden="true">{{ item.plantEmoji }}</span>
                       <span class="flex-1 min-w-0">
-                        <span class="block text-body font-medium text-gw-text truncate">{{ item.actionLabel }} {{ item.plantName }}</span>
-                        <span class="block text-small truncate" [class.text-gw-red-dark]="item.overdueDays > 0" [class.text-gw-muted]="item.overdueDays === 0">{{ item.dueLabel }}</span>
+                        <span class="block text-body font-medium text-gw-text truncate">{{ item.plantName }}</span>
+                        <span class="block text-small truncate" [class.text-gw-red-dark]="item.overdueDays > 0" [class.text-gw-muted]="item.overdueDays === 0">@if (!item.canDone) { {{ item.actionLabel }} · }{{ item.dueLabel }}</span>
                       </span>
                     </a>
                     @if (item.canDone) {
+                      <!-- The button names the action, so it reads as "do this", not as a done tick. -->
                       <button type="button" (click)="markDone(item)" [disabled]="busy().has(item.id)" [attr.aria-busy]="busy().has(item.id)"
                               [attr.aria-label]="t('calendar.doneFor', { name: item.actionLabel + ' ' + item.plantName })"
-                              class="gw-done-btn">
-                        <span class="gw-done-ring"><app-icon name="check" class="w-5 h-5" /></span>
+                              class="btn-primary px-3 mr-3 shrink-0">
+                        <span aria-hidden="true">{{ item.emoji }}</span> {{ item.actionLabel }}
                       </button>
                     } @else {
                       <app-icon name="chevron-right" class="mr-4 w-4 h-4 text-gw-muted shrink-0" />

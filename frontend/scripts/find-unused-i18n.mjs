@@ -20,7 +20,7 @@ const flatten = (obj, prefix = '') =>
 const DYNAMIC_PREFIXES = [
   'cropPlural.', 'plantTypes.', 'plantTypeGroups.', 'plants.sortBy.',
   'forecast.alert.', 'forecast.badge.',
-  'calendar.weekday.', 'calendar.status.',
+  'calendar.weekday.',
   'plantDetail.action.', 'plantDetail.logged.',
   'harvest.rec.', 'harvest.tasteScale.', 'harvest.fertilityScale.', 'harvestAmount.unit.',
   'addPlanting.reminder.', 'addPlanting.seed', 'plantCare.amount.',
