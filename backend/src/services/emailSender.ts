@@ -116,33 +116,6 @@ export async function sendEmailVerificationEmail(email: string, verifyUrl: strin
     await sendOrStub('Email verification', email, locale, verifyUrl, VERIFY_COPY[locale]);
 }
 
-const TEST_COPY: Record<EmailLocale, { subject: string; body: string }> = {
-    en: { subject: 'GrowWatch test email', body: 'If you can read this, email delivery works.' },
-    da: { subject: 'GrowWatch test-e-mail', body: 'Kan du læse dette, virker e-mailen.' },
-};
-
-/**
- * Admin email check. Returns 'stub' when no RESEND_API_KEY is set (nothing is
- * sent), 'sent' on success, and rethrows the provider error otherwise.
- */
-export async function sendTestEmail(to: string, locale: EmailLocale = 'da'): Promise<'sent' | 'stub'> {
-    const client = getClient();
-    if (!client) return 'stub';
-    const c = TEST_COPY[locale];
-    const { error } = await client.emails.send({
-        from: FROM,
-        to,
-        subject: c.subject,
-        html: `<p style="font-family:sans-serif;font-size:15px;">${c.body}</p>`,
-        text: c.body,
-    });
-    if (error) {
-        console.error('Resend test email send failed:', error);
-        throw new Error(`Sending failed: ${(error as { message?: string }).message ?? 'unknown error'}`);
-    }
-    return 'sent';
-}
-
 // ─── Owner email per feedback report (English only, owner-facing) ──────────
 export interface FeedbackEmailReport {
     id: string;

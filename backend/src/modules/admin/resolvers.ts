@@ -1,10 +1,9 @@
-import { Plant, User, UserSettings } from '../../models';
+import { Plant, User } from '../../models';
 import { hashPassword } from '../../auth';
 import { Ctx, requireSuperuser } from '../../graphql/context';
 import { cascadeDeleteUser } from '../account/resolvers';
 import { forgetAccount } from '../../graphql/authContext';
 import { computeFunnel, topOtherCrops } from './funnel';
-import { sendTestEmail } from '../../services/emailSender';
 
 export const resolvers = {
     Query: {
@@ -36,13 +35,6 @@ export const resolvers = {
     },
 
     Mutation: {
-        sendTestEmail: async (_: any, __: any, ctx: Ctx) => {
-            const authUser = requireSuperuser(ctx);
-            const user = await User.findById(authUser.userId).select('email').lean();
-            if (!user) throw new Error('Unauthorized');
-            const settings = await UserSettings.findOne({ userId: authUser.userId }).select('locale').lean();
-            return sendTestEmail(user.email, settings?.locale === 'en' ? 'en' : 'da');
-        },
         setSubscriptionTier: async (_: any, { userId, tier }: { userId: string; tier: string }, ctx: Ctx) => {
             requireSuperuser(ctx);
             if (!['free', 'plus', 'pro'].includes(tier)) throw new Error('Invalid tier');

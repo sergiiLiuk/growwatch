@@ -578,12 +578,6 @@
       "noWishes": "No wishes yet",
       "otherCrops": "Most typed Other crops",
       "noOtherCrops": "No Other crops yet"
-    },
-    "testEmail": {
-      "button": "Send test email",
-      "sent": "Test email sent to {{ email }}. Check your inbox and spam folder.",
-      "stub": "Email isn't configured (RESEND_API_KEY missing). Links are only logged on the server.",
-      "failed": "Sending failed: {{ message }}"
     }
   },
   "forecast": {

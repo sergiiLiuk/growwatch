@@ -87,9 +87,8 @@ Mark each line ✅ or write what went wrong.
 
 ## 8. Admin and brief (your own superuser account)
 
-- [ ] Admin shows Launch funnel at the top, "Most wanted in Pro", "Other crops" (the crop you typed in section 2), Send test email and the users list with Last active.
+- [ ] Admin shows Launch funnel at the top, "Most wanted in Pro", "Other crops" (the crop you typed in section 2), Usage and the users list with Last active.
 - [ ] Home shows the morning brief before 12:00 and the evening brief later; a brief from an earlier part of the day does not show. It only mentions things that are true (plants, due tasks, weather).
-- [ ] Send test email: locally it says email isn't configured (expected). In production it should arrive in your inbox.
 - [ ] Your test account (signed in as itself) cannot open Admin.
 
 ## 9. Clean up
@@ -104,6 +103,6 @@ Do this after the PR is merged, the backup has run once and the migration is don
 - [ ] `https://<backend>/health` shows `"db":"up"` and a region starting with `europe-west4`.
 - [ ] Sign in (email and Google), add a plant, set a reminder for a few minutes from now; the push notification arrives and opens the plant.
 - [ ] Install to the home screen; it opens like an app.
-- [ ] Admin → Send test email arrives in your inbox.
+- [ ] "Forgot password" for a real account sends an email that arrives in your inbox.
 - [ ] Evening push (18:00–21:00, notifications and weather warnings on): with frost or heat tomorrow it warns about that; otherwise it may send tomorrow's top greenhouse job. At most one push per evening.
 - [ ] Your existing plants survived the migration.

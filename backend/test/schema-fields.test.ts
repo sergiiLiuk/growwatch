@@ -9,7 +9,7 @@ const MUTATION_FIELDS = [
     'addPlant', 'adminCreateUser', 'adminDeleteUser', 'adminUpdateUser', 'archivePlantWithSummary', 'archivePlants',
     'deleteMyAccount', 'dismissBedsNudge', 'hideCaughtUp', 'hideFeedbackStrip', 'joinWaitlist', 'leaveWaitlist', 'logPlantAction', 'login', 'markFeedbackAsked', 'regenerateBriefing',
     'register', 'removePlant', 'removePlantAction', 'removePlantReminder', 'requestEmailVerification',
-    'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendFeedback', 'sendTestEmail', 'setFeedbackStatus', 'setHarvestSummary', 'setPlantArchived',
+    'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendFeedback', 'setFeedbackStatus', 'setHarvestSummary', 'setPlantArchived',
     'setGrowingSetup', 'setLastFrostOverride', 'setPlantMonitored', 'setPlantReminder', 'setSubscriptionTier', 'snoozeReminder', 'snoozeReminderNudge',
     'subscribeToPush', 'trackUsage', 'unsubscribeFromPush', 'updatePlant', 'updateUserSettings', 'verifyEmail',
     'updatePlantAction', 'addGreenhouse', 'renameGreenhouse', 'removeGreenhouse', 'addBed', 'renameBed', 'removeBed', 'reorderBeds', 'movePlants',

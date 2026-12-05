@@ -50,11 +50,6 @@ interface UserFormState {
 
       <app-feedback-list />
 
-      <div class="mb-4">
-        <button type="button" class="btn-secondary" [disabled]="testEmailBusy()" (click)="sendTestEmail()">{{ t('admin.testEmail.button') }}</button>
-        <p role="status" class="mt-2 text-small" [class.text-gw-text]="!testEmailFailed()" [class.text-gw-red-dark]="testEmailFailed()">{{ testEmailMessage() }}</p>
-      </div>
-
       @if (loading()) {
         <app-loading label="admin.loadingUsers" />
       } @else if (users().length === 0) {
@@ -185,9 +180,6 @@ export class AdminComponent implements OnInit {
   deletingUser = signal<AdminUser | null>(null);
 
   funnel = signal<Funnel | null>(null);
-  testEmailBusy = signal(false);
-  testEmailMessage = signal('');
-  testEmailFailed = signal(false);
 
   currentUserId = () => this.auth.user()?.userId ?? null;
 
@@ -196,27 +188,6 @@ export class AdminComponent implements OnInit {
     this.adminService.funnel().subscribe({
       next: f => this.funnel.set(f),
       error: () => { /* the users list still works without the funnel */ },
-    });
-  }
-
-  sendTestEmail() {
-    this.testEmailBusy.set(true);
-    this.testEmailFailed.set(false);
-    this.testEmailMessage.set('');
-    this.adminService.sendTestEmail().subscribe({
-      next: result => {
-        this.testEmailBusy.set(false);
-        this.testEmailMessage.set(this.transloco.translate(
-          result === 'stub' ? 'admin.testEmail.stub' : 'admin.testEmail.sent',
-          { email: this.auth.user()?.email ?? '' },
-        ));
-      },
-      error: err => {
-        this.testEmailBusy.set(false);
-        this.testEmailFailed.set(true);
-        const message = String(err?.message ?? '').replace(/^Sending failed:\s*/, '');
-        this.testEmailMessage.set(this.transloco.translate('admin.testEmail.failed', { message }));
-      },
     });
   }
 

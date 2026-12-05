@@ -58,7 +58,5 @@ export const typeDefs = gql`
     adminCreateUser(email: String!, password: String!, role: String!, tier: String!): User!
     adminUpdateUser(userId: String!, email: String, role: String, tier: String): User!
     adminDeleteUser(userId: String!): Boolean!
-    "Sends a short test message to the caller's address: 'sent', or 'stub' when no email provider is configured."
-    sendTestEmail: String!
   }
 `;

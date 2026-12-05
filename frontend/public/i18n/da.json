@@ -578,12 +578,6 @@
       "noWishes": "Ingen ønsker endnu",
       "otherCrops": "Mest indtastede andre afgrøder",
       "noOtherCrops": "Ingen andre afgrøder endnu"
-    },
-    "testEmail": {
-      "button": "Send test-e-mail",
-      "sent": "Test-e-mail sendt til {{ email }}. Tjek din indbakke og spam.",
-      "stub": "E-mail er ikke sat op (RESEND_API_KEY mangler). Links bliver kun logget på serveren.",
-      "failed": "Afsendelse mislykkedes: {{ message }}"
     }
   },
   "forecast": {

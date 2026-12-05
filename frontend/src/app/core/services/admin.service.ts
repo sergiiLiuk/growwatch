@@ -94,15 +94,6 @@ export class AdminService {
     );
   }
 
-  /** Resolves to 'sent' or 'stub'; rejects with the provider error. */
-  sendTestEmail(): Observable<'sent' | 'stub'> {
-    return defer(() =>
-      this.apolloClient.mutate<{ sendTestEmail: string }>({
-        mutation: gql`mutation SendTestEmail { sendTestEmail }`,
-      }).then(r => (r.data!.sendTestEmail === 'stub' ? 'stub' : 'sent'))
-    );
-  }
-
   createUser(email: string, password: string, role: 'user' | 'superuser', tier: SubscriptionTier): Observable<AdminUser> {
     return defer(() =>
       this.apolloClient.mutate<{ adminCreateUser: AdminUser }>({
