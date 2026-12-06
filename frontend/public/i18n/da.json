@@ -1249,6 +1249,7 @@
     "noBedsTitle": "Ingen bede endnu",
     "noBedsBody": "Opret bedene i dit drivhus for at se, hvad der vokser hvor.",
     "empty": "Tomt",
-    "more": "+{{ n }} mere"
+    "notPlacedTitle": "Ikke i et bed endnu",
+    "inTotal": "Alt der vokser · {{ n }} plantninger"
   }
 }

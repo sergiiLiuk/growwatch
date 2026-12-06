@@ -1249,6 +1249,7 @@
     "noBedsTitle": "Ingen bed ennå",
     "noBedsBody": "Legg til bedene i drivhuset ditt for å se hva som vokser hvor.",
     "empty": "Tomt",
-    "more": "+{{ n }} til"
+    "notPlacedTitle": "Ikke i et bed ennå",
+    "inTotal": "Alt som vokser · {{ n }} plantinger"
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGreenhouseMap } from './greenhouse-map';
+import { bedSpots, buildGreenhouseMap } from './greenhouse-map';
 
 const greenhouses = [
   { id: 'g1', name: 'Greenhouse', order: 0, beds: [
@@ -32,5 +32,21 @@ describe('buildGreenhouseMap', () => {
     ], greenhouses);
     expect(map.greenhouses[0].beds[1].crops.map(c => [c.key, c.plants])).toEqual([['OTHER:okra', 2], ['OTHER:ginger', 1]]);
     expect(map.notPlaced).toBeNull();
+  });
+});
+
+describe('bedSpots', () => {
+  it('draws one spot per plant, every crop first, then caps and counts the rest', () => {
+    const map = buildGreenhouseMap([p('a', 'TOMATO', 'b1', 10), p('b', 'BASIL', 'b1', 1), p('c', 'PEPPER', 'b1', 2)], greenhouses);
+    const { spots, more } = bedSpots(map.greenhouses[0].beds[0], 6);
+    const types = spots.map(s => (s.plant as { type: string }).type);
+    expect(types).toEqual(['TOMATO', 'TOMATO', 'TOMATO', 'PEPPER', 'PEPPER', 'BASIL']);
+    expect(more).toBe(7);
+  });
+
+  it('draws everything when it fits', () => {
+    const map = buildGreenhouseMap([p('a', 'TOMATO', 'b1', 2)], greenhouses);
+    expect(bedSpots(map.greenhouses[0].beds[0], 12)).toMatchObject({ more: 0 });
+    expect(bedSpots(map.greenhouses[0].beds[0], 12).spots).toHaveLength(2);
   });
 });

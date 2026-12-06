@@ -1249,6 +1249,7 @@
     "noBedsTitle": "No beds yet",
     "noBedsBody": "Add your greenhouse beds to see what grows where.",
     "empty": "Empty",
-    "more": "+{{ n }} more"
+    "notPlacedTitle": "Not in a bed yet",
+    "inTotal": "Everything growing · {{ n }} plantings"
   }
 }

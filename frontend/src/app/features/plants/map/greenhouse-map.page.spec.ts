@@ -8,7 +8,8 @@ import { Greenhouse, PlaceService } from '../../../core/services/place.service';
 import { GreenhouseMapPage } from './greenhouse-map.page';
 
 const en = {
-  map: { title: 'Greenhouse map', subtitle: 'S', noBedsTitle: 'No beds yet', noBedsBody: 'B', empty: 'Empty', more: '+{{ n }} more' },
+  map: { title: 'Greenhouse map', subtitle: 'S', noBedsTitle: 'No beds yet', noBedsBody: 'B', empty: 'Empty',
+    notPlacedTitle: 'Not in a bed yet', inTotal: 'Everything growing · {{ n }} plantings' },
   places: { notPlacedYet: 'Not placed yet', nudgeAdd: 'Add beds', noBeds: 'No beds yet.', emptyBed: 'Nothing planted here yet.',
     plantingCount: '{{ n }} plantings', plantingCountOne: '1 planting' },
   plants: { plantCount: '{{ n }} plants', plantCountOne: '1 plant', plantedOnDate: 'planted {{ date }}', addFirstPlanting: 'Add' },
@@ -63,12 +64,13 @@ describe('GreenhouseMapPage', () => {
     const el: HTMLElement = f.nativeElement;
 
     const left = el.querySelector('[data-testid="map-bed-b1"]')!;
-    expect(left.textContent).toContain('Left');
-    expect(left.textContent).toContain('6 plants');
-    expect(left.textContent).toContain('Tomato · 4');
-    expect(left.textContent).toContain('Basil · 2');
+    expect(left.getAttribute('aria-label')).toBe('Left, 6 plants: Tomato 4, Basil 2');
+    expect(left.querySelectorAll('.plant').length).toBe(6);
     expect(el.querySelector('[data-testid="map-bed-b2"]')!.textContent).toContain('Empty');
-    expect(el.querySelector('[data-testid="map-not-placed"]')!.textContent).toContain('1 plant');
+    expect(el.querySelector('[data-testid="map-not-placed"] .pot')).toBeTruthy();
+    const legend = el.querySelector('[data-testid="map-legend"]')!.textContent!.replace(/\s+/g, ' ');
+    expect(legend).toContain('3 plantings');
+    expect(legend).toMatch(/Tomato\s*5/);
 
     (left as HTMLButtonElement).click();
     f.detectChanges();

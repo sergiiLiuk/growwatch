@@ -70,3 +70,31 @@ export function buildGreenhouseMap<P extends MapPlant>(plants: P[], greenhouses:
       : null,
   };
 }
+
+/** One drawn plant in a bed: which crop, and a stable key for the list. */
+export interface MapSpot<P> { key: string; plant: P; }
+
+/**
+ * The plants to draw in a bed, one per plant, crops kept together (biggest
+ * first) so a bed reads like rows. At most `cap` are drawn; `more` is the rest.
+ * Each crop gets a fair share of the space so a small crop is never pushed out.
+ */
+export function bedSpots<P extends MapPlant>(bed: Pick<MapBed<P>, 'crops' | 'plants'>, cap: number): { spots: MapSpot<P>[]; more: number } {
+  const shares = bed.crops.map(c => ({ c, n: 0 }));
+  let left = Math.min(cap, bed.plants);
+  // Round-robin one plant at a time, so every crop shows before any crop gets a second.
+  while (left > 0) {
+    let placed = false;
+    for (const s of shares) {
+      if (left > 0 && s.n < s.c.plants) { s.n++; left--; placed = true; }
+    }
+    if (!placed) break;
+  }
+  const spots = shares.flatMap(s => Array.from({ length: s.n }, (_, i) => ({ key: `${s.c.key}-${i}`, plant: s.c.plant })));
+  return { spots, more: bed.plants - spots.length };
+}
+
+/** Totals per crop across all plantings, most plants first: the map's legend. */
+export function cropTotals<P extends MapPlant>(plants: P[]): MapCrop<P>[] {
+  return cropsOf(plants);
+}
