@@ -67,13 +67,13 @@ export class InstallService {
   }
 }
 
-function isStandalone(): boolean {
+export function isStandalone(): boolean {
   const nav = navigator as Navigator & { standalone?: boolean };
   return nav.standalone === true || (window.matchMedia?.('(display-mode: standalone)').matches ?? false);
 }
 
 /** iPad Safari reports itself as a Mac, but has a touch screen. */
-function isIos(): boolean {
+export function isIos(): boolean {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 }
 

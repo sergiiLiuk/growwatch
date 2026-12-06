@@ -245,6 +245,7 @@
     "turnOn": "Turn on",
     "pushBlocked": "Notifications are blocked. Allow them for GrowWatch in your browser or phone settings.",
     "pushUnsupported": "This browser can't show notifications.",
+    "pushUnsupportedIos": "On iPhone, add GrowWatch to your Home Screen first (Share, then Add to Home Screen), then turn on notifications.",
     "pushFailed": "Couldn't turn on notifications. Try again.",
     "dueInDaysOne": "Due in 1 day",
     "next": "Next",

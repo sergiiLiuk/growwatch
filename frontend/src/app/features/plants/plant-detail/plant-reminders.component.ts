@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import dayjs from 'dayjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { PLANT_ACTION_META } from '../../../core/constants/plant-actions';
-import { PushResult, PushService, pushResultMessage } from '../../../core/services/push.service';
+import { PushResult, PushService, pushResultMessage, pushUnsupportedKey } from '../../../core/services/push.service';
 import { PlantReminder, ReminderActionType, ReminderService, ReminderSetOptions } from '../../../core/services/reminder.service';
 import { ToastService, reportFor } from '../../../core/services/toast.service';
 import { DEFAULT_REMINDER_TIME } from '../../../core/utils/planting';
@@ -120,7 +120,7 @@ export class PlantRemindersComponent {
   readonly showPushStatus = computed(() => this.push.known() && !this.push.enabled());
   readonly pushMessage = computed(() => {
     if (this.push.enabled()) return null;
-    return this.push.isSupported() ? this.pushResultKey() : 'reminders.pushUnsupported';
+    return this.push.isSupported() ? this.pushResultKey() : pushUnsupportedKey();
   });
 
   readonly rows = computed(() => REMINDER_TYPES.map(type => ({

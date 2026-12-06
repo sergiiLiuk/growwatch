@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { SwPush } from '@angular/service-worker';
 import { ApolloClient, gql } from '@apollo/client/core';
 import { GraphQLClientService } from './graphql-client.service';
+import { isIos, isStandalone } from './install.service';
 
 const VAPID_QUERY = gql`query VapidPublicKey { vapidPublicKey }`;
 const SUBSCRIBE = gql`
@@ -24,7 +25,12 @@ const RESULT_MESSAGES: Record<PushResult, string | null> = {
 
 /** Translation key to show for a result (null for granted). Used by the plant page and Settings. */
 export function pushResultMessage(result: PushResult): string | null {
-  return RESULT_MESSAGES[result];
+  return result === 'unsupported' ? pushUnsupportedKey() : RESULT_MESSAGES[result];
+}
+
+/** iPhone and iPad only allow web push once the app is on the Home Screen, so say that instead of "this browser can't". */
+export function pushUnsupportedKey(): string {
+  return isIos() && !isStandalone() ? 'reminders.pushUnsupportedIos' : 'reminders.pushUnsupported';
 }
 
 @Injectable({ providedIn: 'root' })

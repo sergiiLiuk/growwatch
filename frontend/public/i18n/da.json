@@ -245,6 +245,7 @@
     "turnOn": "Slå til",
     "pushBlocked": "Notifikationer er blokeret. Tillad dem for GrowWatch i indstillingerne for din browser eller telefon.",
     "pushUnsupported": "Denne browser kan ikke vise notifikationer.",
+    "pushUnsupportedIos": "På iPhone skal du først lægge GrowWatch på hjemmeskærmen (Del, så Føj til hjemmeskærm) og derefter slå notifikationer til.",
     "pushFailed": "Notifikationer kunne ikke slås til. Prøv igen.",
     "dueInDaysOne": "Om 1 dag",
     "next": "Næste",
