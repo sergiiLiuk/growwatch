@@ -331,7 +331,7 @@ import { followUpsDue, issueName } from '../../core/utils/issues';
       <!-- Plants strip -->
       <div class="mb-5">
         <p class="font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('nav.plants') }}</p>
-        <div class="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1" style="scrollbar-width:none">
+        <div class="flex gap-3 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-1 -mx-1 px-1" style="scrollbar-width:none">
           @for (plant of plants(); track plant.id) {
             <a [routerLink]="['/plants', plant.id]"
                class="relative flex-shrink-0 w-32 bg-white shadow-gw-sm rounded-2xl p-3 flex flex-col items-center gap-2 text-center hover:shadow-gw-md transition-shadow">
