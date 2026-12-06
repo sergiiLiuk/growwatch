@@ -50,8 +50,8 @@ describe('reminder scheduler', () => {
         ]);
         await tick(async () => {});
         const titles = Object.fromEntries(send.mock.calls.map(([userId, p]: any) => [userId, p.title]));
-        expect(titles[a.userId]).toBe('💧 Time to water: Mint');
-        expect(titles[b.userId]).toBe('💧 Tid til at vande: Mynte');
+        expect(titles[a.userId]).toBe('💧 Water Mint');
+        expect(titles[b.userId]).toBe('💧 Vand Mynte');
     });
 
     it('still sends reminders when the weather tick throws', async () => {
