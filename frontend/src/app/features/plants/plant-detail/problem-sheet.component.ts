@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { PlantProblem, SYMPTOMS, Symptom, rankProblems, searchProblems } from '../../../core/constants/plant-problems';
+import { PlantProblem, searchProblems } from '../../../core/constants/plant-problems';
 import { PlantIssue, PlantIssueService } from '../../../core/services/plant-issue.service';
 import { ToastService, reportFor } from '../../../core/services/toast.service';
 import { UsageService } from '../../../core/services/usage.service';
@@ -11,8 +11,8 @@ import { InputDirective } from '../../../shared/components/field/input.directive
 type Step = 'pick' | 'detail' | 'other';
 
 /**
- * "What's wrong?": tick what you see (or search the name), pick the likely problem, read what it
- * looks like and what to do, and log it as an open problem on the plant. Advice is non-chemical.
+ * "What's wrong?": pick the problem by name (or search), read the general tips and log it as an open
+ * problem on the plant. No diagnosis; the tips are non-chemical.
  */
 @Component({
   selector: 'app-problem-sheet',
@@ -22,21 +22,10 @@ type Step = 'pick' | 'detail' | 'other';
       <app-dialog [open]="open()" variant="sheet" [title]="t('problems.title')" [returnFocus]="returnFocus()" (closed)="close()">
         @switch (step()) {
           @case ('pick') {
-            <p class="text-small text-gw-muted mb-3">{{ t('problems.pickHint') }}</p>
             <input gwInput type="search" [attr.aria-label]="t('problems.search')" [placeholder]="t('problems.search')"
                    [ngModel]="query()" (ngModelChange)="query.set($event)" data-testid="problem-search" autocomplete="off" />
-            <div class="flex flex-wrap gap-2 mt-3" role="group" [attr.aria-label]="t('problems.pickHint')">
-              @for (s of symptoms; track s) {
-                <button type="button" (click)="toggle(s)" [attr.aria-pressed]="ticked().has(s)" [attr.data-testid]="'symptom-' + s"
-                        class="min-h-11 px-3 rounded-xl border text-small transition-colors"
-                        [class.border-gw-green-dark]="ticked().has(s)" [class.bg-gw-green-light]="ticked().has(s)" [class.text-gw-green-dark]="ticked().has(s)"
-                        [class.border-gw-border]="!ticked().has(s)" [class.text-gw-text]="!ticked().has(s)">{{ t('problems.symptom.' + s) }}</button>
-              }
-            </div>
-
             @if (candidates().length > 0) {
-              <h3 class="text-caption text-gw-muted mt-4 mb-2 font-medium uppercase tracking-wide">{{ t('problems.likely') }}</h3>
-              <ul class="shadow-gw-sm rounded-xl divide-y divide-gw-border" data-testid="problem-candidates">
+              <ul class="mt-3 shadow-gw-sm rounded-xl divide-y divide-gw-border" data-testid="problem-candidates">
                 @for (p of candidates(); track p.key) {
                   <li>
                     <button type="button" (click)="choose(p)" [attr.data-testid]="'problem-' + p.key"
@@ -47,8 +36,8 @@ type Step = 'pick' | 'detail' | 'other';
                   </li>
                 }
               </ul>
-            } @else if (ticked().size > 0 || query().trim()) {
-              <p class="text-small text-gw-muted mt-4" data-testid="problem-no-match">{{ t('problems.noMatch') }}</p>
+            } @else {
+              <p class="text-small text-gw-muted mt-3" data-testid="problem-no-match">{{ t('problems.noMatch') }}</p>
             }
             <button type="button" (click)="step.set('other')" class="btn-text mt-3 px-0 justify-start" data-testid="problem-other">{{ t('problems.somethingElse') }}</button>
           }
@@ -56,9 +45,7 @@ type Step = 'pick' | 'detail' | 'other';
             @if (selected(); as p) {
               <div data-testid="problem-detail">
                 <h3 class="text-title font-semibold text-gw-text flex items-center gap-2"><span aria-hidden="true">{{ p.emoji }}</span> {{ t('problems.item.' + p.key + '.name') }}</h3>
-                <h4 class="text-caption text-gw-muted mt-4 mb-1 font-medium uppercase tracking-wide">{{ t('problems.looksLike') }}</h4>
-                <p class="text-body text-gw-text">{{ t('problems.item.' + p.key + '.looks') }}</p>
-                <h4 class="text-caption text-gw-muted mt-4 mb-1 font-medium uppercase tracking-wide">{{ t('problems.whatToDo') }}</h4>
+                <h4 class="text-caption text-gw-muted mt-3 mb-1 font-medium uppercase tracking-wide">{{ t('problems.whatToDo') }}</h4>
                 <ol class="list-decimal pl-5 flex flex-col gap-1.5 text-body text-gw-text">
                   @for (n of stepNumbers(p); track n) { <li>{{ t('problems.item.' + p.key + '.do' + n) }}</li> }
                 </ol>
@@ -97,25 +84,17 @@ export class ProblemSheetComponent {
   reported = output<PlantIssue>();
   cancelled = output<void>();
 
-  readonly symptoms = SYMPTOMS;
   step = signal<Step>('pick');
-  ticked = signal<ReadonlySet<Symptom>>(new Set());
   query = signal('');
   customName = signal('');
   selected = signal<PlantProblem | null>(null);
   saving = signal(false);
 
-  /** Typed name wins; otherwise the ticked symptoms, best match first. */
+  /** Every problem, narrowed by what is typed. */
   candidates = computed(() => {
     this.transloco.getActiveLang();
-    const q = this.query().trim();
-    if (q) return searchProblems(q, key => this.transloco.translate(`problems.item.${key}.name`));
-    return rankProblems([...this.ticked()]);
+    return searchProblems(this.query(), key => this.transloco.translate(`problems.item.${key}.name`));
   });
-
-  toggle(s: Symptom) {
-    this.ticked.update(set => { const next = new Set(set); if (next.has(s)) next.delete(s); else next.add(s); return next; });
-  }
 
   choose(p: PlantProblem) {
     this.selected.set(p);
@@ -133,7 +112,7 @@ export class ProblemSheetComponent {
     if (!other && !p) return;
     this.saving.set(true);
     try {
-      const issue = await this.issues.report(this.plantId(), other ? 'other' : p!.key, [...this.ticked()], other ? this.customName().trim() : undefined);
+      const issue = await this.issues.report(this.plantId(), other ? 'other' : p!.key, other ? this.customName().trim() : undefined);
       this.usage.track('problem.reported');
       this.toast.success('problems.logged');
       this.reset();
@@ -154,7 +133,6 @@ export class ProblemSheetComponent {
 
   private reset() {
     this.step.set('pick');
-    this.ticked.set(new Set());
     this.query.set('');
     this.customName.set('');
     this.selected.set(null);

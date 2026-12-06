@@ -21,61 +21,61 @@ import { ProblemSheetComponent } from './problem-sheet.component';
   imports: [FormsModule, TranslocoDirective, InputDirective, ProblemSheetComponent],
   template: `
     <section class="mb-4" aria-labelledby="problems-heading" *transloco="let t" data-testid="plant-problems" [hidden]="readOnly() && open().length + resolved().length === 0">
-      <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="flex items-center justify-between gap-2 mb-1">
         <h2 id="problems-heading" class="text-caption text-gw-muted font-medium uppercase tracking-wide">
           {{ t('problems.sectionTitle') }}
           @if (open().length > 0) { <span class="text-gw-red-dark normal-case tracking-normal" data-testid="problems-open-count">· {{ t(pluralKey('problems.openCount', open().length), { n: open().length }) }}</span> }
         </h2>
+        @if (!readOnly()) {
+          <button #reportButton type="button" class="btn-text -mr-3" data-testid="problem-report" (click)="openSheet(reportButton)">{{ t('problems.tile') }}</button>
+        }
       </div>
 
-      <div class="bg-white shadow-gw-sm rounded-2xl p-3 flex flex-col gap-3">
-        @if (!readOnly()) {
-          <button #reportButton type="button" class="btn-secondary w-full justify-start" data-testid="problem-report" (click)="openSheet(reportButton)">
-            {{ t('problems.tile') }}
-          </button>
-        }
-
+      <div class="flex flex-col gap-2">
         @for (i of open(); track i.id) {
-          <article class="rounded-xl border border-gw-border p-3" [attr.data-testid]="'issue-' + i.id">
-            <div class="flex items-start gap-2">
+          <article class="bg-white shadow-gw-sm rounded-2xl p-4" [attr.data-testid]="'issue-' + i.id">
+            <div class="flex items-center gap-3">
               <span class="text-title leading-none" aria-hidden="true">{{ emoji(i) }}</span>
-              <div class="flex-1 min-w-0">
-                <h3 class="text-body font-medium text-gw-text break-words">{{ name(i, t) }}</h3>
+              <div class="min-w-0">
+                <h3 class="text-body font-semibold text-gw-text break-words">{{ name(i, t) }}</h3>
                 <p class="text-caption text-gw-muted">{{ t('problems.since', { date: date(i.startedAt) }) }}</p>
               </div>
             </div>
-            @for (n of i.notes; track $index) {
-              <p class="mt-2 text-small text-gw-text break-words"><span class="text-caption text-gw-muted">{{ date(n.at) }}</span> {{ n.text }}</p>
+            @if (i.notes.length > 0) {
+              <ul class="mt-3 flex flex-col gap-1.5 border-l-2 border-gw-border pl-3">
+                @for (n of i.notes; track $index) {
+                  <li class="text-small text-gw-text break-words"><span class="text-caption text-gw-muted">{{ date(n.at) }}</span> {{ n.text }}</li>
+                }
+              </ul>
             }
             @if (!readOnly()) {
               @if (noteFor() === i.id) {
-                <form class="mt-2 flex items-center gap-2" (ngSubmit)="saveNote(i)">
+                <form class="mt-3 flex items-center gap-2" (ngSubmit)="saveNote(i)">
                   <input gwInput type="text" maxlength="500" name="note" [attr.aria-label]="t('problems.addNote')" [placeholder]="t('problems.notePlaceholder')"
                          [ngModel]="noteText()" (ngModelChange)="noteText.set($event)" data-testid="issue-note-input" autocomplete="off" />
                   <button type="submit" class="btn-primary shrink-0" [disabled]="!noteText().trim() || busy()">{{ t('problems.save') }}</button>
                 </form>
               }
-              <div class="mt-2 flex flex-wrap items-center gap-x-2">
+              <div class="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-gw-border pt-2 -mx-1">
+                <button type="button" class="btn-text text-gw-green-dark" [disabled]="busy()" (click)="resolve(i)" data-testid="issue-resolve">{{ t('problems.markResolved') }}</button>
                 @if (noteFor() !== i.id) {
-                  <button type="button" class="btn-text px-0" (click)="startNote(i)" data-testid="issue-add-note">{{ t('problems.addNote') }}</button>
+                  <button type="button" class="btn-text" (click)="startNote(i)" data-testid="issue-add-note">{{ t('problems.addNote') }}</button>
                 }
-                <button type="button" class="btn-primary" [disabled]="busy()" (click)="resolve(i)" data-testid="issue-resolve">{{ t('problems.markResolved') }}</button>
-                <button type="button" class="btn-text text-gw-red-dark" [disabled]="busy()" (click)="remove(i)">{{ t('problems.delete') }}</button>
+                <button type="button" class="btn-text text-gw-muted ml-auto" [disabled]="busy()" (click)="remove(i)">{{ t('problems.delete') }}</button>
               </div>
             }
           </article>
         }
 
         @for (i of resolved(); track i.id) {
-          <article class="rounded-xl bg-gw-surface-muted p-3" [attr.data-testid]="'issue-' + i.id">
+          <article class="rounded-2xl bg-gw-surface-muted px-4 py-3" [attr.data-testid]="'issue-' + i.id">
             <div class="flex items-center gap-2">
-              <span aria-hidden="true">✓</span>
               <div class="flex-1 min-w-0">
                 <h3 class="text-small font-medium text-gw-text break-words">{{ name(i, t) }}</h3>
                 <p class="text-caption text-gw-muted">{{ t('problems.since', { date: date(i.startedAt) }) }} · {{ t('problems.resolvedOn', { date: date(i.resolvedAt!) }) }}</p>
               </div>
               @if (!readOnly()) {
-                <button type="button" class="btn-text shrink-0" [disabled]="busy()" (click)="reopen(i)">{{ t('problems.reopen') }}</button>
+                <button type="button" class="btn-text shrink-0 -mr-3" [disabled]="busy()" (click)="reopen(i)">{{ t('problems.reopen') }}</button>
               }
             </div>
             @for (n of i.notes; track $index) {
@@ -83,7 +83,6 @@ import { ProblemSheetComponent } from './problem-sheet.component';
             }
           </article>
         }
-
       </div>
     </section>
 
@@ -117,7 +116,7 @@ export class PlantProblemsComponent {
   }
 
   name(i: PlantIssue, t: (k: string, p?: Record<string, unknown>) => string) { return issueName(i, t); }
-  emoji(i: PlantIssue) { return PROBLEM_BY_KEY.get(i.key)?.emoji ?? '🩺'; }
+  emoji(i: PlantIssue) { return PROBLEM_BY_KEY.get(i.key)?.emoji ?? '🌱'; }
   date(d: Date) { return formatPlantedDate(d, this.transloco.getActiveLang()); }
 
   openSheet(button: HTMLElement) {

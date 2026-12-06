@@ -1094,16 +1094,13 @@
   "problems": {
     "tile": "Meld et problem",
     "title": "Hvad er der galt?",
-    "pickHint": "Sæt kryds ved det, du ser, eller søg på navn.",
     "search": "Søg på navn, fx bladlus",
-    "likely": "Mest sandsynligt",
-    "noMatch": "Ingen match. Prøv andre tegn, eller beskriv det selv.",
+    "noMatch": "Ingen match. Brug \"Noget andet\" til selv at beskrive det.",
     "somethingElse": "Noget andet",
     "otherTitle": "Beskriv problemet",
     "otherPlaceholder": "Fx: brune bladkanter",
-    "looksLike": "Sådan ser det ud",
-    "whatToDo": "Hvad du kan gøre",
-    "thisLooksRight": "Det passer",
+    "whatToDo": "Generelle råd",
+    "thisLooksRight": "Registrér problemet",
     "back": "Tilbage",
     "disclaimer": "Det er generelle råd, ikke en mirakelkur. Tjek lokale regler og etiketten, før du bruger et produkt.",
     "logged": "Problem registreret. Vi spørger om nogle dage, hvordan det går.",
@@ -1131,145 +1128,111 @@
     "adminWhat": "Problem",
     "adminLogged": "Registreret",
     "adminResolved": "Løst",
-    "symptom": {
-      "yellow_leaves": "Gule blade",
-      "white_powder": "Hvidt pulver på bladene",
-      "sticky_leaves": "Klistrede blade",
-      "holes_in_leaves": "Huller i bladene",
-      "dark_spots": "Mørke pletter",
-      "wilting": "Visne planter",
-      "curled_leaves": "Krøllede eller snoede blade",
-      "webbing": "Fine spind",
-      "tiny_insects": "Små insekter",
-      "grey_mould": "Grå, luftig skimmel",
-      "fruit_rot": "Rådne frugter",
-      "seedlings_collapse": "Små planter, der vælter",
-      "no_fruit": "Blomster falder af, ingen frugt",
-      "mottled_leaves": "Plettede eller blege blade"
-    },
     "item": {
       "aphids": {
         "name": "Bladlus",
-        "looks": "Små grønne, sorte eller grå insekter i klynger på nye skud og under bladene. Bladene krøller og er klistrede.",
         "do1": "Skyl dem af med en kraftig vandstråle, eller tør dem af med hånden.",
         "do2": "Klip kraftigt angrebne skud af, og smid dem ud.",
         "do3": "Se efter myrer, som passer bladlus. Mariehøns og guldøjer æder dem; fjern dem ikke."
       },
       "whitefly": {
         "name": "Hvid flue",
-        "looks": "Små hvide fluer, der flyver op i en sky, når du rører planten. Bladene er klistrede og kan blive gule.",
         "do1": "Hæng gule limfælder op ved planterne.",
         "do2": "Fjern og smid de mest angrebne blade ud, og se efter på undersiden.",
         "do3": "Luft godt ud. I et drivhus kan man sætte snyltehvepse (Encarsia) ud mod dem."
       },
       "spider_mites": {
         "name": "Spindemider",
-        "looks": "Fine spind mellem blade og skud, og bleg prikning på bladene. Værst i varm, tør luft.",
         "do1": "Øg luftfugtigheden, og sprøjt bladene med almindeligt vand, også på undersiden.",
         "do2": "Fjern kraftigt angrebne blade, og smid dem ud.",
         "do3": "Rovmider (Phytoseiulus) kan sættes ud i et drivhus."
       },
       "powdery_mildew": {
         "name": "Meldug",
-        "looks": "En hvid eller grå, mel-agtig belægning på bladenes overside. Bladene bliver senere gule og tørrer ud.",
         "do1": "Fjern de angrebne blade, og smid dem i affaldet, ikke på komposten.",
         "do2": "Giv planterne mere plads, og luft ud; meldug trives i lummer, tør luft.",
         "do3": "Vand ved roden om morgenen, og undgå for meget kvælstofgødning."
       },
       "grey_mould": {
         "name": "Grå skimmel",
-        "looks": "Grå, luftig skimmel på frugter, blomster eller stængler, ofte fra et sår. Bløde, rådne pletter.",
         "do1": "Skær de angrebne dele af godt ind i sundt væv, og smid dem ud.",
         "do2": "Sænk luftfugtigheden: luft ud om morgenen, og hold bladene tørre om natten.",
         "do3": "Fjern døde blade og blomster, og plant ikke for tæt."
       },
       "late_blight": {
         "name": "Kartoffelskimmel",
-        "looks": "Mørkebrune eller fedtede pletter på blade og stængler, hvid dun på undersiden i fugtigt vejr og faste brune pletter på frugterne. Spreder sig hurtigt.",
         "do1": "Fjern og smid angrebne blade og frugter ud med det samme; kompostér dem ikke.",
         "do2": "Hold bladene tørre: vand ved roden, og luft ud. Våde blade lader den sprede sig.",
         "do3": "Dyrk resistente sorter næste år, og skift plads for tomater og kartofler."
       },
       "early_blight": {
         "name": "Tørfladesyge",
-        "looks": "Brune pletter med ringe, som en skydeskive, på de nederste og ældste blade. Bladet omkring bliver gult.",
         "do1": "Fjern angrebne nederste blade, og smid dem ud.",
         "do2": "Dæk jorden, og vand ved roden, så jord ikke sprøjter op på bladene.",
         "do3": "Skift afgrøder, og dyrk ikke tomater samme sted år efter år."
       },
       "leaf_mould": {
         "name": "Bladskimmel",
-        "looks": "Lysegule pletter på tomatbladenes overside og olivengrå, fløjlsagtig skimmel på undersiden. Almindelig i fugtige drivhuse.",
         "do1": "Luft mere ud, og sænk luftfugtigheden, især om aftenen.",
         "do2": "Fjern og smid angrebne blade ud, og hold planterne med god afstand.",
         "do3": "Dyrk resistente sorter næste gang."
       },
       "blossom_end_rot": {
         "name": "Bundråd",
-        "looks": "En mørk, indsunket, læderagtig plet i bunden af tomater, peberfrugter eller squash. Skyldes uregelmæssig vanding, ikke en smitte.",
         "do1": "Vand jævnt og regelmæssigt; lad ikke jorden tørre ud for derefter at oversvømme den.",
         "do2": "Dæk jorden for at holde på fugten, og undgå for meget kvælstofgødning.",
         "do3": "Fjern angrebne frugter, så planten bruger kræfterne på de sunde."
       },
       "fungus_gnats": {
         "name": "Sørgemyg",
-        "looks": "Små mørke fluer omkring jorden og potterne. Larverne æder af rødderne og kan få små planter til at visne.",
         "do1": "Lad jordens overflade tørre mellem vandingerne.",
         "do2": "Hæng gule limfælder op, og vand nedefra.",
         "do3": "Dæk jorden med et tyndt lag sand eller fint grus."
       },
       "slugs_snails": {
         "name": "Snegle",
-        "looks": "Flossede huller i bladene, slimspor og unge planter, der er ædt natten over.",
         "do1": "Saml dem om aftenen eller efter regn, og fjern skjulesteder som brædder og fugtigt affald.",
         "do2": "Brug barrierer som kobbertape eller en ring af groft sand om unge planter.",
         "do3": "Vand om morgenen, så jorden ikke er våd om natten."
       },
       "caterpillars": {
         "name": "Larver",
-        "looks": "Huller i bladene, mørke ekskrementer og grønne eller stribede larver, ofte på kål. Se efter gule æggeklaser under bladene.",
         "do1": "Pluk larver og æggeklaser af i hånden.",
         "do2": "Dæk kål med fint insektnet, før sommerfuglene lægger æg.",
         "do3": "Se efter på bladenes underside hver par dage."
       },
       "damping_off": {
         "name": "Væltesyge",
-        "looks": "Små planter vælter, med en tynd, mørk, vandsyg stængel ved jordoverfladen. Ofte i våde, kølige, tætte bakker.",
         "do1": "Brug rene potter og frisk såjord.",
         "do2": "Vand ikke for meget, og så tyndt, så de små planter ikke står for tæt.",
         "do3": "Giv luft, og vand nedefra. Fjern væltede planter og jorden omkring dem."
       },
       "lack_of_nutrients": {
         "name": "Næringsmangel",
-        "looks": "De ældste blade bliver blege eller jævnt gule, og væksten er langsom. Almindeligt i små potter eller planter, der har stået længe.",
         "do1": "Gød regelmæssigt med en almindelig plantegødning efter anvisningen.",
         "do2": "Tjek, at potten er stor nok, og skift jorden.",
         "do3": "Sørg for, at det ikke er for meget vand, som ligner dette."
       },
       "overwatering": {
         "name": "For meget vand",
-        "looks": "Bladene bliver gule, og planten visner, selv om jorden er våd. Rødderne kan være brune og bløde.",
         "do1": "Lad jorden tørre, før du vander igen.",
         "do2": "Sørg for, at potterne dræner, og hæld stående vand ud af underskålene.",
         "do3": "Vand sjældnere, men ordentligt, i stedet for lidt hver dag."
       },
       "drought_heat": {
         "name": "Tørke eller varme",
-        "looks": "Visne planter midt på dagen, krøllede eller sprøde bladkanter og tør jord. Værst i et varmt drivhus.",
         "do1": "Vand grundigt om morgenen, og tjek jorden frem for bladene.",
         "do2": "Skyg drivhuset, og åbn ventiler og døre tidligt.",
         "do3": "Dæk jorden for at holde på fugten."
       },
       "virus": {
         "name": "Plantevirus",
-        "looks": "Plettede gule og grønne blade, snoet eller hæmmet vækst. Bladlus og redskaber spreder det. Der findes ingen kur.",
         "do1": "Fjern planten, og smid den ud; kompostér den ikke.",
         "do2": "Bekæmp bladlus, som bærer virus, og vask hænder og redskaber efter håndtering.",
         "do3": "Gem ikke frø fra angrebne planter."
       },
       "blossom_drop": {
         "name": "Blomsterfald",
-        "looks": "Blomster falder af uden at sætte frugt. Skyldes som regel for varmt (over ca. 30 °C), for koldt om natten eller for tørt eller fugtigt.",
         "do1": "Luft ud og skyg på varme dage, og hold drivhuset varmt nok om natten.",
         "do2": "Vand jævnt.",
         "do3": "Bank let på blomsterstandene midt på dagen for at hjælpe bestøvningen."

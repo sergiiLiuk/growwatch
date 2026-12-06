@@ -1,7 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ApolloClient, gql } from '@apollo/client/core';
 import { GraphQLClientService } from './graphql-client.service';
-import { Symptom } from '../constants/plant-problems';
 
 export interface PlantIssueNote { at: Date; text: string; }
 
@@ -12,7 +11,6 @@ export interface PlantIssue {
   /** Catalog key (see core/constants/plant-problems.ts), or 'other'. */
   key: string;
   customName: string | null;
-  symptoms: string[];
   status: 'open' | 'resolved';
   startedAt: Date;
   resolvedAt: Date | null;
@@ -22,14 +20,14 @@ export interface PlantIssue {
 }
 
 interface RawIssue {
-  id: string; plantId: string; key: string; customName: string | null; symptoms: string[]; status: string;
+  id: string; plantId: string; key: string; customName: string | null; status: string;
   startedAt: string; resolvedAt: string | null; followUpAt: string | null; notes: { at: string; text: string }[];
 }
 
-const FIELDS = 'id plantId key customName symptoms status startedAt resolvedAt followUpAt notes { at text }';
+const FIELDS = 'id plantId key customName status startedAt resolvedAt followUpAt notes { at text }';
 
 const map = (r: RawIssue): PlantIssue => ({
-  id: r.id, plantId: r.plantId, key: r.key, customName: r.customName, symptoms: r.symptoms,
+  id: r.id, plantId: r.plantId, key: r.key, customName: r.customName,
   status: r.status === 'resolved' ? 'resolved' : 'open',
   startedAt: new Date(r.startedAt),
   resolvedAt: r.resolvedAt ? new Date(r.resolvedAt) : null,
@@ -66,12 +64,12 @@ export class PlantIssueService {
     return this.issues().filter(i => i.plantId === plantId);
   }
 
-  async report(plantId: string, key: string, symptoms: readonly Symptom[], customName?: string): Promise<PlantIssue> {
+  async report(plantId: string, key: string, customName?: string): Promise<PlantIssue> {
     const res = await this.client.mutate<{ reportPlantIssue: RawIssue }>({
-      mutation: gql`mutation ReportPlantIssue($plantId: String!, $key: String!, $symptoms: [String!], $customName: String) {
-        reportPlantIssue(plantId: $plantId, key: $key, symptoms: $symptoms, customName: $customName) { ${FIELDS} }
+      mutation: gql`mutation ReportPlantIssue($plantId: String!, $key: String!, $customName: String) {
+        reportPlantIssue(plantId: $plantId, key: $key, customName: $customName) { ${FIELDS} }
       }`,
-      variables: { plantId, key, symptoms: [...symptoms], customName: customName ?? null },
+      variables: { plantId, key, customName: customName ?? null },
     });
     const issue = map(res.data!.reportPlantIssue);
     this.issues.update(list => [issue, ...list]);

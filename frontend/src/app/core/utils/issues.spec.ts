@@ -3,7 +3,7 @@ import type { PlantIssue } from '../services/plant-issue.service';
 import { followUpsDue, issueName, problemsLine } from './issues';
 
 const issue = (id: string, plantId: string, over: Partial<PlantIssue> = {}): PlantIssue => ({
-  id, plantId, key: 'aphids', customName: null, symptoms: [], status: 'open',
+  id, plantId, key: 'aphids', customName: null, status: 'open',
   startedAt: new Date('2026-12-01'), resolvedAt: null, followUpAt: new Date('2026-12-04'), notes: [], ...over,
 });
 const t = (k: string) => ({ 'problems.item.aphids.name': 'Aphids', 'problems.somethingElse': 'Something else', 'problems.resolvedShort': 'resolved', 'problems.openShort': 'open' } as Record<string, string>)[k] ?? k;

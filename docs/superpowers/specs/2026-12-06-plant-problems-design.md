@@ -46,3 +46,7 @@ Problems and notes are the grower's own data, stored with their account, include
 ## Testing
 
 Backend: report, notes limits, status, follow-up, ownership, cascade on plant and account delete, stats. Frontend: symptom ranking, search, follow-up rule, the flow, Home section, Admin card. Staging first; the checklist gets a section.
+
+## Update 2026-12-06: no diagnosis
+
+Symptom ticking, the ranking and the "what it looks like" texts were removed. The grower picks a problem by name (or searches, or types "Something else"), sees three general non-chemical tips and logs it. Tracking (open/resolved, notes, 3-day Home follow-up), the History line and the Admin count are unchanged. The `symptoms` field stays in the database model for old records and is no longer written.

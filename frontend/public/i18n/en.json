@@ -1094,16 +1094,13 @@
   "problems": {
     "tile": "Report a problem",
     "title": "What's wrong?",
-    "pickHint": "Tick what you see, or search by name.",
     "search": "Search by name, for example aphids",
-    "likely": "Most likely",
-    "noMatch": "No match. Try other symptoms, or describe it yourself.",
+    "noMatch": "No match. Use \"Something else\" to describe it yourself.",
     "somethingElse": "Something else",
     "otherTitle": "Describe the problem",
     "otherPlaceholder": "For example: brown leaf edges",
-    "looksLike": "What it looks like",
-    "whatToDo": "What to do",
-    "thisLooksRight": "This looks right",
+    "whatToDo": "General tips",
+    "thisLooksRight": "Log this problem",
     "back": "Back",
     "disclaimer": "These are general tips, not a cure-all. Check local rules and the label before using any product.",
     "logged": "Problem logged. We will ask in a few days how it is going.",
@@ -1131,145 +1128,111 @@
     "adminWhat": "Problem",
     "adminLogged": "Logged",
     "adminResolved": "Resolved",
-    "symptom": {
-      "yellow_leaves": "Yellow leaves",
-      "white_powder": "White powder on leaves",
-      "sticky_leaves": "Sticky leaves",
-      "holes_in_leaves": "Holes in leaves",
-      "dark_spots": "Dark spots or patches",
-      "wilting": "Wilting",
-      "curled_leaves": "Curled or twisted leaves",
-      "webbing": "Fine webbing",
-      "tiny_insects": "Tiny insects",
-      "grey_mould": "Grey fuzzy mould",
-      "fruit_rot": "Rotting fruit",
-      "seedlings_collapse": "Seedlings collapsing",
-      "no_fruit": "Flowers drop, no fruit",
-      "mottled_leaves": "Mottled or pale patches"
-    },
     "item": {
       "aphids": {
         "name": "Aphids",
-        "looks": "Small green, black or grey insects in clusters on young shoots and under leaves. Leaves curl and feel sticky.",
         "do1": "Wash them off with a firm jet of water, or wipe them off by hand.",
         "do2": "Cut off badly infested shoots and put them in the bin.",
         "do3": "Check for ants, which farm aphids. Ladybirds and lacewings eat them; do not clear them away."
       },
       "whitefly": {
         "name": "Whitefly",
-        "looks": "Tiny white flies that rise in a cloud when you touch the plant. Leaves are sticky and can turn yellow.",
         "do1": "Hang yellow sticky traps near the plants.",
         "do2": "Remove and bin the most infested leaves, and check the undersides.",
         "do3": "Ventilate well. In a greenhouse, tiny parasitic wasps (Encarsia) can be released against it."
       },
       "spider_mites": {
         "name": "Spider mites",
-        "looks": "Fine webbing between leaves and shoots, and pale speckles on the leaves. Worst in hot, dry air.",
         "do1": "Raise the humidity and mist the leaves with plain water, also underneath.",
         "do2": "Remove badly affected leaves and bin them.",
         "do3": "Predatory mites (Phytoseiulus) can be released in a greenhouse."
       },
       "powdery_mildew": {
         "name": "Powdery mildew",
-        "looks": "A white or grey powdery coating on the upper side of leaves. Leaves later turn yellow and dry out.",
         "do1": "Remove the affected leaves and bin them, not the compost.",
         "do2": "Give plants more space and ventilate, as it thrives in stuffy, dry air.",
         "do3": "Water at the base in the morning, and avoid too much nitrogen feed."
       },
       "grey_mould": {
         "name": "Grey mould",
-        "looks": "Grey, fuzzy mould on fruit, flowers or stems, often starting at a wound. Soft rotting patches.",
         "do1": "Cut away affected parts well into healthy tissue and bin them.",
         "do2": "Lower the humidity: ventilate in the morning and keep the leaves dry at night.",
         "do3": "Remove dead leaves and flowers, and do not crowd the plants."
       },
       "late_blight": {
         "name": "Late blight",
-        "looks": "Dark brown or greasy blotches on leaves and stems, white fuzz underneath in damp weather, and firm brown patches on fruit. Spreads fast.",
         "do1": "Remove and bin affected leaves and fruit straight away; do not compost them.",
         "do2": "Keep leaves dry: water at the base and ventilate. Wet leaves let it spread.",
         "do3": "Next year grow resistant varieties and rotate where tomatoes and potatoes grow."
       },
       "early_blight": {
         "name": "Early blight",
-        "looks": "Brown spots with rings, like a target, on the lower and older leaves. The leaf around turns yellow.",
         "do1": "Remove affected lower leaves and bin them.",
         "do2": "Mulch the soil and water at the base, so soil does not splash up onto the leaves.",
         "do3": "Rotate crops, and do not grow tomatoes in the same place year after year."
       },
       "leaf_mould": {
         "name": "Leaf mould",
-        "looks": "Pale yellow patches on the upper side of tomato leaves, and olive-grey velvety mould underneath. Common in humid greenhouses.",
         "do1": "Ventilate more and lower the humidity, especially in the evening.",
         "do2": "Remove and bin affected leaves, and keep plants well spaced.",
         "do3": "Grow resistant varieties next time."
       },
       "blossom_end_rot": {
         "name": "Blossom end rot",
-        "looks": "A dark, sunken, leathery patch at the bottom of tomatoes, peppers or courgettes. Caused by uneven watering, not by an infection.",
         "do1": "Water evenly and regularly; do not let the soil dry out and then flood it.",
         "do2": "Mulch to hold moisture, and do not over-feed with nitrogen.",
         "do3": "Remove affected fruit so the plant puts its energy into healthy ones."
       },
       "fungus_gnats": {
         "name": "Fungus gnats",
-        "looks": "Tiny dark flies around the soil and pots. Their larvae feed on roots and can make seedlings wilt.",
         "do1": "Let the top layer of soil dry out between waterings.",
         "do2": "Hang yellow sticky traps, and water from below.",
         "do3": "Cover the soil with a thin layer of sand or fine grit."
       },
       "slugs_snails": {
         "name": "Slugs and snails",
-        "looks": "Ragged holes in leaves, slime trails, and young plants eaten overnight.",
         "do1": "Collect them at dusk or after rain, and remove hiding places such as boards and damp debris.",
         "do2": "Use barriers such as copper tape or a ring of coarse sand around young plants.",
         "do3": "Water in the morning, so the soil is not wet at night."
       },
       "caterpillars": {
         "name": "Caterpillars",
-        "looks": "Holes eaten in leaves, dark droppings, and green or striped caterpillars, often on cabbages. Look under the leaves for yellow egg clusters.",
         "do1": "Pick off the caterpillars and egg clusters by hand.",
         "do2": "Cover cabbages with fine insect netting before the butterflies lay eggs.",
         "do3": "Check the undersides of leaves every few days."
       },
       "damping_off": {
         "name": "Damping off",
-        "looks": "Seedlings fall over, with a thin, dark, water-soaked stem at soil level. Often in wet, cool, crowded trays.",
         "do1": "Use clean pots and fresh seed compost.",
         "do2": "Do not overwater, and sow thinly so seedlings are not crowded.",
         "do3": "Give air, and water from below. Remove collapsed seedlings and the soil around them."
       },
       "lack_of_nutrients": {
         "name": "Lack of nutrients",
-        "looks": "Older leaves turn pale or yellow evenly, and growth is slow. Common in pots that are small or have been growing a long time.",
         "do1": "Feed regularly with a general plant feed, following the label.",
         "do2": "Check the pot is big enough, and refresh the compost.",
         "do3": "Make sure the problem is not overwatering, which looks similar."
       },
       "overwatering": {
         "name": "Too much water",
-        "looks": "Leaves turn yellow and the plant wilts although the soil is wet. Roots can be brown and soft.",
         "do1": "Let the soil dry out before the next watering.",
         "do2": "Make sure pots drain, and tip out water standing in saucers.",
         "do3": "Water less often but properly, instead of a little every day."
       },
       "drought_heat": {
         "name": "Drought or heat stress",
-        "looks": "Wilting at midday, curling or crisp leaf edges and dry soil. Worst in a hot greenhouse.",
         "do1": "Water deeply in the morning, and check the soil rather than the leaves.",
         "do2": "Shade the greenhouse and open vents and doors early.",
         "do3": "Mulch the soil to keep moisture in."
       },
       "virus": {
         "name": "Plant virus",
-        "looks": "Mottled yellow and green leaves, twisted or stunted growth. Aphids and tools spread it. There is no cure.",
         "do1": "Remove the plant and bin it; do not compost it.",
         "do2": "Control aphids, which carry the virus, and wash your hands and tools after handling.",
         "do3": "Do not save seed from affected plants."
       },
       "blossom_drop": {
         "name": "Flowers dropping",
-        "looks": "Flowers fall off without setting fruit. Usually because it is too hot (over about 30 °C), too cold at night, or too dry or too humid.",
         "do1": "Ventilate and shade on hot days, and keep the greenhouse warm enough at night.",
         "do2": "Water evenly.",
         "do3": "Tap the flower trusses lightly at midday to help pollination."
