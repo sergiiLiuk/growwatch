@@ -32,6 +32,7 @@ import { CareLogComponent } from './plant-detail/care-log.component';
 import { CareNotesComponent } from './plant-detail/care-notes.component';
 import { PlantSmartTipComponent } from './plant-detail/smart-tip.component';
 import { pluralKey } from '../../core/utils/plural';
+import { PlantProblemsComponent } from './plant-detail/plant-problems.component';
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -43,7 +44,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
  */
 @Component({
   selector: 'app-plant-detail',
-  imports: [MenuDirective, LoadingComponent, 
+  imports: [PlantProblemsComponent, MenuDirective, LoadingComponent,
     TranslocoDirective, BackLinkComponent, DialogComponent, IconComponent, IconButtonComponent, LoadErrorComponent,
     PlantEditModalComponent, HarvestSummaryModalComponent, BedPickerDialogComponent,
     NextCareComponent, LogCareComponent, PlantRemindersComponent, CareLogComponent, CareNotesComponent, PlantSmartTipComponent,
@@ -112,6 +113,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
         @if (!p.archived) {
           <app-next-care />
           <app-log-care />
+          <app-plant-problems />
           <app-plant-reminders />
           <app-care-log />
           <app-care-notes [plant]="p" />
@@ -165,6 +167,8 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
               {{ t('history.restore') }}
             </button>
           </div>
+          <app-plant-problems [readOnly]="true" />
+
           <!-- A finished planting's log is its record; folded away so the summary leads. -->
           <details class="group mb-4">
             <summary class="min-h-11 flex items-center gap-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-small font-medium text-gw-green-dark">

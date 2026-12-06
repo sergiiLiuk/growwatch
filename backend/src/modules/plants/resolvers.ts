@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Plant, PlantAction, PlantActionType, PlantReminder, SmartTip } from '../../models';
+import { Plant, PlantAction, PlantActionType, PlantReminder, SmartTip, PlantIssue } from '../../models';
 import { PlantType, plantCodePrefix } from '../../plantTypes';
 import { plantingUpdate, PlantingArgs } from './plantingFields';
 import { dateAsString, toIso } from '../../graphql/dates';
@@ -283,6 +283,7 @@ export const resolvers = {
                 PlantAction.deleteMany({ plantId: id, userId: user.userId }),
                 PlantReminder.deleteMany({ plantId: id, userId: user.userId }),
                 SmartTip.deleteMany({ plantId: id, userId: user.userId }),
+                PlantIssue.deleteMany({ plantId: id, userId: user.userId }),
             ]);
             return result !== null;
         },

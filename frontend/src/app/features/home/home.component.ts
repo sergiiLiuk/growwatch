@@ -36,6 +36,8 @@ import { SowingService } from '../../core/services/sowing.service';
 import { UsageService } from '../../core/services/usage.service';
 import { sowingOverview } from '../../core/utils/sowing';
 import { pluralKey } from '../../core/utils/plural';
+import { PlantIssueService } from '../../core/services/plant-issue.service';
+import { followUpsDue, issueName } from '../../core/utils/issues';
 
 @Component({
   selector: 'app-home',
@@ -260,6 +262,25 @@ import { pluralKey } from '../../core/utils/plural';
             <p class="font-body text-gw-amber-dark">{{ t(pluralKey('home.needsAttentionBody', dueCount()), { n: dueCount() }) }}</p>
           }
           <div class="sr-only" aria-live="polite">{{ liveMessage() }}</div>
+        </section>
+      }
+
+      <!-- Open plant problems with no news for a few days -->
+      @if (followUps().length > 0) {
+        <section class="mb-5" aria-labelledby="home-followup-heading" data-testid="home-followups">
+          <h2 id="home-followup-heading" class="font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('problems.homeTitle') }}</h2>
+          <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
+            @for (f of followUps(); track f.id) {
+              <li class="px-4 py-3" [attr.data-testid]="'followup-' + f.id">
+                <p class="text-body text-gw-text"><span aria-hidden="true">🩺</span> {{ f.question }}</p>
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <button type="button" class="btn-primary" [disabled]="followUpBusy()" (click)="followUpGone(f.id)" data-testid="followup-gone">{{ t('problems.gone') }}</button>
+                  <button type="button" class="btn-secondary" [disabled]="followUpBusy()" (click)="followUpStill(f.id)" data-testid="followup-still">{{ t('problems.stillThere') }}</button>
+                  <a [routerLink]="['/plants', f.plantId]" class="btn-text">{{ t('problems.sectionTitle') }}</a>
+                </div>
+              </li>
+            }
+          </ul>
         </section>
       }
 
@@ -507,6 +528,33 @@ export class HomeComponent implements OnInit, OnDestroy {
       message: t(m.bodyKey, m.bodyParams) + ' ' + t(m.actionKey),
     }));
   });
+
+  // ── Plant problems: "Is the powdery mildew on Tomatoes better?" ─────────────────
+
+  private issueService = inject(PlantIssueService);
+  followUpBusy = signal(false);
+
+  followUps = computed(() => {
+    this.localeKey();
+    const t = (key: string, params?: Record<string, unknown>) => this.transloco.translate(key, params);
+    const byId = new Map(this.plants().map(p => [p.id, p]));
+    return followUpsDue(this.issueService.issues(), new Set(byId.keys()), new Date(this.now())).slice(0, 3).map(i => ({
+      id: i.id,
+      plantId: i.plantId,
+      question: t('problems.followUp', { problem: issueName(i, t).toLocaleLowerCase(this.transloco.getActiveLang()), plant: byId.get(i.plantId)!.name }),
+    }));
+  });
+
+  async followUpGone(id: string) { await this.followUpAction(() => this.issueService.setStatus(id, 'resolved'), 'home.problemGone'); }
+  async followUpStill(id: string) { await this.followUpAction(() => this.issueService.postponeFollowUp(id), 'home.problemStillThere'); }
+
+  private async followUpAction(action: () => Promise<unknown>, event: 'home.problemGone' | 'home.problemStillThere') {
+    if (this.followUpBusy()) return;
+    this.followUpBusy.set(true);
+    try { await action(); this.usage.track(event); }
+    catch (err) { console.error('Problem follow-up failed:', err); this.toast.error('problems.saveFailed', undefined, reportFor('problemFollowUp', err)); }
+    finally { this.followUpBusy.set(false); }
+  }
 
   // ── Sow this week ─────────────────────────────────────────────────────────────
 
@@ -773,6 +821,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.loadReminders();
     this.jobService.load();
     void this.sowing.load();
+    void this.issueService.load();
     this.weatherTimer = setInterval(() => {
       this.fetchWeatherAndMarkTime();
       this.weatherService.fetchForecast();

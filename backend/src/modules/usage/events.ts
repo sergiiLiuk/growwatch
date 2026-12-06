@@ -12,6 +12,8 @@ export const USAGE_EVENTS = [
     'home.taskDone', 'home.jobDone', 'home.hideCaughtUp', 'home.sowTap', 'home.installTap', 'home.installDismiss',
     // Plants
     'plants.quickLog', 'plants.moveToBed', 'plants.bedsNudgeAdd', 'plants.bedsNudgeDismiss',
+    // Plant problems
+    'problem.openSheet', 'problem.reported', 'problem.resolved', 'home.problemStillThere', 'home.problemGone',
     // Add planting
     'addPlanting.saved', 'addPlanting.newBed',
 ] as const;

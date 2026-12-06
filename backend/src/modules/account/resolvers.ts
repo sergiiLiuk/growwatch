@@ -1,4 +1,4 @@
-import { Plant, User, UserSettings, PlantAction, DailyBriefing, PlantReminder, PushSubscription, PasswordResetToken, EmailVerificationToken, SmartTip, AiUsage, WaitlistEntry, Feedback, Greenhouse, Bed, UsageDaily } from '../../models';
+import { Plant, User, UserSettings, PlantAction, DailyBriefing, PlantReminder, PushSubscription, PasswordResetToken, EmailVerificationToken, SmartTip, AiUsage, WaitlistEntry, Feedback, Greenhouse, Bed, UsageDaily, PlantIssue } from '../../models';
 import { forgetAccount } from '../../graphql/authContext';
 import { verifyPassword } from '../../auth';
 import { Ctx, requireUser } from '../../graphql/context';
@@ -26,6 +26,7 @@ export async function cascadeDeleteUser(userId: string): Promise<void> {
         Feedback.deleteMany({ userId }),
         Greenhouse.deleteMany({ userId }),
         Bed.deleteMany({ userId }),
+        PlantIssue.deleteMany({ userId }),
         UsageDaily.updateMany({ users: userId }, { $pull: { users: userId } }),
     ]);
     await User.deleteOne({ _id: userId });
@@ -38,7 +39,7 @@ export async function cascadeDeleteUser(userId: string): Promise<void> {
  * internal AI billing rows — none qualify as the user's own personal data.
  */
 export async function exportUserData(userId: string): Promise<Record<string, unknown>> {
-    const [user, settings, plants, plantActions, reminders, dailyBriefings, smartTips, waitlist, feedback, greenhouses, beds] = await Promise.all([
+    const [user, settings, plants, plantActions, reminders, dailyBriefings, smartTips, waitlist, feedback, greenhouses, beds, plantIssues] = await Promise.all([
         User.findById(userId).select('-passwordHash -__v').lean(),
         UserSettings.findOne({ userId }).select('-__v').lean(),
         Plant.find({ userId }).select('-__v').lean(),
@@ -50,6 +51,7 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
         Feedback.find({ userId }).select('-__v -userId -email').sort({ createdAt: 1 }).lean(),
         Greenhouse.find({ userId }).select('-__v').sort({ order: 1 }).lean(),
         Bed.find({ userId }).select('-__v').sort({ order: 1 }).lean(),
+        PlantIssue.find({ userId }).select('-__v').sort({ startedAt: 1 }).lean(),
     ]);
     return {
         exportedAt: new Date().toISOString(),
@@ -65,6 +67,7 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
         feedback,
         greenhouses,
         beds,
+        plantIssues,
     };
 }
 

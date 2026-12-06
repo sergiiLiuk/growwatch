@@ -108,3 +108,13 @@ Do this after the PR is merged, the backup has run once and the migration is don
 - [ ] "Forgot password" for a real account sends an email that arrives in your inbox.
 - [ ] Evening push (18:00–21:00, notifications and weather warnings on): with frost or heat tomorrow it warns about that; otherwise it may send tomorrow's top greenhouse job. At most one push per evening.
 - [ ] Your existing plants survived the migration.
+
+## 11. Plant problems (check on staging first)
+
+- [ ] Plant page → "Report a problem": tick a symptom, pick a likely problem, read the advice, "This looks right". It appears under Problems as open, with a toast.
+- [ ] Search by name works, and "Something else" lets you type your own name.
+- [ ] Add a note, Mark resolved, Reopen, Delete all work.
+- [ ] Home shows "Check on" about 3 days after (to test sooner, change `followUpAt` in the database). "Still there" hides it for 3 days; "It's gone" resolves it.
+- [ ] Archive the plant: History shows the problems line; the plant page shows them read-only.
+- [ ] Danish: every advice text reads naturally; the "Check local rules and the label" line shows on each advice screen.
+- [ ] Admin → Plant problems lists counts. Export (Settings → Account) contains `plantIssues`; deleting the account removes them.
