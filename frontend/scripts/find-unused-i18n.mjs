@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const en = JSON.parse(readFileSync(join(root, 'public/i18n/en.json'), 'utf8'));
 const da = JSON.parse(readFileSync(join(root, 'public/i18n/da.json'), 'utf8'));
+const nb = JSON.parse(readFileSync(join(root, 'public/i18n/nb.json'), 'utf8'));
 
 const flatten = (obj, prefix = '') =>
   Object.entries(obj).flatMap(([k, v]) =>
@@ -53,3 +54,8 @@ const onlyDa = [...daKeys].filter(k => !enKeys.includes(k));
 console.log(`Unused in code (${unused.length}):`); unused.forEach(k => console.log('  ' + k));
 console.log(`Only in en (${onlyEn.length}):`); onlyEn.forEach(k => console.log('  ' + k));
 console.log(`Only in da (${onlyDa.length}):`); onlyDa.forEach(k => console.log('  ' + k));
+const nbKeys = new Set(flatten(nb));
+const missingNb = enKeys.filter(k => !nbKeys.has(k));
+const onlyNb = [...nbKeys].filter(k => !enKeys.includes(k));
+console.log(`Missing in nb (${missingNb.length}):`); missingNb.forEach(k => console.log('  ' + k));
+console.log(`Only in nb (${onlyNb.length}):`); onlyNb.forEach(k => console.log('  ' + k));

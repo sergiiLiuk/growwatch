@@ -9,7 +9,7 @@ describe('device locale', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it.each([['da-DK', 'da'], ['en-US', 'en'], ['de-DE', 'en'], ['uk', 'en'], ['', 'en']])('browser %s gives %s', (language, expected) => {
+  it.each([['da-DK', 'da'], ['en-US', 'en'], ['de-DE', 'en'], ['uk', 'en'], ['', 'en'], ['nb-NO', 'nb'], ['nn-NO', 'nb'], ['no', 'nb'], ['sv-SE', 'en']])('browser %s gives %s', (language, expected) => {
     vi.stubGlobal('navigator', { language });
     expect(browserLocale()).toBe(expected);
   });

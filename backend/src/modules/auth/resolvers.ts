@@ -3,6 +3,7 @@ import { User, UserSettings, PasswordResetToken, EmailVerificationToken } from '
 import { signToken, verifyPassword, hashPassword } from '../../auth';
 import { sendPasswordResetEmail, sendEmailVerificationEmail } from '../../services/emailSender';
 import type { EmailLocale } from '../../services/emailSender';
+import { appLocale } from '../../locale';
 import { isDeliverableEmail } from '../../services/emailAddress';
 import { Ctx, requireUser } from '../../graphql/context';
 import { enforceAuthLimit } from '../../security/rateLimit';
@@ -82,7 +83,7 @@ export const resolvers = {
             const baseUrl = process.env.FRONTEND_URL || 'http://localhost:4200';
             const resetUrl = `${baseUrl}/reset-password?token=${rawToken}`;
             const settings = await UserSettings.findOne({ userId }).lean();
-            const locale: EmailLocale = settings?.locale === 'en' ? 'en' : 'da';
+            const locale: EmailLocale = appLocale(settings?.locale);
             await sendPasswordResetEmail(trimmedEmail, resetUrl, locale);
             return true;
         },
@@ -112,7 +113,7 @@ export const resolvers = {
             if (!user) throw new Error('Unauthorized');
             if (user.emailVerified) return true; // No-op if already verified.
             const settings = await UserSettings.findOne({ userId: authUser.userId }).lean();
-            const locale: EmailLocale = settings?.locale === 'en' ? 'en' : 'da';
+            const locale: EmailLocale = appLocale(settings?.locale);
             await issueVerificationEmail(authUser.userId, user.email, locale);
             return true;
         },
@@ -125,7 +126,7 @@ export const resolvers = {
             const user = await User.findOne({ email: trimmedEmail });
             if (!user || user.emailVerified) return true;
             const settings = await UserSettings.findOne({ userId: user._id.toString() }).lean();
-            const locale: EmailLocale = settings?.locale === 'en' ? 'en' : 'da';
+            const locale: EmailLocale = appLocale(settings?.locale);
             try {
                 await issueVerificationEmail(user._id.toString(), user.email, locale);
             } catch (err) {
@@ -171,9 +172,9 @@ export const resolvers = {
                 emailVerified: false,
             });
             const userId = doc._id.toString();
-            // Fire the verification email in the sign-up language ('en' or 'da';
+            // Fire the verification email in the sign-up language ('en', 'da' or 'nb';
             // anything else falls back to 'da'). Best effort; don't block signup.
-            const emailLocale: EmailLocale = locale === 'en' ? 'en' : 'da';
+            const emailLocale: EmailLocale = appLocale(locale);
             issueVerificationEmail(userId, doc.email, emailLocale).catch(err =>
                 console.error('verification email on register failed:', err)
             );

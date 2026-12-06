@@ -1,4 +1,5 @@
 import dayjs, { Dayjs } from 'dayjs';
+import { intlLocale } from './device-locale';
 import type { Plant, PlantType, PlantTypeOption, StartedFrom } from '../services/plant.service';
 import type { PlantReminder, ReminderActionType } from '../services/reminder.service';
 
@@ -176,8 +177,7 @@ export function homeNextStep(input: HomeStepInput): HomeStep {
 
 // ── Date labels ───────────────────────────────────────────────────────────────
 
-const LOCALES: Record<string, string> = { en: 'en-GB', da: 'da-DK' };
-const localeFor = (lang: string) => LOCALES[lang] ?? lang;
+const localeFor = intlLocale;
 
 /** "1 Apr", or "1 Apr 2025" for another year. */
 export function formatPlantedDate(date: Date, lang: string, now: Dayjs = dayjs()): string {

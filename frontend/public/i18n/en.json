@@ -1081,7 +1081,9 @@
       "GRAPES": "Plant a vine; the first grapes come after 2–3 years.",
       "FIG": "Grow in a pot and keep it frost-free in winter.",
       "PEACH": "Plant in the greenhouse or against a warm wall."
-    }
+    },
+    "noLocation": "Typical Danish date.",
+    "setLocation": "Set your location"
   },
   "install": {
     "settingsRow": "Install app",

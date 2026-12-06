@@ -1,9 +1,10 @@
+import { intlLocale } from './device-locale';
 import type { HarvestUnit, PlantAction } from '../services/plant-action.service';
 import type { HarvestTotal } from '../services/plant.service';
 
 /** 12 → "12", 1.25 → "1.25" / "1,25" in the user's language. */
 export function formatNumber(n: number, lang: string): string {
-  return new Intl.NumberFormat(lang === 'da' ? 'da-DK' : 'en-GB', { maximumFractionDigits: 2 }).format(n);
+  return new Intl.NumberFormat(intlLocale(lang), { maximumFractionDigits: 2 }).format(n);
 }
 
 /** Translation key and params for one amount: "12 pcs", "1.4 kg". */

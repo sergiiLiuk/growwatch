@@ -8,6 +8,7 @@ import { STORAGE_KEYS } from '../constants/storage-keys';
 export const LANGUAGES = [
   { code: 'en', label: 'English', flag: '🇬🇧' },
   { code: 'da', label: 'Dansk', flag: '🇩🇰' },
+  { code: 'nb', label: 'Norsk', flag: '🇳🇴' },
 ] as const;
 
 export type Locale = typeof LANGUAGES[number]['code'];
@@ -29,8 +30,16 @@ export function rememberDeviceLocale(locale: Locale): void {
   try { localStorage.setItem(STORAGE_KEYS.LANGUAGE, locale); } catch { /* storage unavailable */ }
 }
 
+/** Norwegian browsers say nb, nn or no; the app's Norwegian is Bokmål (nb). */
+const LOCALE_ALIASES: Record<string, Locale> = { no: 'nb', nn: 'nb' };
+
+/** Number and date formats for each language. */
+const INTL_LOCALES: Record<Locale, string> = { en: 'en-GB', da: 'da-DK', nb: 'nb-NO' };
+export const intlLocale = (lang: string): string => INTL_LOCALES[lang as Locale] ?? 'en-GB';
+
 /** The browser's language when the app has it, else English. */
 export function browserLocale(): Locale {
   const browser = (navigator.language ?? '').slice(0, 2).toLowerCase();
-  return isLocale(browser) ? browser : 'en';
+  const code = LOCALE_ALIASES[browser] ?? browser;
+  return isLocale(code) ? code : 'en';
 }

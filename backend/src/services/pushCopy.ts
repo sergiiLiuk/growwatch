@@ -1,9 +1,9 @@
-export type PushLocale = 'en' | 'da';
+import { AppLocale, appLocale } from '../locale';
 
-/** Same rule as the emails: English only when the user chose it. */
-export function pushLocale(locale: string | null | undefined): PushLocale {
-    return locale === 'en' ? 'en' : 'da';
-}
+export type PushLocale = AppLocale;
+
+/** Same rule as the emails (see appLocale). */
+export const pushLocale = appLocale;
 
 const COPY: Record<PushLocale, Record<string, (name: string) => { title: string; body: string }>> = {
     en: {
@@ -15,6 +15,11 @@ const COPY: Record<PushLocale, Record<string, (name: string) => { title: string;
         water:     n => ({ title: `💧 Vand ${n}`, body: 'Tid til at vande. Tryk for at åbne.' }),
         fertilize: n => ({ title: `🌱 Gød ${n}`,  body: 'Tid til at gøde. Tryk for at åbne.' }),
         note:      n => ({ title: `📝 Tjek ${n}`,  body: 'Tid til at tjekke og skrive en note. Tryk for at åbne.' }),
+    },
+    nb: {
+        water:     n => ({ title: `💧 Vann ${n}`,     body: 'På tide å vanne. Trykk for å åpne.' }),
+        fertilize: n => ({ title: `🌱 Gjødsle ${n}`,  body: 'På tide å gjødsle. Trykk for å åpne.' }),
+        note:      n => ({ title: `📝 Sjekk ${n}`,    body: 'På tide å sjekke og skrive et notat. Trykk for å åpne.' }),
     },
 };
 
@@ -34,6 +39,10 @@ export function weatherPushCopy(kind: 'frost' | 'heat', value: number, locale: P
         da: {
             frost: { title: `❄️ Frost i nat: ned til ${n}°C`, body: 'Dæk kuldefølsomme planter til, eller tag dem ind. Tryk for prognosen.' },
             heat: { title: `🔥 Varmt i morgen: op til ${n}°C`, body: 'Vand tidligt, og giv unge planter skygge. Tryk for prognosen.' },
+        },
+        nb: {
+            frost: { title: `❄️ Frost i natt: ned til ${n}°C`, body: 'Dekk til eller ta inn kuldefølsomme planter. Trykk for værmeldingen.' },
+            heat: { title: `🔥 Varmt i morgen: opptil ${n}°C`, body: 'Vann tidlig, og gi unge planter skygge. Trykk for værmeldingen.' },
         },
     } as const;
     return copy[locale][kind];
@@ -59,6 +68,13 @@ export function jobPushCopy(job: string, value: number, locale: PushLocale): { t
             shadeWater: { title: `🔥 Varmt i morgen: op til ${n}°C`, body: 'Vand tidligt, og skyg for drivhuset.' },
             ventClose: { title: `🌙 Kold nat efter en varm dag: ned til ${n}°C`, body: 'Luft ud i løbet af dagen, og luk luger og dør inden aften.' },
             ventOpen: { title: `🌤️ Sol i morgen: op til ${n}°C`, body: 'Åbn luger eller døren om morgenen, så drivhuset ikke bliver for varmt.' },
+        },
+        nb: {
+            closeUp: { title: `❄️ Frost i morgen natt: ned til ${n}°C`, body: 'Lukk drivhuset om kvelden, og dekk til ømfintlige planter. Trykk for dagens oppgaver.' },
+            windSecure: { title: `💨 Blåsete i morgen: opptil ${n} m/s`, body: 'Hold døren og ventilene lukket, og sjekk at ruter og tildekking sitter godt.' },
+            shadeWater: { title: `🔥 Varmt i morgen: opptil ${n}°C`, body: 'Vann tidlig, og skygg for drivhuset.' },
+            ventClose: { title: `🌙 Kald natt etter en varm dag: ned til ${n}°C`, body: 'Luft ut i løpet av dagen, og lukk ventiler og dør før kvelden.' },
+            ventOpen: { title: `🌤️ Sol i morgen: opptil ${n}°C`, body: 'Åpne ventilene eller døren om morgenen, så drivhuset ikke blir for varmt.' },
         },
     };
     return copy[locale][job] ?? copy[locale].ventOpen;

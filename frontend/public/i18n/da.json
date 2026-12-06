@@ -1081,7 +1081,9 @@
       "GRAPES": "Plant en vinstok; de første druer kommer efter 2–3 år.",
       "FIG": "Dyrk i potte og hold den frostfri om vinteren.",
       "PEACH": "Plant i drivhuset eller op ad en varm mur."
-    }
+    },
+    "noLocation": "Typisk dansk dato.",
+    "setLocation": "Angiv din placering"
   },
   "install": {
     "settingsRow": "Installér app",

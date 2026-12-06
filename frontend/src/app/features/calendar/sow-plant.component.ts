@@ -8,6 +8,7 @@ import { SowingService } from '../../core/services/sowing.service';
 import { UsageService } from '../../core/services/usage.service';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { formatPlantedDate } from '../../core/utils/planting';
+import { intlLocale } from '../../core/utils/device-locale';
 import { pluralKey } from '../../core/utils/plural';
 import {
   GrowingSetup, SOWING_CROPS, SowStep, SowWindow, cropWindows, lastFrostIn, sowingOverview, weeksLeft, windowProgress, yearSegments,
@@ -34,6 +35,11 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
             <p class="flex-1 min-w-0">{{ t('sow.lastFrost', { date: lastFrostLabel() }) }} · {{ t('sow.setup.' + sowing.setup()) }}</p>
             <button type="button" class="btn-text min-h-11 px-1 shrink-0" (click)="editing.set(!editing())" [attr.aria-expanded]="editing()">{{ t('sow.change') }}</button>
           </div>
+          @if (sowing.settings()?.lastFrostSource === 'default') {
+            <p class="mt-1" data-testid="sow-no-location">
+              {{ t('sow.noLocation') }} <a routerLink="/settings/location" class="underline font-medium">{{ t('sow.setLocation') }}</a>
+            </p>
+          }
           @if (sowing.settings()?.lastFrostSource === 'mild') {
             <p class="mt-1 text-gw-amber-dark" data-testid="sow-mild">{{ t('sow.lastFrostSource.mild') }}</p>
           }
@@ -244,7 +250,7 @@ export class SowPlantComponent {
     return formatPlantedDate(d.toDate(), this.transloco.getActiveLang(), this.today);
   }
 
-  private locale() { return this.transloco.getActiveLang() === 'da' ? 'da-DK' : 'en-GB'; }
+  private locale() { return intlLocale(this.transloco.getActiveLang()); }
   private name(crop: PlantType) { return this.plantService.getTypeLabel(crop); }
 
   private row(w: SowWindow) {

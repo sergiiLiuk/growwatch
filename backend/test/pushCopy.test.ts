@@ -32,3 +32,12 @@ describe('weatherPushCopy', () => {
         expect(weatherPushCopy('heat', 33, 'da')).toEqual({ title: '🔥 Varmt i morgen: op til 33°C', body: 'Vand tidligt, og giv unge planter skygge. Tryk for prognosen.' });
     });
 });
+
+describe('Norwegian', () => {
+    it('is chosen for nb, no and nn, and reminder pushes put the plant name first', () => {
+        expect(pushLocale('nb')).toBe('nb');
+        expect(pushLocale('no')).toBe('nb');
+        expect(pushLocale('nn')).toBe('nb');
+        expect(pushCopy('water', 'Tomater', 'nb')).toEqual({ title: '💧 Vann Tomater', body: 'På tide å vanne. Trykk for å åpne.' });
+    });
+});

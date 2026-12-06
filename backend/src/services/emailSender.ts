@@ -1,7 +1,9 @@
 import { Resend } from 'resend';
 import { maskEmail } from './emailAddress';
 
-export type EmailLocale = 'en' | 'da';
+import type { AppLocale } from '../locale';
+
+export type EmailLocale = AppLocale;
 
 let resend: Resend | null = null;
 
@@ -38,6 +40,13 @@ const RESET_COPY: Record<EmailLocale, EmailCopy> = {
         cta: 'Nulstil adgangskode',
         footer: 'Hvis det ikke var dig, kan du ignorere denne e-mail — din adgangskode bliver ikke ændret.',
     },
+    nb: {
+        subject: 'Tilbakestill GrowWatch-passordet ditt',
+        heading: 'Tilbakestill passordet ditt',
+        body: 'Noen (forhåpentligvis deg) har bedt om å tilbakestille passordet til GrowWatch-kontoen din. Trykk på knappen nedenfor for å velge et nytt. Lenken fungerer i én time.',
+        cta: 'Tilbakestill passord',
+        footer: 'Hvis det ikke var deg, kan du se bort fra denne e-posten — passordet ditt blir ikke endret.',
+    },
 };
 
 const VERIFY_COPY: Record<EmailLocale, EmailCopy> = {
@@ -54,6 +63,13 @@ const VERIFY_COPY: Record<EmailLocale, EmailCopy> = {
         body: 'Velkommen til GrowWatch! Tryk på knappen nedenfor for at bekræfte, at dette er din e-mailadresse. Linket virker i 24 timer.',
         cta: 'Bekræft e-mail',
         footer: 'Hvis du ikke har oprettet en GrowWatch-konto, kan du ignorere denne e-mail.',
+    },
+    nb: {
+        subject: 'Bekreft GrowWatch-e-posten din',
+        heading: 'Bekreft e-posten din',
+        body: 'Velkommen til GrowWatch! Trykk på knappen nedenfor for å bekrefte at dette er e-postadressen din. Lenken fungerer i 24 timer.',
+        cta: 'Bekreft e-post',
+        footer: 'Hvis du ikke har opprettet en GrowWatch-konto, kan du se bort fra denne e-posten.',
     },
 };
 
