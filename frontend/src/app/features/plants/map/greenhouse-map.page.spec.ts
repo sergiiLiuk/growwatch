@@ -67,7 +67,7 @@ describe('GreenhouseMapPage', () => {
     expect(left.getAttribute('aria-label')).toBe('Left, 6 plants: Tomato 4, Basil 2');
     expect(left.querySelectorAll('.plant').length).toBe(6);
     expect(el.querySelector('[data-testid="map-bed-b2"]')!.textContent).toContain('Empty');
-    expect(el.querySelector('[data-testid="map-not-placed"] .pot')).toBeTruthy();
+    expect(el.querySelector('[data-testid="map-not-placed"] button span')).toBeTruthy();
     const legend = el.querySelector('[data-testid="map-legend"]')!.textContent!.replace(/\s+/g, ' ');
     expect(legend).toContain('3 plantings');
     expect(legend).toMatch(/Tomato\s*5/);
