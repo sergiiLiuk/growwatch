@@ -1093,7 +1093,6 @@
   },
   "problems": {
     "tile": "Report a problem",
-    "tileSub": "Something wrong with this plant?",
     "title": "What's wrong?",
     "pickHint": "Tick what you see, or search by name.",
     "search": "Search by name, for example aphids",

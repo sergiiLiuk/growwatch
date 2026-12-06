@@ -31,8 +31,7 @@ import { ProblemSheetComponent } from './problem-sheet.component';
       <div class="bg-white shadow-gw-sm rounded-2xl p-3 flex flex-col gap-3">
         @if (!readOnly()) {
           <button #reportButton type="button" class="btn-secondary w-full justify-start" data-testid="problem-report" (click)="openSheet(reportButton)">
-            <span aria-hidden="true">🩺</span> {{ t('problems.tile') }}
-            <span class="text-small font-normal text-gw-muted truncate">· {{ t('problems.tileSub') }}</span>
+            {{ t('problems.tile') }}
           </button>
         }
 

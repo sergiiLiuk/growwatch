@@ -1093,7 +1093,6 @@
   },
   "problems": {
     "tile": "Meld et problem",
-    "tileSub": "Er der noget galt med planten?",
     "title": "Hvad er der galt?",
     "pickHint": "Sæt kryds ved det, du ser, eller søg på navn.",
     "search": "Søg på navn, fx bladlus",
