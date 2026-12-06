@@ -555,6 +555,37 @@ feedbackSchema.index({ userId: 1, createdAt: -1 });
 
 export const Feedback = mongoose.model<IFeedback>('Feedback', feedbackSchema);
 
+// ── Plant problems (diseases and pests) ───────────────────────────────────────
+// One document per problem on a planting. `key` is a catalog key from the app
+// (e.g. powdery_mildew) or 'other' with a name the grower typed.
+export interface IPlantIssue extends Document {
+    userId: string;
+    plantId: string;
+    key: string;
+    customName?: string;
+    symptoms: string[];
+    status: 'open' | 'resolved';
+    startedAt: Date;
+    resolvedAt?: Date;
+    followUpAt?: Date;
+    notes: { at: Date; text: string }[];
+}
+
+const plantIssueSchema = new Schema<IPlantIssue>({
+    userId: { type: String, required: true, index: true },
+    plantId: { type: String, required: true, index: true },
+    key: { type: String, required: true, maxlength: 40, index: true },
+    customName: { type: String, maxlength: 60 },
+    symptoms: { type: [String], default: [] },
+    status: { type: String, enum: ['open', 'resolved'], default: 'open' },
+    startedAt: { type: Date, required: true },
+    resolvedAt: { type: Date },
+    followUpAt: { type: Date },
+    notes: { type: [{ _id: false, at: { type: Date, required: true }, text: { type: String, required: true, maxlength: 500 } }], default: [] },
+});
+
+export const PlantIssue = mongoose.model<IPlantIssue>('PlantIssue', plantIssueSchema);
+
 // ── Usage (first-party, cookieless page and feature counts) ──────────────────
 // One document per UTC day and event name: how often it happened and which
 // users did it (for "how many users"). No pages content, no plant ids. Kept

@@ -29,6 +29,7 @@ export interface AdminUser {
   lastActiveAt: string | null;
 }
 
+export interface PlantIssueStat { key: string; count: number; resolved: number; }
 export interface UsageItem { name: string; count: number; users: number; }
 export interface UsageReport { activeUsers: number; items: UsageItem[]; }
 export interface FunnelStage { count: number; of: number; pending: number; target: number; }
@@ -80,6 +81,16 @@ export class AdminService {
         }`,
         fetchPolicy: 'network-only',
       }).then(r => r.data!.adminFunnel)
+    );
+  }
+
+  /** How often each plant problem was logged, and how many were resolved. */
+  plantIssueStats(): Observable<PlantIssueStat[]> {
+    return defer(() =>
+      this.apolloClient.query<{ adminPlantIssueStats: PlantIssueStat[] }>({
+        query: gql`query AdminPlantIssueStats { adminPlantIssueStats { key count resolved } }`,
+        fetchPolicy: 'network-only',
+      }).then(r => r.data!.adminPlantIssueStats)
     );
   }
 

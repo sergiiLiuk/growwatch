@@ -4,8 +4,8 @@
   },
   "privacy": {
     "title": "Privatlivspolitik",
-    "lastUpdated": "5. december 2026",
-    "body": "GrowWatch er en plantedagbogs-app drevet af SL, en soloudvikler baseret i Danmark. Denne politik forklarer hvilke data vi indsamler, hvorfor, hvor længe vi gemmer dem, og dine rettigheder under EU GDPR.\n\n1. Data vi indsamler\n• Konto: e-mailadresse, visningsnavn (valgfrit) og en envejs-hashet adgangskode. E-mailen bruges også til at sende bekræftelseslinks og nulstilling af adgangskode.\n• Planter du tilføjer: navn, type, afgrødenavn, sort, frø eller småplante, plantedato, antal, brugerkode og din handlingslog (vanding, gødning, beskæring, noter osv.).\n• Drivhuse og bede du opretter: deres navne og rækkefølge, og hvilket bed hver plantning står i.\n• Påmindelser du opretter: handling, interval og tidspunkt.\n• Høst du registrerer: datoen og, hvis du angiver den, mængden (stk. eller kg).\n• Høstopsamlinger, når du arkiverer en plantning: vurderinger, svar på om du vil dyrke den igen, og noter.\n• Valgfri placering: bredde- og længdegrad, gemt når du vælger en by eller bruger din enheds placering (Indstillinger eller Hjem); bruges kun til lokalt vejr og advarsler om frost, hede og vind.\n• Vejradvarsler: din gemte placering og tidszone bruges til at hente morgendagens prognose hos Open-Meteo og, hvis notifikationer og vejradvarsler er slået til, sende én push om aftenen (kl. 18-21): en advarsel om frost eller hede, når der ventes frost eller hede, ellers højst én drivhusopgave for i morgen (for eksempel at åbne eller lukke lugerne), udregnet fra samme prognose.\n• Så og plant: din gemte placering bruges også én gang til at beregne din dato for sidste frost ud fra 20 års vejrdata fra Open-Meteo; dit dyrkningssted (drivhus eller udendørs) og en frostdato, du selv angiver, gemmes i dine indstillinger.\n• Drivhusopgaver: Hjem viser dagens opgaver ud fra prognosen; de opgaver, du markerer som udført, gemmes i 7 dage, så de ikke vises igen.\n• Indstillinger: notifikationspræferencer, sprog.\n• Push-abonnementer: teknisk endpoint + nøgler udstedt af din browser, bruges til at levere push-notifikationer. Intet personligt indhold ud over det, notifikationen selv indeholder.\n• Venteliste (hvis du tilmelder dig): datoen, du kom på listen, datoen for dit samtykke, dit valgfrie svar på, hvilken Pro-funktion der betyder mest for dig, og dit valgfrie ønske til Pro (fritekst).\n• Feedback (hvis du sender den): typen (fejl, idé eller andet), din besked, din e-mailadresse og, medmindre du fravælger det, tekniske oplysninger: app-version, siden du var på, browser, skærmstørrelse, sprog og, når du rapporterer en fejl, hvilken handling der fejlede. Bruges kun til at rette fejl og forbedre GrowWatch; gemmes, indtil du sletter din konto, og er med i din dataeksport.\n• Datoen, du sidst brugte appen.\n• Brugstal: hvilke sider du åbner og nogle få knapper, du trykker på (fx Så eller Hurtig log), talt pr. dag, så vi kan se, hvilke funktioner der bruges. Ingen cookies, intet gemt på din enhed, ingen tredjeparter; gemmes ca. 13 måneder og slettes, når du sletter din konto.\n\n2. Hvorfor vi behandler det (lovligt grundlag)\n• Aftaleopfyldelse (GDPR Art. 6(1)(b)) — at drive den app, du tilmeldte dig.\n• Legitim interesse (Art. 6(1)(f)) — sikkerhedslogning, misbrugsforebyggelse, levering af transaktions-e-mails, produktstatistik og kontovedligeholdelse, herunder datoen, du sidst brugte appen; ingen tredjepartssporing.\n• Samtykke (Art. 6(1)(a)) — push-notifikationer (du tilvælger i Indstillinger), placering (du vælger selv at angive den), venteliste (du tilmelder og afmelder dig i Indstillinger), vejr-push (du slår notifikationer og vejradvarsler til).\n\n3. Hvor det opbevares\n• Primær database: MongoDB, hostet af Railway i EU West (Amsterdam, Nederlandene).\n• Backend-hosting: Railway, EU West (Amsterdam, Nederlandene).\n• Website og API-proxy: Vercel (API-proxyen kører i Frankfurt, Tyskland).\n• Fejlrapporter: Sentry (EU, Frankfurt, Tyskland) — tekniske fejloplysninger og dit interne konto-id; ingen e-mailadresse.\n• Sikkerhedskopier: krypterede natlige sikkerhedskopier gemmes i 30 dage i Cloudflare R2 (EU).\n• E-maillevering: Resend (EU/Irland-region).\n• AI-smarte tips (kun for udvalgte konti): Anthropic (Claude API).\n• Vejrdata og bysøgning: Open-Meteo (koordinater og det bynavn, du søger efter).\n• Bynavne: OpenStreetMap Nominatim (koordinater, for at vise navnet på din by).\n• Google: siderne til login og oprettelse af konto indlæser Googles login-knap; hvis du bruger »Log ind med Google«, deler Google dit navn og din e-mailadresse med os.\n• Push-notifikationer: din browserproducents push-tjeneste (kun hvis du slår notifikationer til).\n• DNS: Porkbun via Cloudflare.\n\n4. Hvor længe\n• Kontodata gemmes indtil du sletter din konto, eller den slettes efter to års manglende brug (se nedenfor), hvorefter de slettes permanent — inklusive alle planter, handlinger, påmindelser, indstillinger, push-abonnementer og tokens.\n• Tokens til adgangskode-nulstilling og e-mail-bekræftelse udløber automatisk (henholdsvis 1 time og 24 timer).\n• Din plads på ventelisten: indtil du forlader listen, indtil Pro lanceres, og vi har skrevet til dig, eller indtil du sletter din konto.\n• Konti, der ikke har været brugt i to år, slettes efter en advarsels-e-mail.\n• Sikkerhedskopier gemmes i 30 dage, så slettede data forsvinder fra sikkerhedskopierne inden for 30 dage.\n\n5. Dine rettigheder\n• Indsigt: se dine data i appen, eller download en JSON-fil med dine data fra Indstillinger → Konto.\n• Berigtigelse: rediger planter, indstillinger og e-mail fra appen.\n• Sletning: slet din konto fra Indstillinger → Farezone (uigenkaldelig).\n• Dataportabilitet: download en JSON-fil med dine data fra Indstillinger → Konto.\n• Træk samtykke tilbage: forlad ventelisten, eller slå notifikationer og vejradvarsler fra i Indstillinger.\n• Indsigelse/begrænsning: stop med at bruge appen, deaktiver push, eller kontakt os.\n• Klage: Datatilsynet (datatilsynet.dk) er den danske databeskyttelsesmyndighed.\n\n6. Børn\nGrowWatch er ikke beregnet til børn under 13 år. Hvis du er under 13, skal du ikke oprette en konto.\n\n7. Sikkerhed\nTransport er kun HTTPS. Adgangskoder hashes med bcrypt. Nulstillings- og bekræftelsestokens gemmes som SHA-256-hashes. Sikkerhedskopier krypteres, før de forlader serveren.\n\n8. Kontakt\nSpørgsmål eller dataanmodninger: support@growwatch.dk.\n\n9. Ændringer\nVi opdaterer datoen øverst, når denne politik ændres. Væsentlige ændringer meddeles via e-mail."
+    "lastUpdated": "6. december 2026",
+    "body": "GrowWatch er en plantedagbogs-app drevet af SL, en soloudvikler baseret i Danmark. Denne politik forklarer hvilke data vi indsamler, hvorfor, hvor længe vi gemmer dem, og dine rettigheder under EU GDPR.\n\n1. Data vi indsamler\n• Konto: e-mailadresse, visningsnavn (valgfrit) og en envejs-hashet adgangskode. E-mailen bruges også til at sende bekræftelseslinks og nulstilling af adgangskode.\n• Planter du tilføjer: navn, type, afgrødenavn, sort, frø eller småplante, plantedato, antal, brugerkode og din handlingslog (vanding, gødning, beskæring, noter osv.).\n• Drivhuse og bede du opretter: deres navne og rækkefølge, og hvilket bed hver plantning står i.\n• Påmindelser du opretter: handling, interval og tidspunkt.\n• Høst du registrerer: datoen og, hvis du angiver den, mængden (stk. eller kg).\n• Høstopsamlinger, når du arkiverer en plantning: vurderinger, svar på om du vil dyrke den igen, og noter.\n• Valgfri placering: bredde- og længdegrad, gemt når du vælger en by eller bruger din enheds placering (Indstillinger eller Hjem); bruges kun til lokalt vejr og advarsler om frost, hede og vind.\n• Vejradvarsler: din gemte placering og tidszone bruges til at hente morgendagens prognose hos Open-Meteo og, hvis notifikationer og vejradvarsler er slået til, sende én push om aftenen (kl. 18-21): en advarsel om frost eller hede, når der ventes frost eller hede, ellers højst én drivhusopgave for i morgen (for eksempel at åbne eller lukke lugerne), udregnet fra samme prognose.\n• Så og plant: din gemte placering bruges også én gang til at beregne din dato for sidste frost ud fra 20 års vejrdata fra Open-Meteo; dit dyrkningssted (drivhus eller udendørs) og en frostdato, du selv angiver, gemmes i dine indstillinger.\n• Drivhusopgaver: Hjem viser dagens opgaver ud fra prognosen; de opgaver, du markerer som udført, gemmes i 7 dage, så de ikke vises igen.\n• Indstillinger: notifikationspræferencer, sprog.\n• Push-abonnementer: teknisk endpoint + nøgler udstedt af din browser, bruges til at levere push-notifikationer. Intet personligt indhold ud over det, notifikationen selv indeholder.\n• Venteliste (hvis du tilmelder dig): datoen, du kom på listen, datoen for dit samtykke, dit valgfrie svar på, hvilken Pro-funktion der betyder mest for dig, og dit valgfrie ønske til Pro (fritekst).\n• Feedback (hvis du sender den): typen (fejl, idé eller andet), din besked, din e-mailadresse og, medmindre du fravælger det, tekniske oplysninger: app-version, siden du var på, browser, skærmstørrelse, sprog og, når du rapporterer en fejl, hvilken handling der fejlede. Bruges kun til at rette fejl og forbedre GrowWatch; gemmes, indtil du sletter din konto, og er med i din dataeksport.\n• Plantesygdomme og skadedyr (hvis du registrerer dem): hvilket problem, de symptomer du har markeret, datoer og dine egne noter. Gemmes sammen med planten, indgår i din dataeksport og slettes sammen med planten eller din konto.\n• Datoen, du sidst brugte appen.\n• Brugstal: hvilke sider du åbner og nogle få knapper, du trykker på (fx Så eller Hurtig log), talt pr. dag, så vi kan se, hvilke funktioner der bruges. Ingen cookies, intet gemt på din enhed, ingen tredjeparter; gemmes ca. 13 måneder og slettes, når du sletter din konto.\n\n2. Hvorfor vi behandler det (lovligt grundlag)\n• Aftaleopfyldelse (GDPR Art. 6(1)(b)) — at drive den app, du tilmeldte dig.\n• Legitim interesse (Art. 6(1)(f)) — sikkerhedslogning, misbrugsforebyggelse, levering af transaktions-e-mails, produktstatistik og kontovedligeholdelse, herunder datoen, du sidst brugte appen; ingen tredjepartssporing.\n• Samtykke (Art. 6(1)(a)) — push-notifikationer (du tilvælger i Indstillinger), placering (du vælger selv at angive den), venteliste (du tilmelder og afmelder dig i Indstillinger), vejr-push (du slår notifikationer og vejradvarsler til).\n\n3. Hvor det opbevares\n• Primær database: MongoDB, hostet af Railway i EU West (Amsterdam, Nederlandene).\n• Backend-hosting: Railway, EU West (Amsterdam, Nederlandene).\n• Website og API-proxy: Vercel (API-proxyen kører i Frankfurt, Tyskland).\n• Fejlrapporter: Sentry (EU, Frankfurt, Tyskland) — tekniske fejloplysninger og dit interne konto-id; ingen e-mailadresse.\n• Sikkerhedskopier: krypterede natlige sikkerhedskopier gemmes i 30 dage i Cloudflare R2 (EU).\n• E-maillevering: Resend (EU/Irland-region).\n• AI-smarte tips (kun for udvalgte konti): Anthropic (Claude API).\n• Vejrdata og bysøgning: Open-Meteo (koordinater og det bynavn, du søger efter).\n• Bynavne: OpenStreetMap Nominatim (koordinater, for at vise navnet på din by).\n• Google: siderne til login og oprettelse af konto indlæser Googles login-knap; hvis du bruger »Log ind med Google«, deler Google dit navn og din e-mailadresse med os.\n• Push-notifikationer: din browserproducents push-tjeneste (kun hvis du slår notifikationer til).\n• DNS: Porkbun via Cloudflare.\n\n4. Hvor længe\n• Kontodata gemmes indtil du sletter din konto, eller den slettes efter to års manglende brug (se nedenfor), hvorefter de slettes permanent — inklusive alle planter, handlinger, påmindelser, indstillinger, push-abonnementer og tokens.\n• Tokens til adgangskode-nulstilling og e-mail-bekræftelse udløber automatisk (henholdsvis 1 time og 24 timer).\n• Din plads på ventelisten: indtil du forlader listen, indtil Pro lanceres, og vi har skrevet til dig, eller indtil du sletter din konto.\n• Konti, der ikke har været brugt i to år, slettes efter en advarsels-e-mail.\n• Sikkerhedskopier gemmes i 30 dage, så slettede data forsvinder fra sikkerhedskopierne inden for 30 dage.\n\n5. Dine rettigheder\n• Indsigt: se dine data i appen, eller download en JSON-fil med dine data fra Indstillinger → Konto.\n• Berigtigelse: rediger planter, indstillinger og e-mail fra appen.\n• Sletning: slet din konto fra Indstillinger → Farezone (uigenkaldelig).\n• Dataportabilitet: download en JSON-fil med dine data fra Indstillinger → Konto.\n• Træk samtykke tilbage: forlad ventelisten, eller slå notifikationer og vejradvarsler fra i Indstillinger.\n• Indsigelse/begrænsning: stop med at bruge appen, deaktiver push, eller kontakt os.\n• Klage: Datatilsynet (datatilsynet.dk) er den danske databeskyttelsesmyndighed.\n\n6. Børn\nGrowWatch er ikke beregnet til børn under 13 år. Hvis du er under 13, skal du ikke oprette en konto.\n\n7. Sikkerhed\nTransport er kun HTTPS. Adgangskoder hashes med bcrypt. Nulstillings- og bekræftelsestokens gemmes som SHA-256-hashes. Sikkerhedskopier krypteres, før de forlader serveren.\n\n8. Kontakt\nSpørgsmål eller dataanmodninger: support@growwatch.dk.\n\n9. Ændringer\nVi opdaterer datoen øverst, når denne politik ændres. Væsentlige ændringer meddeles via e-mail."
   },
   "terms": {
     "title": "Brugervilkår",
@@ -516,6 +516,11 @@
         "home_hideCaughtUp": "Hjem: skjulte Alt er klaret",
         "home_installTap": "Hjem: trykkede Installér app",
         "home_installDismiss": "Hjem: installationskort, Ikke nu",
+        "problem_openSheet": "Plantproblemer: åbnede Meld et problem",
+        "problem_reported": "Plantproblemer: registrerede et problem",
+        "problem_resolved": "Plantproblemer: markerede som løst",
+        "home_problemStillThere": "Hjem: opfølgning på problem, Er der stadig",
+        "home_problemGone": "Hjem: opfølgning på problem, Det er væk",
         "home_sowTap": "Hjem: trykkede Så denne uge",
         "plants_quickLog": "Planter: åbnede Hurtig log",
         "plants_moveToBed": "Planter: flyttede til et bed",
@@ -1085,5 +1090,153 @@
     "body": "Åbn GrowWatch fra din startskærm, og få påmindelser som notifikationer.",
     "ios": "Tryk på Del i din browser, og vælg \"Føj til hjemmeskærm\".",
     "button": "Installér"
+  },
+  "problems": {
+    "tile": "Meld et problem",
+    "title": "Hvad er der galt?",
+    "search": "Søg på navn, fx bladlus",
+    "noMatch": "Ingen match. Brug \"Noget andet\" til selv at beskrive det.",
+    "somethingElse": "Noget andet",
+    "otherTitle": "Beskriv problemet",
+    "otherPlaceholder": "Fx: brune bladkanter",
+    "whatToDo": "Generelle råd",
+    "thisLooksRight": "Registrér problemet",
+    "back": "Tilbage",
+    "disclaimer": "Det er generelle råd, ikke en mirakelkur. Tjek lokale regler og etiketten, før du bruger et produkt.",
+    "logged": "Problem registreret. Vi spørger om nogle dage, hvordan det går.",
+    "sectionTitle": "Problemer",
+    "openCount": "{{ n }} åbne problemer",
+    "openCountOne": "1 åbent problem",
+    "since": "Siden {{date}}",
+    "resolvedOn": "Løst {{date}}",
+    "markResolved": "Marker som løst",
+    "reopen": "Åbn igen",
+    "addNote": "Tilføj en note",
+    "notePlaceholder": "Fx: fjernede de værste blade",
+    "save": "Gem",
+    "delete": "Slet",
+    "followUp": "Er {{problem}} på {{plant}} blevet bedre?",
+    "stillThere": "Er der stadig",
+    "gone": "Det er væk",
+    "homeTitle": "Følg op på",
+    "summary": "Problemer",
+    "saveFailed": "Kunne ikke gemme. Prøv igen.",
+    "resolvedShort": "løst",
+    "openShort": "åbent",
+    "adminTitle": "Plantproblemer",
+    "adminEmpty": "Ingen problemer registreret endnu.",
+    "adminWhat": "Problem",
+    "adminLogged": "Registreret",
+    "adminResolved": "Løst",
+    "item": {
+      "aphids": {
+        "name": "Bladlus",
+        "do1": "Skyl dem af med en kraftig vandstråle, eller tør dem af med hånden.",
+        "do2": "Klip kraftigt angrebne skud af, og smid dem ud.",
+        "do3": "Se efter myrer, som passer bladlus. Mariehøns og guldøjer æder dem; fjern dem ikke."
+      },
+      "whitefly": {
+        "name": "Hvid flue",
+        "do1": "Hæng gule limfælder op ved planterne.",
+        "do2": "Fjern og smid de mest angrebne blade ud, og se efter på undersiden.",
+        "do3": "Luft godt ud. I et drivhus kan man sætte snyltehvepse (Encarsia) ud mod dem."
+      },
+      "spider_mites": {
+        "name": "Spindemider",
+        "do1": "Øg luftfugtigheden, og sprøjt bladene med almindeligt vand, også på undersiden.",
+        "do2": "Fjern kraftigt angrebne blade, og smid dem ud.",
+        "do3": "Rovmider (Phytoseiulus) kan sættes ud i et drivhus."
+      },
+      "powdery_mildew": {
+        "name": "Meldug",
+        "do1": "Fjern de angrebne blade, og smid dem i affaldet, ikke på komposten.",
+        "do2": "Giv planterne mere plads, og luft ud; meldug trives i lummer, tør luft.",
+        "do3": "Vand ved roden om morgenen, og undgå for meget kvælstofgødning."
+      },
+      "grey_mould": {
+        "name": "Grå skimmel",
+        "do1": "Skær de angrebne dele af godt ind i sundt væv, og smid dem ud.",
+        "do2": "Sænk luftfugtigheden: luft ud om morgenen, og hold bladene tørre om natten.",
+        "do3": "Fjern døde blade og blomster, og plant ikke for tæt."
+      },
+      "late_blight": {
+        "name": "Kartoffelskimmel",
+        "do1": "Fjern og smid angrebne blade og frugter ud med det samme; kompostér dem ikke.",
+        "do2": "Hold bladene tørre: vand ved roden, og luft ud. Våde blade lader den sprede sig.",
+        "do3": "Dyrk resistente sorter næste år, og skift plads for tomater og kartofler."
+      },
+      "early_blight": {
+        "name": "Tørfladesyge",
+        "do1": "Fjern angrebne nederste blade, og smid dem ud.",
+        "do2": "Dæk jorden, og vand ved roden, så jord ikke sprøjter op på bladene.",
+        "do3": "Skift afgrøder, og dyrk ikke tomater samme sted år efter år."
+      },
+      "leaf_mould": {
+        "name": "Bladskimmel",
+        "do1": "Luft mere ud, og sænk luftfugtigheden, især om aftenen.",
+        "do2": "Fjern og smid angrebne blade ud, og hold planterne med god afstand.",
+        "do3": "Dyrk resistente sorter næste gang."
+      },
+      "blossom_end_rot": {
+        "name": "Bundråd",
+        "do1": "Vand jævnt og regelmæssigt; lad ikke jorden tørre ud for derefter at oversvømme den.",
+        "do2": "Dæk jorden for at holde på fugten, og undgå for meget kvælstofgødning.",
+        "do3": "Fjern angrebne frugter, så planten bruger kræfterne på de sunde."
+      },
+      "fungus_gnats": {
+        "name": "Sørgemyg",
+        "do1": "Lad jordens overflade tørre mellem vandingerne.",
+        "do2": "Hæng gule limfælder op, og vand nedefra.",
+        "do3": "Dæk jorden med et tyndt lag sand eller fint grus."
+      },
+      "slugs_snails": {
+        "name": "Snegle",
+        "do1": "Saml dem om aftenen eller efter regn, og fjern skjulesteder som brædder og fugtigt affald.",
+        "do2": "Brug barrierer som kobbertape eller en ring af groft sand om unge planter.",
+        "do3": "Vand om morgenen, så jorden ikke er våd om natten."
+      },
+      "caterpillars": {
+        "name": "Larver",
+        "do1": "Pluk larver og æggeklaser af i hånden.",
+        "do2": "Dæk kål med fint insektnet, før sommerfuglene lægger æg.",
+        "do3": "Se efter på bladenes underside hver par dage."
+      },
+      "damping_off": {
+        "name": "Væltesyge",
+        "do1": "Brug rene potter og frisk såjord.",
+        "do2": "Vand ikke for meget, og så tyndt, så de små planter ikke står for tæt.",
+        "do3": "Giv luft, og vand nedefra. Fjern væltede planter og jorden omkring dem."
+      },
+      "lack_of_nutrients": {
+        "name": "Næringsmangel",
+        "do1": "Gød regelmæssigt med en almindelig plantegødning efter anvisningen.",
+        "do2": "Tjek, at potten er stor nok, og skift jorden.",
+        "do3": "Sørg for, at det ikke er for meget vand, som ligner dette."
+      },
+      "overwatering": {
+        "name": "For meget vand",
+        "do1": "Lad jorden tørre, før du vander igen.",
+        "do2": "Sørg for, at potterne dræner, og hæld stående vand ud af underskålene.",
+        "do3": "Vand sjældnere, men ordentligt, i stedet for lidt hver dag."
+      },
+      "drought_heat": {
+        "name": "Tørke eller varme",
+        "do1": "Vand grundigt om morgenen, og tjek jorden frem for bladene.",
+        "do2": "Skyg drivhuset, og åbn ventiler og døre tidligt.",
+        "do3": "Dæk jorden for at holde på fugten."
+      },
+      "virus": {
+        "name": "Plantevirus",
+        "do1": "Fjern planten, og smid den ud; kompostér den ikke.",
+        "do2": "Bekæmp bladlus, som bærer virus, og vask hænder og redskaber efter håndtering.",
+        "do3": "Gem ikke frø fra angrebne planter."
+      },
+      "blossom_drop": {
+        "name": "Blomsterfald",
+        "do1": "Luft ud og skyg på varme dage, og hold drivhuset varmt nok om natten.",
+        "do2": "Vand jævnt.",
+        "do3": "Bank let på blomsterstandene midt på dagen for at hjælpe bestøvningen."
+      }
+    }
   }
 }

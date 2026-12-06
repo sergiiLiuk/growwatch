@@ -16,6 +16,8 @@ import { LoadingComponent } from '../../shared/components/atoms/loading.componen
 import { HarvestSummaryModalComponent } from '../plants/harvest-summary-modal.component';
 import { pluralKey } from '../../core/utils/plural';
 import { formatTotals } from '../../core/utils/harvest';
+import { PlantIssueService } from '../../core/services/plant-issue.service';
+import { problemsLine } from '../../core/utils/issues';
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -64,6 +66,9 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
                         </div>
                         @if (totals(plant); as amount) {
                           <div class="text-caption text-gw-text mt-0.5">{{ t('harvestAmount.soFar', { amount }) }}</div>
+                        }
+                        @if (problems(plant.id); as line) {
+                          <div class="text-caption text-gw-text mt-0.5" data-testid="history-problems"><span aria-hidden="true">🩺</span> {{ t('problems.summary') }}: {{ line }}</div>
                         }
                         @if (plant.harvestSummary; as h) {
                           @if (ratingLine(h, t); as line) {
@@ -118,6 +123,14 @@ export class HistoryComponent {
   plantService = inject(PlantService);
   private transloco = inject(TranslocoService);
   private toast = inject(ToastService);
+  private issues = inject(PlantIssueService);
+
+  constructor() { void this.issues.load(); }
+
+  /** "Powdery mildew (resolved), Aphids (open)" for a finished planting, or ''. */
+  problems(plantId: string): string {
+    return problemsLine(this.issues.forPlant(plantId), (k, params) => this.transloco.translate(k, params));
+  }
 
   /** "42 pcs · 3.4 kg" harvested from this planting, or ''. */
   totals(p: Plant): string {

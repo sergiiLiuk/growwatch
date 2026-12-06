@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildSchema } from '../src/graphql/schema';
 
 const QUERY_FIELDS = [
-    'adminFunnel', 'adminUsage', 'allUsers', 'dailyBriefing', 'exportMyData', 'feedback', 'feedbackAskDue', 'feedbackNewCount', 'me', 'myAccountHasPassword', 'mySowingSettings', 'myUserSettings', 'myWaitlist', 'plantActions',
-    'plantEvents', 'plantReminders', 'plants', 'smartTip', 'vapidPublicKey', 'greenhouses', 'greenhouseJobs',
+    'adminFunnel', 'adminPlantIssueStats', 'adminUsage', 'allUsers', 'dailyBriefing', 'exportMyData', 'feedback', 'feedbackAskDue', 'feedbackNewCount', 'me', 'myAccountHasPassword', 'mySowingSettings', 'myUserSettings', 'myWaitlist', 'plantActions',
+    'plantEvents', 'plantIssues', 'plantReminders', 'plants', 'smartTip', 'vapidPublicKey', 'greenhouses', 'greenhouseJobs',
 ];
 const MUTATION_FIELDS = [
     'addPlant', 'adminDeleteUser', 'adminUpdateUser', 'archivePlantWithSummary', 'archivePlants',
@@ -11,7 +11,7 @@ const MUTATION_FIELDS = [
     'register', 'removePlant', 'removePlantAction', 'removePlantReminder', 'requestEmailVerification',
     'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendFeedback', 'setFeedbackStatus', 'setHarvestSummary', 'setPlantArchived',
     'setGrowingSetup', 'setLastFrostOverride', 'setPlantMonitored', 'setPlantReminder', 'setSubscriptionTier', 'snoozeReminder', 'snoozeReminderNudge',
-    'subscribeToPush', 'trackUsage', 'unsubscribeFromPush', 'updatePlant', 'updateUserSettings', 'verifyEmail',
+    'subscribeToPush', 'trackUsage', 'reportPlantIssue', 'addPlantIssueNote', 'setPlantIssueStatus', 'postponePlantIssueFollowUp', 'removePlantIssue', 'unsubscribeFromPush', 'updatePlant', 'updateUserSettings', 'verifyEmail',
     'updatePlantAction', 'addGreenhouse', 'renameGreenhouse', 'removeGreenhouse', 'addBed', 'renameBed', 'removeBed', 'reorderBeds', 'movePlants',
     'markGreenhouseJobDone', 'unmarkGreenhouseJobDone',
 ];
