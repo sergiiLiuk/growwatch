@@ -47,6 +47,9 @@ const BEDS_NUDGE_MIN_PLANTINGS = 1;
                        [subtitle]="plantsLoading() && plants().length === 0 ? null : t(pluralKey('plants.plantCount', plants().length), { n: plants().length })">
         @if (plants().length > 0) {
           <div actions class="flex items-center gap-1">
+            @if (places.beds().length > 0) {
+              <a routerLink="/plants/map" class="btn-text whitespace-nowrap" data-testid="plants-map-link">{{ t('map.link') }}</a>
+            }
             <a routerLink="/plants/places" class="btn-text whitespace-nowrap">{{ t('places.beds') }}</a>
             <button type="button" (click)="toggleSelectMode()" class="btn-text whitespace-nowrap">
               {{ selectMode() ? t('common.cancel') : t('plants.select') }}

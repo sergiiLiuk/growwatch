@@ -1241,5 +1241,14 @@
         "do3": "Tap the flower trusses lightly at midday to help pollination."
       }
     }
+  },
+  "map": {
+    "link": "Map",
+    "title": "Greenhouse map",
+    "subtitle": "What grows in each bed right now.",
+    "noBedsTitle": "No beds yet",
+    "noBedsBody": "Add your greenhouse beds to see what grows where.",
+    "empty": "Empty",
+    "more": "+{{ n }} more"
   }
 }

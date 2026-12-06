@@ -72,7 +72,7 @@ See [backend/.env.example](backend/.env.example).
 ### Frontend structure
 Angular 21 standalone components, no NgModules. Tailwind CSS v4. Transloco for i18n.
 
-- [frontend/src/app/app.routes.ts](frontend/src/app/app.routes.ts) - lazy-loaded routes. Outside the shell: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/privacy`, `/terms`. Inside the shell: `/` (Home), `/plants`, `/plants/:id`, `/calendar`, `/history`, `/forecast`, `/settings` (a list; sub-pages `/settings/{account,language,location,thresholds,smart-tips,pro,help,about}`), `/admin`
+- [frontend/src/app/app.routes.ts](frontend/src/app/app.routes.ts) - lazy-loaded routes. Outside the shell: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/privacy`, `/terms`. Inside the shell: `/` (Home), `/plants`, `/plants/map` (read-only greenhouse map of beds and their crops), `/plants/:id`, `/calendar`, `/history`, `/forecast`, `/settings` (a list; sub-pages `/settings/{account,language,location,thresholds,smart-tips,pro,help,about}`), `/admin`
 - [frontend/src/app/shared/components/shell/shell.component.ts](frontend/src/app/shared/components/shell/shell.component.ts) - layout shell: desktop sidebar + mobile bottom nav (Home / Plants / Calendar / History, plus Admin for superusers and Settings)
 - `frontend/src/app/core/services/` - `graphql-client`, `plant`, `auth`, `user-settings`, `admin`, `weather`, etc. Plants are loaded from the API and exposed as signals; mutations round-trip through GraphQL
 - Weather warnings and due reminders are shown on Home
