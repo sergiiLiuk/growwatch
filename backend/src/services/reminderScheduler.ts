@@ -6,6 +6,18 @@ import { weatherPushTick } from './weatherPush';
 
 const NOTIFY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const REQUEST_TICK_MIN_INTERVAL_MS = 10 * 60 * 1000; // request-driven ticks debounced to 10 min
+const SCHEDULER_INTERVAL_MS = 60 * 1000; // the server's own timer: reminders go out within a minute of being due
+const WEATHER_MIN_INTERVAL_MS = 10 * 60 * 1000; // the weather check runs at most this often, however often the timer ticks
+
+let lastWeatherAt = 0;
+let lastIdleLogAt = 0;
+
+/** Weather pushes are an evening job per user; a once-a-minute timer must not refetch forecasts every minute. */
+async function throttledWeatherTick(): Promise<void> {
+    if (Date.now() - lastWeatherAt < WEATHER_MIN_INTERVAL_MS) return;
+    lastWeatherAt = Date.now();
+    await weatherPushTick();
+}
 
 let lastTickAt = 0;
 let tickInFlight = false;
@@ -16,7 +28,7 @@ let tickInFlight = false;
  * due reminders live regardless — this scheduler exists only to drive push.
  * Exported for tests.
  */
-export async function tick(weather: () => Promise<void> = () => weatherPushTick()) {
+export async function tick(weather: () => Promise<void> = throttledWeatherTick) {
     if (tickInFlight) return;
     tickInFlight = true;
     lastTickAt = Date.now();
@@ -48,7 +60,11 @@ async function sendDueReminders() {
     }).lean();
 
     if (due.length === 0) {
-        console.log('🔔 reminder tick: 0 due');
+        // Once a minute would flood the logs; one line an hour still shows the timer is alive.
+        if (now.getTime() - lastIdleLogAt >= 60 * 60 * 1000) {
+            lastIdleLogAt = now.getTime();
+            console.log('🔔 reminder tick: 0 due');
+        }
         return;
     }
 
@@ -103,15 +119,16 @@ export function maybeTickFromRequest() {
 }
 
 export function startReminderScheduler() {
-    // Fire on the next whole minute, then every 60 minutes. Backup to the
-    // request-driven path above; either path is enough on its own.
+    // Fire on the next whole minute, then every minute. This timer alone keeps
+    // reminders on time while the server is up (no external cron needed); the
+    // request-driven path above and /api/cron/tick are extra triggers.
     const now = new Date();
     const msUntilNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
     setTimeout(() => {
         tick().catch(err => { console.error('reminder tick error:', err); reportError(err, { source: 'reminderTick' }); });
         setInterval(() => {
             tick().catch(err => { console.error('reminder tick error:', err); reportError(err, { source: 'reminderTick' }); });
-        }, 60 * 60 * 1000);
+        }, SCHEDULER_INTERVAL_MS);
     }, Math.max(0, msUntilNextMinute));
     console.log('⏰ Reminder scheduler started');
 }
