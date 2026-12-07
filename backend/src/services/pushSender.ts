@@ -54,6 +54,13 @@ function toNgswEnvelope(payload: PushPayload): Record<string, unknown> {
 }
 
 /**
+ * High urgency so Android delivers it promptly even when the phone is idle (Doze); TTL so a
+ * reminder the phone could not receive (switched off, no signal) is dropped after 6 hours
+ * and does not pop up a day late.
+ */
+const PUSH_OPTIONS = { urgency: "high" as const, TTL: 6 * 60 * 60 };
+
+/**
  * Sends a push to every subscription a user has. Subscriptions that fail with
  * 404 or 410 (Gone) are removed since the browser has unsubscribed.
  */
@@ -72,6 +79,7 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
             await webpush.sendNotification(
                 { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
                 json,
+                PUSH_OPTIONS,
             );
             sent++;
         } catch (err: any) {
