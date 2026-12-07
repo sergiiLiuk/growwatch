@@ -33,6 +33,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/legal/terms.component').then(m => m.TermsComponent),
   },
   {
+    path: 'delete-account',
+    loadComponent: () => import('./features/legal/delete-account.component').then(m => m.DeleteAccountComponent),
+  },
+  {
     path: '',
     component: ShellComponent,
     canActivate: [authGuard],
