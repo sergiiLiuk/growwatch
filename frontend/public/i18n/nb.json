@@ -1241,5 +1241,15 @@
         "do3": "Rist forsiktig i blomsterklasene midt på dagen for å hjelpe pollineringen."
       }
     }
+  },
+  "map": {
+    "link": "Kart",
+    "title": "Drivhuskart",
+    "subtitle": "Hva som vokser i hvert bed akkurat nå.",
+    "noBedsTitle": "Ingen bed ennå",
+    "noBedsBody": "Legg til bedene i drivhuset ditt for å se hva som vokser hvor.",
+    "empty": "Tomt",
+    "notPlacedTitle": "Ikke i et bed ennå",
+    "inTotal": "Alt som vokser · {{ n }} plantinger"
   }
 }
