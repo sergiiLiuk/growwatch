@@ -8,7 +8,7 @@ export type UsageEvent =
   | 'page.history' | 'page.forecast' | 'page.settings'
   | 'sow.sowTap' | 'sow.plantTap' | 'sow.yearCrop' | 'sow.frostChange' | 'sow.setupChange'
   | 'home.taskDone' | 'home.jobDone' | 'home.hideCaughtUp' | 'home.sowTap' | 'home.installTap' | 'home.installDismiss'
-  | 'plants.quickLog' | 'plants.moveToBed' | 'plants.bedsNudgeAdd' | 'plants.bedsNudgeDismiss'
+  | 'plants.quickLog' | 'plants.quickLogBed' | 'plants.moveToBed' | 'plants.bedsNudgeAdd' | 'plants.bedsNudgeDismiss'
   | 'problem.openSheet' | 'problem.reported' | 'problem.resolved' | 'home.problemStillThere' | 'home.problemGone'
   | 'addPlanting.saved' | 'addPlanting.newBed';
 

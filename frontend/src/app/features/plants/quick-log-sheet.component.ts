@@ -12,6 +12,9 @@ import { FieldComponent } from '../../shared/components/field/field.component';
 import { PLANT_TYPE_STYLE } from '../../core/constants/plant-styles';
 import { PLANT_ACTIONS, PLANT_ACTION_META } from '../../core/constants/plant-actions';
 import { pluralKey } from '../../core/utils/plural';
+import { PlaceService } from '../../core/services/place.service';
+import { UsageService } from '../../core/services/usage.service';
+import { bedGroups, isExactly } from '../../core/utils/bed-groups';
 
 @Component({
   selector: 'app-quick-log-sheet',
@@ -51,7 +54,28 @@ import { pluralKey } from '../../core/utils/plural';
             </button>
           </div>
 
-          <p class="text-caption text-gw-muted mb-2">{{ t('quickLog.allSelectedHint') }}</p>
+          @if (groups().length > 0) {
+            <!-- Log a whole bed in one tap: each chip selects exactly that bed's plantings -->
+            <p class="text-caption text-gw-muted mb-2">{{ t('quickLog.bedHint') }}</p>
+            <div class="flex flex-wrap gap-2 mb-3" role="group" [attr.aria-label]="t('quickLog.bedsLabel')" data-testid="quicklog-beds">
+              <button type="button" (click)="selectAll()" [attr.aria-pressed]="allSelected()"
+                      class="min-h-11 px-4 rounded-full border text-small transition-colors"
+                      [class.border-gw-green-dark]="allSelected()" [class.bg-gw-green-light]="allSelected()" [class.text-gw-green-dark]="allSelected()"
+                      [class.border-gw-border-strong]="!allSelected()" [class.text-gw-text]="!allSelected()">
+                {{ t('quickLog.all') }} · {{ availablePlants().length }}
+              </button>
+              @for (g of groups(); track g.key) {
+                <button type="button" (click)="selectBed(g.ids)" [attr.aria-pressed]="isBed(g.ids)" [attr.data-testid]="'quicklog-bed-' + g.key"
+                        class="min-h-11 px-4 rounded-full border text-small transition-colors max-w-full"
+                        [class.border-gw-green-dark]="isBed(g.ids)" [class.bg-gw-green-light]="isBed(g.ids)" [class.text-gw-green-dark]="isBed(g.ids)"
+                        [class.border-gw-border-strong]="!isBed(g.ids)" [class.text-gw-text]="!isBed(g.ids)">
+                  <span class="truncate">{{ g.key === 'none' ? t('quickLog.noBed') : g.label }}</span> · {{ g.ids.length }}
+                </button>
+              }
+            </div>
+          } @else {
+            <p class="text-caption text-gw-muted mb-2">{{ t('quickLog.allSelectedHint') }}</p>
+          }
 
           <div class="flex items-center gap-2 mb-3 text-caption">
             <button type="button" (click)="selectAll()"
@@ -66,7 +90,10 @@ import { pluralKey } from '../../core/utils/plural';
               <label class="flex items-center gap-3 min-h-11 px-3 py-2.5 cursor-pointer hover:bg-gw-surface-muted transition-colors">
                 <input type="checkbox" gwCheckbox [checked]="isSelected(p.id)" (change)="toggle(p.id)" />
                 <span class="text-lead">{{ getEmoji(p.type) }}</span>
-                <span class="flex-1 text-small text-gw-text truncate">{{ p.name }}</span>
+                <span class="flex-1 min-w-0">
+                  <span class="block text-small text-gw-text truncate">{{ p.name }}</span>
+                  @if (groups().length > 0 && bedName(p.bedId); as bed) { <span class="block text-caption text-gw-muted truncate">{{ bed }}</span> }
+                </span>
                 @if (p.code) {
                   <span class="text-caption text-gw-muted font-mono shrink-0">{{ p.code }}</span>
                 }
@@ -129,6 +156,8 @@ export class QuickLogSheetComponent {
   readonly pluralKey = pluralKey;
   private actionService = inject(PlantActionService);
   private toast = inject(ToastService);
+  private places = inject(PlaceService);
+  private usage = inject(UsageService);
 
   open = input.required<boolean>();
   plants = input.required<Plant[]>();
@@ -180,7 +209,23 @@ export class QuickLogSheetComponent {
 
   selectedCount = computed(() => this.selectedIds().size);
 
+  /** Beds that hold an active planting, for one-tap selection. Empty when the user doesn't use beds. */
+  groups = computed(() => bedGroups(this.availablePlants(), this.places.beds()));
+  allSelected = computed(() => isExactly(this.selectedIds(), this.availablePlants().map(p => p.id)));
+
+  isBed(ids: string[]): boolean { return isExactly(this.selectedIds(), ids); }
+
+  selectBed(ids: string[]) {
+    this.selectedIds.set(new Set(ids));
+    this.usage.track('plants.quickLogBed');
+  }
+
+  bedName(bedId: string | null | undefined): string | null {
+    return bedId ? this.places.bedById().get(bedId)?.name ?? null : null;
+  }
+
   constructor() {
+    this.places.load();
     // Reset state when the sheet opens; pre-select all available plants.
     effect(() => {
       if (this.open()) {

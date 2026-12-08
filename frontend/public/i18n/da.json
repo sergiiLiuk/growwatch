@@ -373,7 +373,11 @@
     "toast": "{{ verb }} logget for {{ n }} planter",
     "undo": "Fortryd",
     "logForNOne": "Log {{ action }} for 1 plante",
-    "toastOne": "{{ verb }} logget for 1 plante"
+    "toastOne": "{{ verb }} logget for 1 plante",
+    "bedsLabel": "Bede",
+    "all": "Alle",
+    "noBed": "Uden bed",
+    "bedHint": "Tryk på et bed for kun at registrere dets planter, eller sæt flueben ved dem én ad gangen."
   },
   "auth": {
     "tooManyAttempts": "For mange forsøg. Vent 15 minutter, og prøv igen.",
@@ -533,7 +537,8 @@
         "plants_bedsNudgeAdd": "Planter: bede-kort, Opret bede",
         "plants_bedsNudgeDismiss": "Planter: bede-kort, Ikke nu",
         "addPlanting_saved": "Tilføjede en plantning",
-        "addPlanting_newBed": "Tilføj plantning: oprettede et nyt bed"
+        "addPlanting_newBed": "Tilføj plantning: oprettede et nyt bed",
+        "plants_quickLogBed": "Planter: registrerede et helt bed i Hurtig log"
       }
     },
     "feedback": {

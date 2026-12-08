@@ -373,7 +373,11 @@
     "toast": "{{ verb }} logged for {{ n }} plants",
     "undo": "Undo",
     "logForNOne": "Log {{ action }} for 1 plant",
-    "toastOne": "{{ verb }} logged for 1 plant"
+    "toastOne": "{{ verb }} logged for 1 plant",
+    "bedsLabel": "Beds",
+    "all": "All",
+    "noBed": "No bed",
+    "bedHint": "Tap a bed to log only its plantings, or tick plantings one by one."
   },
   "auth": {
     "tooManyAttempts": "Too many attempts. Please wait 15 minutes and try again.",
@@ -533,7 +537,8 @@
         "plants_bedsNudgeAdd": "Plants: beds card, Add beds",
         "plants_bedsNudgeDismiss": "Plants: beds card, Not now",
         "addPlanting_saved": "Added a planting",
-        "addPlanting_newBed": "Add planting: made a new bed"
+        "addPlanting_newBed": "Add planting: made a new bed",
+        "plants_quickLogBed": "Plants: logged a whole bed in Quick log"
       }
     },
     "feedback": {

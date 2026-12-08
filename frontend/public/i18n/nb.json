@@ -373,7 +373,11 @@
     "toast": "{{ verb }} loggført for {{ n }} planter",
     "undo": "Angre",
     "logForNOne": "Loggfør {{ action }} for 1 plante",
-    "toastOne": "{{ verb }} loggført for 1 plante"
+    "toastOne": "{{ verb }} loggført for 1 plante",
+    "bedsLabel": "Bed",
+    "all": "Alle",
+    "noBed": "Uten bed",
+    "bedHint": "Trykk på et bed for å loggføre bare plantene der, eller kryss av én og én."
   },
   "auth": {
     "tooManyAttempts": "For mange forsøk. Vent 15 minutter og prøv igjen.",
@@ -533,7 +537,8 @@
         "plants_bedsNudgeAdd": "Plants: beds card, Add beds",
         "plants_bedsNudgeDismiss": "Plants: beds card, Not now",
         "addPlanting_saved": "Added a planting",
-        "addPlanting_newBed": "Add planting: made a new bed"
+        "addPlanting_newBed": "Add planting: made a new bed",
+        "plants_quickLogBed": "Plants: logged a whole bed in Quick log"
       }
     },
     "feedback": {
