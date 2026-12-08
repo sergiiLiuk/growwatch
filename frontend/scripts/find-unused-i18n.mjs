@@ -19,6 +19,7 @@ const flatten = (obj, prefix = '') =>
     v && typeof v === 'object' && !Array.isArray(v) ? flatten(v, `${prefix}${k}.`) : [`${prefix}${k}`]);
 
 const DYNAMIC_PREFIXES = [
+  'admin.reminders.status.',
   'cropPlural.', 'plantTypes.', 'plantTypeGroups.', 'plants.sortBy.',
   'forecast.alert.', 'forecast.badge.',
   'calendar.weekday.', 'admin.usage.event.', 'problems.item.', 'problems.symptom.', 'sow.tip.', 'sow.setup.', 'sow.lastFrostSource.', 'sow.step.', 'sow.legend.', 'sow.tab.',

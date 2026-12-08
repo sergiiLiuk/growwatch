@@ -48,7 +48,8 @@ HTTP goes through the `/api` proxy in dev (see `proxy.conf.json`). Production UR
 - `RESEND_API_KEY` (and `FROM_EMAIL`) - transactional email; without the key, links are logged to the console
 - `FEEDBACK_EMAIL` - owner address that gets one email per feedback report; off when unset
 - `FRONTEND_URL` - used to build absolute links in emails
-- `CRON_SECRET` - protects `GET /api/cron/tick`
+- `CRON_SECRET` - protects `GET /api/cron/tick` (an optional extra trigger; the backend's own timer checks reminders every minute)
+- `REMINDER_HEARTBEAT_URL` - Healthchecks.io ping URL; the reminder check pings it so the owner gets an email when reminders stop (production only). Admin → Reminders shows reminder delivery
 - `GOOGLE_CLIENT_ID` - enables Google sign-in
 - `FUNNEL_START` - ISO date; start of the launch funnel on Admin (defaults to the first counted account)
 - `SENTRY_DSN` - Sentry error reports (EU region); off when unset. The frontend reads its own `SENTRY_DSN` at build time (Vercel).

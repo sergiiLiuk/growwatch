@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-vi.mock('../src/services/pushSender', () => ({ sendPushToUser: vi.fn(async () => ({ sent: 1, pruned: 0 })) }));
+vi.mock('../src/services/pushSender', () => ({ sendPushToUser: vi.fn(async () => ({ sent: 1, pruned: 0, failed: 0, subscriptions: 1 })) }));
 import { sendPushToUser } from '../src/services/pushSender';
 import { jobsForDay, cachedDays, clearJobsCache, type ForecastDay } from '../src/services/greenhouseJobs';
 import { todaysJobs } from '../src/modules/jobs/resolvers';

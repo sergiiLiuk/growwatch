@@ -610,3 +610,26 @@ usageDailySchema.index({ date: 1 }, { expireAfterSeconds: 400 * 86_400 });
 usageDailySchema.index({ users: 1 });
 
 export const UsageDaily = mongoose.model<IUsageDaily>('UsageDaily', usageDailySchema);
+
+// One document per UTC day: what the reminder scheduler did. Counts only, no user
+// or plant ids, so nothing personal. Kept about 3 months; shown on Admin.
+export interface ISchedulerStat extends Document {
+    day: string;          // YYYY-MM-DD (UTC)
+    notified: number;     // reminders that reached at least one device
+    sent: number;         // pushes accepted by the push services
+    undelivered: number;  // due reminders of users with no device registered for push
+    failed: number;       // reminders whose every send failed (retried, or given up after 6 h)
+    date: Date;           // start of the day, for the TTL
+}
+
+const schedulerStatSchema = new Schema<ISchedulerStat>({
+    day: { type: String, required: true, unique: true },
+    notified: { type: Number, default: 0 },
+    sent: { type: Number, default: 0 },
+    undelivered: { type: Number, default: 0 },
+    failed: { type: Number, default: 0 },
+    date: { type: Date, required: true },
+});
+schedulerStatSchema.index({ date: 1 }, { expireAfterSeconds: 100 * 86_400 });
+
+export const SchedulerStat = mongoose.model<ISchedulerStat>('SchedulerStat', schedulerStatSchema);

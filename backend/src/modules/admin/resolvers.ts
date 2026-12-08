@@ -1,4 +1,6 @@
-import { Plant, User } from '../../models';
+import { Plant, PushSubscription, SchedulerStat, User } from '../../models';
+import { isPushConfigured } from '../../services/pushSender';
+import { reminderSchedulerStatus } from '../../services/reminderScheduler';
 import { Ctx, requireSuperuser } from '../../graphql/context';
 import { cascadeDeleteUser } from '../account/resolvers';
 import { forgetAccount } from '../../graphql/authContext';
@@ -31,6 +33,25 @@ export const resolvers = {
             const start = parsed && !isNaN(parsed.getTime()) ? parsed : undefined;
             const [funnel, otherCrops] = await Promise.all([computeFunnel(new Date(), start), topOtherCrops()]);
             return { ...funnel, topOtherCrops: otherCrops };
+        },
+        adminReminderHealth: async (_: any, __: any, ctx: Ctx) => {
+            requireSuperuser(ctx);
+            const since = new Date(Date.now() - 6 * 86_400_000).toISOString().slice(0, 10);
+            const [rows, devices, users] = await Promise.all([
+                SchedulerStat.find({ day: { $gte: since } }).sort({ day: -1 }).lean(),
+                PushSubscription.countDocuments({}),
+                PushSubscription.distinct('userId'),
+            ]);
+            const status = reminderSchedulerStatus();
+            return {
+                lastPassAt: status.lastPassAt ? status.lastPassAt.toISOString() : null,
+                retrying: status.retrying,
+                pushConfigured: isPushConfigured(),
+                heartbeatConfigured: !!process.env.REMINDER_HEARTBEAT_URL,
+                devices,
+                usersWithPush: users.length,
+                days: rows.map((r: any) => ({ day: r.day, notified: r.notified ?? 0, sent: r.sent ?? 0, undelivered: r.undelivered ?? 0, failed: r.failed ?? 0 })),
+            };
         },
     },
 

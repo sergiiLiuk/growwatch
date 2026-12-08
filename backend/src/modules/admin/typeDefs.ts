@@ -48,9 +48,29 @@ export const typeDefs = gql`
     locale: String
   }
 
+  type ReminderDay {
+    day: String!
+    notified: Int!
+    sent: Int!
+    undelivered: Int!
+    failed: Int!
+  }
+
+  "Whether reminders are going out: the last check, push setup and the last 7 days."
+  type ReminderHealth {
+    lastPassAt: String
+    retrying: Int!
+    pushConfigured: Boolean!
+    heartbeatConfigured: Boolean!
+    devices: Int!
+    usersWithPush: Int!
+    days: [ReminderDay!]!
+  }
+
   type Query {
     allUsers: [User!]!
     adminFunnel: Funnel!
+    adminReminderHealth: ReminderHealth!
   }
 
   type Mutation {

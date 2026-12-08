@@ -30,6 +30,18 @@ export interface AdminUser {
 }
 
 export interface PlantIssueStat { key: string; count: number; resolved: number; }
+
+export interface ReminderDay { day: string; notified: number; sent: number; undelivered: number; failed: number; }
+/** Whether reminders are going out: the server's last check, push setup and the last 7 days (newest first). */
+export interface ReminderHealth {
+  lastPassAt: string | null;
+  retrying: number;
+  pushConfigured: boolean;
+  heartbeatConfigured: boolean;
+  devices: number;
+  usersWithPush: number;
+  days: ReminderDay[];
+}
 export interface UsageItem { name: string; count: number; users: number; }
 export interface UsageReport { activeUsers: number; items: UsageItem[]; }
 export interface FunnelStage { count: number; of: number; pending: number; target: number; }
@@ -91,6 +103,16 @@ export class AdminService {
         query: gql`query AdminPlantIssueStats { adminPlantIssueStats { key count resolved } }`,
         fetchPolicy: 'network-only',
       }).then(r => r.data!.adminPlantIssueStats)
+    );
+  }
+
+  /** Reminder delivery: last check, push setup, and the last 7 days. */
+  reminderHealth(): Observable<ReminderHealth> {
+    return defer(() =>
+      this.apolloClient.query<{ adminReminderHealth: ReminderHealth }>({
+        query: gql`query AdminReminderHealth { adminReminderHealth { lastPassAt retrying pushConfigured heartbeatConfigured devices usersWithPush days { day notified sent undelivered failed } } }`,
+        fetchPolicy: 'network-only',
+      }).then(r => r.data!.adminReminderHealth)
     );
   }
 

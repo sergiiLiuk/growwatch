@@ -12,6 +12,7 @@ import { FieldComponent } from '../../shared/components/field/field.component';
 import { InputDirective } from '../../shared/components/field/input.directive';
 import { FunnelCardComponent } from './funnel-card.component';
 import { UsageCardComponent } from './usage-card.component';
+import { RemindersCardComponent } from './reminders-card.component';
 import { ProblemsCardComponent } from './problems-card.component';
 import { FeedbackListComponent } from './feedback-list.component';
 
@@ -23,7 +24,7 @@ interface UserFormState {
 
 @Component({
   selector: 'app-admin',
-  imports: [LoadingComponent, FormsModule, TranslocoDirective, DialogComponent, PageHeaderComponent, IconButtonComponent, FieldComponent, InputDirective, FunnelCardComponent, UsageCardComponent, ProblemsCardComponent, FeedbackListComponent],
+  imports: [LoadingComponent, FormsModule, TranslocoDirective, DialogComponent, PageHeaderComponent, IconButtonComponent, FieldComponent, InputDirective, FunnelCardComponent, RemindersCardComponent, UsageCardComponent, ProblemsCardComponent, FeedbackListComponent],
   template: `
     <div class="gw-page-wide !pt-0" *transloco="let t">
 
@@ -41,6 +42,8 @@ interface UserFormState {
       @if (funnel(); as f) {
         <app-funnel-card [funnel]="f" />
       }
+
+      <app-reminders-card />
 
       <app-usage-card />
 

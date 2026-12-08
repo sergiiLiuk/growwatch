@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildSchema } from '../src/graphql/schema';
 
 const QUERY_FIELDS = [
-    'adminFunnel', 'adminPlantIssueStats', 'adminUsage', 'allUsers', 'dailyBriefing', 'exportMyData', 'feedback', 'feedbackAskDue', 'feedbackNewCount', 'me', 'myAccountHasPassword', 'mySowingSettings', 'myUserSettings', 'myWaitlist', 'plantActions',
+    'adminFunnel', 'adminPlantIssueStats', 'adminReminderHealth', 'adminUsage', 'allUsers', 'dailyBriefing', 'exportMyData', 'feedback', 'feedbackAskDue', 'feedbackNewCount', 'me', 'myAccountHasPassword', 'mySowingSettings', 'myUserSettings', 'myWaitlist', 'plantActions',
     'plantEvents', 'plantIssues', 'plantReminders', 'plants', 'smartTip', 'vapidPublicKey', 'greenhouses', 'greenhouseJobs',
 ];
 const MUTATION_FIELDS = [

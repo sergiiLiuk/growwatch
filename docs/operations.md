@@ -54,7 +54,8 @@ Railway does not alert on a failed cron run. That is why the ping exists: if it 
    4. Deployments -> Run now (or redeploy). In the logs wait for `Backup OK: <timestamp>.archive.gz.enc`. Check the file is in R2 and the Healthchecks.io check turned green.
 6. **Production variables** (Railway -> `growwatch` -> Variables unless stated):
    - `JWT_SECRET` and `NODE_ENV=production`: already set on 2026-12-01.
-   - `CRON_SECRET`: a long random string. Set up an external cron (for example cron-job.org) to call `GET https://<backend>/api/cron/tick` every 10 minutes with the header `x-cron-secret: <CRON_SECRET>`.
+   - `CRON_SECRET`: a long random string. Optional extra trigger: the backend's own timer already checks reminders every minute, but an external cron (for example cron-job.org) can also call `GET https://<backend>/api/cron/tick` with the header `x-cron-secret: <CRON_SECRET>`.
+   - `REMINDER_HEARTBEAT_URL`: the ping URL of a Healthchecks.io check named "GrowWatch reminders" (period 5 minutes, grace 10 minutes, email alert). The backend pings it after each reminder check (at most every 5 minutes) and pings `<url>/fail` when a check throws, so you get an email if reminders stop. Production only; staging leaves it unset. Admin → Reminders shows whether it is set.
    - `PROXY_SECRET`: same value here and in Vercel -> Project -> Settings -> Environment Variables (so the rate limiter sees real client IPs).
    - `FEEDBACK_EMAIL`: owner address that gets one email per feedback report (production only; staging leaves it unset, like `RESEND_API_KEY`).
    - `CORS_ORIGINS`: your website origin(s), comma-separated, no trailing slash.
@@ -64,7 +65,7 @@ Railway does not alert on a failed cron run. That is why the ping exists: if it 
    - Railway -> `growwatch` -> Variables -> `SENTRY_DSN` = backend DSN.
    - Vercel -> Settings -> Environment Variables -> `SENTRY_DSN` = web DSN (Production). Read at build time, so redeploy.
    - Sentry -> Alerts: keep the default "new issue" email alert.
-8. **UptimeRobot** (free). Monitor 1: HTTP(s) `https://<backend>/health`, 5 minutes, alert to your email. Monitor 2: the website URL.
+8. **UptimeRobot** (free). (The reminder check has its own alert: `REMINDER_HEARTBEAT_URL` in step 6.) Monitor 1: HTTP(s) `https://<backend>/health`, 5 minutes, alert to your email. Monitor 2: the website URL.
 9. **Turn off the MongoDB public TCP proxy.** Railway -> `MongoDB` -> Settings -> Networking -> remove the TCP proxy. The backend and backup use the private network, so nothing needs the public address. Done in production on 2026-12-01; staging keeps its proxy for scripts.
 
 ## 3. Staging

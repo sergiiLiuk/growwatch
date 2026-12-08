@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // No real Web Push in tests: record what would be sent.
 vi.mock('../src/services/pushSender', () => ({
-    sendPushToUser: vi.fn(async () => ({ sent: 1, pruned: 0 })),
+    sendPushToUser: vi.fn(async () => ({ sent: 1, pruned: 0, failed: 0, subscriptions: 1 })),
 }));
 
 import { sendPushToUser } from '../src/services/pushSender';

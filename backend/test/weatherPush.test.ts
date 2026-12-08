@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-vi.mock('../src/services/pushSender', () => ({ sendPushToUser: vi.fn(async () => ({ sent: 1, pruned: 0 })) }));
+vi.mock('../src/services/pushSender', () => ({ sendPushToUser: vi.fn(async () => ({ sent: 1, pruned: 0, failed: 0, subscriptions: 1 })) }));
 import { sendPushToUser } from '../src/services/pushSender';
 import { weatherPushTick, type ForecastFetcher } from '../src/services/weatherPush';
 import { tick } from '../src/services/reminderScheduler';

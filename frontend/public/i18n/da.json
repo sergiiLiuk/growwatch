@@ -587,6 +587,31 @@
       "noWishes": "Ingen ønsker endnu",
       "otherCrops": "Mest indtastede andre afgrøder",
       "noOtherCrops": "Ingen andre afgrøder endnu"
+    },
+    "reminders": {
+      "title": "Påmindelser",
+      "status": {
+        "ok": "Påmindelser bliver sendt",
+        "late": "Påmindelsestjekket er forsinket",
+        "down": "Påmindelsestjekket er stoppet",
+        "off": "Push er slået fra på denne server"
+      },
+      "offHint": "Der er ingen VAPID-nøgler, så ingen påmindelser kan sendes. Forventet på staging.",
+      "lastCheck": "Seneste tjek {{when}}",
+      "noCheckYet": "Intet tjek siden serveren startede. Det første kører inden for et minut.",
+      "justNow": "lige nu",
+      "minutesAgo": "for {{n}} min. siden",
+      "hoursAgo": "for {{n}} t. siden",
+      "notified": "Leveret",
+      "undelivered": "Ingen enhed",
+      "failed": "Fejlet",
+      "todayNote": "I dag (UTC)",
+      "retrying": "{{n}} venter på nyt forsøg",
+      "devices": "{{devices}} enheder tilmeldt push, fra {{users}} brugere",
+      "heartbeatOn": "E-mail-alarm hvis tjekket stopper: til",
+      "heartbeatOff": "E-mail-alarm hvis tjekket stopper: fra (sæt REMINDER_HEARTBEAT_URL)",
+      "noneYet": "Ingen påmindelser var forfaldne de sidste 7 dage.",
+      "day": "Dag"
     }
   },
   "forecast": {

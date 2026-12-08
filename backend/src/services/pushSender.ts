@@ -60,19 +60,29 @@ function toNgswEnvelope(payload: PushPayload): Record<string, unknown> {
  */
 const PUSH_OPTIONS = { urgency: "high" as const, TTL: 6 * 60 * 60 };
 
+/** What happened to one push: delivered to the push service, dropped as gone, or failed. */
+export interface PushResult {
+    sent: number;
+    pruned: number;
+    failed: number;
+    /** Subscriptions the user had when sending (0 = no device to send to). */
+    subscriptions: number;
+}
+
 /**
  * Sends a push to every subscription a user has. Subscriptions that fail with
  * 404 or 410 (Gone) are removed since the browser has unsubscribed.
  */
-export async function sendPushToUser(userId: string, payload: PushPayload): Promise<{ sent: number; pruned: number }> {
-    if (!configured) return { sent: 0, pruned: 0 };
+export async function sendPushToUser(userId: string, payload: PushPayload): Promise<PushResult> {
+    if (!configured) return { sent: 0, pruned: 0, failed: 0, subscriptions: 0 };
 
     const subs = await PushSubscription.find({ userId }).lean();
-    if (subs.length === 0) return { sent: 0, pruned: 0 };
+    if (subs.length === 0) return { sent: 0, pruned: 0, failed: 0, subscriptions: 0 };
 
     const json = JSON.stringify(toNgswEnvelope(payload));
     let sent = 0;
     let pruned = 0;
+    let failed = 0;
 
     await Promise.all(subs.map(async (s) => {
         try {
@@ -88,10 +98,11 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
                 await PushSubscription.deleteOne({ _id: (s as any)._id });
                 pruned++;
             } else {
+                failed++;
                 console.error('Push send failed:', status, err?.message);
             }
         }
     }));
 
-    return { sent, pruned };
+    return { sent, pruned, failed, subscriptions: subs.length };
 }

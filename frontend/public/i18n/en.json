@@ -587,6 +587,31 @@
       "noWishes": "No wishes yet",
       "otherCrops": "Most typed Other crops",
       "noOtherCrops": "No Other crops yet"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "status": {
+        "ok": "Reminders are going out",
+        "late": "The reminder check is late",
+        "down": "The reminder check has stopped",
+        "off": "Push is switched off on this server"
+      },
+      "offHint": "No VAPID keys are set, so no reminder can be sent. Expected on staging.",
+      "lastCheck": "Last check {{when}}",
+      "noCheckYet": "No check since the server started. The first one runs within a minute.",
+      "justNow": "just now",
+      "minutesAgo": "{{n}} min ago",
+      "hoursAgo": "{{n}} h ago",
+      "notified": "Delivered",
+      "undelivered": "No device",
+      "failed": "Failed",
+      "todayNote": "Today (UTC)",
+      "retrying": "{{n}} waiting to retry",
+      "devices": "{{devices}} devices registered for push, from {{users}} users",
+      "heartbeatOn": "Email alert if the check stops: on",
+      "heartbeatOff": "Email alert if the check stops: off (set REMINDER_HEARTBEAT_URL)",
+      "noneYet": "No reminders were due in the last 7 days.",
+      "day": "Day"
     }
   },
   "forecast": {

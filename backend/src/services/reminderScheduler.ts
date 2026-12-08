@@ -1,5 +1,5 @@
 import { reportError } from '../monitoring';
-import { PlantReminder, Plant, UserSettings } from '../models';
+import { PlantReminder, Plant, SchedulerStat, UserSettings } from '../models';
 import { sendPushToUser } from './pushSender';
 import { pushCopy, pushLocale } from './pushCopy';
 import { weatherPushTick } from './weatherPush';
@@ -8,6 +8,8 @@ const NOTIFY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const REQUEST_TICK_MIN_INTERVAL_MS = 10 * 60 * 1000; // request-driven ticks debounced to 10 min
 const SCHEDULER_INTERVAL_MS = 60 * 1000; // the server's own timer: reminders go out within a minute of being due
 const WEATHER_MIN_INTERVAL_MS = 10 * 60 * 1000; // the weather check runs at most this often, however often the timer ticks
+const GIVE_UP_AFTER_MS = 6 * 60 * 60 * 1000; // matches the push TTL: a reminder this late is not worth retrying
+const HEARTBEAT_MIN_INTERVAL_MS = 5 * 60 * 1000; // Healthchecks.io ping at most this often
 
 let lastWeatherAt = 0;
 let lastIdleLogAt = 0;
@@ -21,6 +23,36 @@ async function throttledWeatherTick(): Promise<void> {
 
 let lastTickAt = 0;
 let tickInFlight = false;
+let lastPassAt = 0;        // last reminder pass that finished without an error
+let lastHeartbeatAt = 0;
+let retrying = 0;          // reminders whose sends all failed in the last pass, to be retried
+
+/** For Admin: when the reminder check last finished, and how many reminders are waiting to be retried. */
+export function reminderSchedulerStatus(): { lastPassAt: Date | null; retrying: number } {
+    return { lastPassAt: lastPassAt ? new Date(lastPassAt) : null, retrying };
+}
+
+/** Test hook: forget timers and throttles between tests. */
+export function _resetSchedulerForTests(): void {
+    lastTickAt = 0; lastPassAt = 0; lastHeartbeatAt = 0; lastWeatherAt = 0; lastIdleLogAt = 0; retrying = 0;
+}
+
+/**
+ * Tells Healthchecks.io (REMINDER_HEARTBEAT_URL) that the reminder check ran, so it emails
+ * the owner when the pings stop. Success pings at most every 5 minutes; a failure pings
+ * <url>/fail at once. Never throws and never delays reminders for long.
+ */
+export async function heartbeat(ok: boolean, now = Date.now()): Promise<void> {
+    const url = process.env.REMINDER_HEARTBEAT_URL;
+    if (!url) return;
+    if (ok && now - lastHeartbeatAt < HEARTBEAT_MIN_INTERVAL_MS) return;
+    if (ok) lastHeartbeatAt = now;
+    try {
+        await fetch(ok ? url : `${url.replace(/\/$/, '')}/fail`, { signal: AbortSignal.timeout(5000) });
+    } catch (err) {
+        console.warn('reminder heartbeat failed:', (err as Error)?.message);
+    }
+}
 
 /**
  * Looks for due reminders that haven't been notified in the last 24h, sends
@@ -35,9 +67,12 @@ export async function tick(weather: () => Promise<void> = throttledWeatherTick) 
     try {
         try {
             await sendDueReminders();
+            lastPassAt = Date.now();
+            await heartbeat(true);
         } catch (err) {
             console.error('reminder tick error:', err);
             reportError(err, { source: 'reminderTick' });
+            await heartbeat(false);
         }
         // Evening-before weather push; runs even when no reminders were due.
         await weather().catch(err => { console.error('weather push tick error:', err); reportError(err, { source: 'weatherPushTick' }); });
@@ -60,6 +95,7 @@ async function sendDueReminders() {
     }).lean();
 
     if (due.length === 0) {
+        retrying = 0;
         // Once a minute would flood the logs; one line an hour still shows the timer is alive.
         if (now.getTime() - lastIdleLogAt >= 60 * 60 * 1000) {
             lastIdleLogAt = now.getTime();
@@ -78,6 +114,9 @@ async function sendDueReminders() {
 
     let sent = 0;
     let notified = 0;
+    let undelivered = 0;
+    let failed = 0;
+    let retry = 0;
     for (const r of due) {
         const plant: any = plantById.get(r.plantId);
         // Archived plantings keep their reminders untouched (restoring brings
@@ -94,16 +133,47 @@ async function sendDueReminders() {
                 url: `/plants/${r.plantId}`,
                 data: { plantId: r.plantId, actionType: r.actionType, reminderId: (r as any)._id.toString() },
             });
+            const stamp = () => PlantReminder.updateOne({ _id: (r as any)._id }, { $set: { lastNotifiedAt: now } });
             sent += result.sent;
-            notified++;
-            await PlantReminder.updateOne({ _id: (r as any)._id }, { $set: { lastNotifiedAt: now } });
+            if (result.sent > 0) {
+                notified++;
+                await stamp();
+            } else if (result.subscriptions === 0) {
+                // No device to send to. Home still shows the reminder as due; don't retry every minute.
+                undelivered++;
+                await stamp();
+            } else if (now.getTime() - new Date(r.nextDueAt).getTime() > GIVE_UP_AFTER_MS) {
+                // Every send failed for 6 hours: the push would arrive too late to help.
+                failed++;
+                await stamp();
+            } else {
+                // Every send failed (push service error): leave it due so the next tick retries.
+                retry++;
+            }
         } catch (err) {
             console.error('reminder push failed:', err);
             reportError(err, { source: 'reminderPush' });
         }
     }
 
-    console.log(`🔔 reminder tick: ${notified} of ${due.length} due notified, ${sent} push sent`);
+    retrying = retry;
+    if (notified + undelivered + failed > 0) {
+        await recordStats({ notified, sent, undelivered, failed }, now);
+    }
+    // Only log a pass that did something: a reminder that is skipped on purpose stays due and would log every minute.
+    if (notified + undelivered + failed + retry > 0) {
+        console.log(`🔔 reminder tick: ${notified} notified, ${sent} push sent, ${undelivered} no device, ${retry} retrying, ${failed} given up`);
+    }
+}
+
+/** Adds this pass's outcome to today's counters (UTC day) shown on Admin. */
+async function recordStats(c: { notified: number; sent: number; undelivered: number; failed: number }, now: Date) {
+    const day = now.toISOString().slice(0, 10);
+    await SchedulerStat.updateOne(
+        { day },
+        { $inc: c, $setOnInsert: { date: new Date(`${day}T00:00:00.000Z`) } },
+        { upsert: true },
+    );
 }
 
 /**
