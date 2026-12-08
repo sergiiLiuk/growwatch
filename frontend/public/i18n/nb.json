@@ -450,7 +450,6 @@
     "allCaughtUp": "Alt er gjort",
     "allCaughtUpBody": "Ingen vanning eller gjødsling i dag.",
     "hideCaughtUp": "Skjul til neste oppgave",
-    "needsAttention": "Trenger oppmerksomhet",
     "needsAttentionBody": "{{ n }} påminnelser i dag.",
     "reminderWater": "Vann",
     "reminderFertilize": "Gjødsle",
@@ -494,7 +493,14 @@
     "setupTitle": "Sett opp drivhuset ditt",
     "setupBody": "To minutter: bedene dine, det du dyrker og påminnelser om vanning.",
     "setupButton": "Sett opp drivhuset mitt",
-    "setupSingle": "Eller legg til én planting"
+    "setupSingle": "Eller legg til én planting",
+    "today": "I dag",
+    "pushTitle": "Få påminnelsene på denne telefonen",
+    "pushBody": "Plantene dine har påminnelser. Slå på varsler så de når fram, også når appen er lukket.",
+    "pushButton": "Slå på varsler",
+    "pushTurningOn": "Slår på…",
+    "pushDismiss": "Skjul dette tipset",
+    "pushOnToast": "Varsler er slått på. Påminnelsene kommer på denne telefonen."
   },
   "admin": {
     "usage": {
@@ -1045,7 +1051,6 @@
     "invalidJob": "Denne oppgaven er ukjent."
   },
   "jobs": {
-    "heading": "Drivhuset i dag",
     "done": "Ferdig",
     "closeUp": {
       "title": "Steng igjen i kveld og dekk til ømfintlige planter",

@@ -13,12 +13,14 @@ import { UserSettingsService } from '../../core/services/user-settings.service';
 import { WeatherService } from '../../core/services/weather.service';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { SowingService } from '../../core/services/sowing.service';
+import { PushService } from '../../core/services/push.service';
+import { InstallService } from '../../core/services/install.service';
 import { HomeComponent } from './home.component';
 
 const en = {
   home: {
     greeting: { morning: 'Good morning' }, subtitle: 'Sub', allCaughtUp: 'All caught up', allCaughtUpBody: 'Nothing due',
-    needsAttention: 'Needs attention', reminderWater: 'Water', reminderDueToday: 'Today', reminderOverdue: '{{ n }}d overdue',
+    needsAttention: 'Needs attention', today: 'Today list', reminderWater: 'Water', reminderDueToday: 'Today', reminderOverdue: '{{ n }}d overdue',
     reminderMore: '+{{ n }}', nextWater: 'Next: water {{ name }} on {{ day }}.',
     nextWaterToday: 'Next: water {{ name }} today at {{ time }}.', needsAttentionBody: 'Due', dayN: 'Day {{ n }}',
     tasksToday: '{{ n }} tasks today', tasksTodayOne: '1 task today', overdueCount: '{{ n }} overdue',
@@ -85,15 +87,32 @@ describe('HomeComponent needs attention', () => {
         { provide: SowingService, useValue: { settings: signal(null), setup: signal('unheated'), load: vi.fn(async () => {}) } },
         { provide: FeedbackService, useValue: { earlyAccess: true, askDue, loadAskDue: vi.fn(async () => {}), markAsked: vi.fn(), open: vi.fn() } },
         { provide: AuthService, useValue: { user: signal({ emailVerified: true }), hasFeature: () => false } },
+        { provide: PushService, useValue: { enabled: signal(true), known: signal(true), isSupported: () => true, subscribe: vi.fn() } },
+        { provide: InstallService, useValue: { mode: signal(null) } },
       ],
     }).compileComponents();
   });
 
   afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
 
+  it('shows one tip at a time: notifications before the confirm-email banner', () => {
+    TestBed.overrideProvider(PushService, { useValue: { enabled: signal(false), known: signal(true), isSupported: () => true, subscribe: vi.fn() } });
+    TestBed.overrideProvider(AuthService, { useValue: { user: signal({ emailVerified: false, email: 'a@test.dk' }), hasFeature: () => false } });
+    const el = render(reminder(dayjs('2026-12-03T08:00:00').toDate()));
+    expect(el.querySelector('[data-testid=home-push-nudge]')).not.toBeNull();
+    expect(el.textContent).not.toContain('home.verifyEmailHintAddress');
+  });
+
+  it('shows the confirm-email banner once this phone gets notifications', () => {
+    TestBed.overrideProvider(AuthService, { useValue: { user: signal({ emailVerified: false, email: 'a@test.dk' }), hasFeature: () => false } });
+    const el = render(reminder(dayjs('2026-12-03T08:00:00').toDate()));
+    expect(el.querySelector('[data-testid=home-push-nudge]')).toBeNull();
+    expect(el.textContent).toContain('home.verifyEmailHintAddress');
+  });
+
   it('a reminder due later today is not in Needs attention and shows as today at its time', () => {
     const el = render(reminder(dayjs('2026-12-01T23:00:00').toDate()));
-    expect(el.textContent).not.toContain('Needs attention');
+    expect(el.textContent).not.toContain('Today list');
     expect(el.textContent).toContain('All caught up');
     expect(el.textContent).toContain('Next: water Tomatoes today at 23:00.');
   });
@@ -128,18 +147,18 @@ describe('HomeComponent needs attention', () => {
 
   it('a reminder overdue from yesterday is in Needs attention', () => {
     const el = render(reminder(dayjs('2026-11-30T18:00:00').toDate()));
-    expect(el.textContent).toContain('Needs attention');
+    expect(el.textContent).toContain('Today list');
     expect(el.textContent).toContain('1d overdue');
   });
 
   it('a reminder snoozed until later today is not in Needs attention', () => {
     const el = render({ ...reminder(dayjs('2026-12-01T08:00:00').toDate()), snoozedUntil: dayjs('2026-12-01T15:00:00').toDate() });
-    expect(el.textContent).not.toContain('Needs attention');
+    expect(el.textContent).not.toContain('Today list');
   });
 
   it('a reminder whose time has passed is in Needs attention', () => {
     const el = render(reminder(dayjs('2026-12-01T09:00:00').toDate()));
-    expect(el.textContent).toContain('Needs attention');
+    expect(el.textContent).toContain('Today list');
     expect(el.textContent).not.toContain('All caught up');
   });
 

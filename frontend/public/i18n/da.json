@@ -450,7 +450,6 @@
     "allCaughtUp": "Du er fri i dag",
     "allCaughtUpBody": "Ingen vanding eller gødning til i dag.",
     "hideCaughtUp": "Skjul indtil næste opgave",
-    "needsAttention": "Kræver opmærksomhed",
     "needsAttentionBody": "{{ n }} påmindelser skal udføres i dag.",
     "reminderWater": "Vand",
     "reminderFertilize": "Gød",
@@ -494,7 +493,14 @@
     "setupTitle": "Sæt dit drivhus op",
     "setupBody": "To minutter: dine bede, det du dyrker, og påmindelser om vanding.",
     "setupButton": "Sæt mit drivhus op",
-    "setupSingle": "Eller tilføj en enkelt plantning"
+    "setupSingle": "Eller tilføj en enkelt plantning",
+    "today": "I dag",
+    "pushTitle": "Få dine påmindelser på denne telefon",
+    "pushBody": "Dine planter har påmindelser. Slå notifikationer til, så de når frem, også når appen er lukket.",
+    "pushButton": "Slå notifikationer til",
+    "pushTurningOn": "Slår til…",
+    "pushDismiss": "Skjul dette tip",
+    "pushOnToast": "Notifikationer er slået til. Dine påmindelser kommer på denne telefon."
   },
   "admin": {
     "usage": {
@@ -1045,7 +1051,6 @@
     "invalidJob": "Denne opgave kendes ikke."
   },
   "jobs": {
-    "heading": "Drivhuset i dag",
     "done": "Klaret",
     "closeUp": {
       "title": "Luk drivhuset i aften, og dæk sarte planter til",

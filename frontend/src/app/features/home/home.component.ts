@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, signal, computed, inject, effect, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { PlantService, Plant } from '../../core/services/plant.service';
 import { calculateStreak } from '../../core/utils/streak';
@@ -38,12 +39,43 @@ import { sowingOverview } from '../../core/utils/sowing';
 import { pluralKey } from '../../core/utils/plural';
 import { PlantIssueService } from '../../core/services/plant-issue.service';
 import { followUpsDue, issueName } from '../../core/utils/issues';
+import { PushService, pushResultMessage, pushUnsupportedKey } from '../../core/services/push.service';
+import { InstallService } from '../../core/services/install.service';
+import { homeNudge } from '../../core/utils/home-nudge';
+import { STORAGE_KEYS } from '../../core/constants/storage-keys';
 
 @Component({
   selector: 'app-home',
-  imports: [LoadingComponent, RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, FeedbackAskCardComponent, IconButtonComponent, InstallCardComponent],
+  imports: [NgTemplateOutlet, LoadingComponent, RouterLink, IconComponent, PullToRefreshDirective, TranslocoDirective, LoadErrorComponent, FeedbackAskCardComponent, IconButtonComponent, InstallCardComponent],
   template: `
     <div class="gw-page" gwPullToRefresh (gwPullRefresh)="reload()" *transloco="let t">
+
+      <ng-template #jobItems>
+            @for (row of jobRows(); track row.key) {
+              <li class="flex items-center" [attr.data-testid]="'home-job-' + row.job.job">
+                @if (jobDone()?.key === row.key) {
+                  <div class="flex-1 flex flex-wrap items-center gap-x-2 px-4 py-3 min-h-16 text-small text-gw-green-dark bg-gw-green-light/50">
+                    <span aria-hidden="true">✓</span> {{ t('jobs.done') }}
+                    <span aria-hidden="true">·</span>
+                    <button type="button" id="job-undo" (click)="undoJob()" class="btn-text font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
+                  </div>
+                } @else {
+                  <a routerLink="/forecast" class="flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 min-h-16 hover:bg-gw-surface-muted transition-colors">
+                    <span class="w-10 h-10 rounded-full bg-gw-blue-light flex items-center justify-center text-title leading-none shrink-0" aria-hidden="true">{{ row.emoji }}</span>
+                    <span class="flex-1 min-w-0">
+                      <span class="block text-body font-medium text-gw-text">{{ row.title }}</span>
+                      <span class="block text-small text-gw-muted">{{ row.detail }}</span>
+                    </span>
+                  </a>
+                  <button type="button" (click)="markJobDone(row)" [disabled]="jobBusy()"
+                          [attr.aria-label]="t('calendar.doneFor', { name: row.title })"
+                          class="btn-primary px-3 mr-3 shrink-0">
+                    {{ t('calendar.done') }}
+                  </button>
+                }
+              </li>
+            }
+      </ng-template>
 
       <!-- Header -->
       <div class="flex items-start justify-between mb-5">
@@ -127,55 +159,6 @@ import { followUpsDue, issueName } from '../../core/utils/issues';
       </a>
       }
 
-      <!-- Verify-email banner -->
-      @if (!emailVerified()) {
-        <div class="mb-5 rounded-xl bg-gw-amber-light px-3 py-2 flex items-center gap-3 shadow-gw-sm">
-          <span class="font-caption text-gw-amber-dark flex-1 min-w-0 break-words">
-            @if (resentVerification()) { {{ t('home.verifyEmailResent') }} }
-            @else { {{ t('home.verifyEmailHintAddress', { email: auth.user()?.email ?? '' }) }} }
-          </span>
-          @if (!resentVerification()) {
-            <button type="button" (click)="resendVerification()" [disabled]="resendingVerification()"
-                    class="btn-text text-gw-amber-dark">
-              {{ resendingVerification() ? t('home.verifyEmailSending') : t('home.verifyEmailResend') }}
-            </button>
-          }
-        </div>
-      }
-
-      <!-- Greenhouse jobs for today, from the outdoor forecast -->
-      @if (jobRows().length > 0) {
-        <section class="mb-5" aria-labelledby="home-jobs-heading" data-testid="home-jobs">
-          <h2 id="home-jobs-heading" tabindex="-1" class="outline-none font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('jobs.heading') }}</h2>
-          <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
-            @for (row of jobRows(); track row.key) {
-              <li class="flex items-center" [attr.data-testid]="'home-job-' + row.job.job">
-                @if (jobDone()?.key === row.key) {
-                  <div class="flex-1 flex flex-wrap items-center gap-x-2 px-4 py-3 min-h-16 text-small text-gw-green-dark bg-gw-green-light/50">
-                    <span aria-hidden="true">✓</span> {{ t('jobs.done') }}
-                    <span aria-hidden="true">·</span>
-                    <button type="button" id="job-undo" (click)="undoJob()" class="btn-text font-medium underline underline-offset-2">{{ t('common.undo') }}</button>
-                  </div>
-                } @else {
-                  <a routerLink="/forecast" class="flex-1 min-w-0 flex items-center gap-3 pl-4 pr-2 py-3 min-h-16 hover:bg-gw-surface-muted transition-colors">
-                    <span class="w-10 h-10 rounded-full bg-gw-blue-light flex items-center justify-center text-title leading-none shrink-0" aria-hidden="true">{{ row.emoji }}</span>
-                    <span class="flex-1 min-w-0">
-                      <span class="block text-body font-medium text-gw-text">{{ row.title }}</span>
-                      <span class="block text-small text-gw-muted">{{ row.detail }}</span>
-                    </span>
-                  </a>
-                  <button type="button" (click)="markJobDone(row)" [disabled]="jobBusy()"
-                          [attr.aria-label]="t('calendar.doneFor', { name: row.title })"
-                          class="btn-primary px-3 mr-3 shrink-0">
-                    {{ t('calendar.done') }}
-                  </button>
-                }
-              </li>
-            }
-          </ul>
-        </section>
-      }
-
       <!-- Status: first planting / first reminder / caught up / needs attention -->
       @if (plantsError() && plants().length === 0) {
         <app-load-error (retry)="reload()" [report]="plantService.plantsErrorReport()" />
@@ -207,7 +190,7 @@ import { followUpsDue, issueName } from '../../core/utils/issues';
             </div>
           </div>
         </div>
-      } @else if (step().kind === 'caughtUp') {
+      } @else if (step().kind === 'caughtUp' && jobRows().length === 0) {
         <div class="mb-5 rounded-2xl py-4 pl-5 pr-2 flex items-start gap-4 shadow-gw-sm bg-gw-green-light" data-testid="home-caught-up">
           <div class="mt-1 w-12 h-12 rounded-full bg-white shadow-gw-sm flex items-center justify-center font-display-md shrink-0 text-gw-green-dark" aria-hidden="true">✓</div>
           <div class="flex-1 min-w-0 pt-1">
@@ -217,9 +200,9 @@ import { followUpsDue, issueName } from '../../core/utils/issues';
           <app-icon-button label="home.hideCaughtUp" (click)="hideCaughtUp()" data-testid="home-caught-up-hide"><span aria-hidden="true">✕</span></app-icon-button>
         </div>
       } @else if (step().kind === 'attention') {
-        <!-- Today's tasks: most overdue first; water/fertilize can be marked done here -->
-        <section class="mb-5" aria-labelledby="home-tasks-heading">
-          <h2 id="home-tasks-heading" tabindex="-1" class="outline-none font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('home.needsAttention') }}</h2>
+        <!-- Today: plant tasks (most overdue first) and greenhouse jobs from the forecast, in one list -->
+        <section class="mb-5" aria-labelledby="home-tasks-heading" data-testid="home-today">
+          <h2 id="home-tasks-heading" tabindex="-1" class="outline-none font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('home.today') }}</h2>
           @if (dueItemsShown().length > 0) {
             <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
               @for (item of dueItemsShown(); track item.id) {
@@ -252,6 +235,7 @@ import { followUpsDue, issueName } from '../../core/utils/issues';
                   }
                 </li>
               }
+              <ng-container *ngTemplateOutlet="jobItems" />
             </ul>
             @if (dueItemsOverflow() > 0) {
               <a routerLink="/calendar" class="btn-text w-full mt-1">{{ t('home.viewAllTasks', { n: dueItems().length }) }}</a>
@@ -261,6 +245,54 @@ import { followUpsDue, issueName } from '../../core/utils/issues';
           }
           <div class="sr-only" aria-live="polite">{{ liveMessage() }}</div>
         </section>
+      }
+
+      <!-- Greenhouse jobs when there are no plant tasks (the list above holds them otherwise) -->
+      @if (jobRows().length > 0 && step().kind !== 'attention') {
+        <section class="mb-5" aria-labelledby="home-jobs-heading" data-testid="home-jobs">
+          <h2 id="home-jobs-heading" tabindex="-1" class="outline-none font-caption font-semibold text-gw-muted uppercase tracking-widest mb-3">{{ t('home.today') }}</h2>
+          <ul class="bg-white shadow-gw-sm rounded-2xl divide-y divide-gw-border overflow-hidden">
+            <ng-container *ngTemplateOutlet="jobItems" />
+          </ul>
+        </section>
+      }
+
+      <!-- One tip at a time (see homeNudge): notifications, confirm email, install, feedback -->
+      @switch (nudge()) {
+        @case ('notifications') {
+          <div class="bg-white shadow-gw-sm rounded-2xl p-5 mb-5 flex items-start gap-4 border border-gw-green" data-testid="home-push-nudge">
+            <div class="w-10 h-10 rounded-full bg-gw-green-light flex items-center justify-center shrink-0 text-title" aria-hidden="true">🔔</div>
+            <div class="flex-1 min-w-0">
+              <p class="font-h2 text-gw-green-dark">{{ t('home.pushTitle') }}</p>
+              <p class="font-body text-gw-muted mt-1">{{ t('home.pushBody') }}</p>
+              @if (pushNote(); as note) {
+                <p class="text-small text-gw-amber-dark mt-2" role="status">{{ t(note) }}</p>
+              } @else {
+                <button type="button" class="btn-primary mt-3" (click)="enablePush()" [disabled]="pushBusy()" data-testid="home-push-on">
+                  {{ pushBusy() ? t('home.pushTurningOn') : t('home.pushButton') }}
+                </button>
+              }
+            </div>
+            <app-icon-button label="home.pushDismiss" (click)="dismissPushNudge()" data-testid="home-push-hide"><span aria-hidden="true">✕</span></app-icon-button>
+          </div>
+        }
+        @case ('verify') {
+            <div class="mb-5 rounded-xl bg-gw-amber-light px-3 py-2 flex items-center gap-3 shadow-gw-sm">
+              <span class="font-caption text-gw-amber-dark flex-1 min-w-0 break-words">
+                @if (resentVerification()) { {{ t('home.verifyEmailResent') }} }
+                @else { {{ t('home.verifyEmailHintAddress', { email: auth.user()?.email ?? '' }) }} }
+              </span>
+              @if (!resentVerification()) {
+                <button type="button" (click)="resendVerification()" [disabled]="resendingVerification()"
+                        class="btn-text text-gw-amber-dark">
+                  {{ resendingVerification() ? t('home.verifyEmailSending') : t('home.verifyEmailResend') }}
+                </button>
+              }
+            </div>
+
+        }
+        @case ('install') { <app-install-card /> }
+        @case ('feedback') { <app-feedback-ask-card /> }
       }
 
       <!-- Open plant problems with no news for a few days -->
@@ -282,10 +314,6 @@ import { followUpsDue, issueName } from '../../core/utils/issues';
         </section>
       }
 
-      <!-- Install suggestion, once there is something to be reminded about -->
-      @if (plants().length > 0) { <app-install-card /> }
-
-      @if (showFeedbackAsk()) { <app-feedback-ask-card /> }
 
       <!-- Sow this week: only while a sowing window is open -->
       @if (sowThisWeek().length > 0) {
@@ -762,6 +790,40 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.feedback.earlyAccess && this.feedback.askDue()
     && this.plants().length > 0 && this.allReminders() !== null && this.step().kind !== 'noReminders');
 
+  private push = inject(PushService);
+  private install = inject(InstallService);
+  private pushNudgeDismissed = signal(readFlag(STORAGE_KEYS.PUSH_NUDGE_DISMISSED));
+  pushBusy = signal(false);
+  /** Why notifications can't be turned on here (blocked, unsupported, iPhone without install); replaces the button. */
+  pushNote = signal<string | null>(null);
+
+  /** The one tip below today's tasks; see homeNudge. */
+  nudge = computed(() => homeNudge({
+    locationMissing: this.weatherService.locationMissing(),
+    hasReminders: (this.allReminders() ?? []).some(r => r.enabled),
+    pushEnabled: this.push.enabled(),
+    pushKnown: this.push.known(),
+    pushNudgeDismissed: this.pushNudgeDismissed(),
+    emailVerified: this.emailVerified(),
+    installAvailable: this.plants().length > 0 && this.install.mode() !== null,
+    feedbackDue: this.showFeedbackAsk(),
+  }));
+
+  /** "Turn on notifications": ask right from the tap (browsers ignore later requests). */
+  async enablePush() {
+    if (!this.push.isSupported()) { this.pushNote.set(pushUnsupportedKey()); return; }
+    this.pushBusy.set(true);
+    const result = await this.push.subscribe();
+    this.pushBusy.set(false);
+    if (result === 'granted') this.toast.success('home.pushOnToast');
+    else this.pushNote.set(pushResultMessage(result));
+  }
+
+  dismissPushNudge() {
+    this.pushNudgeDismissed.set(true);
+    try { localStorage.setItem(STORAGE_KEYS.PUSH_NUDGE_DISMISSED, '1'); } catch { /* storage unavailable */ }
+  }
+
   /** Which status card to show; see homeNextStep. */
   step = computed(() => homeNextStep({
     plants: this.plants(),
@@ -858,4 +920,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     clearTimeout(this.undoTimer);
     clearTimeout(this.jobUndoTimer);
   }
+}
+
+function readFlag(key: string): boolean {
+  try { return localStorage.getItem(key) === '1'; } catch { return false; }
 }

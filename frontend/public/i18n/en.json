@@ -450,7 +450,6 @@
     "allCaughtUp": "You're all caught up",
     "allCaughtUpBody": "No watering or fertilizing due today.",
     "hideCaughtUp": "Hide until the next task",
-    "needsAttention": "Needs attention",
     "needsAttentionBody": "{{ n }} reminders due today.",
     "reminderWater": "Water",
     "reminderFertilize": "Fertilize",
@@ -494,7 +493,14 @@
     "setupTitle": "Set up your greenhouse",
     "setupBody": "Two minutes: your beds, the crops you grow and watering reminders.",
     "setupButton": "Set up my greenhouse",
-    "setupSingle": "Or add a single planting"
+    "setupSingle": "Or add a single planting",
+    "today": "Today",
+    "pushTitle": "Get your reminders on this phone",
+    "pushBody": "Your plants have reminders. Turn on notifications so they reach you, even when the app is closed.",
+    "pushButton": "Turn on notifications",
+    "pushTurningOn": "Turning on…",
+    "pushDismiss": "Hide this tip",
+    "pushOnToast": "Notifications are on. Your reminders will arrive on this phone."
   },
   "admin": {
     "usage": {
@@ -1045,7 +1051,6 @@
     "invalidJob": "This job is not known."
   },
   "jobs": {
-    "heading": "Greenhouse today",
     "done": "Done",
     "closeUp": {
       "title": "Close up tonight and cover tender plants",
