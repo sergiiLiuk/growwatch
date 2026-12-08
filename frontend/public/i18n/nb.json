@@ -42,7 +42,11 @@
     "restored": "{{ name }} er gjenopprettet",
     "subtitleOne": "1 arkivert plante",
     "plantCountOne": "1 plante",
-    "restorePlant": "Gjenopprett {{ name }}"
+    "restorePlant": "Gjenopprett {{ name }}",
+    "groupBy": "Grupper avsluttede plantinger",
+    "byMonth": "Etter måned",
+    "byBed": "Etter bed",
+    "noBed": "Uten bed"
   },
   "settings": {
     "title": "Innstillinger",

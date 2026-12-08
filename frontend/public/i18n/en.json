@@ -42,7 +42,11 @@
     "restored": "{{ name }} restored",
     "subtitleOne": "1 archived plant",
     "plantCountOne": "1 plant",
-    "restorePlant": "Restore {{ name }}"
+    "restorePlant": "Restore {{ name }}",
+    "groupBy": "Group finished plantings",
+    "byMonth": "By month",
+    "byBed": "By bed",
+    "noBed": "No bed"
   },
   "settings": {
     "title": "Settings",

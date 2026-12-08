@@ -42,7 +42,11 @@
     "restored": "{{ name }} er gendannet",
     "subtitleOne": "1 arkiveret plante",
     "plantCountOne": "1 plante",
-    "restorePlant": "Gendan {{ name }}"
+    "restorePlant": "Gendan {{ name }}",
+    "groupBy": "Gruppér afsluttede plantninger",
+    "byMonth": "Efter måned",
+    "byBed": "Efter bed",
+    "noBed": "Uden bed"
   },
   "settings": {
     "title": "Indstillinger",
