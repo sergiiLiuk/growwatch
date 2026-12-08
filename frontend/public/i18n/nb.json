@@ -470,9 +470,6 @@
     "locationMissingTitle": "Angi hagens plassering",
     "locationMissingBody": "Vi trenger den for å vise lokalt vær og varsle deg før frost eller hete.",
     "chooseCity": "Velg et sted",
-    "firstPlantingTitle": "Legg til din første planting",
-    "firstPlantingBody": "Fortell oss hva du dyrker, så minner vi deg på når du skal vanne.",
-    "firstPlantingButton": "Hva dyrker du?",
     "setReminderTitle": "Sett en vanningspåminnelse",
     "setReminderBody": "{{ name }} har ingen påminnelse ennå.",
     "setReminderButton": "Sett påminnelse",
@@ -493,7 +490,11 @@
     "viewAllTasks": "Se alle {{ n }} i kalenderen",
     "plantStatusOverdue": "{{ action }} på overtid",
     "plantStatusToday": "{{ action }} i dag",
-    "plantStatusTomorrow": "{{ action }} i morgen"
+    "plantStatusTomorrow": "{{ action }} i morgen",
+    "setupTitle": "Sett opp drivhuset ditt",
+    "setupBody": "To minutter: bedene dine, det du dyrker og påminnelser om vanning.",
+    "setupButton": "Sett opp drivhuset mitt",
+    "setupSingle": "Eller legg til én planting"
   },
   "admin": {
     "usage": {
@@ -538,7 +539,10 @@
         "plants_bedsNudgeDismiss": "Plants: beds card, Not now",
         "addPlanting_saved": "Added a planting",
         "addPlanting_newBed": "Add planting: made a new bed",
-        "plants_quickLogBed": "Plants: logged a whole bed in Quick log"
+        "plants_quickLogBed": "Plants: logged a whole bed in Quick log",
+        "setup_started": "Setup: started",
+        "setup_finished": "Setup: finished",
+        "setup_skipped": "Setup: skipped"
       }
     },
     "feedback": {
@@ -921,6 +925,46 @@
     "title": "Hei! Velkommen til GrowWatch",
     "body": "Hagedagboken din: hold oversikt over det du dyrker, få en påminnelse når det er tid for å vanne eller gjødsle, og se tilbake på hver avling. Alle vekster er gratis, uten grense for hvor mange du dyrker.",
     "start": "Legg til min første plante"
+  },
+  "setup": {
+    "stepOf": "Trinn {{n}} av {{total}}",
+    "skip": "Hopp over",
+    "back": "Tilbake",
+    "next": "Neste",
+    "finish": "Fullfør oppsettet",
+    "saving": "Setter opp…",
+    "welcomeBody": "Hagedagboken din: hold oversikt over det du dyrker, få en påminnelse når det er tid for å vanne eller gjødsle, og se tilbake på hver høsting. La oss sette opp drivhuset ditt. Det tar omtrent to minutter.",
+    "welcomeStart": "Sett opp drivhuset mitt",
+    "welcomeSingle": "Bare legg til én plante",
+    "whereTitle": "Hvor dyrker du?",
+    "whereHint": "Dette styrer sådatoene dine. Du kan endre det senere.",
+    "nameLabel": "Hva kaller du det?",
+    "defaultGarden": "Hagen min",
+    "bedsTitle": "Hvor mange bed?",
+    "bedsHint": "Med bed kan du loggføre et helt bed med ett trykk. Du kan gi dem nye navn og legge til flere senere.",
+    "bedName": "Bed {{n}}",
+    "cropsTitle": "Hva dyrker du?",
+    "cropsHint": "Trykk på alt du dyrker nå. Du kan legge til flere når som helst.",
+    "otherHint": "Mangler en vekst? Legg den til senere fra Planter-siden og skriv inn navnet.",
+    "selected": "{{n}} vekster valgt",
+    "selectedOne": "1 vekst valgt",
+    "placeTitle": "Hvilket bed?",
+    "placeHint": "Velg et bed for hver vekst. Du kan flytte plantinger senere.",
+    "remindersTitle": "Påminnelser om vanning",
+    "remindersHint": "Vi minner deg på det kl. {{time}}. Du kan endre det for hver plante senere.",
+    "pushAsk": "Når du trykker Fullfør, spør telefonen om GrowWatch kan sende varsler. Velg Tillat for å få påminnelser.",
+    "doneTitle": "Drivhuset ditt er klart",
+    "doneTitleGarden": "Hagen din er klar",
+    "doneBeds": "{{n}} bed",
+    "doneBedsOne": "1 bed",
+    "donePlantings": "{{n}} plantinger",
+    "donePlantingsOne": "1 planting",
+    "doneReminders": "Påminnelser om vanning {{every}} kl. {{time}}",
+    "doneNoReminders": "Ingen påminnelser om vanning. Du kan legge dem til på hver plante.",
+    "pushOn": "Påminnelsene kommer på denne telefonen, også når appen er lukket.",
+    "pushLater": "Påminnelsene vises på Hjem. Slå på varsler i Innstillinger for å få dem som varsler også.",
+    "goHome": "Gå til Hjem",
+    "failed": "Oppsettet kunne ikke fullføres. Sjekk tilkoblingen og prøv igjen."
   },
   "harvestAmount": {
     "title": "Logg en høsting",

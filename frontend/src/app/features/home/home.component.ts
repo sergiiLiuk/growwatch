@@ -185,12 +185,10 @@ import { followUpsDue, issueName } from '../../core/utils/issues';
             <app-icon name="plants" class="w-5 h-5 text-gw-green-dark" />
           </div>
           <div class="flex-1 min-w-0">
-            <p class="font-h2 text-gw-green-dark">{{ t('home.firstPlantingTitle') }}</p>
-            <p class="font-body text-gw-muted mt-1">{{ t('home.firstPlantingBody') }}</p>
-            <a routerLink="/plants/new"
-               class="btn-primary mt-3">
-              {{ t('home.firstPlantingButton') }}
-            </a>
+            <p class="font-h2 text-gw-green-dark">{{ t('home.setupTitle') }}</p>
+            <p class="font-body text-gw-muted mt-1">{{ t('home.setupBody') }}</p>
+            <a routerLink="/setup" class="btn-primary mt-3" data-testid="home-setup">{{ t('home.setupButton') }}</a>
+            <a routerLink="/plants/new" class="mt-1 min-h-11 flex items-center text-body font-medium text-gw-green-dark">{{ t('home.setupSingle') }}</a>
           </div>
         </div>
       } @else if (reminderPlant(); as rp) {

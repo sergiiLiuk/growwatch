@@ -155,7 +155,7 @@ export class RegisterComponent implements AfterViewInit {
     this.loading.set(true);
     try {
       const { isNewUser } = await this.auth.loginWithGoogle(credential);
-      if (isNewUser) this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 }, replaceUrl: true });
+      if (isNewUser) this.router.navigate(['/setup'], { queryParams: { welcome: 1 }, replaceUrl: true });
       else this.router.navigate(['/'], { replaceUrl: true });
     } catch (err: any) {
       this.error.set(errorKey(err, 'auth.googleFailed'));
@@ -187,7 +187,7 @@ export class RegisterComponent implements AfterViewInit {
     try {
       await this.auth.register(email, this.password);
       // A brand-new account has no plantings: start with the add flow.
-      this.router.navigate(['/plants/new'], { queryParams: { welcome: 1 }, replaceUrl: true });
+      this.router.navigate(['/setup'], { queryParams: { welcome: 1 }, replaceUrl: true });
     } catch (err: any) {
       this.error.set(errorKey(err, 'auth.registerFailed'));
     } finally {

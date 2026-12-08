@@ -14,6 +14,8 @@ export const USAGE_EVENTS = [
     'plants.quickLog', 'plants.quickLogBed', 'plants.moveToBed', 'plants.bedsNudgeAdd', 'plants.bedsNudgeDismiss',
     // Plant problems
     'problem.openSheet', 'problem.reported', 'problem.resolved', 'home.problemStillThere', 'home.problemGone',
+    // Guided setup
+    'setup.started', 'setup.finished', 'setup.skipped',
     // Add planting
     'addPlanting.saved', 'addPlanting.newBed',
 ] as const;

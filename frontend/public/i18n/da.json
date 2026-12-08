@@ -470,9 +470,6 @@
     "locationMissingTitle": "Angiv havens placering",
     "locationMissingBody": "Vi skal bruge den til at vise lokalt vejr og advare dig før frost eller varme.",
     "chooseCity": "Vælg en by",
-    "firstPlantingTitle": "Tilføj din første plantning",
-    "firstPlantingBody": "Fortæl os, hvad du dyrker, så minder vi dig om at vande.",
-    "firstPlantingButton": "Hvad dyrker du?",
     "setReminderTitle": "Opret en vandingspåmindelse",
     "setReminderBody": "{{ name }} har ingen påmindelse endnu.",
     "setReminderButton": "Opret påmindelse",
@@ -493,7 +490,11 @@
     "viewAllTasks": "Se alle {{ n }} i kalenderen",
     "plantStatusOverdue": "{{ action }} forsinket",
     "plantStatusToday": "{{ action }} i dag",
-    "plantStatusTomorrow": "{{ action }} i morgen"
+    "plantStatusTomorrow": "{{ action }} i morgen",
+    "setupTitle": "Sæt dit drivhus op",
+    "setupBody": "To minutter: dine bede, det du dyrker, og påmindelser om vanding.",
+    "setupButton": "Sæt mit drivhus op",
+    "setupSingle": "Eller tilføj en enkelt plantning"
   },
   "admin": {
     "usage": {
@@ -538,7 +539,10 @@
         "plants_bedsNudgeDismiss": "Planter: bede-kort, Ikke nu",
         "addPlanting_saved": "Tilføjede en plantning",
         "addPlanting_newBed": "Tilføj plantning: oprettede et nyt bed",
-        "plants_quickLogBed": "Planter: registrerede et helt bed i Hurtig log"
+        "plants_quickLogBed": "Planter: registrerede et helt bed i Hurtig log",
+        "setup_started": "Opsætning: startet",
+        "setup_finished": "Opsætning: gennemført",
+        "setup_skipped": "Opsætning: sprunget over"
       }
     },
     "feedback": {
@@ -921,6 +925,46 @@
     "title": "Hej! Velkommen til GrowWatch",
     "body": "Din havedagbog: hold styr på det, du dyrker, få en påmindelse, når der skal vandes eller gødes, og se tilbage på hver høst. Alle afgrøder er gratis, uden grænse for hvor mange du dyrker.",
     "start": "Tilføj min første plante"
+  },
+  "setup": {
+    "stepOf": "Trin {{n}} af {{total}}",
+    "skip": "Spring over",
+    "back": "Tilbage",
+    "next": "Næste",
+    "finish": "Afslut opsætning",
+    "saving": "Sætter op…",
+    "welcomeBody": "Din havedagbog: hold styr på det, du dyrker, få en påmindelse, når det er tid til at vande eller gøde, og se tilbage på hver høst. Lad os sætte dit drivhus op. Det tager omkring to minutter.",
+    "welcomeStart": "Sæt mit drivhus op",
+    "welcomeSingle": "Tilføj bare én plante",
+    "whereTitle": "Hvor dyrker du?",
+    "whereHint": "Det styrer dine sådatoer. Du kan ændre det senere.",
+    "nameLabel": "Hvad kalder du det?",
+    "defaultGarden": "Min have",
+    "bedsTitle": "Hvor mange bede?",
+    "bedsHint": "Med bede kan du registrere et helt bed med ét tryk. Du kan omdøbe dem og tilføje flere senere.",
+    "bedName": "Bed {{n}}",
+    "cropsTitle": "Hvad dyrker du?",
+    "cropsHint": "Tryk på alt, du dyrker nu. Du kan tilføje flere når som helst.",
+    "otherHint": "Mangler en afgrøde? Tilføj den senere fra siden Planter, og skriv navnet.",
+    "selected": "{{n}} afgrøder valgt",
+    "selectedOne": "1 afgrøde valgt",
+    "placeTitle": "Hvilket bed?",
+    "placeHint": "Vælg et bed til hver afgrøde. Du kan flytte plantninger senere.",
+    "remindersTitle": "Påmindelser om vanding",
+    "remindersHint": "Vi minder dig kl. {{time}}. Du kan ændre det for hver plante senere.",
+    "pushAsk": "Når du trykker Afslut, spørger din telefon, om GrowWatch må sende notifikationer. Vælg Tillad for at få påmindelser.",
+    "doneTitle": "Dit drivhus er klar",
+    "doneTitleGarden": "Din have er klar",
+    "doneBeds": "{{n}} bede",
+    "doneBedsOne": "1 bed",
+    "donePlantings": "{{n}} plantninger",
+    "donePlantingsOne": "1 plantning",
+    "doneReminders": "Påmindelser om vanding {{every}} kl. {{time}}",
+    "doneNoReminders": "Ingen påmindelser om vanding. Du kan sætte dem på hver plante.",
+    "pushOn": "Påmindelser kommer på denne telefon, også når appen er lukket.",
+    "pushLater": "Påmindelser vises på Hjem. Slå notifikationer til under Indstillinger for også at få dem som beskeder.",
+    "goHome": "Gå til Hjem",
+    "failed": "Opsætningen kunne ikke gøres færdig. Tjek din forbindelse, og prøv igen."
   },
   "harvestAmount": {
     "title": "Registrér en høst",

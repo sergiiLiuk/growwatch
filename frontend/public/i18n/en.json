@@ -470,9 +470,6 @@
     "locationMissingTitle": "Set your garden location",
     "locationMissingBody": "We need it to show local weather and to warn you before frost or heat.",
     "chooseCity": "Choose a town",
-    "firstPlantingTitle": "Add your first planting",
-    "firstPlantingBody": "Tell us what you're growing and we'll remind you when to water.",
-    "firstPlantingButton": "What are you growing?",
     "setReminderTitle": "Set a watering reminder",
     "setReminderBody": "{{ name }} has no reminder yet.",
     "setReminderButton": "Set reminder",
@@ -493,7 +490,11 @@
     "viewAllTasks": "View all {{ n }} in the calendar",
     "plantStatusOverdue": "{{ action }} overdue",
     "plantStatusToday": "{{ action }} today",
-    "plantStatusTomorrow": "{{ action }} tomorrow"
+    "plantStatusTomorrow": "{{ action }} tomorrow",
+    "setupTitle": "Set up your greenhouse",
+    "setupBody": "Two minutes: your beds, the crops you grow and watering reminders.",
+    "setupButton": "Set up my greenhouse",
+    "setupSingle": "Or add a single planting"
   },
   "admin": {
     "usage": {
@@ -538,7 +539,10 @@
         "plants_bedsNudgeDismiss": "Plants: beds card, Not now",
         "addPlanting_saved": "Added a planting",
         "addPlanting_newBed": "Add planting: made a new bed",
-        "plants_quickLogBed": "Plants: logged a whole bed in Quick log"
+        "plants_quickLogBed": "Plants: logged a whole bed in Quick log",
+        "setup_started": "Setup: started",
+        "setup_finished": "Setup: finished",
+        "setup_skipped": "Setup: skipped"
       }
     },
     "feedback": {
@@ -921,6 +925,46 @@
     "title": "Hello! Welcome to GrowWatch",
     "body": "Your garden journal: keep track of what you grow, get a reminder when it is time to water or feed, and look back on every harvest. Every crop is free, with no limit on how many you grow.",
     "start": "Add my first plant"
+  },
+  "setup": {
+    "stepOf": "Step {{n}} of {{total}}",
+    "skip": "Skip for now",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish setup",
+    "saving": "Setting up…",
+    "welcomeBody": "Your garden journal: keep track of what you grow, get a reminder when it is time to water or feed, and look back on every harvest. Let's set up your greenhouse. It takes about two minutes.",
+    "welcomeStart": "Set up my greenhouse",
+    "welcomeSingle": "Just add one plant",
+    "whereTitle": "Where do you grow?",
+    "whereHint": "This sets your sowing dates. You can change it later.",
+    "nameLabel": "What do you call it?",
+    "defaultGarden": "My garden",
+    "bedsTitle": "How many beds?",
+    "bedsHint": "With beds you can log a whole bed in one tap. You can rename them and add more later.",
+    "bedName": "Bed {{n}}",
+    "cropsTitle": "What are you growing?",
+    "cropsHint": "Tap everything you grow now. You can add more at any time.",
+    "otherHint": "Missing a crop? Add it later from the Plants page and type its name.",
+    "selected": "{{n}} crops selected",
+    "selectedOne": "1 crop selected",
+    "placeTitle": "Which bed?",
+    "placeHint": "Pick a bed for each crop. You can move plantings later.",
+    "remindersTitle": "Watering reminders",
+    "remindersHint": "We'll remind you at {{time}}. You can change it for each plant later.",
+    "pushAsk": "When you tap Finish, your phone asks whether GrowWatch may send notifications. Choose Allow to get reminders.",
+    "doneTitle": "Your greenhouse is ready",
+    "doneTitleGarden": "Your garden is ready",
+    "doneBeds": "{{n}} beds",
+    "doneBedsOne": "1 bed",
+    "donePlantings": "{{n}} plantings",
+    "donePlantingsOne": "1 planting",
+    "doneReminders": "Watering reminders {{every}} at {{time}}",
+    "doneNoReminders": "No watering reminders. You can set them on each plant.",
+    "pushOn": "Reminders will arrive on this phone, even when the app is closed.",
+    "pushLater": "Reminders will show on Home. To also get them as notifications, turn them on in Settings.",
+    "goHome": "Go to Home",
+    "failed": "Setup could not be finished. Check your connection and try again."
   },
   "harvestAmount": {
     "title": "Log a harvest",

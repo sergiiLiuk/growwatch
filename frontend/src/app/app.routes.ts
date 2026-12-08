@@ -62,6 +62,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/plants/places/places.page').then(m => m.PlacesPage),
       },
       {
+        path: 'setup',
+        loadComponent: () => import('./features/setup/setup.page').then(m => m.SetupPage),
+      },
+      {
         path: 'plants/new',
         loadComponent: () => import('./features/plants/add-planting/add-planting.page').then(m => m.AddPlantingPage),
       },
