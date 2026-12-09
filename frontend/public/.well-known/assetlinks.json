@@ -3,8 +3,10 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "REPLACE_WITH_PACKAGE_ID",
-      "sha256_cert_fingerprints": ["REPLACE_WITH_PLAY_APP_SIGNING_SHA256"]
+      "package_name": "app.growwatch",
+      "sha256_cert_fingerprints": [
+        "3D:72:23:7B:1B:B9:5B:07:EA:36:67:12:59:99:B8:7F:30:8C:C4:9F:FB:4D:6C:D7:D2:7F:72:29:C2:D8:25:7A"
+      ]
     }
   }
 ]
