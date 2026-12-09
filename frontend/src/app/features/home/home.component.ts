@@ -97,8 +97,8 @@ import { STORAGE_KEYS } from '../../core/constants/storage-keys';
           </p>
         </div>
         <a routerLink="/settings" [attr.aria-label]="t('nav.settings')" data-testid="home-settings"
-           class="lg:hidden w-11 h-11 rounded-full bg-gw-green-light text-gw-green-dark font-semibold text-lead flex items-center justify-center shrink-0 hover:bg-gw-green-mid transition-colors">
-          @if (initial(); as i) { <span aria-hidden="true">{{ i }}</span> } @else { <app-icon name="settings" class="w-5 h-5" /> }
+           class="lg:hidden -mr-2 w-11 h-11 rounded-full text-gw-text flex items-center justify-center shrink-0 hover:bg-gw-surface-muted transition-colors">
+          <app-icon name="settings" class="w-6 h-6" />
         </a>
       </div>
 
@@ -634,8 +634,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   /** User's display name from settings (returns empty string when not set). */
   greetingName = computed(() => (this.userSettings.name() ?? '').trim());
-  /** First letter of the name (or email) on the Settings button; a gear when there is neither. */
-  initial = computed(() => (this.greetingName() || this.auth.user()?.email || '').trim().charAt(0).toLocaleUpperCase());
 
 
   /** Wall-clock tick (every 30 s) used by greeting + weather-ago labels. */
