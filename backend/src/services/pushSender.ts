@@ -40,7 +40,9 @@ function toNgswEnvelope(payload: PushPayload): Record<string, unknown> {
         notification: {
             title: payload.title,
             body: payload.body,
-            icon: payload.icon ?? '/icons/icon-192x192.png',
+            // No default `icon`: Android draws it as a second app logo on the right of the
+            // notification, next to the app icon it already shows on the left.
+            ...(payload.icon ? { icon: payload.icon } : {}),
             badge: payload.badge ?? '/icons/icon-72x72.png',
             tag: payload.tag,
             data: {
