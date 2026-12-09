@@ -232,7 +232,7 @@ const BEDS_NUDGE_MIN_PLANTINGS = 1;
                 {{ getStyle(plant.type).emoji }}
               </div>
               <div class="flex-1 min-w-0">
-                <div class="font-medium text-body text-gw-text truncate">{{ plant.name }}</div>
+                <div class="font-medium text-body text-gw-text line-clamp-2 break-words">{{ plant.name }}</div>
                 <div class="text-caption text-gw-muted mt-0.5">
                   {{ t(pluralKey('plants.plantCount', plant.count), { n: plant.count }) }}
                   · <span class="whitespace-nowrap">{{ t('plants.plantedOnDate', { date: plantedLabel(plant) }) }}</span>

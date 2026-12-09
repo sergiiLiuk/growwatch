@@ -91,7 +91,7 @@ import { bedGroups, isExactly } from '../../core/utils/bed-groups';
                 <input type="checkbox" gwCheckbox [checked]="isSelected(p.id)" (change)="toggle(p.id)" />
                 <span class="text-lead">{{ getEmoji(p.type) }}</span>
                 <span class="flex-1 min-w-0">
-                  <span class="block text-small text-gw-text truncate">{{ p.name }}</span>
+                  <span class="block text-small text-gw-text line-clamp-2 break-words">{{ p.name }}</span>
                   @if (groups().length > 0 && bedName(p.bedId); as bed) { <span class="block text-caption text-gw-muted truncate">{{ bed }}</span> }
                 </span>
                 @if (p.code) {

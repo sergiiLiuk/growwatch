@@ -21,6 +21,11 @@ const COPY: Record<PushLocale, Record<string, (name: string) => { title: string;
         fertilize: n => ({ title: `🌱 Gjødsle ${n}`,  body: 'På tide å gjødsle. Trykk for å åpne.' }),
         note:      n => ({ title: `📝 Sjekk ${n}`,    body: 'På tide å sjekke og skrive et notat. Trykk for å åpne.' }),
     },
+    sv: {
+        water:     n => ({ title: `💧 Vattna ${n}`,   body: 'Dags att vattna. Tryck för att öppna.' }),
+        fertilize: n => ({ title: `🌱 Gödsla ${n}`,   body: 'Dags att gödsla. Tryck för att öppna.' }),
+        note:      n => ({ title: `📝 Titta till ${n}`, body: 'Dags att titta till och skriva en anteckning. Tryck för att öppna.' }),
+    },
 };
 
 /** Title and body of a reminder push, or null for an action type without reminders. */
@@ -43,6 +48,10 @@ export function weatherPushCopy(kind: 'frost' | 'heat', value: number, locale: P
         nb: {
             frost: { title: `❄️ Frost i natt: ned til ${n}°C`, body: 'Dekk til eller ta inn kuldefølsomme planter. Trykk for værmeldingen.' },
             heat: { title: `🔥 Varmt i morgen: opptil ${n}°C`, body: 'Vann tidlig, og gi unge planter skygge. Trykk for værmeldingen.' },
+        },
+        sv: {
+            frost: { title: `❄️ Frost i natt: ner till ${n}°C`, body: 'Täck över eller ta in köldkänsliga växter. Tryck för prognosen.' },
+            heat: { title: `🔥 Varmt i morgon: upp till ${n}°C`, body: 'Vattna tidigt och ge unga plantor skugga. Tryck för prognosen.' },
         },
     } as const;
     return copy[locale][kind];
@@ -75,6 +84,13 @@ export function jobPushCopy(job: string, value: number, locale: PushLocale): { t
             shadeWater: { title: `🔥 Varmt i morgen: opptil ${n}°C`, body: 'Vann tidlig, og skygg for drivhuset.' },
             ventClose: { title: `🌙 Kald natt etter en varm dag: ned til ${n}°C`, body: 'Luft ut i løpet av dagen, og lukk ventiler og dør før kvelden.' },
             ventOpen: { title: `🌤️ Sol i morgen: opptil ${n}°C`, body: 'Åpne ventilene eller døren om morgenen, så drivhuset ikke blir for varmt.' },
+        },
+        sv: {
+            closeUp: { title: `❄️ Frost i morgon natt: ner till ${n}°C`, body: 'Stäng växthuset på kvällen och täck över ömtåliga växter. Tryck för dagens sysslor.' },
+            windSecure: { title: `💨 Blåsigt i morgon: upp till ${n} m/s`, body: 'Håll dörr och luckor stängda och kontrollera att rutor och täckning sitter fast.' },
+            shadeWater: { title: `🔥 Varmt i morgon: upp till ${n}°C`, body: 'Vattna tidigt och skugga växthuset.' },
+            ventClose: { title: `🌙 Kall natt efter en varm dag: ner till ${n}°C`, body: 'Vädra under dagen och stäng luckor och dörr före kvällen.' },
+            ventOpen: { title: `🌤️ Sol i morgon: upp till ${n}°C`, body: 'Öppna luckorna eller dörren på morgonen så att växthuset inte blir för varmt.' },
         },
     };
     return copy[locale][job] ?? copy[locale].ventOpen;

@@ -13,6 +13,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const en = JSON.parse(readFileSync(join(root, 'public/i18n/en.json'), 'utf8'));
 const da = JSON.parse(readFileSync(join(root, 'public/i18n/da.json'), 'utf8'));
 const nb = JSON.parse(readFileSync(join(root, 'public/i18n/nb.json'), 'utf8'));
+const sv = JSON.parse(readFileSync(join(root, 'public/i18n/sv.json'), 'utf8'));
 
 const flatten = (obj, prefix = '') =>
   Object.entries(obj).flatMap(([k, v]) =>
@@ -60,3 +61,8 @@ const missingNb = enKeys.filter(k => !nbKeys.has(k));
 const onlyNb = [...nbKeys].filter(k => !enKeys.includes(k));
 console.log(`Missing in nb (${missingNb.length}):`); missingNb.forEach(k => console.log('  ' + k));
 console.log(`Only in nb (${onlyNb.length}):`); onlyNb.forEach(k => console.log('  ' + k));
+const svKeys = new Set(flatten(sv));
+const missingSv = enKeys.filter(k => !svKeys.has(k));
+const onlySv = [...svKeys].filter(k => !enKeys.includes(k));
+console.log(`Missing in sv (${missingSv.length}):`); missingSv.forEach(k => console.log('  ' + k));
+console.log(`Only in sv (${onlySv.length}):`); onlySv.forEach(k => console.log('  ' + k));

@@ -468,7 +468,7 @@
     "eveningBrief": "Aftenbrief",
     "weatherUnavailable": "Vejr utilgængeligt",
     "loadingWeather": "Henter vejr…",
-    "addPlant": "+ Tilføj",
+    "addPlant": "Tilføj",
     "daysAgo": "{{ n }}d siden",
     "locationMissingTitle": "Angiv havens placering",
     "locationMissingBody": "Vi skal bruge den til at vise lokalt vejr og advare dig før frost eller varme.",

@@ -42,24 +42,17 @@ describe('ShellComponent bottom nav labels', () => {
     }).compileComponents();
   });
 
-  it('truncates labels with 5 items', () => {
+  it('has four tabs, without Settings (it opens from Home)', () => {
     isSuperuser.set(false);
     const spans = labels();
-    expect(spans.length).toBe(5);
+    expect(spans.map(s => s.textContent?.trim())).toEqual(['Home', 'Plants', 'Calendar', 'History']);
     expect(spans.every(s => s.classList.contains('truncate') && s.classList.contains('block'))).toBe(true);
   });
 
-  it('wraps labels to two lines with 6 items', () => {
+  it('adds Admin as a fifth tab for superusers', () => {
     isSuperuser.set(true);
     const spans = labels();
-    expect(spans.length).toBe(6);
-    for (const s of spans) {
-      expect(s.classList.contains('truncate')).toBe(false);
-      expect(s.classList.contains('block')).toBe(false);
-      expect(s.classList.contains('line-clamp-2')).toBe(true);
-      expect(s.classList.contains('wrap-anywhere')).toBe(true);
-      expect(s.classList.contains('hyphens-auto')).toBe(true);
-    }
+    expect(spans.map(s => s.textContent?.trim())).toEqual(['Home', 'Plants', 'Calendar', 'History', 'Admin']);
   });
 
   it('shows the early-access strip only when the service says so', () => {

@@ -47,6 +47,13 @@ const RESET_COPY: Record<EmailLocale, EmailCopy> = {
         cta: 'Tilbakestill passord',
         footer: 'Hvis det ikke var deg, kan du se bort fra denne e-posten — passordet ditt blir ikke endret.',
     },
+    sv: {
+        subject: 'Återställ ditt GrowWatch-lösenord',
+        heading: 'Återställ ditt lösenord',
+        body: 'Någon (förhoppningsvis du) har bett om att återställa lösenordet till ditt GrowWatch-konto. Klicka på knappen nedan för att välja ett nytt. Länken fungerar i en timme.',
+        cta: 'Återställ lösenord',
+        footer: 'Om det inte var du kan du bortse från det här mejlet — ditt lösenord ändras inte.',
+    },
 };
 
 const VERIFY_COPY: Record<EmailLocale, EmailCopy> = {
@@ -70,6 +77,13 @@ const VERIFY_COPY: Record<EmailLocale, EmailCopy> = {
         body: 'Velkommen til GrowWatch! Trykk på knappen nedenfor for å bekrefte at dette er e-postadressen din. Lenken fungerer i 24 timer.',
         cta: 'Bekreft e-post',
         footer: 'Hvis du ikke har opprettet en GrowWatch-konto, kan du se bort fra denne e-posten.',
+    },
+    sv: {
+        subject: 'Bekräfta din e-post för GrowWatch',
+        heading: 'Bekräfta din e-post',
+        body: 'Välkommen till GrowWatch! Tryck på knappen nedan för att bekräfta att det här är din e-postadress. Länken fungerar i 24 timmar.',
+        cta: 'Bekräfta e-post',
+        footer: 'Om du inte har skapat ett GrowWatch-konto kan du bortse från det här mejlet.',
     },
 };
 

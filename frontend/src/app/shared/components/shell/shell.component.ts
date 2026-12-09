@@ -147,8 +147,11 @@ export class ShellComponent implements OnInit {
   readonly railFooterItems = computed<NavItem[]>(() =>
     this.auth.isSuperuser() ? [ADMIN_ITEM, SETTINGS_ITEM] : [SETTINGS_ITEM]);
 
-  /** Mobile bottom nav: Admin goes before Settings for superusers. */
-  readonly mobileItems = computed<NavItem[]>(() => [...MAIN_ITEMS, ...this.railFooterItems()]);
+  /**
+   * Mobile bottom nav: the four main tabs (plus Admin for superusers). Settings is reached from
+   * the round button at the top of Home, as most apps do, which keeps the bar to four tabs.
+   */
+  readonly mobileItems = computed<NavItem[]>(() => (this.auth.isSuperuser() ? [...MAIN_ITEMS, ADMIN_ITEM] : MAIN_ITEMS));
 
   constructor() {
     // Superusers see how many feedback reports are new on the Admin item.

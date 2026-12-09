@@ -468,7 +468,7 @@
     "eveningBrief": "Kveldsoppsummering",
     "weatherUnavailable": "Været er utilgjengelig",
     "loadingWeather": "Laster været…",
-    "addPlant": "+ Legg til",
+    "addPlant": "Legg til",
     "daysAgo": "{{ n }} d siden",
     "locationMissingTitle": "Angi hagens plassering",
     "locationMissingBody": "Vi trenger den for å vise lokalt vær og varsle deg før frost eller hete.",

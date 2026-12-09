@@ -41,3 +41,10 @@ describe('Norwegian', () => {
         expect(pushCopy('water', 'Tomater', 'nb')).toEqual({ title: '💧 Vann Tomater', body: 'På tide å vanne. Trykk for å åpne.' });
     });
 });
+
+describe('Swedish', () => {
+    it('is chosen for sv and has its own reminder text', () => {
+        expect(pushLocale('sv')).toBe('sv');
+        expect(pushCopy('water', 'Tomater', 'sv')).toEqual({ title: '💧 Vattna Tomater', body: 'Dags att vattna. Tryck för att öppna.' });
+    });
+});

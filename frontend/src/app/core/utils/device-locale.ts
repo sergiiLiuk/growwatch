@@ -9,6 +9,7 @@ export const LANGUAGES = [
   { code: 'en', label: 'English', flag: '🇬🇧' },
   { code: 'da', label: 'Dansk', flag: '🇩🇰' },
   { code: 'nb', label: 'Norsk', flag: '🇳🇴' },
+  { code: 'sv', label: 'Svenska', flag: '🇸🇪' },
 ] as const;
 
 export type Locale = typeof LANGUAGES[number]['code'];
@@ -34,7 +35,7 @@ export function rememberDeviceLocale(locale: Locale): void {
 const LOCALE_ALIASES: Record<string, Locale> = { no: 'nb', nn: 'nb' };
 
 /** Number and date formats for each language. */
-const INTL_LOCALES: Record<Locale, string> = { en: 'en-GB', da: 'da-DK', nb: 'nb-NO' };
+const INTL_LOCALES: Record<Locale, string> = { en: 'en-GB', da: 'da-DK', nb: 'nb-NO', sv: 'sv-SE' };
 export const intlLocale = (lang: string): string => INTL_LOCALES[lang as Locale] ?? 'en-GB';
 
 /** The browser's language when the app has it, else English. */

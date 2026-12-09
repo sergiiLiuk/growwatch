@@ -468,7 +468,7 @@
     "eveningBrief": "Evening brief",
     "weatherUnavailable": "Weather unavailable",
     "loadingWeather": "Loading weather…",
-    "addPlant": "+ Add",
+    "addPlant": "Add",
     "daysAgo": "{{ n }}d ago",
     "locationMissingTitle": "Set your garden location",
     "locationMissingBody": "We need it to show local weather and to warn you before frost or heat.",

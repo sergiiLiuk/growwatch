@@ -77,8 +77,8 @@ import { STORAGE_KEYS } from '../../core/constants/storage-keys';
             }
       </ng-template>
 
-      <!-- Header -->
-      <div class="flex items-start justify-between mb-5">
+      <!-- Header; on phones the round button opens Settings (it isn't in the bottom bar) -->
+      <div class="flex items-start justify-between gap-3 mb-5">
         <div class="flex-1 min-w-0">
           <h1 class="text-page font-semibold text-gw-text flex items-center gap-2">
             @if (greetingName()) {
@@ -96,6 +96,10 @@ import { STORAGE_KEYS } from '../../core/constants/storage-keys';
             }
           </p>
         </div>
+        <a routerLink="/settings" [attr.aria-label]="t('nav.settings')" data-testid="home-settings"
+           class="lg:hidden w-11 h-11 rounded-full bg-gw-green-light text-gw-green-dark font-semibold text-lead flex items-center justify-center shrink-0 hover:bg-gw-green-mid transition-colors">
+          @if (initial(); as i) { <span aria-hidden="true">{{ i }}</span> } @else { <app-icon name="settings" class="w-5 h-5" /> }
+        </a>
       </div>
 
       <!-- Weather, right under the greeting -->
@@ -362,7 +366,7 @@ import { STORAGE_KEYS } from '../../core/constants/storage-keys';
             <a [routerLink]="['/plants', plant.id]"
                class="relative flex-shrink-0 w-32 bg-white shadow-gw-sm rounded-2xl p-3 flex flex-col items-center gap-2 text-center hover:shadow-gw-md transition-shadow">
               <span class="text-4xl leading-none mt-2">{{ plantEmoji(plant) }}</span>
-              <span class="font-h2 text-gw-text truncate w-full">{{ plant.name }}</span>
+              <span class="font-h2 text-gw-text w-full line-clamp-2 break-words leading-tight">{{ plant.name }}</span>
               @if (plantStatus().get(plant.id); as st) {
                 <span class="text-caption font-semibold" [class.text-gw-red-dark]="st.overdue" [class.text-gw-green-dark]="!st.overdue"
                       [attr.data-testid]="'plant-status-' + plant.id">{{ st.label }}</span>
@@ -630,6 +634,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   /** User's display name from settings (returns empty string when not set). */
   greetingName = computed(() => (this.userSettings.name() ?? '').trim());
+  /** First letter of the name (or email) on the Settings button; a gear when there is neither. */
+  initial = computed(() => (this.greetingName() || this.auth.user()?.email || '').trim().charAt(0).toLocaleUpperCase());
 
 
   /** Wall-clock tick (every 30 s) used by greeting + weather-ago labels. */
