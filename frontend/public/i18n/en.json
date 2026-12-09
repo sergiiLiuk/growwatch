@@ -1257,6 +1257,7 @@
     "disclaimer": "These are general tips, not a cure-all. Check local rules and the label before using any product.",
     "logged": "Problem logged. We will ask in a few days how it is going.",
     "sectionTitle": "Problems",
+    "empty": "No problems noted. If you spot pests, disease or damage, report it here and follow it until it's gone.",
     "openCount": "{{ n }} open problems",
     "openCountOne": "1 open problem",
     "since": "Since {{date}}",

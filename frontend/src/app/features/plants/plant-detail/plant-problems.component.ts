@@ -21,17 +21,20 @@ import { ProblemSheetComponent } from './problem-sheet.component';
   imports: [FormsModule, TranslocoDirective, InputDirective, ProblemSheetComponent],
   template: `
     <section class="mb-4" aria-labelledby="problems-heading" *transloco="let t" data-testid="plant-problems" [hidden]="readOnly() && open().length + resolved().length === 0">
-      <div class="flex items-center justify-between gap-2 mb-1">
+      <div class="flex items-center justify-between gap-2 mb-2 h-4">
         <h2 id="problems-heading" class="text-caption text-gw-muted font-medium uppercase tracking-wide">
           {{ t('problems.sectionTitle') }}
           @if (open().length > 0) { <span class="text-gw-red-dark normal-case tracking-normal" data-testid="problems-open-count">· {{ t(pluralKey('problems.openCount', open().length), { n: open().length }) }}</span> }
         </h2>
         @if (!readOnly()) {
-          <button #reportButton type="button" class="btn-text -mr-3" data-testid="problem-report" (click)="openSheet(reportButton)">{{ t('problems.tile') }}</button>
+          <button #reportButton type="button" class="btn-text -mr-2" data-testid="problem-report" (click)="openSheet(reportButton)">{{ t('problems.tile') }}</button>
         }
       </div>
 
       <div class="flex flex-col gap-2">
+        @if (open().length + resolved().length === 0) {
+          <p class="bg-white shadow-gw-sm rounded-2xl p-4 text-small text-gw-muted leading-relaxed" data-testid="problems-empty">{{ t('problems.empty') }}</p>
+        }
         @for (i of open(); track i.id) {
           <article class="bg-white shadow-gw-sm rounded-2xl p-4" [attr.data-testid]="'issue-' + i.id">
             <div class="flex items-center gap-3">

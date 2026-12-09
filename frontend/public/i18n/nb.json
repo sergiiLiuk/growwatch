@@ -1257,6 +1257,7 @@
     "disclaimer": "Dette er generelle råd, ikke en mirakelkur. Sjekk lokale regler og etiketten før du bruker noe middel.",
     "logged": "Problemet er registrert. Vi spør om noen dager hvordan det går.",
     "sectionTitle": "Problemer",
+    "empty": "Ingen problemer notert. Ser du skadedyr, sykdom eller skader, rapporter det her og følg det til det er borte.",
     "openCount": "{{ n }} åpne problemer",
     "openCountOne": "1 åpent problem",
     "since": "Siden {{date}}",
