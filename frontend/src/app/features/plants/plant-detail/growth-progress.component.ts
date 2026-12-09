@@ -10,6 +10,7 @@ import { SOWING } from '../../../core/utils/sowing';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
 import { FieldComponent } from '../../../shared/components/field/field.component';
 import { InputDirective } from '../../../shared/components/field/input.directive';
+import { IconComponent } from '../../../shared/components/atoms/icon.component';
 import { PlantPageStore } from './plant-page.store';
 
 /** Today as the value of a date input. */
@@ -24,7 +25,7 @@ const asValue = (d: Date | null | undefined) => (d ? dayjs(d).format('YYYY-MM-DD
  */
 @Component({
   selector: 'app-growth-progress',
-  imports: [TranslocoDirective, FormsModule, DialogComponent, FieldComponent, InputDirective],
+  imports: [TranslocoDirective, FormsModule, DialogComponent, FieldComponent, InputDirective, IconComponent],
   template: `
     <section class="mb-4" aria-labelledby="growth-heading" data-testid="growth" *transloco="let t">
       <h2 id="growth-heading" class="text-caption text-gw-muted mb-2 font-medium uppercase tracking-wide">{{ t('growth.title') }}</h2>
@@ -68,23 +69,35 @@ const asValue = (d: Date | null | undefined) => (d ? dayjs(d).format('YYYY-MM-DD
           </div>
         }
 
-        @if (explainOpen() && g.day >= 1) {
-          <div class="mt-3 rounded-xl bg-gw-surface-muted p-3 text-small text-gw-text leading-relaxed" data-testid="growth-explain">
-            <p>{{ explain(t) }}</p>
-            <p class="mt-1.5 text-caption text-gw-muted">{{ t('growth.explain.estimate') }}</p>
-          </div>
-        }
-
-        <div class="mt-2 -mb-2 -ml-2 flex flex-wrap gap-x-2">
-          @if (g.window && g.day >= 1) {
-            <button type="button" class="btn-text" [attr.aria-expanded]="explainOpen()" (click)="explainOpen.set(!explainOpen())" data-testid="growth-why">
+        @let canExplain = !!g.window && g.day >= 1;
+        <div class="mt-2 -mx-2 flex flex-wrap items-center justify-between gap-x-2" [class.-mb-2]="!explainOpen() || !canExplain">
+          @if (canExplain) {
+            <button type="button" class="btn-text" aria-controls="growth-explain" [attr.aria-expanded]="explainOpen()"
+                    (click)="explainOpen.set(!explainOpen())" data-testid="growth-why">
               {{ t('growth.why') }}
+              <app-icon name="chevron-down" class="w-4 h-4 transition-transform duration-200 motion-reduce:transition-none"
+                        [class.rotate-180]="explainOpen()" />
             </button>
           }
-          <button type="button" class="btn-text" (click)="openDetails()" data-testid="growth-details">
+          <button type="button" class="btn-text ml-auto" (click)="openDetails()" data-testid="growth-details">
             {{ g.window ? t('growth.details') : t('growth.addDays') }}
           </button>
         </div>
+
+        @if (canExplain) {
+          <!-- Folds open in place, right under its toggle; the grid-rows trick animates the height. -->
+          <div id="growth-explain" class="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
+               [class]="explainOpen() ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'" [attr.aria-hidden]="!explainOpen()" [attr.inert]="explainOpen() ? null : ''">
+            <div class="overflow-hidden">
+              <div class="mt-1 mb-1 border-l-2 border-gw-amber pl-3 text-small text-gw-text leading-relaxed" data-testid="growth-explain">
+                  <p>{{ explain(t) }}</p>
+                  <p class="mt-1.5 text-caption text-gw-muted">
+                    {{ t('growth.explain.estimate') }}@if (fromSeed()) { {{ t('growth.explain.sharpen') }}}
+                  </p>
+              </div>
+            </div>
+          </div>
+        }
       </div>
 
       <app-dialog [open]="detailsOpen()" variant="sheet" [title]="t('growth.details')" (closed)="detailsOpen.set(false)">

@@ -1032,7 +1032,8 @@
     "explain": {
       "crop": "{{ crop }} gir vanligvis første høsting {{ min }}–{{ max }} dager etter {{ from }}.",
       "packet": "Frøposen sier {{ n }} dager til høsting, regnet fra {{ from }}.",
-      "estimate": "Et anslag: varme, lys og sorten flytter det. Merk spiring og utplanting for å gjøre det mer presist."
+      "estimate": "Et anslag: varme, lys og sorten flytter det.",
+      "sharpen": "Merk spiring og utplanting for å gjøre det mer presist."
     },
     "from": {
       "plantedOut": "utplanting ({{ date }})",

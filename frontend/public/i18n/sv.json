@@ -1032,7 +1032,8 @@
     "explain": {
       "crop": "{{ crop }} ger vanligtvis första skörden {{ min }}–{{ max }} dagar efter {{ from }}.",
       "packet": "Fröpåsen säger {{ n }} dagar till skörd, räknat från {{ from }}.",
-      "estimate": "En uppskattning: värme, ljus och sorten flyttar den. Markera groning och utplantering för att göra den mer exakt."
+      "estimate": "En uppskattning: värme, ljus och sorten flyttar den.",
+      "sharpen": "Markera groning och utplantering för att göra den mer exakt."
     },
     "from": {
       "plantedOut": "utplantering ({{ date }})",

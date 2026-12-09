@@ -17,7 +17,7 @@ const en = {
     start: { sown: 'Sown {{ date }}', planted: 'Planted {{ date }}' },
     hint: { notStarted: 'n', sprouting: 'Mark sprouting', growing: 'From {{ date }}', soon: 's', ready: 'r', late: 'l', harvesting: 'Log each', noData: 'Add packet days' },
     why: 'Why this date?', details: 'Growth details', addDays: 'Add days to harvest',
-    explain: { crop: '{{ crop }} usually {{ min }}–{{ max }} days after {{ from }}.', packet: 'Packet {{ n }} from {{ from }}.', estimate: 'An estimate' },
+    explain: { crop: '{{ crop }} usually {{ min }}–{{ max }} days after {{ from }}.', packet: 'Packet {{ n }} from {{ from }}.', estimate: 'An estimate', sharpen: 'Mark milestones' },
     from: { plantedOut: 'planting out ({{ date }})', sown: 'sowing ({{ date }})', raising: 'raising {{ weeks }}', planted: 'planting ({{ date }})' },
     ask: { sprouted: 'Have the seeds sprouted?', plantedOut: 'Planted out yet?', yesToday: 'Yes, today', otherDate: 'Other date' },
     markedSprouted: 'Marked as sprouted', markedPlantedOut: 'Marked as planted out',
@@ -74,9 +74,13 @@ describe('GrowthProgressComponent', () => {
 
   it('explains the estimate on request', () => {
     const f = render(plant());
-    expect(el(f, 'growth-explain')).toBeNull();
-    el(f, 'growth-why')!.click();
+    const why = el(f, 'growth-why')!;
+    expect(why.getAttribute('aria-expanded')).toBe('false');
+    expect(f.nativeElement.querySelector('#growth-explain').getAttribute('aria-hidden')).toBe('true');
+    why.click();
     f.detectChanges();
+    expect(why.getAttribute('aria-expanded')).toBe('true');
+    expect(f.nativeElement.querySelector('#growth-explain').getAttribute('aria-hidden')).toBe('false');
     expect(el(f, 'growth-explain')!.textContent).toContain('Tomatoes usually 70–110 days after planting');
   });
 

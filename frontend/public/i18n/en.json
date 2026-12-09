@@ -1032,7 +1032,8 @@
     "explain": {
       "crop": "{{ crop }} usually give a first harvest {{ min }}–{{ max }} days after {{ from }}.",
       "packet": "Your seed packet says {{ n }} days to harvest, counted from {{ from }}.",
-      "estimate": "An estimate: warmth, light and the variety all move it. Marking sprouting and planting out makes it more precise."
+      "estimate": "An estimate: warmth, light and the variety all move it.",
+      "sharpen": "Marking sprouting and planting out makes it more precise."
     },
     "from": {
       "plantedOut": "planting out ({{ date }})",

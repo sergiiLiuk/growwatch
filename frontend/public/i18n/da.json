@@ -1032,7 +1032,8 @@
     "explain": {
       "crop": "{{ crop }} giver normalt første høst {{ min }}–{{ max }} dage efter {{ from }}.",
       "packet": "Din frøpose siger {{ n }} dage til høst, regnet fra {{ from }}.",
-      "estimate": "Et estimat: varme, lys og sorten flytter det. Markér spiring og udplantning for at gøre det mere præcist."
+      "estimate": "Et estimat: varme, lys og sorten flytter det.",
+      "sharpen": "Markér spiring og udplantning for at gøre det mere præcist."
     },
     "from": {
       "plantedOut": "udplantning ({{ date }})",
