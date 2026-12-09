@@ -828,7 +828,9 @@
     "amountOnlyForHarvest": "En mängd kan bara läggas till en skörd.",
     "invalidHarvestUnit": "Välj styck eller kg.",
     "invalidHarvestAmount": "Ange en mängd över 0, högst 9999.",
-    "actionNotFound": "Den här anteckningen finns inte längre."
+    "actionNotFound": "Den här anteckningen finns inte längre.",
+    "invalidGrowthDate": "Välj ett datum som inte ligger i framtiden.",
+    "invalidDaysToHarvest": "Skriv ett heltal från 1 till 365."
   },
   "reminder": {
     "notFound": "Den här påminnelsen finns inte längre.",
@@ -871,13 +873,12 @@
     },
     "notifyMe": "Meddela mig",
     "consent": "Mejla mig när Pro finns. Jag kan lämna listan när som helst.",
-    "question": "Vad är viktigast för dig?",
+    "question": "Vad betyder mest för dig? Välj gärna flera.",
     "join": "Ställ dig på väntelistan",
     "joined": "Du står på väntelistan",
     "leave": "Lämna",
     "left": "Du har lämnat väntelistan",
     "enabled": "Pro-funktionerna är på för ditt konto.",
-    "noPreference": "Ingen preferens",
     "wish": "Vad vill du helst ha i Pro?",
     "wishHint": "Valfritt. Högst 500 tecken.",
     "wishPlaceholder": "Till exempel: en påminnelse för hela bädden på en gång",
@@ -995,6 +996,65 @@
     "kg": "{{ n }} kg",
     "soFar": "Skördat hittills: {{ amount }}",
     "quickLogOne": "Välj en plantering för att lägga till en mängd."
+  },
+  "growth": {
+    "title": "Tillväxt",
+    "stage": {
+      "notStarted": "Börjar {{ date }}",
+      "sprouting": "Väntar på groning",
+      "growing": "Växer",
+      "soon": "Skörd snart",
+      "ready": "Skördetid",
+      "late": "Tar längre tid än vanligt",
+      "harvesting": "Skördar"
+    },
+    "day": "Dag {{ n }}",
+    "barText": "Dag {{ day }}. Första skörden väntas {{ from }}–{{ to }}.",
+    "start": {
+      "sown": "Sådd {{ date }}",
+      "planted": "Planterad {{ date }}"
+    },
+    "window": "Första skörd {{ from }}–{{ to }}",
+    "firstHarvestOn": "Första skörd {{ date }}",
+    "hint": {
+      "notStarted": "Räkningen börjar på planteringsdagen.",
+      "sprouting": "Markera dagen då de första groddarna syns. Det gör skördeuppskattningen mer exakt.",
+      "growing": "Fortsätt sköta den. Första skörden kan börja från {{ date }}.",
+      "soon": "Börja titta efter från {{ date }}: första skörden är nära.",
+      "ready": "Första skörden kan vara klar nu. Kolla dina plantor och logga den när du plockar.",
+      "late": "Senare än vanligt. Kyla eller lite ljus bromsar plantorna; den kommer. Logga skörden när du plockar.",
+      "harvesting": "Logga varje skörd för att se totalen växa.",
+      "noData": "Lägg till dagar till skörd från fröpåsen för att se när du kan vänta dig första skörden."
+    },
+    "why": "Varför detta datum?",
+    "details": "Tillväxtdetaljer",
+    "addDays": "Lägg till dagar till skörd",
+    "explain": {
+      "crop": "{{ crop }} ger vanligtvis första skörden {{ min }}–{{ max }} dagar efter {{ from }}.",
+      "packet": "Fröpåsen säger {{ n }} dagar till skörd, räknat från {{ from }}.",
+      "estimate": "En uppskattning: värme, ljus och sorten flyttar den. Markera groning och utplantering för att göra den mer exakt."
+    },
+    "from": {
+      "plantedOut": "utplantering ({{ date }})",
+      "sown": "sådd ({{ date }})",
+      "raising": "utplantering. Du har inte markerat den än, så vi räknar med den runt {{ date }}, ca {{ weeks }} veckor efter sådd",
+      "planted": "plantering ({{ date }})"
+    },
+    "ask": {
+      "sprouted": "Har fröna grott?",
+      "plantedOut": "Utplanterad än?",
+      "yesToday": "Ja, i dag",
+      "otherDate": "Annat datum"
+    },
+    "markedSprouted": "Markerad som grodd",
+    "markedPlantedOut": "Markerad som utplanterad",
+    "field": {
+      "sprouted": "Grodde den",
+      "plantedOut": "Utplanterad den",
+      "plantedOutHint": "När småplantorna kom ut i bädden eller växthuset.",
+      "days": "Dagar till skörd (fröpåse)",
+      "daysHint": "Valfritt. Lämna tomt för att använda den vanliga tiden för grödan."
+    }
   },
   "places": {
     "title": "Växthus och bäddar",

@@ -828,7 +828,9 @@
     "amountOnlyForHarvest": "En mængde kan kun tilføjes til en høst.",
     "invalidHarvestUnit": "Vælg stk. eller kg.",
     "invalidHarvestAmount": "Skriv en mængde over 0, højst 9999.",
-    "actionNotFound": "Denne registrering findes ikke længere."
+    "actionNotFound": "Denne registrering findes ikke længere.",
+    "invalidGrowthDate": "Vælg en dato, der ikke ligger i fremtiden.",
+    "invalidDaysToHarvest": "Skriv et helt tal fra 1 til 365."
   },
   "reminder": {
     "notFound": "Påmindelsen findes ikke længere.",
@@ -871,13 +873,12 @@
     },
     "notifyMe": "Giv mig besked",
     "consent": "Send mig en e-mail, når Pro er klar. Jeg kan forlade listen når som helst.",
-    "question": "Hvad betyder mest for dig?",
+    "question": "Hvad betyder mest for dig? Vælg gerne flere.",
     "join": "Skriv mig på ventelisten",
     "joined": "Du er på ventelisten",
     "leave": "Forlad",
     "left": "Du har forladt ventelisten",
     "enabled": "Pro-funktioner er slået til for din konto.",
-    "noPreference": "Ingen præference",
     "wish": "Hvad ønsker du dig mest i Pro?",
     "wishHint": "Valgfrit. Højst 500 tegn.",
     "wishPlaceholder": "For eksempel: én påmindelse for hele bedet",
@@ -995,6 +996,65 @@
     "kg": "{{ n }} kg",
     "soFar": "Høstet indtil nu: {{ amount }}",
     "quickLogOne": "Vælg én plantning for at tilføje en mængde."
+  },
+  "growth": {
+    "title": "Vækst",
+    "stage": {
+      "notStarted": "Starter {{ date }}",
+      "sprouting": "Venter på spiring",
+      "growing": "Vokser",
+      "soon": "Høst snart",
+      "ready": "Høsttid",
+      "late": "Tager længere tid end normalt",
+      "harvesting": "Høster"
+    },
+    "day": "Dag {{ n }}",
+    "barText": "Dag {{ day }}. Første høst forventes {{ from }}–{{ to }}.",
+    "start": {
+      "sown": "Sået {{ date }}",
+      "planted": "Plantet {{ date }}"
+    },
+    "window": "Første høst {{ from }}–{{ to }}",
+    "firstHarvestOn": "Første høst {{ date }}",
+    "hint": {
+      "notStarted": "Tællingen starter på plantedagen.",
+      "sprouting": "Markér dagen, hvor de første spirer viser sig. Det gør høstestimatet mere præcist.",
+      "growing": "Bliv ved med at passe den. Første høst kan begynde fra {{ date }}.",
+      "soon": "Begynd at kigge efter fra {{ date }}: første høst er tæt på.",
+      "ready": "Første høst kan være klar nu. Tjek dine planter, og log den, når du plukker.",
+      "late": "Senere end normalt. Kulde eller lidt lys bremser planterne; den kommer. Log høsten, når du plukker.",
+      "harvesting": "Log hver høst for at se din samlede høst vokse.",
+      "noData": "Tilføj dage til høst fra frøposen for at se, hvornår du kan forvente første høst."
+    },
+    "why": "Hvorfor denne dato?",
+    "details": "Vækstdetaljer",
+    "addDays": "Tilføj dage til høst",
+    "explain": {
+      "crop": "{{ crop }} giver normalt første høst {{ min }}–{{ max }} dage efter {{ from }}.",
+      "packet": "Din frøpose siger {{ n }} dage til høst, regnet fra {{ from }}.",
+      "estimate": "Et estimat: varme, lys og sorten flytter det. Markér spiring og udplantning for at gøre det mere præcist."
+    },
+    "from": {
+      "plantedOut": "udplantning ({{ date }})",
+      "sown": "såning ({{ date }})",
+      "raising": "udplantning. Du har ikke markeret den endnu, så vi forventer den omkring {{ date }}, ca. {{ weeks }} uger efter såning",
+      "planted": "plantning ({{ date }})"
+    },
+    "ask": {
+      "sprouted": "Er frøene spiret?",
+      "plantedOut": "Plantet ud endnu?",
+      "yesToday": "Ja, i dag",
+      "otherDate": "Anden dato"
+    },
+    "markedSprouted": "Markeret som spiret",
+    "markedPlantedOut": "Markeret som plantet ud",
+    "field": {
+      "sprouted": "Spiret den",
+      "plantedOut": "Plantet ud den",
+      "plantedOutHint": "Da småplanterne kom i bedet eller drivhuset.",
+      "days": "Dage til høst (frøpose)",
+      "daysHint": "Valgfrit. Lad feltet stå tomt for at bruge den normale tid for afgrøden."
+    }
   },
   "places": {
     "title": "Drivhuse og bede",

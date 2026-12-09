@@ -99,6 +99,11 @@ export const typeDefs = gql`
     harvestTotals: [HarvestTotal!]!
     "The bed this planting grows in; null = not placed yet."
     bedId: String
+    "Growth milestones the grower marked (ISO dates); they sharpen the harvest estimate."
+    sproutedDate: String
+    plantedOutDate: String
+    "Days to first harvest from the seed packet; null = the crop's typical range."
+    daysToHarvest: Int
   }
 
   enum HarvestUnit {
@@ -164,6 +169,8 @@ export const typeDefs = gql`
     archivePlants(ids: [String!]!): Int!
     archivePlantWithSummary(id: String!, summary: HarvestSummaryInput): Plant!
     setHarvestSummary(id: String!, summary: HarvestSummaryInput!): Plant!
+    "Sets the growth details; null clears one."
+    setPlantGrowth(id: String!, sproutedDate: String, plantedOutDate: String, daysToHarvest: Int): Plant!
     logPlantAction(plantId: String!, type: PlantActionType!, note: String, amount: Float, unit: HarvestUnit): PlantAction!
     updatePlantAction(id: String!, note: String, amount: Float, unit: HarvestUnit): PlantAction!
     removePlantAction(id: String!): Boolean!

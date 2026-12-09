@@ -47,15 +47,10 @@ import { CheckboxDirective, InputDirective } from '../../shared/components/field
 
               <fieldset class="flex flex-col">
                 <legend class="text-small font-medium text-gw-text mb-1">{{ t('pro.question') }}</legend>
-                <label class="flex items-center gap-3 min-h-11 text-small text-gw-text cursor-pointer">
-                  <input type="radio" name="pro-top-feature" class="w-5 h-5 shrink-0 accent-gw-green-dark cursor-pointer"
-                         [checked]="topFeature() === null" (change)="topFeature.set(null)" />
-                  <span>{{ t('pro.noPreference') }}</span>
-                </label>
                 @for (f of features; track f) {
                   <label class="flex items-center gap-3 min-h-11 text-small text-gw-text cursor-pointer">
-                    <input type="radio" name="pro-top-feature" class="w-5 h-5 shrink-0 accent-gw-green-dark cursor-pointer"
-                           [checked]="topFeature() === f" (change)="topFeature.set(f)" />
+                    <input type="checkbox" gwCheckbox [attr.data-testid]="'pro-feature-' + f"
+                           [checked]="picked().includes(f)" (change)="togglePick(f, $event)" />
                     <span>{{ t('pro.feature.' + f) }}</span>
                   </label>
                 }
@@ -85,7 +80,8 @@ export class ProCardComponent {
   readonly entry = signal<WaitlistEntry | null>(null);
   readonly formOpen = signal(false);
   readonly consent = signal(false);
-  readonly topFeature = signal<ProFeature | null>(null);
+  /** The features that matter to the user, in the listed order; none = no preference. */
+  readonly picked = signal<ProFeature[]>([]);
   /** Free text: what the user would most like in Pro. */
   readonly wish = signal('');
   protected readonly wishMax = WISH_MAX_LENGTH;
@@ -121,6 +117,11 @@ export class ProCardComponent {
     this.consent.set((event.target as HTMLInputElement).checked);
   }
 
+  togglePick(feature: ProFeature, event: Event): void {
+    const on = (event.target as HTMLInputElement).checked;
+    this.picked.update(list => this.features.filter(f => (f === feature ? on : list.includes(f))));
+  }
+
   onWish(event: Event): void {
     this.wish.set((event.target as HTMLTextAreaElement).value);
   }
@@ -128,7 +129,7 @@ export class ProCardComponent {
   join(): void {
     if (!this.consent() || this.busy()) return;
     this.busy.set(true);
-    this.waitlist.join(this.topFeature(), this.wish().trim() || null).subscribe({
+    this.waitlist.join(this.picked(), this.wish().trim() || null).subscribe({
       next: e => {
         this.entry.set(e);
         this.busy.set(false);
@@ -147,7 +148,7 @@ export class ProCardComponent {
         this.entry.set(null);
         this.formOpen.set(false);
         this.consent.set(false);
-        this.topFeature.set(null);
+        this.picked.set([]);
         this.wish.set('');
         this.busy.set(false);
         this.toast.success('pro.left');

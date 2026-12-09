@@ -9,6 +9,7 @@ import { isReminderAction, nextDueFromLastAction } from '../reminders/recompute'
 import { userTimeZone } from '../reminders/userTimeZone';
 import { HarvestSummaryInput, cleanHarvestSummary, hasHarvestSummary } from './harvestSummary';
 import { cleanHarvestAmount, harvestTotalsFor } from './harvestAmount';
+import { cleanGrowth, GrowthArgs } from './growth';
 import { assertOwnBed } from '../places/resolvers';
 
 function mapPlant(doc: any) {
@@ -26,6 +27,9 @@ function mapPlant(doc: any) {
         variety: doc.variety ?? null,
         startedFrom: doc.startedFrom ?? null,
         bedId: doc.bedId ?? null,
+        sproutedDate: doc.sproutedDate ? dateAsString(doc.sproutedDate) : null,
+        plantedOutDate: doc.plantedOutDate ? dateAsString(doc.plantedOutDate) : null,
+        daysToHarvest: doc.daysToHarvest ?? null,
         createdAt: doc.createdAt ? toIso(doc.createdAt) : null,
         care: doc.care && (doc.care.waterAmount || doc.care.waterFrequency || doc.care.fertilizerFrequency || doc.care.fertilizerType)
             ? {
@@ -242,6 +246,13 @@ export const resolvers = {
                 ? { $set: { harvestSummary: { ...clean, archivedAt: current.archivedAt ?? new Date() } } }
                 : { $unset: { harvestSummary: '' } };
             const doc = await Plant.findOneAndUpdate({ _id: id, userId: user.userId }, update, { new: true });
+            if (!doc) throw new Error('plant.notFound');
+            return mapPlant(doc);
+        },
+        setPlantGrowth: async (_: any, { id, ...args }: { id: string } & GrowthArgs, ctx: Ctx) => {
+            const user = requireUser(ctx);
+            if (!mongoose.isValidObjectId(id)) throw new Error('plant.notFound');
+            const doc = await Plant.findOneAndUpdate({ _id: id, userId: user.userId }, cleanGrowth(args), { new: true });
             if (!doc) throw new Error('plant.notFound');
             return mapPlant(doc);
         },

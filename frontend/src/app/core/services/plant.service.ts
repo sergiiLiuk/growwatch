@@ -116,6 +116,16 @@ export interface Plant {
   harvestTotals?: HarvestTotal[];
   /** The bed this planting grows in; null/undefined = not placed yet. */
   bedId?: string | null;
+  /** Growth milestones the grower marked, and the seed packet's days to harvest (see core/utils/growth.ts). */
+  sproutedDate?: Date | null;
+  plantedOutDate?: Date | null;
+  daysToHarvest?: number | null;
+}
+
+export interface PlantGrowthInput {
+  sproutedDate: string | null;
+  plantedOutDate: string | null;
+  daysToHarvest: number | null;
 }
 
 export interface HarvestTotal {
@@ -128,7 +138,13 @@ const PLANT_FIELDS = `id name type plantedDate count monitored archived archived
   care { waterAmount waterFrequency waterFrequencyOther fertilizerFrequency fertilizerFrequencyOther fertilizerType }
   harvestSummary { taste fertility recommendation notes archivedAt }
   harvestTotals { unit total }
-  bedId`;
+  bedId sproutedDate plantedOutDate daysToHarvest`;
+
+const SET_PLANT_GROWTH = gql`
+  mutation SetPlantGrowth($id: String!, $sproutedDate: String, $plantedOutDate: String, $daysToHarvest: Int) {
+    setPlantGrowth(id: $id, sproutedDate: $sproutedDate, plantedOutDate: $plantedOutDate, daysToHarvest: $daysToHarvest) { ${PLANT_FIELDS} }
+  }
+`;
 
 const SET_ARCHIVED = gql`
   mutation SetPlantArchived($id: String!, $archived: Boolean!) {
@@ -234,6 +250,10 @@ function plantVariables(input: PlantInput) {
   };
 }
 
+function optionalDate(value: string | null | undefined): Date | null {
+  return value && dayjs(value).isValid() ? dayjs(value).toDate() : null;
+}
+
 interface RawPlant {
   id: string; name: string; type: string; plantedDate: string;
   count: number; monitored: boolean; archived: boolean; archivedAt: string | null; code: string | null;
@@ -242,6 +262,9 @@ interface RawPlant {
   cropName: string | null; variety: string | null; startedFrom: StartedFrom | null; createdAt: string | null;
   harvestTotals?: HarvestTotal[] | null;
   bedId?: string | null;
+  sproutedDate?: string | null;
+  plantedOutDate?: string | null;
+  daysToHarvest?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -329,6 +352,9 @@ export class PlantService {
         createdAt: p.createdAt && dayjs(p.createdAt).isValid() ? dayjs(p.createdAt).toDate() : null,
         harvestTotals: p.harvestTotals ?? [],
         bedId: p.bedId ?? null,
+        sproutedDate: optionalDate(p.sproutedDate),
+        plantedOutDate: optionalDate(p.plantedOutDate),
+        daysToHarvest: p.daysToHarvest ?? null,
       };
     });
   }
@@ -377,6 +403,16 @@ export class PlantService {
         mutation: SET_HARVEST_SUMMARY,
         variables: { id, summary },
       }).then(result => this.replacePlant(id, result.data!.setHarvestSummary))
+    );
+  }
+
+  /** Saves the growth details (milestones and the seed packet's days); null clears one. */
+  setGrowth(id: string, growth: PlantGrowthInput): Observable<Plant> {
+    return defer(() =>
+      this.client.mutate<{ setPlantGrowth: RawPlant }>({
+        mutation: SET_PLANT_GROWTH,
+        variables: { id, ...growth },
+      }).then(result => this.replacePlant(id, result.data!.setPlantGrowth))
     );
   }
 

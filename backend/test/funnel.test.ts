@@ -69,6 +69,12 @@ describe('computeFunnel', () => {
         expect((await computeFunnel(NOW)).topFeatures).toEqual([{ feature: null, count: 1 }]);
     });
 
+    it('counts each of several picked features once', async () => {
+        await WaitlistEntry.create({ userId: 'x', joinedAt: NOW, consentAt: NOW, topFeature: 'report', features: ['report', 'photos'] });
+        await WaitlistEntry.create({ userId: 'y', joinedAt: NOW, consentAt: NOW, topFeature: 'photos' });
+        expect((await computeFunnel(NOW)).topFeatures).toEqual([{ feature: 'photos', count: 2 }, { feature: 'report', count: 1 }]);
+    });
+
     it('handles no users', async () => {
         const f = await computeFunnel(NOW);
         expect(f.signups).toBe(0);

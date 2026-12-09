@@ -127,6 +127,11 @@ export interface IPlant extends Document {
     startedFrom?: StartedFrom;
     /** The bed this planting grows in (see Bed); unset = not placed yet. */
     bedId?: string;
+    /** Growth milestones the grower marked; they sharpen the harvest estimate. */
+    sproutedDate?: Date;
+    plantedOutDate?: Date;
+    /** Days to first harvest from the seed packet; overrides the crop's typical range. */
+    daysToHarvest?: number;
     createdAt?: Date;
 }
 
@@ -160,6 +165,9 @@ const plantSchema = new Schema<IPlant>(
         variety: { type: String, maxlength: 40 },
         startedFrom: { type: String, enum: STARTED_FROM as unknown as string[] },
         bedId: { type: String, index: true },
+        sproutedDate: { type: Date },
+        plantedOutDate: { type: Date },
+        daysToHarvest: { type: Number, min: 1, max: 365 },
     },
     { timestamps: true }
 );
@@ -498,7 +506,10 @@ export interface IWaitlistEntry extends Document {
     userId: string;
     joinedAt: Date;
     consentAt: Date;
+    /** The first of `features` (kept for entries from before several could be picked). */
     topFeature: ProFeatureKey | null;
+    /** Every feature the user picked as mattering to them; unset on old entries. */
+    features?: ProFeatureKey[];
     /** Free-text "what would you most like in Pro", at most WISH_MAX_LENGTH characters. */
     wish?: string | null;
     locale?: string;
@@ -511,6 +522,7 @@ const waitlistEntrySchema = new Schema<IWaitlistEntry>({
     joinedAt: { type: Date, required: true },
     consentAt: { type: Date, required: true },
     topFeature: { type: String, enum: ['ai', 'seasons', 'photos', 'report', null], default: null },
+    features: { type: [{ type: String, enum: ['ai', 'seasons', 'photos', 'report'] }], default: undefined },
     wish: { type: String, maxlength: WISH_MAX_LENGTH, default: null },
     locale: { type: String },
 });

@@ -9,7 +9,7 @@ import { ProCardComponent } from './pro-card.component';
 
 const en = {
   pro: {
-    title: 'Pro is coming', lead: 'Lead', notifyMe: 'Notify me', consent: 'Consent text', question: 'Which?', noPreference: 'No preference',
+    title: 'Pro is coming', lead: 'Lead', notifyMe: 'Notify me', consent: 'Consent text', question: 'Which?',
     join: 'Join', joined: 'On the list', leave: 'Leave', left: 'Left', enabled: 'Pro is on',
     feature: { ai: 'AI', seasons: 'Seasons', photos: 'Photos', report: 'Report' },
     featureBody: { ai: 'a', seasons: 's', photos: 'p', report: 'r' },
@@ -68,33 +68,36 @@ describe('ProCardComponent', () => {
     expect(join.disabled).toBe(false);
   });
 
-  it('joins with the chosen feature and shows the joined state', async () => {
+  it('joins with every chosen feature, in the listed order, and shows the joined state', async () => {
     const f = await render();
     btn(f, 'Notify me')!.click();
     f.detectChanges();
     root(f).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
     f.detectChanges();
-    root(f).querySelectorAll<HTMLInputElement>('input[type=radio]')[3].click();
+    root(f).querySelector<HTMLInputElement>('[data-testid=pro-feature-report]')!.click();
+    root(f).querySelector<HTMLInputElement>('[data-testid=pro-feature-photos]')!.click();
+    root(f).querySelector<HTMLInputElement>('[data-testid=pro-feature-ai]')!.click();
+    root(f).querySelector<HTMLInputElement>('[data-testid=pro-feature-ai]')!.click();
     f.detectChanges();
     btn(f, 'Join')!.click();
     f.detectChanges();
-    expect(waitlist.join).toHaveBeenCalledWith('photos', null);
+    expect(waitlist.join).toHaveBeenCalledWith(['photos', 'report'], null);
     expect(root(f).textContent).toContain('On the list');
     expect(btn(f, 'Leave')).toBeTruthy();
     expect(root(f).querySelector('[role=status]')!.textContent).toContain('On the list');
   });
 
-  it('offers No preference first and joins with null when chosen', async () => {
+  it('offers the features as unticked checkboxes and joins with none picked', async () => {
     const f = await render();
     btn(f, 'Notify me')!.click();
     f.detectChanges();
-    const radios = root(f).querySelectorAll<HTMLInputElement>('input[type=radio]');
-    expect(radios.length).toBe(5);
-    expect(radios[0].checked).toBe(true);
+    const boxes = root(f).querySelectorAll<HTMLInputElement>('[data-testid^=pro-feature-]');
+    expect(boxes.length).toBe(4);
+    expect([...boxes].every(b => b.type === 'checkbox' && !b.checked)).toBe(true);
     root(f).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
     f.detectChanges();
     btn(f, 'Join')!.click();
-    expect(waitlist.join).toHaveBeenCalledWith(null, null);
+    expect(waitlist.join).toHaveBeenCalledWith([], null);
   });
 
   it('sends the typed wish, trimmed', async () => {
@@ -108,7 +111,7 @@ describe('ProCardComponent', () => {
     box.dispatchEvent(new Event('input'));
     f.detectChanges();
     btn(f, 'Join')!.click();
-    expect(waitlist.join).toHaveBeenCalledWith(null, 'Season report as PDF');
+    expect(waitlist.join).toHaveBeenCalledWith([], 'Season report as PDF');
   });
 
   it('moves focus: consent box, then Leave, then Notify me', async () => {

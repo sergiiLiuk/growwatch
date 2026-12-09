@@ -828,7 +828,9 @@
     "amountOnlyForHarvest": "Mengde kan bare legges til på en høsting.",
     "invalidHarvestUnit": "Velg stykker eller kg.",
     "invalidHarvestAmount": "Skriv inn en mengde over 0, opptil 9999.",
-    "actionNotFound": "Denne oppføringen finnes ikke lenger."
+    "actionNotFound": "Denne oppføringen finnes ikke lenger.",
+    "invalidGrowthDate": "Velg en dato som ikke er i fremtiden.",
+    "invalidDaysToHarvest": "Skriv et helt tall fra 1 til 365."
   },
   "reminder": {
     "notFound": "Denne påminnelsen finnes ikke lenger.",
@@ -871,13 +873,12 @@
     },
     "notifyMe": "Varsle meg",
     "consent": "Send meg en e-post når Pro er klart. Jeg kan melde meg av listen når som helst.",
-    "question": "Hva er viktigst for deg?",
+    "question": "Hva betyr mest for deg? Velg gjerne flere.",
     "join": "Sett meg på ventelisten",
     "joined": "Du står på ventelisten",
     "leave": "Forlat",
     "left": "Du har forlatt ventelisten",
     "enabled": "Pro-funksjonene er på for kontoen din.",
-    "noPreference": "Ingen preferanse",
     "wish": "Hva ønsker du deg mest i Pro?",
     "wishHint": "Valgfritt. Opptil 500 tegn.",
     "wishPlaceholder": "For eksempel: én påminnelse for hele bedet",
@@ -995,6 +996,65 @@
     "kg": "{{ n }} kg",
     "soFar": "Høstet så langt: {{ amount }}",
     "quickLogOne": "Velg én planting for å legge til en mengde."
+  },
+  "growth": {
+    "title": "Vekst",
+    "stage": {
+      "notStarted": "Starter {{ date }}",
+      "sprouting": "Venter på spiring",
+      "growing": "Vokser",
+      "soon": "Høsting snart",
+      "ready": "Høstetid",
+      "late": "Tar lengre tid enn vanlig",
+      "harvesting": "Høster"
+    },
+    "day": "Dag {{ n }}",
+    "barText": "Dag {{ day }}. Første høsting ventes {{ from }}–{{ to }}.",
+    "start": {
+      "sown": "Sådd {{ date }}",
+      "planted": "Plantet {{ date }}"
+    },
+    "window": "Første høsting {{ from }}–{{ to }}",
+    "firstHarvestOn": "Første høsting {{ date }}",
+    "hint": {
+      "notStarted": "Tellingen starter på plantedagen.",
+      "sprouting": "Merk dagen de første spirene viser seg. Det gjør høsteanslaget mer presist.",
+      "growing": "Fortsett å stelle den. Første høsting kan starte fra {{ date }}.",
+      "soon": "Begynn å se etter fra {{ date }}: første høsting nærmer seg.",
+      "ready": "Første høsting kan være klar nå. Sjekk plantene, og logg den når du plukker.",
+      "late": "Senere enn vanlig. Kulde eller lite lys bremser plantene; den kommer. Logg høstingen når du plukker.",
+      "harvesting": "Logg hver høsting for å se totalen vokse.",
+      "noData": "Legg inn dager til høsting fra frøposen for å se når du kan vente første høsting."
+    },
+    "why": "Hvorfor denne datoen?",
+    "details": "Vekstdetaljer",
+    "addDays": "Legg inn dager til høsting",
+    "explain": {
+      "crop": "{{ crop }} gir vanligvis første høsting {{ min }}–{{ max }} dager etter {{ from }}.",
+      "packet": "Frøposen sier {{ n }} dager til høsting, regnet fra {{ from }}.",
+      "estimate": "Et anslag: varme, lys og sorten flytter det. Merk spiring og utplanting for å gjøre det mer presist."
+    },
+    "from": {
+      "plantedOut": "utplanting ({{ date }})",
+      "sown": "såing ({{ date }})",
+      "raising": "utplanting. Du har ikke merket den ennå, så vi venter den rundt {{ date }}, ca. {{ weeks }} uker etter såing",
+      "planted": "planting ({{ date }})"
+    },
+    "ask": {
+      "sprouted": "Har frøene spirt?",
+      "plantedOut": "Plantet ut ennå?",
+      "yesToday": "Ja, i dag",
+      "otherDate": "Annen dato"
+    },
+    "markedSprouted": "Merket som spirt",
+    "markedPlantedOut": "Merket som plantet ut",
+    "field": {
+      "sprouted": "Spirte den",
+      "plantedOut": "Plantet ut den",
+      "plantedOutHint": "Da småplantene kom i bedet eller drivhuset.",
+      "days": "Dager til høsting (frøpose)",
+      "daysHint": "Valgfritt. La feltet stå tomt for å bruke vanlig tid for denne veksten."
+    }
   },
   "places": {
     "title": "Drivhus og bed",

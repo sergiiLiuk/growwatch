@@ -1,4 +1,5 @@
 import { Plant, PlantAction, User, WaitlistEntry } from '../../models';
+import { entryFeatures } from '../waitlist/resolvers';
 
 const DAY_MS = 86_400_000;
 
@@ -33,7 +34,7 @@ export async function computeFunnel(now: Date, start?: Date): Promise<Funnel> {
     const [plants, actions, waitlist] = await Promise.all([
         Plant.find({ userId: { $in: ids } }).select('userId createdAt').lean() as unknown as Promise<{ userId: string; createdAt: Date }[]>,
         PlantAction.find({ userId: { $in: ids } }).select('userId createdAt').lean() as unknown as Promise<{ userId: string; createdAt: Date }[]>,
-        WaitlistEntry.find({}).select('userId topFeature wish joinedAt locale').lean(),
+        WaitlistEntry.find({}).select('userId topFeature features wish joinedAt locale').lean(),
     ]);
     const plantTimes = group(plants);
     const actionTimes = group(actions);
@@ -58,7 +59,12 @@ export async function computeFunnel(now: Date, start?: Date): Promise<Funnel> {
     const interested = retained.filter(id => waitlisted.has(id));
 
     const byFeature = new Map<string | null, number>();
-    for (const w of waitlist) byFeature.set(w.topFeature ?? null, (byFeature.get(w.topFeature ?? null) ?? 0) + 1);
+    const bump = (f: string | null) => byFeature.set(f, (byFeature.get(f) ?? 0) + 1);
+    // Several picks per person count once each; no pick counts as "no preference" (null).
+    for (const w of waitlist) {
+        const picked = entryFeatures(w);
+        if (picked.length) picked.forEach(bump); else bump(null);
+    }
     const topFeatures = [...byFeature].map(([feature, count]) => ({ feature, count })).sort((a, b) => b.count - a.count);
 
     const wishes = waitlist

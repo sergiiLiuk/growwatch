@@ -828,7 +828,9 @@
     "amountOnlyForHarvest": "An amount can only be added to a harvest.",
     "invalidHarvestUnit": "Choose pieces or kg.",
     "invalidHarvestAmount": "Enter an amount above 0, up to 9999.",
-    "actionNotFound": "This entry no longer exists."
+    "actionNotFound": "This entry no longer exists.",
+    "invalidGrowthDate": "Choose a date that isn't in the future.",
+    "invalidDaysToHarvest": "Enter a whole number from 1 to 365."
   },
   "reminder": {
     "notFound": "This reminder no longer exists.",
@@ -871,13 +873,12 @@
     },
     "notifyMe": "Notify me",
     "consent": "Email me when Pro is available. I can leave the list at any time.",
-    "question": "Which matters most to you?",
+    "question": "Which matter most to you? Pick any.",
     "join": "Join the waitlist",
     "joined": "You're on the waitlist",
     "leave": "Leave",
     "left": "You left the waitlist",
     "enabled": "Pro features are on for your account.",
-    "noPreference": "No preference",
     "wish": "What would you most like in Pro?",
     "wishHint": "Optional. Up to 500 characters.",
     "wishPlaceholder": "For example: a reminder for the whole bed at once",
@@ -995,6 +996,65 @@
     "kg": "{{ n }} kg",
     "soFar": "Harvested so far: {{ amount }}",
     "quickLogOne": "To add an amount, select one planting."
+  },
+  "growth": {
+    "title": "Growth",
+    "stage": {
+      "notStarted": "Starts {{ date }}",
+      "sprouting": "Waiting to sprout",
+      "growing": "Growing",
+      "soon": "Harvest soon",
+      "ready": "Harvest time",
+      "late": "Taking longer than usual",
+      "harvesting": "Harvesting"
+    },
+    "day": "Day {{ n }}",
+    "barText": "Day {{ day }}. First harvest expected {{ from }}–{{ to }}.",
+    "start": {
+      "sown": "Sown {{ date }}",
+      "planted": "Planted {{ date }}"
+    },
+    "window": "First harvest {{ from }}–{{ to }}",
+    "firstHarvestOn": "First harvest {{ date }}",
+    "hint": {
+      "notStarted": "The count starts on the planting day.",
+      "sprouting": "Mark the day the first seedlings show. It makes the harvest estimate more precise.",
+      "growing": "Keep caring for it. The first harvest could start from {{ date }}.",
+      "soon": "Start checking from {{ date }}: the first harvest is close.",
+      "ready": "The first harvest could be ready now. Check your plants, and log it when you pick.",
+      "late": "Later than usual. Cold weather or little light slows plants down; it will come. Log the harvest when you pick.",
+      "harvesting": "Log each harvest to see your total grow.",
+      "noData": "Add the days to harvest from the seed packet to see when to expect the first harvest."
+    },
+    "why": "Why this date?",
+    "details": "Growth details",
+    "addDays": "Add days to harvest",
+    "explain": {
+      "crop": "{{ crop }} usually give a first harvest {{ min }}–{{ max }} days after {{ from }}.",
+      "packet": "Your seed packet says {{ n }} days to harvest, counted from {{ from }}.",
+      "estimate": "An estimate: warmth, light and the variety all move it. Marking sprouting and planting out makes it more precise."
+    },
+    "from": {
+      "plantedOut": "planting out ({{ date }})",
+      "sown": "sowing ({{ date }})",
+      "raising": "planting out. You haven't marked that yet, so we expect it around {{ date }}, about {{ weeks }} weeks after sowing",
+      "planted": "planting ({{ date }})"
+    },
+    "ask": {
+      "sprouted": "Have the seeds sprouted?",
+      "plantedOut": "Planted out yet?",
+      "yesToday": "Yes, today",
+      "otherDate": "Other date"
+    },
+    "markedSprouted": "Marked as sprouted",
+    "markedPlantedOut": "Marked as planted out",
+    "field": {
+      "sprouted": "Sprouted on",
+      "plantedOut": "Planted out on",
+      "plantedOutHint": "When the seedlings moved to the bed or greenhouse.",
+      "days": "Days to harvest (seed packet)",
+      "daysHint": "Optional. Leave empty to use the usual time for this crop."
+    }
   },
   "places": {
     "title": "Greenhouses and beds",

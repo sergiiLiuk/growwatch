@@ -26,6 +26,14 @@ describe('waitlist', () => {
         expect(await WaitlistEntry.countDocuments({ userId: u.userId })).toBe(1);
     });
 
+    it('keeps every picked feature, without duplicates', async () => {
+        const u = await createUser('a@test.dk');
+        const res = await exec(`mutation { joinWaitlist(features: [report, photos, report]) { topFeature features } }`, {}, u);
+        expect(res.data.joinWaitlist).toEqual({ topFeature: 'report', features: ['report', 'photos'] });
+        const none = await exec(`mutation { joinWaitlist(features: []) { topFeature features } }`, {}, u);
+        expect(none.data.joinWaitlist).toEqual({ topFeature: null, features: [] });
+    });
+
     it('stores null when no feature is chosen', async () => {
         const u = await createUser('a@test.dk');
         const res = await exec(`mutation { joinWaitlist { topFeature } }`, {}, u);

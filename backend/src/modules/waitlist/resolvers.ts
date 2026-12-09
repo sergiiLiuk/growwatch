@@ -2,8 +2,14 @@ import { UserSettings, WaitlistEntry, WISH_MAX_LENGTH } from '../../models';
 import { Ctx, requireUser } from '../../graphql/context';
 import { toIso } from '../../graphql/dates';
 
+/** Picked features; entries from before multi-select only have topFeature. */
+export function entryFeatures(doc: { features?: string[] | null; topFeature?: string | null }): string[] {
+    if (doc.features?.length) return doc.features;
+    return doc.topFeature ? [doc.topFeature] : [];
+}
+
 function mapEntry(doc: any) {
-    return { joinedAt: toIso(doc.joinedAt), topFeature: doc.topFeature ?? null, wish: doc.wish ?? null };
+    return { joinedAt: toIso(doc.joinedAt), topFeature: doc.topFeature ?? null, features: entryFeatures(doc), wish: doc.wish ?? null };
 }
 
 /** Trimmed wish, or null when blank. Throws the translation key when too long. */
@@ -22,8 +28,9 @@ export const resolvers = {
         },
     },
     Mutation: {
-        joinWaitlist: async (_: any, { topFeature, wish: rawWish }: { topFeature?: string | null; wish?: string | null }, ctx: Ctx) => {
+        joinWaitlist: async (_: any, { topFeature, features: rawFeatures, wish: rawWish }: { topFeature?: string | null; features?: string[] | null; wish?: string | null }, ctx: Ctx) => {
             const user = requireUser(ctx);
+            const features = rawFeatures ? [...new Set(rawFeatures)] : (topFeature ? [topFeature] : []);
             const wish = cleanWish(rawWish);
             const now = new Date();
             const settings = await UserSettings.findOne({ userId: user.userId }).select('locale').lean();
@@ -31,7 +38,7 @@ export const resolvers = {
             const doc = await WaitlistEntry.findOneAndUpdate(
                 filter,
                 {
-                    $set: { topFeature: topFeature ?? null, wish, consentAt: now, locale: settings?.locale },
+                    $set: { topFeature: features[0] ?? null, features, wish, consentAt: now, locale: settings?.locale },
                     $setOnInsert: { joinedAt: now },
                 },
                 { upsert: true, returnDocument: 'after', lean: true },

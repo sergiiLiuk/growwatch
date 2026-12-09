@@ -9,7 +9,7 @@ const MUTATION_FIELDS = [
     'addPlant', 'adminDeleteUser', 'adminUpdateUser', 'archivePlantWithSummary', 'archivePlants',
     'deleteMyAccount', 'dismissBedsNudge', 'hideCaughtUp', 'hideFeedbackStrip', 'joinWaitlist', 'leaveWaitlist', 'logPlantAction', 'login', 'markFeedbackAsked', 'regenerateBriefing',
     'register', 'removePlant', 'removePlantAction', 'removePlantReminder', 'requestEmailVerification',
-    'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendFeedback', 'setFeedbackStatus', 'setHarvestSummary', 'setPlantArchived',
+    'requestPasswordReset', 'resendVerificationEmail', 'resetPassword', 'sendFeedback', 'setFeedbackStatus', 'setHarvestSummary', 'setPlantArchived', 'setPlantGrowth',
     'setGrowingSetup', 'setLastFrostOverride', 'setPlantMonitored', 'setPlantReminder', 'setSubscriptionTier', 'snoozeReminder', 'snoozeReminderNudge',
     'subscribeToPush', 'trackUsage', 'reportPlantIssue', 'addPlantIssueNote', 'setPlantIssueStatus', 'postponePlantIssueFollowUp', 'removePlantIssue', 'unsubscribeFromPush', 'updatePlant', 'updateUserSettings', 'verifyEmail',
     'updatePlantAction', 'addGreenhouse', 'renameGreenhouse', 'removeGreenhouse', 'addBed', 'renameBed', 'removeBed', 'reorderBeds', 'movePlants',

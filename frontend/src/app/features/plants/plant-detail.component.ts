@@ -33,6 +33,7 @@ import { CareNotesComponent } from './plant-detail/care-notes.component';
 import { PlantSmartTipComponent } from './plant-detail/smart-tip.component';
 import { pluralKey } from '../../core/utils/plural';
 import { PlantProblemsComponent } from './plant-detail/plant-problems.component';
+import { GrowthProgressComponent } from './plant-detail/growth-progress.component';
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -44,7 +45,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
  */
 @Component({
   selector: 'app-plant-detail',
-  imports: [PlantProblemsComponent, MenuDirective, LoadingComponent,
+  imports: [PlantProblemsComponent, GrowthProgressComponent, MenuDirective, LoadingComponent,
     TranslocoDirective, BackLinkComponent, DialogComponent, IconComponent, IconButtonComponent, LoadErrorComponent,
     PlantEditModalComponent, HarvestSummaryModalComponent, BedPickerDialogComponent,
     NextCareComponent, LogCareComponent, PlantRemindersComponent, CareLogComponent, CareNotesComponent, PlantSmartTipComponent,
@@ -112,6 +113,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
 
         @if (!p.archived) {
           <app-next-care />
+          <app-growth-progress [plant]="p" />
           <app-log-care />
           <app-plant-problems />
           <app-plant-reminders />
