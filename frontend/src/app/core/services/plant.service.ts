@@ -14,7 +14,8 @@ export type PlantType =
   | 'STRAWBERRY' | 'GRAPES' | 'MELON' | 'WATERMELON'
   | 'CHILI' | 'SQUASH' | 'PHYSALIS' | 'BEAN' | 'PEA'
   | 'CHARD' | 'PAK_CHOI' | 'SPRING_ONION' | 'CELERY'
-  | 'DILL' | 'LEMON_BALM' | 'FIG' | 'PEACH' | 'OTHER';
+  | 'DILL' | 'LEMON_BALM' | 'FIG' | 'PEACH'
+  | 'POTATO' | 'CARROT' | 'BEETROOT' | 'ONION' | 'GARLIC' | 'LEEK' | 'CABBAGE' | 'BROCCOLI' | 'CAULIFLOWER' | 'KOHLRABI' | 'BUSH_BEAN' | 'BROAD_BEAN' | 'SWEET_CORN' | 'RHUBARB' | 'RASPBERRY' | 'CURRANT' | 'GOOSEBERRY' | 'BLUEBERRY' | 'OTHER';
 
 export type StartedFrom = 'seed' | 'seedling';
 
@@ -34,8 +35,11 @@ export const PLANT_TYPE_OPTIONS: PlantTypeOption[] = [
   { value: 'CHILI',      label: 'Chili',       group: 'Fruiting vegetables' },
   { value: 'SQUASH',     label: 'Squash or pumpkin', group: 'Fruiting vegetables' },
   { value: 'PHYSALIS',   label: 'Physalis',    group: 'Fruiting vegetables' },
+  { value: 'SWEET_CORN', label: 'Sweet corn', group: 'Fruiting vegetables' },
   { value: 'BEAN',       label: 'Climbing beans', group: 'Legumes' },
   { value: 'PEA',        label: 'Peas',        group: 'Legumes' },
+  { value: 'BUSH_BEAN', label: 'Bush beans', group: 'Legumes' },
+  { value: 'BROAD_BEAN', label: 'Broad beans', group: 'Legumes' },
   { value: 'LETTUCE',    label: 'Lettuce',      group: 'Leafy greens' },
   { value: 'SPINACH',    label: 'Spinach',      group: 'Leafy greens' },
   { value: 'KALE',       label: 'Kale',         group: 'Leafy greens' },
@@ -43,8 +47,18 @@ export const PLANT_TYPE_OPTIONS: PlantTypeOption[] = [
   { value: 'RADISH',     label: 'Radish',       group: 'Leafy greens' },
   { value: 'CHARD',      label: 'Chard',        group: 'Leafy greens' },
   { value: 'PAK_CHOI',   label: 'Pak choi',     group: 'Leafy greens' },
-  { value: 'SPRING_ONION', label: 'Spring onion', group: 'Leafy greens' },
   { value: 'CELERY',     label: 'Celery',       group: 'Leafy greens' },
+  { value: 'POTATO', label: 'Potato', group: 'Root vegetables' },
+  { value: 'CARROT', label: 'Carrot', group: 'Root vegetables' },
+  { value: 'BEETROOT', label: 'Beetroot', group: 'Root vegetables' },
+  { value: 'ONION', label: 'Onion', group: 'Onion family' },
+  { value: 'GARLIC', label: 'Garlic', group: 'Onion family' },
+  { value: 'LEEK', label: 'Leek', group: 'Onion family' },
+  { value: 'SPRING_ONION', label: 'Spring onion', group: 'Onion family' },
+  { value: 'CABBAGE', label: 'Cabbage', group: 'Cabbage family' },
+  { value: 'BROCCOLI', label: 'Broccoli', group: 'Cabbage family' },
+  { value: 'CAULIFLOWER', label: 'Cauliflower', group: 'Cabbage family' },
+  { value: 'KOHLRABI', label: 'Kohlrabi', group: 'Cabbage family' },
   { value: 'BASIL',      label: 'Basil',        group: 'Herbs' },
   { value: 'MINT',       label: 'Mint',         group: 'Herbs' },
   { value: 'PARSLEY',    label: 'Parsley',      group: 'Herbs' },
@@ -56,6 +70,11 @@ export const PLANT_TYPE_OPTIONS: PlantTypeOption[] = [
   { value: 'DILL',       label: 'Dill',         group: 'Herbs' },
   { value: 'LEMON_BALM', label: 'Lemon balm',   group: 'Herbs' },
   { value: 'STRAWBERRY', label: 'Strawberry',   group: 'Fruit' },
+  { value: 'RASPBERRY', label: 'Raspberry', group: 'Fruit' },
+  { value: 'CURRANT', label: 'Currant (black or red)', group: 'Fruit' },
+  { value: 'GOOSEBERRY', label: 'Gooseberry', group: 'Fruit' },
+  { value: 'BLUEBERRY', label: 'Blueberry', group: 'Fruit' },
+  { value: 'RHUBARB', label: 'Rhubarb', group: 'Fruit' },
   { value: 'GRAPES',     label: 'Grapes',       group: 'Fruit' },
   { value: 'MELON',      label: 'Melon',        group: 'Fruit' },
   { value: 'WATERMELON', label: 'Watermelon',   group: 'Fruit' },

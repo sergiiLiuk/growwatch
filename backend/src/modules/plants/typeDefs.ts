@@ -37,6 +37,24 @@ export const typeDefs = gql`
     LEMON_BALM
     FIG
     PEACH
+    POTATO
+    CARROT
+    BEETROOT
+    ONION
+    GARLIC
+    LEEK
+    CABBAGE
+    BROCCOLI
+    CAULIFLOWER
+    KOHLRABI
+    BUSH_BEAN
+    BROAD_BEAN
+    SWEET_CORN
+    RHUBARB
+    RASPBERRY
+    CURRANT
+    GOOSEBERRY
+    BLUEBERRY
     OTHER
   }
 

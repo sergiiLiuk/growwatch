@@ -44,6 +44,31 @@ Date: 2026-12-05. Spec: [2026-12-05-sow-and-plant-design.md](2026-12-05-sow-and-
 | Fig | — | — | 17 Apr – 15 May | 8 May – 5 Jun<br><sub>0…+4 wk</sub> | — | E | Plant in a pot; frost-free in winter. |
 | Peach | — | — | 17 Apr – 15 May | 8 May – 5 Jun<br><sub>0…+4 wk</sub> | — | E | Plant; greenhouse or wall. |
 
+## Common garden crops added 2026-12-09 (all E: estimates, to review)
+
+Weeks relative to the last frost date; days to harvest count from planting out or direct sowing.
+
+| Crop | Sow indoors | Sow direct | Plant out | Days to harvest | Notes |
+|---|---|---|---|---|---|
+| Potato | — | — | -3…+2 | 70–110 | Seed potatoes; pre-sprout first. |
+| Carrot | — | -4…+6 | — | 70–100 | Sow again for a late crop. |
+| Beetroot | — | -2…+6 | — | 55–80 |  |
+| Onion | -12…-8 | — | -4…0 | 90–120 | Sets go straight out. |
+| Garlic | — | — | -6…-2 | 100–130 | Spring planting; autumn planting is common too (not modelled). |
+| Leek | -14…-10 | — | 0…+4 | 100–150 |  |
+| Cabbage | -8…-4 | — | -2…+2 | 70–110 |  |
+| Broccoli | -8…-4 | — | -2…+2 | 60–90 |  |
+| Cauliflower | -8…-5 | — | -2…+2 | 70–100 |  |
+| Kohlrabi | -8…-4 | -2…+8 | -3…+1 | 45–60 |  |
+| Bush beans | -3…-1 | +2…+8 | +1…+3 | 50–65 |  |
+| Broad beans | -10…-6 | -8…-3 | -5…-2 | 80–100 | Hardy. |
+| Sweet corn | -4…-2 | — | +2…+4 | 70–100 |  |
+| Rhubarb | — | — | -6…-2 | — | Perennial; no harvest in year one. |
+| Raspberry | — | — | -6…0 | — | Perennial. |
+| Currants | — | — | -6…-1 | — | Perennial bush. |
+| Gooseberry | — | — | -6…-1 | — | Perennial bush. |
+| Blueberry | — | — | -6…0 | — | Acid soil. |
+
 Not in the table: **Other** (own crop names) has no data and is not shown in Sow & plant.
 
 ## Open questions for you
