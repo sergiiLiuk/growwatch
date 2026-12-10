@@ -22,7 +22,7 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
         </a>
         <a href="mailto:support@growwatch.dk" class="flex items-center gap-3 px-4 py-3 min-h-14 hover:bg-gw-surface-muted transition-colors">
           <span class="flex-1 text-body text-gw-text">{{ t('settings.contact') }}</span>
-          <span class="text-small text-gw-muted min-w-0 truncate">sergiiliuk&#64;gmail.com</span>
+          <span class="text-small text-gw-muted min-w-0 truncate">support&#64;growwatch.dk</span>
         </a>
       </div>
     </div>
