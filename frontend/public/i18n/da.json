@@ -899,16 +899,20 @@
     "title": "GrowWatch Pro er på vej",
     "lead": "Alt i GrowWatch forbliver gratis. Pro tilføjer:",
     "feature": {
-      "ai": "AI-råd",
-      "seasons": "Sammenlign sæsoner",
-      "photos": "Fotodagbog",
-      "report": "Sæsonrapport"
+      "photos": "Fototidslinje",
+      "shared": "Fælles have",
+      "report": "Sæsonrapport",
+      "gardens": "Flere haver",
+      "ai": "AI-råd (beta)",
+      "seasons": "Sammenlign sæsoner"
     },
     "featureBody": {
-      "ai": "Råd til dine egne planter, hver morgen og aften.",
-      "seasons": "Se, hvordan i år klarer sig i forhold til sidste år.",
-      "photos": "Følg hver plantnings vækst i billeder.",
-      "report": "Et overblik over din sæson, som du kan gemme eller dele."
+      "photos": "Ubegrænsede billeder og en time-lapse for hver plantning.",
+      "shared": "Familie eller kolonihavepartnere logger i den samme have.",
+      "report": "Høst, udgifter og hvad din have har sparet dig, til at gemme eller dele.",
+      "gardens": "Hjemme og i kolonihaven, hver med sit eget vejr.",
+      "ai": "Tips til dine egne planter, hver morgen og aften.",
+      "seasons": "Se, hvordan i år klarer sig i forhold til sidste år."
     },
     "notifyMe": "Giv mig besked",
     "consent": "Send mig en e-mail, når Pro er klar. Jeg kan forlade listen når som helst.",
@@ -962,8 +966,8 @@
     "invalidType": "Vælg Fejl, Idé eller Andet.",
     "report": "Rapportér",
     "ask": {
-      "title": "GrowWatch er ny.",
-      "body": "Er der noget, der ikke virker, eller som mangler?",
+      "title": "Hvad mangler du?",
+      "body": "Du har brugt GrowWatch i et par dage. Hvad mangler du, eller hvad virker ikke?",
       "tellUs": "Fortæl os det",
       "allGood": "Alt er fint"
     },

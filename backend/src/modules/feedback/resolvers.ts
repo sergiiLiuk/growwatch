@@ -11,7 +11,8 @@ const DAY_MS = 86_400_000;
 /** Reports one user may send per rolling hour. */
 const RATE_LIMIT = 5;
 const STRIP_HIDE_MS = 14 * DAY_MS;
-const ASK_AFTER_MS = 7 * DAY_MS;
+/** Ask after 3 days of use: early enough that testers' answers arrive within a 14-day test. */
+const ASK_AFTER_MS = 3 * DAY_MS;
 const PAGE_DEFAULT = 50;
 const PAGE_MAX = 100;
 

@@ -899,16 +899,20 @@
     "title": "GrowWatch Pro kommer snart",
     "lead": "Alt i GrowWatch er fortsatt gratis. Pro gir deg i tillegg:",
     "feature": {
-      "ai": "KI-råd",
-      "seasons": "Sesongsammenligning",
-      "photos": "Bildedagbok",
-      "report": "Sesongrapport"
+      "photos": "Fototidslinje",
+      "shared": "Delt hage",
+      "report": "Sesongrapport",
+      "gardens": "Flere hager",
+      "ai": "KI-råd (beta)",
+      "seasons": "Sesongsammenligning"
     },
     "featureBody": {
+      "photos": "Ubegrensede bilder og en time-lapse for hver planting.",
+      "shared": "Familie eller parsellpartnere logger i den samme hagen.",
+      "report": "Høsting, utgifter og hva hagen har spart deg, til å ta vare på eller dele.",
+      "gardens": "Hjemme og på parsellen, hver med sitt eget vær.",
       "ai": "Tips til dine egne planter, hver morgen og kveld.",
-      "seasons": "Se hvordan i år går sammenlignet med i fjor.",
-      "photos": "Følg veksten til hver planting i bilder.",
-      "report": "En oppsummering av sesongen din å ta vare på eller dele."
+      "seasons": "Se hvordan i år går sammenlignet med i fjor."
     },
     "notifyMe": "Varsle meg",
     "consent": "Send meg en e-post når Pro er klart. Jeg kan melde meg av listen når som helst.",
@@ -962,8 +966,8 @@
     "invalidType": "Velg Problem, Idé eller Annet.",
     "report": "Rapporter",
     "ask": {
-      "title": "GrowWatch er nytt.",
-      "body": "Er det noe som ikke fungerer, eller noe som mangler?",
+      "title": "Hva mangler du?",
+      "body": "Du har brukt GrowWatch i noen dager. Hva mangler du, eller hva fungerer ikke?",
       "tellUs": "Si fra",
       "allGood": "Alt fint"
     },

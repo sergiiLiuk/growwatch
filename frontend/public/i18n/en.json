@@ -899,16 +899,20 @@
     "title": "GrowWatch Pro is coming",
     "lead": "Everything in GrowWatch stays free. Pro adds:",
     "feature": {
-      "ai": "AI advice",
-      "seasons": "Season comparison",
-      "photos": "Photo journal",
-      "report": "Season report"
+      "photos": "Photo timeline",
+      "shared": "Shared garden",
+      "report": "Season report",
+      "gardens": "Several gardens",
+      "ai": "AI advice (beta)",
+      "seasons": "Season comparison"
     },
     "featureBody": {
+      "photos": "Unlimited photos and a time-lapse for every planting.",
+      "shared": "Family or allotment partners log in the same garden.",
+      "report": "Harvests, costs and what your garden saved you, to keep or share.",
+      "gardens": "Home and allotment, each with its own weather.",
       "ai": "Tips for your own plants, every morning and evening.",
-      "seasons": "See how this year compares with last year.",
-      "photos": "Follow each planting's growth in pictures.",
-      "report": "A summary of your season to keep or share."
+      "seasons": "See how this year compares with last year."
     },
     "notifyMe": "Notify me",
     "consent": "Email me when Pro is available. I can leave the list at any time.",
@@ -962,8 +966,8 @@
     "invalidType": "Choose Problem, Idea or Other.",
     "report": "Report",
     "ask": {
-      "title": "GrowWatch is new.",
-      "body": "Is anything not working, or missing?",
+      "title": "What is missing?",
+      "body": "You have used GrowWatch for a few days. What is missing for you, or not working?",
       "tellUs": "Tell us",
       "allGood": "All good"
     },

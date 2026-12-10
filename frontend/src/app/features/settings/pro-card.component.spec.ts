@@ -11,8 +11,8 @@ const en = {
   pro: {
     title: 'Pro is coming', lead: 'Lead', notifyMe: 'Notify me', consent: 'Consent text', question: 'Which?',
     join: 'Join', joined: 'On the list', leave: 'Leave', left: 'Left', enabled: 'Pro is on',
-    feature: { ai: 'AI', seasons: 'Seasons', photos: 'Photos', report: 'Report' },
-    featureBody: { ai: 'a', seasons: 's', photos: 'p', report: 'r' },
+    feature: { photos: 'Photos', shared: 'Shared', report: 'Report', gardens: 'Gardens', ai: 'AI' },
+    featureBody: { photos: 'p', shared: 'sh', report: 'r', gardens: 'g', ai: 'a' },
   },
 };
 
@@ -52,7 +52,7 @@ describe('ProCardComponent', () => {
 
   it('idle: lists the four features and offers Notify me', async () => {
     const f = await render();
-    expect(root(f).querySelectorAll('li').length).toBe(4);
+    expect(root(f).querySelectorAll('li').length).toBe(5);
     expect(btn(f, 'Notify me')).toBeTruthy();
     expect(root(f).querySelector('input')).toBeNull();
   });
@@ -92,7 +92,7 @@ describe('ProCardComponent', () => {
     btn(f, 'Notify me')!.click();
     f.detectChanges();
     const boxes = root(f).querySelectorAll<HTMLInputElement>('[data-testid^=pro-feature-]');
-    expect(boxes.length).toBe(4);
+    expect(boxes.length).toBe(5);
     expect([...boxes].every(b => b.type === 'checkbox' && !b.checked)).toBe(true);
     root(f).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
     f.detectChanges();

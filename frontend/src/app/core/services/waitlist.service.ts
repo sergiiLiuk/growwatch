@@ -3,8 +3,10 @@ import { ApolloClient, gql } from '@apollo/client/core';
 import { Observable, defer } from 'rxjs';
 import { GraphQLClientService } from './graphql-client.service';
 
-export type ProFeature = 'ai' | 'seasons' | 'photos' | 'report';
-export const PRO_FEATURES: ProFeature[] = ['ai', 'seasons', 'photos', 'report'];
+/** `seasons` is no longer offered (kept for earlier answers, shown on Admin). */
+export type ProFeature = 'photos' | 'shared' | 'report' | 'gardens' | 'ai' | 'seasons';
+/** What Pro promises, in the order the card lists them. */
+export const PRO_FEATURES: ProFeature[] = ['photos', 'shared', 'report', 'gardens', 'ai'];
 
 export interface WaitlistEntry {
   joinedAt: string;

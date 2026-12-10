@@ -500,7 +500,8 @@ const dailyBriefingSchema = new Schema<IDailyBriefing>(
 export const DailyBriefing = mongoose.model<IDailyBriefing>('DailyBriefing', dailyBriefingSchema);
 
 // ─── Pro waitlist ───────────────────────────────────────────────────────────
-export type ProFeatureKey = 'ai' | 'seasons' | 'photos' | 'report';
+/** `seasons` is no longer offered but kept so earlier answers stay valid. */
+export type ProFeatureKey = 'photos' | 'shared' | 'report' | 'gardens' | 'ai' | 'seasons';
 
 export interface IWaitlistEntry extends Document {
     userId: string;
@@ -521,8 +522,8 @@ const waitlistEntrySchema = new Schema<IWaitlistEntry>({
     userId: { type: String, required: true, unique: true },
     joinedAt: { type: Date, required: true },
     consentAt: { type: Date, required: true },
-    topFeature: { type: String, enum: ['ai', 'seasons', 'photos', 'report', null], default: null },
-    features: { type: [{ type: String, enum: ['ai', 'seasons', 'photos', 'report'] }], default: undefined },
+    topFeature: { type: String, enum: ['photos', 'shared', 'report', 'gardens', 'ai', 'seasons', null], default: null },
+    features: { type: [{ type: String, enum: ['photos', 'shared', 'report', 'gardens', 'ai', 'seasons'] }], default: undefined },
     wish: { type: String, maxlength: WISH_MAX_LENGTH, default: null },
     locale: { type: String },
 });

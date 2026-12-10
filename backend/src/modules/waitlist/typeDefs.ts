@@ -1,7 +1,8 @@
 import { gql } from 'graphql-tag';
 
 export const typeDefs = gql`
-  enum ProFeature { ai seasons photos report }
+  "seasons is no longer offered; kept so earlier answers stay readable."
+  enum ProFeature { photos shared report gardens ai seasons }
 
   type WaitlistEntry {
     joinedAt: String!

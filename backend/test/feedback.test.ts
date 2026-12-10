@@ -133,19 +133,19 @@ describe('early-access strip and ask card', () => {
         expect((await UserSettings.findOne({ userId: u.userId }).lean())!.feedbackAskedAt!.getTime()).toBe(first.getTime());
     });
 
-    it('feedbackAskDue: 7 days old, at least one care action, not asked yet', async () => {
+    it('feedbackAskDue: 3 days old, at least one care action, not asked yet', async () => {
         const u = await createUser('a@test.dk');
         const due = async () => (await exec(`query { feedbackAskDue }`, {}, u)).data.feedbackAskDue;
         const age = (days: number) => User.collection.updateOne(
             { _id: new mongoose.Types.ObjectId(u.userId) }, { $set: { createdAt: new Date(Date.now() - days * 86_400_000) } });
 
-        await age(8);
+        await age(4);
         expect(await due()).toBe(false); // no care action yet
         await PlantAction.create({ userId: u.userId, plantId: 'p1', type: 'water' });
         expect(await due()).toBe(true);
-        await age(6);
+        await age(2);
         expect(await due()).toBe(false); // too new
-        await age(8);
+        await age(4);
         await exec(`mutation { markFeedbackAsked }`, {}, u);
         expect(await due()).toBe(false); // already answered
     });

@@ -899,16 +899,20 @@
     "title": "GrowWatch Pro är på väg",
     "lead": "Allt i GrowWatch förblir gratis. Pro ger dessutom:",
     "feature": {
-      "ai": "AI-råd",
-      "seasons": "Jämför säsonger",
-      "photos": "Fotodagbok",
-      "report": "Säsongsrapport"
+      "photos": "Fototidslinje",
+      "shared": "Delad trädgård",
+      "report": "Säsongsrapport",
+      "gardens": "Flera trädgårdar",
+      "ai": "AI-råd (beta)",
+      "seasons": "Jämför säsonger"
     },
     "featureBody": {
-      "ai": "Tips för just dina växter, varje morgon och kväll.",
-      "seasons": "Se hur i år står sig mot förra året.",
-      "photos": "Följ varje plantering växa på bild.",
-      "report": "En sammanfattning av din säsong att spara eller dela."
+      "photos": "Obegränsat med bilder och en time-lapse för varje plantering.",
+      "shared": "Familj eller koloniträdgårdspartner loggar i samma trädgård.",
+      "report": "Skördar, kostnader och vad din trädgård har sparat dig, att spara eller dela.",
+      "gardens": "Hemma och på kolonilotten, var och en med sitt eget väder.",
+      "ai": "Tips för dina egna plantor, varje morgon och kväll.",
+      "seasons": "Se hur i år står sig mot förra året."
     },
     "notifyMe": "Meddela mig",
     "consent": "Mejla mig när Pro finns. Jag kan lämna listan när som helst.",
@@ -962,8 +966,8 @@
     "invalidType": "Välj Problem, Idé eller Annat.",
     "report": "Rapportera",
     "ask": {
-      "title": "GrowWatch är nytt.",
-      "body": "Är det något som inte fungerar eller som saknas?",
+      "title": "Vad saknar du?",
+      "body": "Du har använt GrowWatch i några dagar. Vad saknar du, eller vad fungerar inte?",
       "tellUs": "Berätta",
       "allGood": "Allt är bra"
     },
