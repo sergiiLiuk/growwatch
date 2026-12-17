@@ -609,6 +609,8 @@
     "deleteConfirmTitle": "Delete {{ email }}?",
     "deleteConfirmBody": "This deletes the account and everything the user saved: plants, care log, reminders and feedback. It can't be undone.",
     "lastActive": "Last active",
+    "todayAt": "today {{ time }}",
+    "yesterdayAt": "yesterday {{ time }}",
     "verified": "Email verified",
     "notVerified": "Email not verified",
     "noLanguage": "Language not set",

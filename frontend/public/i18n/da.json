@@ -609,6 +609,8 @@
     "deleteConfirmTitle": "Slet {{ email }}?",
     "deleteConfirmBody": "Dette sletter kontoen og alt, hvad brugeren har gemt: planter, plejelog, påmindelser og feedback. Det kan ikke fortrydes.",
     "lastActive": "Sidst aktiv",
+    "todayAt": "i dag {{ time }}",
+    "yesterdayAt": "i går {{ time }}",
     "verified": "E-mail bekræftet",
     "notVerified": "E-mail ikke bekræftet",
     "noLanguage": "Sprog ikke valgt",

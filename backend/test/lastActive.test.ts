@@ -4,13 +4,13 @@ import { createUser, exec } from './helpers';
 import { User } from '../src/models';
 
 describe('touchLastActive', () => {
-    it('writes at most once per 24 h', async () => {
+    it('writes at most once per 5 minutes', async () => {
         const u = await createUser('a@test.dk');
         const t0 = new Date('2026-12-01T10:00:00Z');
         await touchLastActive(u.userId, t0);
-        await touchLastActive(u.userId, new Date('2026-12-01T20:00:00Z'));
+        await touchLastActive(u.userId, new Date('2026-12-01T10:04:59Z'));
         expect((await User.findById(u.userId).lean())!.lastActiveAt!.toISOString()).toBe(t0.toISOString());
-        const t1 = new Date('2026-12-02T10:00:01Z');
+        const t1 = new Date('2026-12-01T10:05:00Z');
         await touchLastActive(u.userId, t1);
         expect((await User.findById(u.userId).lean())!.lastActiveAt!.toISOString()).toBe(t1.toISOString());
     });

@@ -18,7 +18,7 @@ import { authLimiter } from './security/rateLimit';
 import { allowedOrigins } from './security/cors';
 import { clientIp } from './security/clientIp';
 import { featuresFor } from './plans';
-import { touchLastActive } from './lastActive';
+import { LAST_ACTIVE_STEP_MS, touchLastActive } from './lastActive';
 import mongoose from 'mongoose';
 import * as Sentry from '@sentry/node';
 import { healthStatus } from './health';
@@ -189,7 +189,7 @@ async function startServer() {
             // Internally debounced to once per 10 min; effectively free.
             maybeTickFromRequest();
             const nowMs = Date.now();
-            if (nowMs - (lastTouched.get(user.userId) ?? 0) >= 60 * 60 * 1000) {
+            if (nowMs - (lastTouched.get(user.userId) ?? 0) >= LAST_ACTIVE_STEP_MS) {
                 lastTouched.set(user.userId, nowMs);
                 touchLastActive(user.userId).catch(err => console.error('touchLastActive failed:', err));
             }

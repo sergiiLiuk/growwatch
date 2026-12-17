@@ -110,7 +110,7 @@ interface UserFormState {
                 </div>
                 <div class="flex flex-wrap gap-x-4 text-small text-gw-muted">
                   <span>{{ t('admin.joined') }} {{ formatCreated(u.createdAt) }}</span>
-                  <span>{{ t('admin.lastActive') }}: {{ formatCreated(u.lastActiveAt) }}</span>
+                  <span>{{ t('admin.lastActive') }}: {{ formatLastActive(u.lastActiveAt) }}</span>
                 </div>
               </div>
 
@@ -118,7 +118,7 @@ interface UserFormState {
               <div class="hidden sm:block text-small text-gw-muted">{{ u.role }}</div>
               <div class="hidden sm:block text-small text-gw-text text-right">{{ u.plantCount }}</div>
               <div class="hidden sm:block text-small text-gw-muted text-right">{{ formatCreated(u.createdAt) }}</div>
-              <div class="hidden sm:block text-small text-gw-muted text-right">{{ formatCreated(u.lastActiveAt) }}</div>
+              <div class="hidden sm:block text-small text-gw-muted text-right">{{ formatLastActive(u.lastActiveAt) }}</div>
             </div>
           }
         </div>
@@ -215,6 +215,16 @@ export class AdminComponent implements OnInit {
     if (!iso) return '—';
     const d = dayjs(iso);
     return d.isValid() ? d.format('D MMM YYYY') : '—';
+  }
+
+  /** "today 14:32", "yesterday 09:10", else the date. Kept to within 5 minutes by the server. */
+  formatLastActive(iso: string | null): string {
+    const d = iso ? dayjs(iso) : null;
+    if (!d?.isValid()) return '—';
+    const time = d.format('HH:mm');
+    if (d.isSame(dayjs(), 'day')) return this.transloco.translate('admin.todayAt', { time });
+    if (d.isSame(dayjs().subtract(1, 'day'), 'day')) return this.transloco.translate('admin.yesterdayAt', { time });
+    return d.format('D MMM YYYY');
   }
 
   // ── Edit ───────────────────────────────────────────────────────────────────
