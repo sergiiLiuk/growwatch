@@ -9,6 +9,16 @@ export const typeDefs = gql`
     createdAt: String!
     plantCount: Int!
     lastActiveAt: String
+    emailVerified: Boolean!
+    "Language saved in the user's settings; null when they never chose one."
+    locale: String
+  }
+
+  "Sign-ups and active users on one UTC day (superusers left out)."
+  type DayActivity {
+    day: String!
+    signups: Int!
+    active: Int!
   }
 
   type Stage {
@@ -71,6 +81,8 @@ export const typeDefs = gql`
     allUsers: [User!]!
     adminFunnel: Funnel!
     adminReminderHealth: ReminderHealth!
+    "Sign-ups and active users per day for the last days (max 90), oldest first, today last."
+    adminDailyActivity(days: Int!): [DayActivity!]!
   }
 
   type Mutation {

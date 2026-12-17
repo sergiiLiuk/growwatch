@@ -607,8 +607,11 @@
     "edit": "Redigér",
     "delete": "Slet",
     "deleteConfirmTitle": "Slet {{ email }}?",
-    "deleteConfirmBody": "Dette fjerner brugerkontoen, men beholder deres plantninger.",
+    "deleteConfirmBody": "Dette sletter kontoen og alt, hvad brugeren har gemt: planter, plejelog, påmindelser og feedback. Det kan ikke fortrydes.",
     "lastActive": "Sidst aktiv",
+    "verified": "E-mail bekræftet",
+    "notVerified": "E-mail ikke bekræftet",
+    "noLanguage": "Sprog ikke valgt",
     "funnel": {
       "title": "Lanceringstragt",
       "since": "siden {{ date }}",
@@ -627,6 +630,19 @@
       "noWishes": "Ingen ønsker endnu",
       "otherCrops": "Mest indtastede andre afgrøder",
       "noOtherCrops": "Ingen andre afgrøder endnu"
+    },
+    "activity": {
+      "title": "Aktivitet",
+      "period": "seneste {{ n }} dage",
+      "active": "Aktive brugere",
+      "signups": "Tilmeldinger",
+      "activeOn": "{{ n }} aktive",
+      "signupsOn": "{{ n }} tilmeldinger",
+      "total": "{{ n }} i alt",
+      "peak": "travleste dag {{ n }}",
+      "today": "I dag",
+      "day": "Dag",
+      "chartLabel": "Aktivitet pr. dag. Brug piletasterne til at vælge en dag."
     },
     "reminders": {
       "title": "Påmindelser",

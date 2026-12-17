@@ -1,4 +1,4 @@
-import { Plant, PushSubscription, SchedulerStat, User } from '../../models';
+import { Plant, PushSubscription, SchedulerStat, User, UserSettings } from '../../models';
 import { isPushConfigured } from '../../services/pushSender';
 import { reminderSchedulerStatus } from '../../services/reminderScheduler';
 import { Ctx, requireSuperuser } from '../../graphql/context';
@@ -6,6 +6,7 @@ import { cascadeDeleteUser } from '../account/resolvers';
 import { forgetAccount } from '../../graphql/authContext';
 import { isDeliverableEmail } from '../../services/emailAddress';
 import { computeFunnel, topOtherCrops } from './funnel';
+import { dailyActivity } from './activity';
 
 export const resolvers = {
     Query: {
@@ -15,6 +16,8 @@ export const resolvers = {
             const users = await User.find({}).sort({ createdAt: 1 }).lean();
             const plantCounts = await Plant.aggregate([{ $group: { _id: '$userId', n: { $sum: 1 } } }]);
             const plantsByUser = new Map(plantCounts.map((p: any) => [p._id, p.n]));
+            const settings = await UserSettings.find({ locale: { $type: 'string' } }).select('userId locale').lean();
+            const localeByUser = new Map(settings.map((s: any) => [s.userId as string, s.locale as string]));
 
             return users.map((u: any) => ({
                 id: u._id.toString(),
@@ -24,7 +27,13 @@ export const resolvers = {
                 createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : String(u.createdAt ?? ''),
                 plantCount: plantsByUser.get(u._id.toString()) ?? 0,
                 lastActiveAt: u.lastActiveAt instanceof Date ? u.lastActiveAt.toISOString() : null,
+                emailVerified: !!u.emailVerified,
+                locale: localeByUser.get(u._id.toString()) ?? null,
             }));
+        },
+        adminDailyActivity: async (_: any, { days }: { days: number }, ctx: Ctx) => {
+            requireSuperuser(ctx);
+            return dailyActivity(new Date(), days);
         },
         adminFunnel: async (_: any, __: any, ctx: Ctx) => {
             requireSuperuser(ctx);
@@ -78,6 +87,8 @@ export const resolvers = {
                 subscriptionTier: u.subscriptionTier ?? 'free',
                 createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : String(u.createdAt ?? ''),
                 plantCount: 0,
+                emailVerified: !!u.emailVerified,
+                locale: null,
             };
         },
         adminUpdateUser: async (_: any, { userId, email, role, tier }: { userId: string; email?: string | null; role?: string | null; tier?: string | null }, ctx: Ctx) => {
@@ -127,6 +138,8 @@ export const resolvers = {
                 subscriptionTier: u.subscriptionTier ?? 'free',
                 createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : String(u.createdAt ?? ''),
                 plantCount: 0,
+                emailVerified: !!u.emailVerified,
+                locale: null,
             };
         },
         adminDeleteUser: async (_: any, { userId }: { userId: string }, ctx: Ctx) => {

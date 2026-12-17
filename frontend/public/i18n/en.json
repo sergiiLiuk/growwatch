@@ -607,8 +607,11 @@
     "edit": "Edit",
     "delete": "Delete",
     "deleteConfirmTitle": "Delete {{ email }}?",
-    "deleteConfirmBody": "This removes the user account but keeps their plantings.",
+    "deleteConfirmBody": "This deletes the account and everything the user saved: plants, care log, reminders and feedback. It can't be undone.",
     "lastActive": "Last active",
+    "verified": "Email verified",
+    "notVerified": "Email not verified",
+    "noLanguage": "Language not set",
     "funnel": {
       "title": "Launch funnel",
       "since": "since {{ date }}",
@@ -627,6 +630,19 @@
       "noWishes": "No wishes yet",
       "otherCrops": "Most typed Other crops",
       "noOtherCrops": "No Other crops yet"
+    },
+    "activity": {
+      "title": "Activity",
+      "period": "last {{ n }} days",
+      "active": "Active users",
+      "signups": "Sign-ups",
+      "activeOn": "{{ n }} active",
+      "signupsOn": "{{ n }} sign-ups",
+      "total": "{{ n }} in total",
+      "peak": "busiest day {{ n }}",
+      "today": "Today",
+      "day": "Day",
+      "chartLabel": "Activity per day. Use the arrow keys to pick a day."
     },
     "reminders": {
       "title": "Reminders",

@@ -27,7 +27,13 @@ export interface AdminUser {
   createdAt: string;
   plantCount: number;
   lastActiveAt: string | null;
+  emailVerified: boolean;
+  /** Language saved in the user's settings; null when they never chose one. */
+  locale: string | null;
 }
+
+/** Sign-ups and active users on one UTC day (superusers left out). */
+export interface DayActivity { day: string; signups: number; active: number; }
 
 export interface PlantIssueStat { key: string; count: number; resolved: number; }
 
@@ -58,7 +64,7 @@ export interface Funnel {
   topOtherCrops: { name: string; count: number }[];
 }
 
-const USER_FIELDS = `id email role subscriptionTier createdAt plantCount lastActiveAt`;
+const USER_FIELDS = `id email role subscriptionTier createdAt plantCount lastActiveAt emailVerified locale`;
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -113,6 +119,17 @@ export class AdminService {
         query: gql`query AdminReminderHealth { adminReminderHealth { lastPassAt retrying pushConfigured heartbeatConfigured devices usersWithPush days { day notified sent undelivered failed } } }`,
         fetchPolicy: 'network-only',
       }).then(r => r.data!.adminReminderHealth)
+    );
+  }
+
+  /** Sign-ups and active users per day for the last `days` days, oldest first. */
+  dailyActivity(days: number): Observable<DayActivity[]> {
+    return defer(() =>
+      this.apolloClient.query<{ adminDailyActivity: DayActivity[] }>({
+        query: gql`query AdminDailyActivity($days: Int!) { adminDailyActivity(days: $days) { day signups active } }`,
+        variables: { days },
+        fetchPolicy: 'network-only',
+      }).then(r => r.data!.adminDailyActivity)
     );
   }
 

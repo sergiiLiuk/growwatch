@@ -15,6 +15,8 @@ import { UsageCardComponent } from './usage-card.component';
 import { RemindersCardComponent } from './reminders-card.component';
 import { ProblemsCardComponent } from './problems-card.component';
 import { FeedbackListComponent } from './feedback-list.component';
+import { ActivityCardComponent } from './activity-card.component';
+import { LANGUAGES } from '../../core/utils/device-locale';
 
 interface UserFormState {
   id: string;
@@ -24,7 +26,7 @@ interface UserFormState {
 
 @Component({
   selector: 'app-admin',
-  imports: [LoadingComponent, FormsModule, TranslocoDirective, DialogComponent, PageHeaderComponent, IconButtonComponent, FieldComponent, InputDirective, FunnelCardComponent, RemindersCardComponent, UsageCardComponent, ProblemsCardComponent, FeedbackListComponent],
+  imports: [LoadingComponent, FormsModule, TranslocoDirective, DialogComponent, PageHeaderComponent, IconButtonComponent, FieldComponent, InputDirective, FunnelCardComponent, RemindersCardComponent, UsageCardComponent, ProblemsCardComponent, FeedbackListComponent, ActivityCardComponent],
   template: `
     <div class="gw-page-wide !pt-0" *transloco="let t">
 
@@ -42,6 +44,8 @@ interface UserFormState {
       @if (funnel(); as f) {
         <app-funnel-card [funnel]="f" />
       }
+
+      <app-activity-card />
 
       <app-reminders-card />
 
@@ -80,6 +84,14 @@ interface UserFormState {
                  class="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.6fr)_0.7fr_0.5fr_0.9fr_0.9fr_0.7fr] gap-x-3 gap-y-1 items-center p-4 border-b border-gw-border last:border-b-0">
               <div class="min-w-0">
                 <div class="text-body sm:text-small font-medium text-gw-text break-all" data-testid="admin-user-email">{{ u.email }}</div>
+                <div class="flex flex-wrap items-center gap-x-2 text-caption text-gw-muted" data-testid="admin-user-meta">
+                  @if (u.emailVerified) {
+                    <span class="text-gw-green-dark"><span aria-hidden="true">✓</span> {{ t('admin.verified') }}</span>
+                  } @else {
+                    <span class="text-gw-amber-dark">{{ t('admin.notVerified') }}</span>
+                  }
+                  <span>· {{ languageName(u.locale) ?? t('admin.noLanguage') }}</span>
+                </div>
               </div>
               <div class="flex items-center gap-1 justify-end sm:order-last">
                 <app-icon-button icon="pencil-square" label="admin.edit" (click)="openEditModal(u)" />
@@ -194,6 +206,11 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  /** The language's own name (Dansk, Svenska…), or null when none is saved. */
+  languageName(code: string | null): string | null {
+    return LANGUAGES.find(l => l.code === code)?.label ?? null;
+  }
+
   formatCreated(iso: string | null): string {
     if (!iso) return '—';
     const d = dayjs(iso);
@@ -231,7 +248,10 @@ export class AdminComponent implements OnInit {
     this.adminService.updateUser(f.id, { email: f.email.trim(), role: f.role }).subscribe({
       next: saved => {
         this.saving.set(false);
-        this.users.update(list => list.map(u => u.id === f.id ? saved : u));
+        // The mutation returns only the account fields; keep the counts and language from the list.
+        this.users.update(list => list.map(u => u.id === f.id
+          ? { ...u, email: saved.email, role: saved.role, subscriptionTier: saved.subscriptionTier, emailVerified: saved.emailVerified }
+          : u));
         this.closeForm();
       },
       error: err => {
