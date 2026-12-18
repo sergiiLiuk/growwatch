@@ -1,0 +1,8 @@
+{
+  "baseUrl": "https://growwatch.dk",
+  "appUrl": "https://www.growwatch.app",
+  "playUrl": "https://play.google.com/store/apps/details?id=app.growwatch",
+  "playLive": false,
+  "showMaker": false,
+  "noindex": true
+}

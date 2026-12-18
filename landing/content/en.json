@@ -1,0 +1,173 @@
+{
+  "lang": "en",
+  "ogLocale": "en_GB",
+  "ogLocaleAlt": "da_DK",
+  "meta": {
+    "title": "Free garden journal with frost alerts | GrowWatch",
+    "description": "Log watering and harvests in one tap, get a frost alert the evening before and a sowing calendar from your own last frost. Free.",
+    "ogImage": "/img/en-share.png",
+    "ogImageAlt": "GrowWatch – the free garden journal that remembers for you"
+  },
+  "nav": {
+    "label": "Main menu",
+    "skip": "Skip to content",
+    "how": "How it works",
+    "faq": "Questions",
+    "start": "Start free",
+    "otherLang": "DA",
+    "otherLangLabel": "Læs siden på dansk",
+    "homeLabel": "GrowWatch, back to the top"
+  },
+  "hero": {
+    "eyebrow": "Garden journal for greenhouse and vegetable garden · Made in Denmark",
+    "h1": "The free garden journal that remembers for you",
+    "lead": "Log watering and harvests in one tap, get a warning the evening before frost, and know next spring what worked this year.",
+    "cta": "Start free in your browser",
+    "playSoonSmall": "Coming to",
+    "playSoon": "Google Play · Feb–Mar 2027",
+    "playBadgeSmall": "Get it on",
+    "playBadgeLabel": "Get GrowWatch on Google Play",
+    "works": "Works on Android, iPhone and in any browser. Same garden everywhere.",
+    "ticks": [
+      "Free, no plant limit",
+      "53 crops for cool climates",
+      "Frost warnings for your address",
+      "Dansk · Norsk · Svenska · English"
+    ],
+    "img": {
+      "src": "/img/en-home.webp",
+      "alt": "The GrowWatch home screen with today's care tasks and the weather",
+      "w": 300,
+      "h": 650
+    },
+    "notif": {
+      "app": "GrowWatch",
+      "time": "now",
+      "title": "❄️ Frost tomorrow night: down to −2 °C",
+      "body": "Close the greenhouse in the evening and cover tender plants."
+    }
+  },
+  "season": {
+    "eyebrow": "A season with GrowWatch",
+    "h2": "From the first seed to next spring",
+    "steps": [
+      {
+        "month": "Mar",
+        "label": "Plan",
+        "h3": "Your dates, not the national average",
+        "text": "GrowWatch works out your last frost from 20 years of weather where you live, then shows when to sow and plant out every crop, in the greenhouse and outdoors.",
+        "img": { "src": "/img/en-sow.webp", "alt": "Sow & plant in GrowWatch with the last frost and sowing windows for each crop", "w": 300, "h": 650 },
+        "card": ""
+      },
+      {
+        "month": "Apr",
+        "label": "Plant out",
+        "h3": "Your greenhouse, bed by bed",
+        "text": "Set up greenhouses and beds in a couple of minutes. Every plant knows where it lives, so you can see what each bed needs and move plantings when you rearrange.",
+        "img": { "src": "/img/en-beds.webp", "alt": "A greenhouse with two beds and the plants in each bed", "w": 300, "h": 650 },
+        "card": ""
+      },
+      {
+        "month": "May–Aug",
+        "label": "Care",
+        "h3": "One tap, done. Warned the night before.",
+        "text": "Tap Done on today's tasks or water a whole bed at once. Reminders repeat on their own, and an evening push tells you when frost or heat is coming, with the job to do.",
+        "img": { "src": "/img/en-home.webp", "alt": "Today's care tasks on the GrowWatch home screen", "w": 300, "h": 650 },
+        "card": "<div class=\"toast\"><span>✓ Water logged for 6 plants</span><b>Undo</b></div>"
+      },
+      {
+        "month": "Sep",
+        "label": "Harvest",
+        "h3": "Count what you grow",
+        "text": "Log harvests in pieces or kilos next to every watering, feed and note. GrowWatch adds it all up for each plant.",
+        "img": { "src": "/img/en-plant.webp", "alt": "A cucumber plant in GrowWatch with harvests in pieces and its care log", "w": 300, "h": 650 },
+        "card": ""
+      },
+      {
+        "month": "Winter",
+        "label": "Remember",
+        "h3": "Next spring, you will know what worked",
+        "text": "When a plant is done, rate taste and yield and answer one question: grow again? History keeps every season, by month or by bed.",
+        "img": { "src": "/img/en-history.webp", "alt": "GrowWatch history with past plants, their ratings and bed", "w": 300, "h": 650 },
+        "card": ""
+      }
+    ]
+  },
+  "compare": {
+    "eyebrow": "Why an app",
+    "h2": "Your notebook can't warn you about frost",
+    "text": "Paper and spreadsheets remember what you write down. GrowWatch also reminds you, warns you and plans with you.",
+    "caption": "Notebook, spreadsheet and GrowWatch compared",
+    "feature": "Feature",
+    "cols": ["Notebook", "Spreadsheet", "GrowWatch"],
+    "yes": "Yes",
+    "no": "No",
+    "rows": [
+      { "label": "Reminds you to water and feed", "notebook": false, "sheet": false },
+      { "label": "Warns you the evening before frost", "notebook": false, "sheet": false },
+      { "label": "Sow and plant-out dates for where you live", "notebook": false, "sheet": false },
+      { "label": "Knows which bed each plant is in", "notebook": true, "sheet": true },
+      { "label": "Remembers what worked last year", "notebook": true, "sheet": true },
+      { "label": "Same garden on phone and computer", "notebook": false, "sheet": true }
+    ]
+  },
+  "install": {
+    "eyebrow": "Install in 10 seconds",
+    "h2": "On iPhone? Add it to your home screen.",
+    "text": "No App Store needed: GrowWatch runs from Safari and sits on your home screen like any app, with reminders.",
+    "iphone": {
+      "title": "iPhone",
+      "steps": [
+        "Open growwatch.app in Safari",
+        "Tap Share, then “Add to Home Screen”",
+        "Turn on reminders when the app asks"
+      ]
+    },
+    "android": {
+      "title": "Android",
+      "steps": [
+        "Open growwatch.app in Chrome",
+        "Tap “Install” on the “Get the app on your phone” card"
+      ],
+      "playSoon": "The Google Play version arrives in February–March 2027",
+      "playLive": "Or get it from Google Play"
+    }
+  },
+  "free": {
+    "big": "Free",
+    "h2": "For every crop, every bed, every season.",
+    "text": "Some garden apps give you one garden free. GrowWatch gives you everything, with your whole history, on every device. What you see here stays free."
+  },
+  "maker": {
+    "eyebrow": "Made by a grower",
+    "quote": "",
+    "name": "",
+    "img": { "src": "", "alt": "", "w": 400, "h": 300 }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "h2": "Growers ask",
+    "items": [
+      { "q": "Is it really free?", "a": "Yes. Every crop, every bed and your whole history, with no plant limit. Optional Pro extras may come later; what you see here stays free." },
+      { "q": "Do I need a sensor?", "a": "No. Warnings come from the forecast for your location. Nothing to buy or install." },
+      { "q": "Does it work on iPhone?", "a": "Yes. Open growwatch.app in Safari and add it to your home screen; reminders work there too. On Android, install it from Chrome, and from February–March 2027 from Google Play as well." },
+      { "q": "Which crops are included?", "a": "53 crops chosen for cool climates, from tomatoes to rhubarb. Add anything else by name." },
+      { "q": "Where is my data kept?", "a": "On servers in the EU, backed up every night. Delete your account any time." },
+      { "q": "Which languages?", "a": "English, Danish, Norwegian (Bokmål) and Swedish." }
+    ],
+    "contact": "Another question? Write to <a href=\"mailto:support@growwatch.dk\">support@growwatch.dk</a>."
+  },
+  "final": {
+    "h2": "Your garden, remembered. Free."
+  },
+  "footer": {
+    "made": "Made in Denmark · Hosted in the EU",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "contact": "Contact",
+    "languages": "Languages"
+  },
+  "sticky": {
+    "cta": "Start free"
+  }
+}

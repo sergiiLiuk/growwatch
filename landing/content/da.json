@@ -1,0 +1,173 @@
+{
+  "lang": "da",
+  "ogLocale": "da_DK",
+  "ogLocaleAlt": "en_GB",
+  "meta": {
+    "title": "Havedagbog til drivhus og køkkenhave – gratis | GrowWatch",
+    "description": "Log vanding og høst med ét tryk, få frostvarsel aftenen før og en såkalender ud fra din egen sidste frost. Gratis, på dansk.",
+    "ogImage": "/img/da-share.png",
+    "ogImageAlt": "GrowWatch – den gratis havedagbog, der husker for dig"
+  },
+  "nav": {
+    "label": "Hovedmenu",
+    "skip": "Spring til indholdet",
+    "how": "Sådan virker det",
+    "faq": "Spørgsmål",
+    "start": "Start gratis",
+    "otherLang": "EN",
+    "otherLangLabel": "Read this page in English",
+    "homeLabel": "GrowWatch, til toppen af siden"
+  },
+  "hero": {
+    "eyebrow": "Havedagbog til drivhus og køkkenhave · Lavet i Danmark",
+    "h1": "Den gratis havedagbog, der husker for dig",
+    "lead": "Log vanding og høst med ét tryk, få besked aftenen før frosten kommer, og vid næste forår, hvad der virkede i år.",
+    "cta": "Start gratis i browseren",
+    "playSoonSmall": "Kommer på",
+    "playSoon": "Google Play · feb.–mar. 2027",
+    "playBadgeSmall": "Få det på",
+    "playBadgeLabel": "Hent GrowWatch i Google Play",
+    "works": "Virker på Android, iPhone og i enhver browser. Samme have overalt.",
+    "ticks": [
+      "Gratis, ingen grænse for planter",
+      "53 afgrøder til køligt klima",
+      "Frostvarsel for din adresse",
+      "Dansk · Norsk · Svenska · English"
+    ],
+    "img": {
+      "src": "/img/da-home.webp",
+      "alt": "GrowWatch-forsiden med dagens plejeopgaver og vejret",
+      "w": 300,
+      "h": 650
+    },
+    "notif": {
+      "app": "GrowWatch",
+      "time": "nu",
+      "title": "❄️ Frost i morgen nat: ned til −2 °C",
+      "body": "Luk drivhuset om aftenen, og dæk sarte planter til."
+    }
+  },
+  "season": {
+    "eyebrow": "En sæson med GrowWatch",
+    "h2": "Fra første frø til næste forår",
+    "steps": [
+      {
+        "month": "Mar",
+        "label": "Planlæg",
+        "h3": "Dine datoer, ikke landsgennemsnittet",
+        "text": "GrowWatch beregner din sidste frost ud fra 20 års vejr, der hvor du bor, og viser, hvornår du kan så og plante ud – i drivhuset og på friland.",
+        "img": { "src": "/img/da-sow.webp", "alt": "Så og plant i GrowWatch med sidste frost og såperioder for hver afgrøde", "w": 300, "h": 650 },
+        "card": ""
+      },
+      {
+        "month": "Apr",
+        "label": "Plant ud",
+        "h3": "Dit drivhus, bed for bed",
+        "text": "Opret drivhuse og bede på et par minutter. Hver plante ved, hvor den står, så du kan se, hvad hvert bed har brug for, og flytte planterne, når du bytter rundt.",
+        "img": { "src": "/img/da-beds.webp", "alt": "Drivhus med to bede og planterne i hvert bed", "w": 300, "h": 650 },
+        "card": ""
+      },
+      {
+        "month": "Maj–aug",
+        "label": "Pleje",
+        "h3": "Ét tryk, så er det gjort. Advaret aftenen før.",
+        "text": "Tryk Klaret på dagens opgaver, eller vand et helt bed på én gang. Påmindelserne gentager sig selv, og en besked om aftenen fortæller, når frost eller hede er på vej – med det, du skal gøre.",
+        "img": { "src": "/img/da-home.webp", "alt": "Dagens plejeopgaver på GrowWatch-forsiden", "w": 300, "h": 650 },
+        "card": "<div class=\"toast\"><span>✓ Vand logget for 6 planter</span><b>Fortryd</b></div>"
+      },
+      {
+        "month": "Sep",
+        "label": "Høst",
+        "h3": "Tæl det, du dyrker",
+        "text": "Log høsten i stk. eller kg ved siden af hver vanding, gødning og note. GrowWatch lægger det hele sammen for hver plante.",
+        "img": { "src": "/img/da-plant.webp", "alt": "En agurkeplante i GrowWatch med høst i stk. og plejelog", "w": 300, "h": 650 },
+        "card": ""
+      },
+      {
+        "month": "Vinter",
+        "label": "Husk",
+        "h3": "Næste forår ved du, hvad der virkede",
+        "text": "Når en plante er færdig, giver du smag og udbytte karakter og svarer på ét spørgsmål: Skal den dyrkes igen? Historikken gemmer hver sæson, sorteret efter måned eller bed.",
+        "img": { "src": "/img/da-history.webp", "alt": "Historikken i GrowWatch med tidligere planter, karakterer og bed", "w": 300, "h": 650 },
+        "card": ""
+      }
+    ]
+  },
+  "compare": {
+    "eyebrow": "Hvorfor en app",
+    "h2": "Din notesbog kan ikke advare dig om frost",
+    "text": "Papir og regneark husker det, du skriver ned. GrowWatch minder dig også om det, advarer dig og planlægger med dig.",
+    "caption": "Sammenligning af notesbog, regneark og GrowWatch",
+    "feature": "Funktion",
+    "cols": ["Notesbog", "Regneark", "GrowWatch"],
+    "yes": "Ja",
+    "no": "Nej",
+    "rows": [
+      { "label": "Minder dig om at vande og gøde", "notebook": false, "sheet": false },
+      { "label": "Advarer dig aftenen før frost", "notebook": false, "sheet": false },
+      { "label": "Så- og udplantnings­datoer for dit sted", "notebook": false, "sheet": false },
+      { "label": "Ved, hvilket bed hver plante står i", "notebook": true, "sheet": true },
+      { "label": "Husker, hvad der virkede sidste år", "notebook": true, "sheet": true },
+      { "label": "Samme have på telefon og computer", "notebook": false, "sheet": true }
+    ]
+  },
+  "install": {
+    "eyebrow": "Installer på 10 sekunder",
+    "h2": "Har du iPhone? Læg den på hjemmeskærmen.",
+    "text": "Du behøver ikke App Store: GrowWatch kører fra Safari og ligger på hjemmeskærmen som enhver anden app, med påmindelser.",
+    "iphone": {
+      "title": "iPhone",
+      "steps": [
+        "Åbn growwatch.app i Safari",
+        "Tryk på Del og derefter »Føj til hjemmeskærm«",
+        "Slå påmindelser til, når appen spørger"
+      ]
+    },
+    "android": {
+      "title": "Android",
+      "steps": [
+        "Åbn growwatch.app i Chrome",
+        "Tryk på »Installér« på kortet »Få appen på din telefon«"
+      ],
+      "playSoon": "Google Play-versionen kommer i februar–marts 2027",
+      "playLive": "Eller hent den i Google Play"
+    }
+  },
+  "free": {
+    "big": "0 kr.",
+    "h2": "Til alle afgrøder, alle bede, alle sæsoner.",
+    "text": "Nogle haveapps giver dig én have gratis. GrowWatch giver dig det hele, med hele din historik, på alle dine enheder. Det, du ser her, forbliver gratis."
+  },
+  "maker": {
+    "eyebrow": "Lavet af en dyrker",
+    "quote": "",
+    "name": "",
+    "img": { "src": "", "alt": "", "w": 400, "h": 300 }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "h2": "Spørgsmål fra dyrkere",
+    "items": [
+      { "q": "Er det virkelig gratis?", "a": "Ja. Alle afgrøder, alle bede og hele din historik, uden grænse for antallet af planter. Der kan senere komme valgfrie Pro-ekstra, men det, du ser her, forbliver gratis." },
+      { "q": "Skal jeg have en sensor?", "a": "Nej. Varslerne kommer fra vejrudsigten for dit sted. Der er intet at købe eller installere." },
+      { "q": "Virker det på iPhone?", "a": "Ja. Åbn growwatch.app i Safari, og læg den på hjemmeskærmen – påmindelserne virker også der. På Android installerer du den fra Chrome, og fra februar–marts 2027 også fra Google Play." },
+      { "q": "Hvilke afgrøder er med?", "a": "53 afgrøder valgt til køligt klima, fra tomater til rabarber. Alt andet kan du tilføje med navn." },
+      { "q": "Hvor gemmes mine data?", "a": "På servere i EU med backup hver nat. Du kan slette din konto når som helst." },
+      { "q": "Hvilke sprog findes appen på?", "a": "Dansk, norsk (bokmål), svensk og engelsk." }
+    ],
+    "contact": "Har du et andet spørgsmål? Skriv til <a href=\"mailto:support@growwatch.dk\">support@growwatch.dk</a>."
+  },
+  "final": {
+    "h2": "Din have, husket. Gratis."
+  },
+  "footer": {
+    "made": "Lavet i Danmark · Hostet i EU",
+    "privacy": "Privatlivspolitik",
+    "terms": "Vilkår",
+    "contact": "Kontakt",
+    "languages": "Sprog"
+  },
+  "sticky": {
+    "cta": "Start gratis"
+  }
+}
