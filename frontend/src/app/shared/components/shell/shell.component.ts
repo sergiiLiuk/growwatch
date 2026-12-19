@@ -92,7 +92,8 @@ const SETTINGS_ITEM: NavItem = { path: '/settings', labelKey: 'nav.settings', ic
       </aside>
 
       <!-- Main content -->
-      <main class="flex-1 overflow-y-auto lg:pb-0" [class.pb-20]="mobileItems().length <= 5" [class.pb-24]="mobileItems().length > 5">
+      <!-- relative: screen-reader-only (absolute) text must stay inside this scroll area, or it stretches the page and adds a second scrollbar -->
+      <main class="relative flex-1 overflow-y-auto lg:pb-0" [class.pb-20]="mobileItems().length <= 5" [class.pb-24]="mobileItems().length > 5">
         @if (feedback.stripVisible()) { <app-early-access-strip /> }
         <router-outlet />
       </main>
